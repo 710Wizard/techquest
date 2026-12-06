@@ -1,0 +1,49 @@
+import glob, os
+root = os.path.dirname(os.path.abspath(__file__))
+src = os.path.join(root, 'src')
+shell = open(os.path.join(src, 'shell.html'), encoding='utf-8').read()
+css = open(os.path.join(src, 'style.css'), encoding='utf-8').read() + '\n' + open(os.path.join(src, 'theme-modern.css'), encoding='utf-8').read()
+parts = [os.path.join(src, 'theme.js'), os.path.join(src, 'ui-icons.js'), os.path.join(src, 'tv-icons.js'), os.path.join(src, 'ui.js')] + sorted(glob.glob(os.path.join(src, 'content', '*.js'))) + [os.path.join(src, f) for f in ('term.js', 'widgets.js')] + sorted(glob.glob(os.path.join(src, 'w-*.js'))) + [os.path.join(src, f) for f in ('features.js', 'player.js', 'teacher.js', 'viz.js', 'pages.js', 'v9-data.js', 'v9-bank2.js', 'v9-bank3.js', 'v9-bank4.js', 'v9-bank5.js', 'v9-bank6.js', 'v9-bank7.js', 'v9-bank8.js', 'v9-bank9.js', 'v9-bank10.js', 'v9-bank11.js', 'v9-ux.js', 'v9-lab.js', 'v9-lab2.js', 'v9-lab3.js', 'v9-lab4.js', 'v9-lab5.js', 'v9-lab6.js', 'v9-lab7.js', 'v9-lab8.js', 'v9-lab9.js', 'v9-lab10.js', 'v9-lab11.js', 'v9-lab12.js', 'v9-lab13.js', 'v9-lab14.js', 'v9-lab15.js', 'v9-lab16.js', 'v9-formlab.js', 'v9-lab17.js', 'v9-lab18.js', 'v9-lab19.js', 'v9-lab20.js', 'v9-sandbox.js', 'v9-lab21.js', 'v9-exam.js', 'v9-community.js', 'v9-paths.js', 'v9-review.js', 'v9-backup.js', 'v9-skills.js', 'game.js', 'voice.js', 'emoji-clean.js', 'app.js')]
+js = '\n;\n'.join(open(p, encoding='utf-8').read() for p in parts)
+js = js.replace('</script', '<\\/script')
+js = "window.TQ_THEME = '__THEME__';\n" + js
+full = shell.replace('/*CSS*/', css).replace('/*JS*/', js)
+# the single file (also used for the hosted artifact) never shows the website's download link, so it carries no download attribute
+out = full.replace('__DL_ATTR__', '')
+# the modern-design preview is the same app with the Modern 3D theme switched on by default
+modern = out.replace("window.TQ_THEME = '__THEME__'", "window.TQ_THEME = 'modern'")
+out = out.replace("window.TQ_THEME = '__THEME__'", "window.TQ_THEME = 'modern'")
+full = full.replace("window.TQ_THEME = '__THEME__'", "window.TQ_THEME = 'modern'")
+os.makedirs(os.path.join(root, 'dist'), exist_ok=True)
+open(os.path.join(root, 'dist', 'index.html'), 'w', encoding='utf-8').write(out)
+open(os.path.join(root, 'dist', 'index-modern.html'), 'w', encoding='utf-8').write(modern)
+print('built', len(out)//1024, 'KB from', len(parts), 'files')
+
+# ---------- Web/PWA kit (for free hosting) ----------
+import shutil
+web = os.path.join(root, 'web')
+kit = os.path.join(root, 'dist-web', 'techquest-site')
+if os.path.isdir(os.path.join(root, 'dist-web')): shutil.rmtree(os.path.join(root, 'dist-web'))
+os.makedirs(os.path.join(kit, 'icons'))
+head = '''<meta name="theme-color" content="#5B5BF7">
+<meta name="description" content="Free interactive course for ages 10-18: hardware, operating systems, networking, security, cloud, AI, crypto and coding. English, Português, Español.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TechQuest">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script>if ('serviceWorker' in navigator && location.protocol.startsWith('http')) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }</script>
+</head>'''
+site_html = full.replace('__DL_ATTR__', 'download').replace('</head>', head, 1)
+open(os.path.join(kit, 'index.html'), 'w', encoding='utf-8').write(site_html)
+for f in ('manifest.webmanifest', 'sw.js', 'privacy.html'):
+    shutil.copy(os.path.join(web, f), kit)
+for f in os.listdir(os.path.join(web, 'icons')):
+    shutil.copy(os.path.join(web, 'icons', f), os.path.join(kit, 'icons'))
+open(os.path.join(kit, '.nojekyll'), 'w').write('')
+# single offline file people can download and double-click (no install needed)
+shutil.copy(os.path.join(root, 'dist', 'index.html'), os.path.join(kit, 'TechQuest-offline.html'))
+shutil.copy(os.path.join(web, 'HOW-TO-PUBLISH-FOR-FREE.md'), os.path.join(root, 'dist-web'))
+print('web kit ready:', kit)

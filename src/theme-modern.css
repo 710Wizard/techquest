@@ -1,0 +1,136 @@
+/* ===== TechQuest "Modern" theme (v9.4 preview) =====
+   A layer on top of style.css, active only with body.modern. Grown-up type, calm palette,
+   glossy 3D icon tiles, layered depth, glass bars and a subtle tilt on cards. */
+body.modern{
+  --bg:#EEF1F6; --ink:#0E1729; --muted:#55627A; --card:#FFFFFF; --line:#DCE2EC;
+  --brand:#2563EB; --brand-d:#1D4ED8; --accent:#06B6D4; --good:#059669; --good-bg:#E6F6EF; --bad:#DC2626; --bad-bg:#FDECEC; --warn:#D97706;
+  --radius:16px; --r-sm:10px;
+  --glass:rgba(255,255,255,.72); --hl:rgba(255,255,255,.9); --edge:rgba(14,23,41,.08);
+  --shadow:0 1px 0 var(--hl) inset,0 1px 2px rgba(14,23,41,.06),0 12px 32px -14px rgba(14,23,41,.22);
+  --lift:0 1px 0 var(--hl) inset,0 2px 4px rgba(14,23,41,.06),0 22px 44px -16px rgba(14,23,41,.32);
+  --c:var(--brand);
+  font-family:"Inter","Segoe UI Variable Text","Segoe UI",-apple-system,BlinkMacSystemFont,"SF Pro Text",Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-size:16px;letter-spacing:-.005em;
+  background:radial-gradient(1200px 600px at 10% -10%,rgba(37,99,235,.10),transparent 60%),radial-gradient(900px 500px at 100% 0,rgba(6,182,212,.08),transparent 60%),var(--bg);
+  background-attachment:fixed;
+}
+body.modern.dark{
+  --bg:#070B14; --ink:#E7ECF6; --muted:#93A0B8; --card:#0F1626; --line:rgba(148,163,184,.16);
+  --brand:#3B82F6; --brand-d:#2563EB; --accent:#22D3EE; --good:#34D399; --good-bg:rgba(16,185,129,.12); --bad:#F87171; --bad-bg:rgba(239,68,68,.12);
+  --glass:rgba(12,18,32,.72); --hl:rgba(255,255,255,.06); --edge:rgba(255,255,255,.07);
+  --shadow:0 1px 0 var(--hl) inset,0 0 0 1px var(--edge),0 14px 34px -14px rgba(0,0,0,.7);
+  --lift:0 1px 0 rgba(255,255,255,.09) inset,0 0 0 1px rgba(255,255,255,.1),0 26px 50px -18px rgba(0,0,0,.85),0 0 40px -18px rgba(59,130,246,.45);
+  background:radial-gradient(1100px 620px at 0 -10%,rgba(59,130,246,.22),transparent 60%),radial-gradient(900px 520px at 100% 10%,rgba(34,211,238,.12),transparent 60%),radial-gradient(800px 600px at 50% 120%,rgba(139,92,246,.12),transparent 60%),var(--bg);
+  background-attachment:fixed;
+}
+/* ---------- type ---------- */
+body.modern h1,body.modern h2,body.modern h3,body.modern h4,body.modern .logo,body.modern .mapnode b,body.modern .sp-title,body.modern .lvup-card h2{font-family:inherit;font-weight:750;letter-spacing:-.022em}
+body.modern h1{font-size:clamp(1.6rem,4.6vw,2.3rem)}
+body.modern h2{font-size:clamp(1.25rem,3.4vw,1.6rem)}
+body.modern b,body.modern strong{font-weight:650}
+body.modern .muted,body.modern small{color:var(--muted)}
+/* ---------- glass top bar & logo ---------- */
+body.modern .top{background:var(--glass);backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.6) blur(14px);border-bottom:1px solid var(--edge)}
+body.modern .langs{background:color-mix(in srgb,var(--ink) 6%,transparent);border:1px solid var(--edge);border-radius:12px;padding:3px}
+body.modern .langs button{border-radius:9px;font-weight:650}
+body.modern .langs button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12),0 0 0 1px var(--edge)}
+body.modern .pchip{border:1px solid var(--edge);background:color-mix(in srgb,var(--card) 80%,transparent);border-radius:12px}
+body.modern .pc-av{border-radius:8px;background:color-mix(in srgb,var(--brand) 14%,var(--card))}
+body.modern .xp{background:color-mix(in srgb,var(--warn) 14%,var(--card));color:var(--ink);border-radius:10px;font-weight:650}
+/* ---------- buttons ---------- */
+body.modern .btn{border-radius:12px;font-weight:650;padding:11px 18px;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 82%,#fff),var(--c) 55%,color-mix(in srgb,var(--c) 85%,#000));box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(0,0,0,.18),0 1px 2px rgba(0,0,0,.2),0 10px 22px -10px var(--c);transition:transform .12s,box-shadow .12s,filter .12s}
+body.modern .btn:hover{filter:brightness(1.07);transform:translateY(-1px)}
+body.modern .btn:active{transform:translateY(1px);box-shadow:inset 0 2px 4px rgba(0,0,0,.25)}
+body.modern .btn.ghost{background:linear-gradient(180deg,var(--card),color-mix(in srgb,var(--card) 92%,var(--ink)));color:var(--ink);border:1px solid var(--line);box-shadow:inset 0 1px 0 var(--hl),0 1px 2px rgba(0,0,0,.06)}
+body.modern .btn.small{border-radius:10px;padding:8px 13px}
+/* ---------- surfaces with depth ---------- */
+body.modern :is(.panel,.lesson,.act,.quiz,.mitem,.scard,.arc,.tr-stop,.pw-card,.sy,.cm-post,.job,.cov,.weak-i,.onb-card,.nx-card,.vc-card,.lvup-card,.sp-card,.dk-t,.stat,.bdg){background:linear-gradient(180deg,color-mix(in srgb,var(--card) 100%,#fff 0%),color-mix(in srgb,var(--card) 96%,var(--ink)));border:1px solid var(--edge);box-shadow:var(--shadow);border-radius:var(--radius)}
+body.modern.dark :is(.panel,.lesson,.act,.quiz,.mitem,.scard,.arc,.tr-stop,.pw-card,.sy,.cm-post,.job,.cov,.weak-i,.onb-card,.nx-card,.vc-card,.lvup-card,.sp-card,.dk-t,.stat,.bdg){background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015)),var(--card)}
+body.modern .cov{box-shadow:none;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0}
+body.modern .scard{border-top:1px solid var(--edge);overflow:hidden}
+body.modern .scard::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,var(--sc),color-mix(in srgb,var(--sc) 40%,var(--accent)))}
+body.modern .arc{border-bottom:1px solid var(--edge);min-height:150px}
+body.modern :is(.scard,.arc,.mitem,.tr-stop,.pw-card,.weak-i,.job){transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s}
+@media (hover:hover){
+  body.modern :is(.scard,.arc,.mitem,.tr-stop,.pw-card,.weak-i,.job):hover{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-3px);box-shadow:var(--lift)}
+}
+body.modern :is(.scard,.mitem,.arc):active{transform:translateY(1px) scale(.995)}
+/* ---------- glossy 3D icon tiles (emoji become app-icon tiles) ---------- */
+body.modern :is(.scard .ic,.sechead .ic,.tr-dot,.arc-emo,.pw-ic,.mitem .num,.cta-ic,.pcard-av,.game-head .arc-emo){
+  --t:var(--sc,var(--c,var(--brand)));
+  border-radius:14px;color:#fff;font-weight:750;
+  background:linear-gradient(150deg,color-mix(in srgb,var(--t) 55%,#fff) 0%,var(--t) 48%,color-mix(in srgb,var(--t) 72%,#000) 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -4px 8px rgba(0,0,0,.22),0 1px 1px rgba(0,0,0,.15),0 10px 18px -8px color-mix(in srgb,var(--t) 75%,transparent);
+  text-shadow:0 1px 2px rgba(0,0,0,.25);
+}
+body.modern :is(.scard .ic,.sechead .ic,.tr-dot,.arc-emo,.pw-ic,.cta-ic,.pcard-av){filter:none}
+body.modern :is(.scard .ic,.sechead .ic,.tr-dot,.arc-emo,.pw-ic,.pcard-av)>*,body.modern .emo3d{filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
+body.modern .arc-emo{display:grid;place-items:center;width:50px;height:50px;font-size:1.6rem}
+body.modern .game-head .arc-emo{width:64px;height:64px;font-size:2rem;flex:none}
+body.modern .tr-dot{border-radius:12px;width:40px;height:40px}
+body.modern .mitem .num{border-radius:12px;width:42px;height:42px;font-size:1.05rem}
+body.modern .mitem.done .num{--t:var(--good)}
+body.modern .sechead{background:linear-gradient(135deg,color-mix(in srgb,var(--c) 16%,var(--card)),var(--card) 70%);border:1px solid var(--edge);box-shadow:var(--shadow)}
+body.modern .sechead .ic{--t:var(--c);border-radius:20px}
+/* ---------- hero cards ---------- */
+body.modern .pcard{background:radial-gradient(120% 140% at 0 0,rgba(96,165,250,.55),transparent 55%),radial-gradient(100% 120% at 100% 100%,rgba(34,211,238,.35),transparent 55%),linear-gradient(135deg,#0B1530,#111C3D);border:1px solid rgba(255,255,255,.12);border-radius:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 20px 44px -18px rgba(15,23,60,.75)}
+body.modern .pcard-av{--t:#3B82F6;border-radius:18px;animation:none}
+body.modern .cta{border-radius:18px;background:radial-gradient(120% 160% at 100% 0,rgba(34,211,238,.45),transparent 50%),linear-gradient(135deg,#2563EB,#1E40AF);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -2px 0 rgba(0,0,0,.2),0 18px 36px -14px rgba(37,99,235,.75)}
+body.modern .cta-ic{--t:#fff;background:linear-gradient(150deg,#fff,#DBEAFE);color:#1D4ED8;text-shadow:none;border-radius:14px}
+/* ---------- progress, chips, tabs ---------- */
+body.modern .progress{height:8px;background:color-mix(in srgb,var(--ink) 9%,transparent);box-shadow:inset 0 1px 2px rgba(0,0,0,.12)}
+body.modern .progress>i{background:linear-gradient(90deg,var(--brand),var(--accent));box-shadow:0 0 12px -2px var(--accent)}
+body.modern .chip,body.modern .adv-tag{border-radius:8px;font-weight:650}
+body.modern .steps{gap:4px;padding:4px;background:color-mix(in srgb,var(--ink) 6%,transparent);border-radius:14px;border:1px solid var(--edge)}
+body.modern .steps button{border:0;border-radius:10px;background:transparent;font-weight:650}
+body.modern .steps button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12),0 0 0 1px var(--edge),0 6px 14px -8px rgba(0,0,0,.4)}
+body.modern .steps button.ok{color:var(--good)}
+body.modern .wk-d i{border-radius:6px}
+body.modern .fact{background:color-mix(in srgb,var(--warn) 10%,var(--card));border:1px solid color-mix(in srgb,var(--warn) 25%,transparent);border-radius:12px}
+body.modern .lab-m,body.modern .sortcard{border-radius:12px;border:1px solid var(--edge);background:color-mix(in srgb,var(--brand) 8%,var(--card))}
+/* ---------- quiz ---------- */
+body.modern .opts button{border:1px solid var(--line);border-radius:12px;font-weight:550;background:linear-gradient(180deg,var(--card),color-mix(in srgb,var(--card) 95%,var(--ink)));box-shadow:inset 0 1px 0 var(--hl),0 1px 2px rgba(0,0,0,.05);transition:transform .12s,border-color .12s}
+body.modern .opts button:hover:not([disabled]){border-color:var(--brand);transform:translateY(-1px)}
+body.modern .opts button .L{border-radius:8px;background:color-mix(in srgb,var(--ink) 7%,var(--card));font-weight:700}
+body.modern .opts button.right{border-color:var(--good);background:var(--good-bg)}
+body.modern .opts button.wrong{border-color:var(--bad);background:var(--bad-bg)}
+body.modern .fb{border-radius:12px;border:1px solid transparent}
+body.modern .fb.good{border-color:color-mix(in srgb,var(--good) 30%,transparent)}
+body.modern .fb.bad{border-color:color-mix(in srgb,var(--bad) 30%,transparent)}
+/* ---------- labs & windows ---------- */
+body.modern .win{border:1px solid var(--edge);border-radius:14px;box-shadow:0 24px 48px -24px rgba(0,0,0,.45),0 0 0 1px var(--edge)}
+body.modern .win-bar{background:linear-gradient(180deg,#1E293B,#0F172A);font-weight:650}
+body.modern .win-tabs button{font-weight:600}
+body.modern .term{border-radius:14px;box-shadow:0 24px 48px -24px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.06)}
+/* ---------- map: islands become 3D platforms ---------- */
+body.modern .mapnode .isl{border-radius:24px;background:linear-gradient(150deg,color-mix(in srgb,var(--sc) 55%,#fff),var(--sc) 50%,color-mix(in srgb,var(--sc) 65%,#000));box-shadow:inset 0 2px 0 rgba(255,255,255,.5),inset 0 -6px 12px rgba(0,0,0,.25),0 10px 0 -2px color-mix(in srgb,var(--sc) 45%,#000),0 22px 30px -10px color-mix(in srgb,var(--sc) 60%,transparent);transform:perspective(500px) rotateX(14deg)}
+body.modern .mapnode:hover .isl,body.modern .mapnode:focus-visible .isl{transform:perspective(500px) rotateX(6deg) translateY(-4px)}
+body.modern .mapnode.here .isl{animation:none;outline:2px solid var(--accent);outline-offset:5px}
+body.modern .mapnode .ico{filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}
+body.modern .mapnode b{font-size:.98rem}
+/* ---------- bottom nav: floating glass dock ---------- */
+@media (max-width:760px){
+  body.modern #bnav{left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));padding:5px;border-radius:20px;background:var(--glass);backdrop-filter:saturate(1.6) blur(16px);-webkit-backdrop-filter:saturate(1.6) blur(16px);border:1px solid var(--edge);box-shadow:0 18px 40px -14px rgba(0,0,0,.45)}
+  body.modern #bnav button{border-radius:14px;min-height:50px;font-weight:600}
+  body.modern #bnav button.on{background:color-mix(in srgb,var(--brand) 14%,transparent);color:var(--brand)}
+  body.modern.dark #bnav button.on{color:#93C5FD}
+  body.modern #bnav button span{filter:saturate(.85)}
+  body.modern #app{padding-bottom:96px}
+}
+/* ---------- splash & welcome ---------- */
+body.modern .splash{background:radial-gradient(900px 520px at 20% 0,rgba(59,130,246,.45),transparent 60%),radial-gradient(800px 500px at 100% 100%,rgba(34,211,238,.25),transparent 60%),#060A14}
+body.modern .sp-card{border-radius:22px}
+/* ---------- dark-mode fixes for hard-coded white parts ---------- */
+body.modern.dark :is(.steps button.on,.langs button.on){background:rgba(255,255,255,.08);color:var(--ink)}
+body.modern.dark .win-tabs{background:#0B1120}
+@media (prefers-reduced-motion:reduce){body.modern *{transition:none!important}body.modern :is(.scard,.arc,.mitem,.tr-stop,.pw-card):hover{transform:none}}
+
+/* ---------- line icons replace emoji in the dock and top bar ---------- */
+body.modern .navbtn.snd,body.modern .navbtn.mus{display:inline-grid;place-items:center;min-width:38px;min-height:38px;border-radius:10px;color:var(--ink)}
+body.modern .navbtn.mus[aria-pressed="false"]{color:var(--muted);opacity:.55}
+/* ---------- contrast fixes ---------- */
+body.modern .cta-t small,body.modern .pcard small{opacity:1;color:rgba(255,255,255,.82)}
+body.modern .adv-tag{background:color-mix(in srgb,var(--brand) 16%,transparent);color:var(--brand);border:1px solid color-mix(in srgb,var(--brand) 35%,transparent);border-radius:6px;font-weight:700}
+body.modern.dark .adv-tag{color:#93C5FD}
+body.modern .tb-back{border-radius:10px;background:color-mix(in srgb,var(--ink) 6%,transparent);border:1px solid var(--edge);min-width:36px;min-height:36px;padding:0}
+body.modern .tb-back span{font-size:0;width:20px;height:20px;background:currentColor;-webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M15 5l-7 7 7 7'/></svg>") center/contain no-repeat;mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M15 5l-7 7 7 7'/></svg>") center/contain no-repeat}

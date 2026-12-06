@@ -1,0 +1,5 @@
+{
+  "appId": "org.techquest.app",
+  "appName": "TechQuest",
+  "webDir": "dist-web/techquest-site"
+}

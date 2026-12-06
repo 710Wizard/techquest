@@ -1,0 +1,34 @@
+# Runs the automated tests: every module, lab, video and quiz in EN, PT and ES, plus feature and player tests.
+name: Test
+on:
+  push:
+    paths-ignore: ['book/**', '**.md']
+  pull_request:
+    paths-ignore: ['book/**', '**.md']
+  workflow_dispatch:
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python build.py
+      - run: npm install --no-save playwright@1
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/e2e.js en
+      - run: node tests/e2e.js pt
+      - run: node tests/e2e.js es
+      - run: node tests/features.js
+      - run: node tests/player.js
+      - run: node tests/pages.js
+      - run: node tests/game.js
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-screenshots
+          path: tests/*.png

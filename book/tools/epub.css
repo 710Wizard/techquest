@@ -1,0 +1,7 @@
+body { font-family: serif; line-height: 1.5; }
+h1, h2, h3 { font-family: sans-serif; color: #1e3a8a; }
+.box { border-left: 4px solid #1d4ed8; background: #f1f5f9; padding: .5em .8em; margin: 1em 0; }
+.field { border-color: #0f766e; } .exam { border-color: #b45309; } .try { border-color: #6d28d9; } .oops { border-color: #be123c; } .app { border-color: #0891b2; }
+table { border-collapse: collapse; width: 100%; font-size: .9em; } th, td { border: 1px solid #cbd5e1; padding: .3em .5em; text-align: left; } th { background: #1e3a8a; color: #fff; }
+img { max-width: 100%; } figcaption { font-size: .85em; color: #475569; }
+code { font-family: monospace; background: #f1f5f9; }

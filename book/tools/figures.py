@@ -1,0 +1,842 @@
+"""TechQuest Library: figure generator.
+Every figure is drawn as SVG from code, once per language (en/pt/es), so labels are translated and the drawings stay sharp in
+print, EPUB and the app. Output: book/build/fig/<lang>/<id>.svg
+Palette is print-safe (works in grayscale too): navy text, blue/teal/amber/rose accents on light fills."""
+import os, sys, html
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, 'build', 'fig')
+INK, MUTED, LINE = '#0f172a', '#475569', '#94a3b8'
+C = {'blue': ('#dbeafe', '#1d4ed8'), 'teal': ('#ccfbf1', '#0f766e'), 'amber': ('#fef3c7', '#b45309'), 'rose': ('#ffe4e6', '#be123c'),
+     'violet': ('#ede9fe', '#6d28d9'), 'slate': ('#f1f5f9', '#334155'), 'green': ('#dcfce7', '#15803d')}
+FONT = "font-family='Fira Sans, DejaVu Sans, Arial, sans-serif'"
+MONO = "font-family='DejaVu Sans Mono, monospace'"
+
+def esc(s): return html.escape(str(s), quote=True)
+
+def svg(w, h, body, title):
+    return (f"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 {w} {h}' width='{w}' height='{h}' role='img' aria-label='{esc(title)}'>"
+            f"<title>{esc(title)}</title><defs><marker id='ar' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='7' markerHeight='7' orient='auto-start-reverse'>"
+            f"<path d='M0,0 L10,5 L0,10 z' fill='{MUTED}'/></marker></defs>{body}</svg>")
+
+def box(x, y, w, h, color='blue', r=10, sw=2):
+    f, s = C[color]; return f"<rect x='{x}' y='{y}' width='{w}' height='{h}' rx='{r}' fill='{f}' stroke='{s}' stroke-width='{sw}'/>"
+
+def wrap(s, n):
+    out = []
+    for para in str(s).split('\n'):
+        line = ''
+        for w in para.split(' '):
+            if line and len(line) + 1 + len(w) > n: out.append(line); line = w
+            else: line = (line + ' ' + w).strip()
+        out.append(line)
+    return '\n'.join(out)
+
+def text(x, y, s, size=16, weight=500, color=INK, anchor='middle', mono=False, wrapn=None):
+    if wrapn: s = wrap(s, wrapn)
+    lines = str(s).split('\n'); out = []
+    for i, ln in enumerate(lines):
+        out.append(f"<text x='{x}' y='{y + i * size * 1.25}' font-size='{size}' font-weight='{weight}' fill='{color}' text-anchor='{anchor}' {MONO if mono else FONT}>{esc(ln)}</text>")
+    return ''.join(out)
+
+def arrow(x1, y1, x2, y2, dash=False):
+    return f"<line x1='{x1}' y1='{y1}' x2='{x2}' y2='{y2}' stroke='{MUTED}' stroke-width='2.2' marker-end='url(#ar)'{' stroke-dasharray=\"6 5\"' if dash else ''}/>"
+
+T = lambda en, pt, es: {'en': en, 'pt': pt, 'es': es}
+
+# ---------------------------------------------------------------- Chapter 1 figures
+def ch01_layers(L):
+    t = {'title': T('The layers of a computer system', 'As camadas de um sistema computacional', 'Las capas de un sistema informático')[L],
+         'rows': [
+             (T('You (the user)', 'Você (o usuário)', 'Tú (el usuario)'), T('clicks, taps, types, speaks', 'clica, toca, digita, fala', 'hace clic, toca, escribe, habla'), 'violet'),
+             (T('Applications', 'Aplicativos', 'Aplicaciones'), T('browser, Excel, Teams, games', 'navegador, Excel, Teams, jogos', 'navegador, Excel, Teams, juegos'), 'blue'),
+             (T('Operating system', 'Sistema operacional', 'Sistema operativo'), T('Windows, macOS, Linux, Android, iOS: files, memory, drivers, security', 'Windows, macOS, Linux, Android, iOS: arquivos, memória, drivers, segurança', 'Windows, macOS, Linux, Android, iOS: archivos, memoria, controladores, seguridad'), 'teal'),
+             (T('Firmware', 'Firmware', 'Firmware'), T('UEFI/BIOS: wakes the hardware and starts the OS', 'UEFI/BIOS: acorda o hardware e inicia o SO', 'UEFI/BIOS: despierta el hardware e inicia el SO'), 'amber'),
+             (T('Hardware', 'Hardware', 'Hardware'), T('CPU, memory, storage, network, screen, keyboard', 'CPU, memória, armazenamento, rede, tela, teclado', 'CPU, memoria, almacenamiento, red, pantalla, teclado'), 'rose')]}
+    W, H = 760, 430; b = text(W / 2, 32, t['title'], 20, 700)
+    for i, (name, desc, col) in enumerate(t['rows']):
+        y = 56 + i * 72; inset = i * 14
+        b += box(40 + inset, y, W - 80 - 2 * inset, 60, col) + text(60 + inset, y + 26, name[L], 18, 700, anchor='start') + text(60 + inset, y + 48, desc[L], 14, 400, MUTED, 'start')
+    b += arrow(W - 24, 70, W - 24, 400) + text(W - 32, 420, T('closer to the metal', 'mais perto do hardware', 'más cerca del hardware')[L], 12, 500, MUTED, 'end')
+    return svg(W, H + 10, b, t['title'])
+
+def ch01_ipos(L):
+    title = T('Input, processing, output and storage', 'Entrada, processamento, saída e armazenamento', 'Entrada, procesamiento, salida y almacenamiento')[L]
+    W, H = 780, 330; b = text(W / 2, 30, title, 20, 700)
+    cols = [(T('Input', 'Entrada', 'Entrada'), T('keyboard\nmouse, touch\nmicrophone\ncamera, scanner\nnetwork', 'teclado\nmouse, toque\nmicrofone\ncâmera, scanner\nrede', 'teclado\nmouse, táctil\nmicrófono\ncámara, escáner\nred'), 'blue', 30),
+            (T('Processing', 'Processamento', 'Procesamiento'), T('CPU runs\ninstructions\nGPU draws\nand computes\nRAM holds work', 'CPU executa\ninstruções\nGPU desenha\ne calcula\nRAM guarda o trabalho', 'CPU ejecuta\ninstrucciones\nGPU dibuja\ny calcula\nRAM guarda el trabajo'), 'teal', 290),
+            (T('Output', 'Saída', 'Salida'), T('screen\nspeakers\nprinter\nnetwork\nvibration', 'tela\nalto-falantes\nimpressora\nrede\nvibração', 'pantalla\naltavoces\nimpresora\nred\nvibración'), 'amber', 550)]
+    for name, items, col, x in cols:
+        b += box(x, 56, 200, 170, col) + text(x + 100, 86, name[L], 18, 700) + text(x + 100, 116, items[L], 14, 400, MUTED)
+    b += arrow(232, 140, 286, 140) + arrow(492, 140, 546, 140)
+    b += box(250, 256, 280, 56, 'slate') + text(390, 280, T('Storage', 'Armazenamento', 'Almacenamiento')[L], 17, 700) + text(390, 301, T('SSD, HDD, USB, cloud: keeps data when power is off', 'SSD, HD, USB, nuvem: guarda dados sem energia', 'SSD, HDD, USB, nube: guarda datos sin energía')[L], 12.5, 400, MUTED)
+    b += f"<line x1='370' y1='228' x2='370' y2='252' stroke='{MUTED}' stroke-width='2.2' marker-end='url(#ar)'/><line x1='410' y1='254' x2='410' y2='230' stroke='{MUTED}' stroke-width='2.2' marker-end='url(#ar)'/>"
+    return svg(W, H, b, title)
+
+def ch01_binary(L):
+    title = T('One byte: eight bits that mean the number 65 and the letter "A"', 'Um byte: oito bits que significam o número 65 e a letra "A"', 'Un byte: ocho bits que significan el número 65 y la letra "A"')[L]
+    W, H = 780, 300; b = text(W / 2, 30, title, 18, 700)
+    bits = '01000001'; vals = [128, 64, 32, 16, 8, 4, 2, 1]
+    for i, (bt, v) in enumerate(zip(bits, vals)):
+        x = 70 + i * 82; on = bt == '1'
+        b += box(x, 70, 70, 70, 'blue' if on else 'slate', 8) + text(x + 35, 118, bt, 34, 700, C['blue'][1] if on else MUTED, mono=True)
+        b += text(x + 35, 164, str(v), 15, 600, INK if on else LINE) + text(x + 35, 60, "2" + "⁷⁶⁵⁴³²¹⁰"[i], 12, 400, MUTED)
+    b += text(W / 2, 205, T('64 + 1 = 65', '64 + 1 = 65', '64 + 1 = 65')[L], 22, 700, C['teal'][1])
+    b += text(W / 2, 236, T('In ASCII and UTF-8, 65 is the letter "A". In hexadecimal it is 0x41.', 'Em ASCII e UTF-8, 65 é a letra "A". Em hexadecimal é 0x41.', 'En ASCII y UTF-8, 65 es la letra "A". En hexadecimal es 0x41.')[L], 15, 400, MUTED)
+    b += text(W / 2, 266, T('Same bits, different meaning: the program decides how to read them.', 'Mesmos bits, outro significado: o programa decide como ler.', 'Mismos bits, otro significado: el programa decide cómo leerlos.')[L], 15, 500)
+    return svg(W, H, b, title)
+
+def ch01_cpu(L):
+    title = T('The instruction cycle: fetch, decode, execute, store', 'O ciclo de instrução: buscar, decodificar, executar, gravar', 'El ciclo de instrucción: buscar, decodificar, ejecutar, guardar')[L]
+    W, H = 780, 400; b = text(W / 2, 30, title, 19, 700)
+    b += box(30, 60, 440, 320, 'slate', 14) + text(250, 88, 'CPU', 20, 800)
+    steps = [(T('1. Fetch', '1. Buscar', '1. Buscar'), T('get the next instruction', 'pega a próxima instrução', 'trae la siguiente instrucción'), 'blue', 60, 110),
+             (T('2. Decode', '2. Decodificar', '2. Decodificar'), T('control unit works out what it means', 'a unidade de controle entende o que é', 'la unidad de control entiende qué es'), 'violet', 260, 110),
+             (T('3. Execute', '3. Executar', '3. Ejecutar'), T('ALU adds, compares, moves', 'a ULA soma, compara, move', 'la ALU suma, compara, mueve'), 'teal', 260, 250),
+             (T('4. Store', '4. Gravar', '4. Guardar'), T('result to a register or memory', 'resultado num registrador ou memória', 'resultado en un registro o memoria'), 'amber', 60, 250)]
+    for name, d, col, x, y in steps:
+        b += box(x, y, 180, 96, col) + text(x + 90, y + 32, name[L], 17, 700) + text(x + 90, y + 56, d[L], 12.5, 400, MUTED, wrapn=24)
+    b += arrow(242, 158, 256, 158) + arrow(350, 208, 350, 246) + arrow(258, 298, 244, 298) + arrow(150, 246, 150, 210)
+    b += box(510, 60, 240, 140, 'green') + text(630, 92, 'RAM', 19, 800) + text(630, 120, T('program instructions\nand data waiting\nto be used', 'instruções do programa\ne dados esperando\npara serem usados', 'instrucciones del programa\ny datos esperando\nser usados')[L], 13.5, 400, MUTED)
+    b += box(500, 230, 260, 150, 'rose') + text(630, 262, T('Inside the CPU', 'Dentro da CPU', 'Dentro de la CPU')[L], 16, 700) + text(630, 290, T('registers: tiny, fastest\ncache L1, L2, L3: fast copies\nclock: billions of ticks/s (GHz)\ncores: several cycles at once', 'registradores: mínimos, os mais rápidos\ncache L1, L2, L3: cópias rápidas\nclock: bilhões de pulsos/s (GHz)\nnúcleos: vários ciclos ao mesmo tempo', 'registros: mínimos, los más rápidos\ncaché L1, L2, L3: copias rápidas\nreloj: miles de millones de pulsos/s (GHz)\nnúcleos: varios ciclos a la vez')[L], 11.5, 400, MUTED)
+    b += f"<line x1='472' y1='130' x2='506' y2='130' stroke='{MUTED}' stroke-width='2.2' marker-end='url(#ar)' marker-start='url(#ar)'/>"
+    return svg(W, H, b, title)
+
+def ch01_pyramid(L):
+    title = T('The memory and storage hierarchy', 'A hierarquia de memória e armazenamento', 'La jerarquía de memoria y almacenamiento')[L]
+    W, H = 780, 420; b = text(W / 2, 30, title, 19, 700)
+    rows = [(T('Registers', 'Registradores', 'Registros'), T('bytes · under 1 ns', 'bytes · menos de 1 ns', 'bytes · menos de 1 ns'), 'rose'),
+            (T('CPU cache (L1–L3)', 'Cache da CPU (L1–L3)', 'Caché de CPU (L1–L3)'), T('KB to MB · ~1–15 ns', 'KB a MB · ~1–15 ns', 'KB a MB · ~1–15 ns'), 'amber'),
+            ('RAM', T('8–64 GB in a PC · ~70–100 ns · lost at power-off', '8–64 GB num PC · ~70–100 ns · some ao desligar', '8–64 GB en una PC · ~70–100 ns · se pierde al apagar'), 'green'),
+            (T('SSD (NVMe/SATA)', 'SSD (NVMe/SATA)', 'SSD (NVMe/SATA)'), T('256 GB–4 TB · ~20–100 µs · kept at power-off', '256 GB–4 TB · ~20–100 µs · fica sem energia', '256 GB–4 TB · ~20–100 µs · se conserva sin energía'), 'teal'),
+            (T('Hard disk', 'Disco rígido', 'Disco duro'), T('1–24 TB · ~5–10 ms', '1–24 TB · ~5–10 ms', '1–24 TB · ~5–10 ms'), 'blue'),
+            (T('Network, cloud, tape', 'Rede, nuvem, fita', 'Red, nube, cinta'), T('practically unlimited · ms to hours', 'praticamente ilimitado · ms a horas', 'prácticamente ilimitado · ms a horas'), 'violet')]
+    n = len(rows)
+    for i, (name, d, col) in enumerate(rows):
+        y = 52 + i * 58; half = 56 + i * 38; cx = 260
+        f, s = C[col]; b += f"<polygon points='{cx - half},{y + 52} {cx - half + 26},{y} {cx + half - 26},{y} {cx + half},{y + 52}' fill='{f}' stroke='{s}' stroke-width='2'/>"
+        nm = name[L] if isinstance(name, dict) else name
+        b += text(cx, y + 32, nm, 15, 700) + text(cx + 270, y + 22, d[L].replace(' · ', '\n'), 12.5, 400, MUTED, 'start')
+    b += arrow(20, 390, 20, 60) + text(30, 404, T('faster, smaller, costlier per GB', 'mais rápido, menor, mais caro por GB', 'más rápido, más chico, más caro por GB')[L], 12, 600, MUTED, 'start')
+    return svg(W, H, b, title)
+
+def ch01_boot(L):
+    title = T('What happens when you press the power button', 'O que acontece quando você aperta o botão de ligar', 'Qué pasa cuando presionas el botón de encendido')[L]
+    W, H = 780, 270; b = text(W / 2, 30, title, 19, 700)
+    steps = [(T('Power', 'Energia', 'Energía'), T('PSU sends\n"power good"', 'fonte envia\n"power good"', 'fuente envía\n"power good"'), 'rose'),
+             ('POST', T('firmware tests\nCPU, RAM, video', 'firmware testa\nCPU, RAM, vídeo', 'firmware prueba\nCPU, RAM, video'), 'amber'),
+             ('UEFI', T('finds the boot\ndrive, checks\nSecure Boot', 'acha o disco de\nboot, confere o\nSecure Boot', 'encuentra el disco\nde arranque, revisa\nSecure Boot'), 'green'),
+             (T('Boot loader', 'Gerenciador', 'Cargador'), T('Windows Boot\nManager or GRUB', 'Windows Boot\nManager ou GRUB', 'Windows Boot\nManager o GRUB'), 'teal'),
+             (T('Kernel', 'Kernel', 'Kernel'), T('loads drivers,\nstarts services', 'carrega drivers,\ninicia serviços', 'carga controladores,\ninicia servicios'), 'blue'),
+             (T('Sign-in', 'Login', 'Inicio de sesión'), T('desktop and\nyour apps', 'área de trabalho\ne seus apps', 'escritorio y\ntus apps'), 'violet')]
+    for i, (name, d, col) in enumerate(steps):
+        x = 20 + i * 126; nm = name[L] if isinstance(name, dict) else name
+        b += box(x, 60, 112, 170, col) + text(x + 56, 92, nm, 15 if len(nm) <= 11 else 12.5, 700, wrapn=13) + text(x + 56, 124 + (14 if len(nm) > 13 else 0), d[L], 12, 400, MUTED)
+        if i < len(steps) - 1: b += arrow(x + 113, 145, x + 125, 145)
+    b += text(W / 2, 258, T('A failure at each step has its own clues: no lights, beep codes, "no boot device", a blue screen, or a slow sign-in.', 'Cada etapa que falha deixa pistas próprias: nenhuma luz, bipes, "no boot device", tela azul ou login lento.', 'Cada etapa que falla deja sus propias pistas: sin luces, pitidos, "no boot device", pantalla azul o un inicio lento.')[L], 13, 500, MUTED)
+    return svg(W, H, b, title)
+
+FIGS = {'ch01-layers': ch01_layers, 'ch01-ipos': ch01_ipos, 'ch01-binary': ch01_binary, 'ch01-cpu': ch01_cpu, 'ch01-pyramid': ch01_pyramid, 'ch01-boot': ch01_boot}
+
+# ---------------------------------------------------------------- Chapter 2 figures
+def ch02_mobo(L):
+    title = T('Parts of a modern ATX motherboard', 'Partes de uma placa-mãe ATX moderna', 'Partes de una placa base ATX moderna')[L]
+    W, H = 780, 560; b = text(W / 2, 28, title, 19, 700)
+    b += f"<rect x='150' y='50' width='480' height='490' rx='10' fill='#ecfdf5' stroke='#15803d' stroke-width='2.5'/>"
+    parts = [  # x, y, w, h, color, label
+        (170, 70, 150, 60, 'slate', T('Rear I/O', 'Painel traseiro', 'Panel trasero')),
+        (340, 80, 150, 130, 'blue', T('CPU socket', 'Soquete da CPU', 'Zócalo de CPU')),
+        (510, 70, 100, 30, 'amber', T('CPU 8-pin', 'CPU 8 pinos', 'CPU 8 pines')),
+        (510, 110, 20, 200, 'violet', ''), (538, 110, 20, 200, 'violet', ''), (566, 110, 20, 200, 'violet', ''), (594, 110, 20, 200, 'violet', ''),
+        (300, 70, 30, 150, 'rose', 'VRM'),
+        (612, 320, 14, 120, 'amber', ''),
+        (170, 250, 300, 22, 'teal', T('PCIe x16 (from CPU)', 'PCIe x16 (da CPU)', 'PCIe x16 (de la CPU)')),
+        (230, 290, 200, 40, 'slate', T('M.2 slot', 'Slot M.2', 'Ranura M.2')),
+        (170, 350, 300, 22, 'teal', T('PCIe x16 size (often x4)', 'PCIe tamanho x16 (muitas vezes x4)', 'PCIe tamaño x16 (a menudo x4)')),
+        (170, 400, 120, 22, 'teal', 'PCIe x1'),
+        (420, 390, 110, 80, 'green', T('Chipset', 'Chipset', 'Chipset')),
+        (550, 450, 60, 70, 'blue', 'SATA'),
+        (330, 450, 60, 60, 'slate', 'CMOS'),
+        (170, 480, 140, 40, 'amber', T('Front panel, USB, fans', 'Painel frontal, USB, fans', 'Panel frontal, USB, ventiladores')),
+    ]
+    for x, y, w, h, col, lab in parts:
+        b += box(x, y, w, h, col, 6)
+        if lab:
+            lb = lab[L] if isinstance(lab, dict) else lab
+            if w < 40: continue
+            b += text(x + w / 2, y + h / 2 + 5, lb, 11.5 if w < 130 else 13, 600, INK, wrapn=18 if w < 160 else 34)
+    b += f"<circle cx='360' cy='480' r='14' fill='#e2e8f0' stroke='#475569' stroke-width='2'/>"
+    labels = [(650, 210, T('Memory slots (DIMM)', 'Slots de memória (DIMM)', 'Ranuras de memoria (DIMM)'), 600), (650, 380, T('24-pin ATX power', 'Energia ATX 24 pinos', 'Energía ATX 24 pines'), 626), (20, 140, T('VRM: turns 12 V into ~1 V for the CPU', 'VRM: transforma 12 V em ~1 V para a CPU', 'VRM: convierte 12 V en ~1 V para la CPU'), 300), (20, 474, T('CMOS battery (CR2032)', 'Bateria do CMOS (CR2032)', 'Pila del CMOS (CR2032)'), 346)]
+    for x, y, lab, tx in labels:
+        b += text(x, y, lab[L], 12.5, 600, MUTED, 'start' if x > 600 else 'start', wrapn=18)
+        b += f"<line x1='{x + (0 if x > 600 else 125)}' y1='{y - 4}' x2='{tx}' y2='{y - 4 if x > 600 else (y - 4)}' stroke='{LINE}' stroke-width='1.5' stroke-dasharray='4 3'/>"
+    return svg(W, H, b, title)
+
+def ch02_formfactors(L):
+    title = T('Motherboard form factors, to scale', 'Formatos de placa-mãe, em escala', 'Formatos de placa base, a escala')[L]
+    W, H = 780, 380; b = text(W / 2, 28, title, 19, 700); k = 0.93
+    boards = [('ATX', 305, 244, 'blue', '305 × 244 mm'), ('microATX', 244, 244, 'teal', '244 × 244 mm'), ('Mini-ITX', 170, 170, 'amber', '170 × 170 mm')]
+    x = 24
+    for name, w, h, col, dims in boards:
+        bw, bh = w * k, h * k
+        b += box(x, 340 - bh, bw, bh, col, 6) + text(x + bw / 2, 340 - bh / 2, name, 18, 800) + text(x + bw / 2, 340 - bh / 2 + 22, dims, 12.5, 500, MUTED)
+        x += bw + 28
+    b += text(W / 2, 368, T('A smaller board fits in a bigger case, never the other way round.', 'Placa menor cabe em gabinete maior, nunca o contrário.', 'Una placa menor cabe en un gabinete mayor, nunca al revés.')[L], 13, 500, MUTED)
+    return svg(W, H, b, title)
+
+def ch02_pcie(L):
+    title = T('PCIe bandwidth per direction (GB/s)', 'Banda do PCIe por sentido (GB/s)', 'Ancho de banda PCIe por sentido (GB/s)')[L]
+    W, H = 780, 340; b = text(W / 2, 28, title, 19, 700)
+    gens = [('3.0', 1, 4, 16), ('4.0', 2, 8, 32), ('5.0', 4, 16, 63), ('6.0', 8, 30, 121)]
+    cols = [('x1', 'slate'), ('x4', 'teal'), ('x16', 'blue')]
+    base, scale = 300, 1.9
+    for i, (g, a, c, d) in enumerate(gens):
+        gx = 70 + i * 175
+        for j, (val, (lab, col)) in enumerate(zip((a, c, d), cols)):
+            h = max(4, val * scale); x = gx + j * 46
+            f, s2 = C[col]; b += f"<rect x='{x}' y='{base - h}' width='40' height='{h}' fill='{f}' stroke='{s2}' stroke-width='2' rx='3'/>"
+            b += text(x + 20, base - h - 6, str(val), 12, 700) + text(x + 20, base + 16, lab, 11.5, 600, MUTED)
+        b += text(gx + 66, base + 38, 'PCIe ' + g, 14, 700)
+    b += f"<line x1='50' y1='{base}' x2='740' y2='{base}' stroke='{LINE}' stroke-width='1.5'/>"
+    return svg(W, H, b, title)
+
+def ch02_cpuname(L):
+    title = T('Reading processor model names', 'Lendo nomes de processadores', 'Cómo leer nombres de procesadores')[L]
+    W, H = 780, 330; b = text(W / 2, 28, title, 19, 700)
+    rows = [(70, 'Intel Core Ultra', ' 7 ', '2', '65', 'K', [T('brand', 'marca', 'marca'), T('tier', 'nível', 'nivel'), T('series', 'série', 'serie'), T('model', 'modelo', 'modelo'), T('K = unlocked\nF = no graphics', 'K = desbloqueado\nF = sem vídeo', 'K = desbloqueado\nF = sin gráficos')]),
+            (200, 'AMD Ryzen', ' 7 ', '9', '700', 'X3D', [T('brand', 'marca', 'marca'), T('tier', 'nível', 'nivel'), T('gen.', 'geração', 'gen.'), T('model', 'modelo', 'modelo'), T('X3D = big cache\nG = graphics', 'X3D = cache grande\nG = vídeo forte', 'X3D = caché grande\nG = gráficos')])]
+    for y, brand, tier, gen, model, suf, labs in rows:
+        parts = [(brand, 'slate', 200), (tier.strip(), 'blue', 50), (gen, 'teal', 50), (model, 'amber', 70), (suf, 'rose', 90)]
+        x = 60
+        for (txt, col, w), lab in zip(parts, labs):
+            b += box(x, y, w, 50, col, 6) + text(x + w / 2, y + 33, txt, 20, 800, mono=True)
+            b += text(x + w / 2, y + 72, lab[L], 12, 500, MUTED)
+            x += w + 14
+    return svg(W, H, b, title)
+
+def ch02_install(L):
+    title = T('Installing a CPU and cooler', 'Instalando CPU e cooler', 'Instalar CPU y disipador')[L]
+    W, H = 780, 250; b = text(W / 2, 28, title, 19, 700)
+    steps = [T('Ground yourself (ESD strap)', 'Aterre-se (pulseira ESD)', 'Conéctate a tierra (pulsera ESD)'), T('Open the socket lever', 'Abra a alavanca do soquete', 'Abre la palanca del zócalo'), T('Match the triangle, lower straight down', 'Alinhe o triângulo, desça reto', 'Alinea el triángulo, baja recto'), T('Close the lever', 'Feche a alavanca', 'Cierra la palanca'), T('Pea-sized thermal paste', 'Pasta térmica do tamanho de uma ervilha', 'Pasta térmica del tamaño de un guisante'), T('Mount cooler in a cross pattern; fan to CPU_FAN', 'Fixe o cooler em X; fan no CPU_FAN', 'Fija el disipador en cruz; ventilador a CPU_FAN')]
+    cols = ['rose', 'amber', 'blue', 'teal', 'violet', 'green']
+    for i, (st, col) in enumerate(zip(steps, cols)):
+        x = 18 + i * 126
+        b += box(x, 60, 114, 150, col) + f"<circle cx='{x + 57}' cy='88' r='16' fill='#fff' stroke='{C[col][1]}' stroke-width='2'/>" + text(x + 57, 94, str(i + 1), 16, 800, C[col][1])
+        b += text(x + 57, 130, st[L], 12.5, 500, INK, wrapn=14)
+        if i < 5: b += arrow(x + 115, 135, x + 125, 135)
+    b += text(W / 2, 238, T('Never press or slide the CPU into place. Bent socket pins are the most expensive mistake.', 'Nunca pressione nem arraste a CPU. Pino entortado no soquete é o erro mais caro.', 'Nunca presiones ni deslices la CPU. Un pin doblado en el zócalo es el error más caro.')[L], 13, 600, C['rose'][1])
+    return svg(W, H, b, title)
+
+def ch02_dimm(L):
+    title = T('DDR4 and DDR5 are keyed differently', 'DDR4 e DDR5 têm chanfros diferentes', 'DDR4 y DDR5 tienen muescas distintas')[L]
+    W, H = 780, 330; b = text(W / 2, 28, title, 19, 700)
+    def stick(y, label, notch, col, sub):
+        out = f"<rect x='60' y='{y}' width='600' height='80' rx='4' fill='{C[col][0]}' stroke='{C[col][1]}' stroke-width='2'/>"
+        for i in range(8): out += f"<rect x='{90 + i * 68}' y='{y + 12}' width='50' height='36' rx='3' fill='#334155'/>"
+        out += f"<rect x='60' y='{y + 62}' width='600' height='18' fill='#fcd34d' opacity='.7'/>"
+        out += f"<rect x='{notch - 6}' y='{y + 60}' width='12' height='22' fill='#fff'/>"
+        out += text(680, y + 35, label, 17, 800, anchor='start') + text(680, y + 56, sub, 11.5, 500, MUTED, 'start', wrapn=14)
+        return out
+    b += stick(60, 'DDR4', 60 + 600 * 0.52, 'blue', T('288 pins, 1.2 V', '288 pinos, 1,2 V', '288 pines, 1,2 V')[L])
+    b += stick(190, 'DDR5', 60 + 600 * 0.49, 'teal', T('288 pins, 1.1 V, PMIC on module', '288 pinos, 1,1 V, PMIC no módulo', '288 pines, 1,1 V, PMIC en el módulo')[L])
+    b += text(370, 305, T('The notch sits in a different place, so the wrong generation will not go in. Never force it.', 'O chanfro fica em outro lugar, então a geração errada não entra. Nunca force.', 'La muesca está en otro lugar, así que la generación equivocada no entra. Nunca la fuerces.')[L], 13, 600, MUTED)
+    return svg(W, H, b, title)
+
+def ch02_channels(L):
+    title = T('Two sticks, dual channel: use slots A2 and B2', 'Dois pentes em dual channel: use os slots A2 e B2', 'Dos módulos en doble canal: usa las ranuras A2 y B2')[L]
+    W, H = 780, 300; b = text(W / 2, 28, title, 19, 700)
+    b += box(40, 70, 170, 170, 'slate') + text(125, 160, 'CPU', 22, 800) + text(125, 184, T('memory controller', 'controlador de memória', 'controlador de memoria')[L], 12, 500, MUTED)
+    slots = [('A1', False), ('A2', True), ('B1', False), ('B2', True)]
+    for i, (n, filled) in enumerate(slots):
+        x = 300 + i * 100; col = 'teal' if filled else 'slate'
+        b += box(x, 60, 40, 200, col, 4) + text(x + 20, 284, n, 14, 700)
+        if filled: b += text(x + 20, 165, '16 GB', 11, 700, C['teal'][1])
+    b += f"<line x1='212' y1='120' x2='296' y2='120' stroke='{C['blue'][1]}' stroke-width='3'/>" + text(254, 112, T('channel A', 'canal A', 'canal A')[L], 11, 700, C['blue'][1])
+    b += f"<line x1='212' y1='200' x2='296' y2='200' stroke='{C['amber'][1]}' stroke-width='3'/>" + text(254, 222, T('channel B', 'canal B', 'canal B')[L], 11, 700, C['amber'][1])
+    b += text(500, 306, T('Check the manual: some boards label the slots differently.', 'Confira o manual: algumas placas nomeiam os slots de outro jeito.', 'Revisa el manual: algunas placas nombran las ranuras de otra forma.')[L], 12.5, 500, MUTED)
+    return svg(W, H + 20, b, title)
+
+def ch02_nopost(L):
+    title = T('No POST? Follow the debug LEDs', 'Sem POST? Siga os LEDs de diagnóstico', '¿Sin POST? Sigue los LED de diagnóstico')[L]
+    W, H = 780, 360; b = text(W / 2, 28, title, 19, 700)
+    leds = [('CPU', 'rose', T('CPU seated? 8-pin EPS power? Supported by this firmware?', 'CPU encaixada? Energia EPS 8 pinos? Firmware suporta?', '¿CPU asentada? ¿Energía EPS de 8 pines? ¿El firmware la soporta?')),
+            ('DRAM', 'amber', T('Wait for training. Reseat. One stick in A2. Clear CMOS.', 'Espere o treinamento. Reencaixe. Um pente no A2. Limpe o CMOS.', 'Espera el entrenamiento. Reasienta. Un módulo en A2. Borra el CMOS.')),
+            ('VGA', 'blue', T('Monitor on the right port? Card seated and powered?', 'Monitor na porta certa? Placa encaixada e alimentada?', '¿Monitor en el puerto correcto? ¿Tarjeta asentada y con energía?')),
+            ('BOOT', 'teal', T('Firmware works: check boot drive and boot order.', 'O firmware funciona: confira o disco e a ordem de boot.', 'El firmware funciona: revisa el disco y el orden de arranque.'))]
+    for i, (led, col, tip) in enumerate(leds):
+        y = 60 + i * 72
+        b += f"<circle cx='70' cy='{y + 26}' r='14' fill='{C[col][1]}'/>" + text(110, y + 32, led, 17, 800, anchor='start')
+        b += box(190, y, 560, 54, col, 8) + text(206, y + 32, tip[L], 13.5, 500, INK, 'start')
+    b += text(W / 2, 352, T('The LED that stays lit shows where startup stopped. Strip to minimum and swap known-good parts.', 'O LED que fica aceso mostra onde a inicialização parou. Reduza ao mínimo e troque por peças boas.', 'El LED que queda encendido muestra dónde se detuvo el arranque. Reduce al mínimo y cambia por piezas buenas.')[L], 12.5, 600, MUTED)
+    return svg(W, H, b, title)
+
+FIGS.update({'ch02-mobo': ch02_mobo, 'ch02-formfactors': ch02_formfactors, 'ch02-pcie': ch02_pcie, 'ch02-cpuname': ch02_cpuname, 'ch02-install': ch02_install, 'ch02-dimm': ch02_dimm, 'ch02-channels': ch02_channels, 'ch02-nopost': ch02_nopost})
+
+def ch02_platform(L):
+    title = T('CPU and chipset: who connects what', 'CPU e chipset: quem conecta o quê', 'CPU y chipset: quién conecta qué')[L]
+    W, H = 780, 420; b = text(W / 2, 28, title, 19, 700)
+    b += box(300, 60, 180, 110, 'blue') + text(390, 110, 'CPU', 22, 800) + text(390, 134, T('memory controller + fast PCIe', 'controlador de memória + PCIe rápido', 'controlador de memoria + PCIe rápido')[L], 11.5, 500, MUTED, wrapn=22)
+    b += box(300, 260, 180, 90, 'green') + text(390, 300, 'Chipset', 20, 800) + text(390, 322, T('extra ports and slots', 'portas e slots extras', 'puertos y ranuras extra')[L], 11.5, 500, MUTED)
+    b += f"<line x1='390' y1='172' x2='390' y2='258' stroke='{C['rose'][1]}' stroke-width='5'/>" + text(400, 220, T('one shared link (DMI / PCIe x4)', 'um link compartilhado (DMI / PCIe x4)', 'un enlace compartido (DMI / PCIe x4)')[L], 12, 700, C['rose'][1], 'start')
+    left = [(60, 'violet', T('Memory (DDR5)', 'Memória (DDR5)', 'Memoria (DDR5)')), (120, 'teal', T('Graphics x16', 'Placa de vídeo x16', 'Gráfica x16')), (180, 'amber', T('M.2 SSD x4 (fastest)', 'SSD M.2 x4 (mais rápido)', 'SSD M.2 x4 (más rápido)'))]
+    for y, col, lab in left:
+        b += box(40, y, 190, 44, col, 6) + text(135, y + 27, lab[L], 13, 600)
+        b += arrow(232, y + 22, 298, min(max(y + 22, 80), 160))
+    right = [(240, T('More M.2 slots', 'Mais slots M.2', 'Más ranuras M.2')), (290, 'SATA'), (340, T('USB, network, Wi-Fi, audio', 'USB, rede, Wi-Fi, áudio', 'USB, red, Wi-Fi, audio'))]
+    for y, lab in right:
+        lb = lab[L] if isinstance(lab, dict) else lab
+        b += box(550, y, 200, 40, 'slate', 6) + text(650, y + 25, lb, 12.5, 600)
+        b += arrow(548, y + 20, 482, min(max(y + 20, 275), 335))
+    b += text(W / 2, 410, T('Put the main SSD in a CPU-connected slot; the manual shows which one.', 'Coloque o SSD principal no slot ligado à CPU; o manual mostra qual.', 'Pon el SSD principal en la ranura conectada a la CPU; el manual indica cuál.')[L], 12.5, 600, MUTED)
+    return svg(W, H, b, title)
+
+def ch02_cache(L):
+    title = T('Cache and memory: speed versus size', 'Cache e memória: velocidade versus tamanho', 'Caché y memoria: velocidad frente a tamaño')[L]
+    W, H = 780, 330; b = text(W / 2, 28, title, 19, 700)
+    lv = [('L1', 'rose', T('~48 KB per core', '~48 KB por núcleo', '~48 KB por núcleo'), '~1 ns'), ('L2', 'amber', T('1–3 MB per core', '1–3 MB por núcleo', '1–3 MB por núcleo'), '~4 ns'), ('L3', 'teal', T('30–100+ MB shared', '30–100+ MB compartilhado', '30–100+ MB compartida'), '~10–15 ns'), ('RAM', 'blue', T('16–128 GB', '16–128 GB', '16–128 GB'), '~70–90 ns'), ('SSD', 'slate', T('1–4 TB', '1–4 TB', '1–4 TB'), '~50,000+ ns')]
+    for i, (n, col, size, lat) in enumerate(lv):
+        w = 300 + i * 90; x = (W - w) / 2; y = 52 + i * 52
+        b += box(x, y, w, 44, col, 6) + text(x + 30, y + 28, n, 15, 800) + text(x + w / 2 + 20, y + 28, size[L] + ' · ' + lat, 12, 500, INK)
+    b += text(W / 2, 322, T('Typical figures for a 2026 desktop. Each step down is bigger and slower.', 'Valores típicos de um desktop de 2026. Cada nível abaixo é maior e mais lento.', 'Valores típicos de un equipo de 2026. Cada nivel inferior es más grande y más lento.')[L], 12.5, 600, MUTED)
+    return svg(W, H, b, title)
+
+def ch02_soc(L):
+    title = T('A system on a chip (SoC)', 'Um sistema em um chip (SoC)', 'Un sistema en un chip (SoC)')[L]
+    W, H = 780, 330; b = text(W / 2, 28, title, 19, 700)
+    b += f"<rect x='140' y='50' width='500' height='250' rx='16' fill='#f8fafc' stroke='#475569' stroke-width='2.5'/>"
+    parts = [(160, 70, 140, 90, 'blue', T('P-cores', 'Núcleos P', 'Núcleos P')), (310, 70, 110, 90, 'teal', T('E-cores', 'Núcleos E', 'Núcleos E')), (430, 70, 190, 90, 'violet', 'GPU'),
+             (160, 170, 110, 50, 'amber', 'NPU'), (280, 170, 140, 50, 'green', T('Media engine', 'Mídia (vídeo)', 'Motor multimedia')), (430, 170, 190, 50, 'rose', T('Security processor', 'Processador de segurança', 'Procesador de seguridad')),
+             (160, 230, 460, 54, 'slate', T('Memory (LPDDR5X) in the same package', 'Memória (LPDDR5X) no mesmo encapsulamento', 'Memoria (LPDDR5X) en el mismo encapsulado'))]
+    for x, y, w, h, col, lab in parts:
+        lb = lab[L] if isinstance(lab, dict) else lab
+        b += box(x, y, w, h, col, 6) + text(x + w / 2, y + h / 2 + 5, lb, 13.5, 700, wrapn=20)
+    b += text(W / 2, 320, T('Efficient and fast, but nothing inside can be upgraded later.', 'Eficiente e rápido, mas nada aqui dentro pode ser trocado depois.', 'Eficiente y rápido, pero nada de lo que hay dentro se puede ampliar después.')[L], 12.5, 600, MUTED)
+    return svg(W, H, b, title)
+
+FIGS.update({'ch02-platform': ch02_platform, 'ch02-cache': ch02_cache, 'ch02-soc': ch02_soc})
+
+# ---------------------------------------------------------------- Chapter 3 figures
+def ch03_hdd(L):
+    title = T('Inside a hard disk drive', 'Por dentro de um HD', 'Dentro de un disco duro')[L]
+    W, H = 780, 380; b = text(W / 2, 28, title, 19, 700)
+    b += f"<rect x='120' y='50' width='420' height='310' rx='18' fill='#f1f5f9' stroke='#475569' stroke-width='2.5'/>"
+    b += f"<circle cx='300' cy='200' r='130' fill='#cbd5e1' stroke='#64748b' stroke-width='2'/><circle cx='300' cy='200' r='100' fill='none' stroke='#94a3b8' stroke-dasharray='3 4'/><circle cx='300' cy='200' r='70' fill='none' stroke='#94a3b8' stroke-dasharray='3 4'/><circle cx='300' cy='200' r='22' fill='#475569'/>"
+    b += f"<line x1='490' y1='320' x2='360' y2='130' stroke='{C['amber'][1]}' stroke-width='10' stroke-linecap='round'/><circle cx='490' cy='320' r='16' fill='{C['amber'][1]}'/><rect x='350' y='118' width='16' height='16' fill='{C['rose'][1]}'/>"
+    labels = [(250, T('Platter (spins at 5,400–7,200 rpm)', 'Prato (gira a 5.400–7.200 rpm)', 'Plato (gira a 5400–7200 rpm)'), 175, 'start', 600, 90),
+              (126, T('Read/write head', 'Cabeça de leitura/gravação', 'Cabezal de lectura/escritura'), 600, 'start', 368, 126),
+              (320, T('Actuator arm', 'Braço atuador', 'Brazo actuador'), 600, 'start', 505, 320),
+              (200, T('Spindle motor', 'Motor do eixo', 'Motor del eje'), 600, 'start', 322, 200)]
+    for y, lab, x, anc, tx, ty in labels:
+        b += text(x, y, lab[L], 13, 600, INK, anc, wrapn=22) + f"<line x1='{x - 6}' y1='{y - 4}' x2='{tx}' y2='{ty}' stroke='{LINE}' stroke-width='1.5' stroke-dasharray='4 3'/>"
+    b += text(600, 86, T('Tracks', 'Trilhas', 'Pistas')[L], 13, 600, INK, 'start') + f"<line x1='594' y1='82' x2='392' y2='150' stroke='{LINE}' stroke-width='1.5' stroke-dasharray='4 3'/>"
+    return svg(W, H, b, title)
+
+def ch03_ssd(L):
+    title = T('Inside an NVMe SSD', 'Por dentro de um SSD NVMe', 'Dentro de un SSD NVMe')[L]
+    W, H = 780, 300; b = text(W / 2, 28, title, 19, 700)
+    b += f"<rect x='40' y='70' width='700' height='150' rx='8' fill='#14532d' opacity='.12' stroke='#15803d' stroke-width='2'/>"
+    b += f"<rect x='40' y='100' width='26' height='90' fill='#fcd34d'/>" + text(53, 240, T('M.2 connector', 'Conector M.2', 'Conector M.2')[L], 12, 600)
+    b += box(90, 95, 130, 100, 'blue', 6) + text(155, 140, T('Controller', 'Controlador', 'Controlador')[L], 14, 800) + text(155, 160, T('wear leveling, ECC', 'nivelamento, ECC', 'nivelación, ECC')[L], 11, 500, MUTED)
+    b += box(240, 110, 70, 70, 'teal', 6) + text(275, 150, 'DRAM', 13, 700)
+    for i in range(4):
+        b += box(330 + i * 98, 95, 86, 100, 'slate', 6) + text(373 + i * 98, 150, 'NAND', 13, 700)
+    b += text(526, 240, T('NAND flash chips (TLC or QLC)', 'Chips de memória flash NAND (TLC ou QLC)', 'Chips de memoria flash NAND (TLC o QLC)')[L], 12.5, 600)
+    b += text(275, 240, T('map cache', 'cache do mapa', 'caché del mapa')[L], 12, 600)
+    b += text(W / 2, 285, T('No moving parts: silent, shock-resistant, responds in microseconds.', 'Sem partes móveis: silencioso, resistente a impactos, responde em microssegundos.', 'Sin piezas móviles: silencioso, resistente a golpes, responde en microsegundos.')[L], 13, 600, MUTED)
+    return svg(W, H, b, title)
+
+def ch03_speed(L):
+    title = T('Random 4K read: operations per second (log scale)', 'Leitura aleatória 4K: operações por segundo (escala log)', 'Lectura aleatoria 4K: operaciones por segundo (escala log)')[L]
+    W, H = 780, 330; b = text(W / 2, 28, title, 19, 700)
+    import math
+    rows = [(T('HDD 7,200 rpm', 'HD 7.200 rpm', 'HDD 7200 rpm')[L], 150, 'slate'), ('SATA SSD', 90000, 'teal'), ('NVMe PCIe 4.0', 1000000, 'blue'), ('NVMe PCIe 5.0', 1500000, 'violet')]
+    x0, maxw = 220, 500
+    for i, (n, v, col) in enumerate(rows):
+        y = 60 + i * 58; w = maxw * math.log10(v) / math.log10(2000000)
+        f, s2 = C[col]
+        b += text(x0 - 10, y + 26, n, 13.5, 700, INK, 'end') + f"<rect x='{x0}' y='{y}' width='{w}' height='38' rx='5' fill='{f}' stroke='{s2}' stroke-width='2'/>" + text(x0 + w + 8, y + 25, f"{v:,}".replace(',', '.' if L != 'en' else ','), 13, 700, s2, 'start')
+    b += text(W / 2, 310, T('Each step to the right is ten times more. This is why an SSD feels so much faster.', 'Cada passo para a direita é dez vezes mais. Por isso o SSD parece tão mais rápido.', 'Cada paso a la derecha es diez veces más. Por eso un SSD se siente mucho más rápido.')[L], 12.5, 600, MUTED)
+    return svg(W, H, b, title)
+
+def ch03_m2(L):
+    title = T('M.2 sizes and keys', 'Tamanhos e chaves M.2', 'Tamaños y muescas M.2')[L]
+    W, H = 780, 360; b = text(W / 2, 28, title, 19, 700)
+    sizes = [('2230', 30, 'amber'), ('2242', 42, 'teal'), ('2280', 80, 'blue')]
+    for i, (n, ln, col) in enumerate(sizes):
+        y = 60 + i * 56; w = ln * 5.2
+        b += f"<rect x='60' y='{y}' width='{w}' height='38' rx='4' fill='{C[col][0]}' stroke='{C[col][1]}' stroke-width='2'/><rect x='60' y='{y}' width='10' height='38' fill='#fcd34d'/>"
+        b += text(60 + w + 12, y + 25, f"{n}: 22 × {ln} mm", 14, 700, INK, 'start')
+    keys = [(T('M key', 'Chave M', 'Muesca M'), T('NVMe PCIe x4 (most SSDs)', 'NVMe PCIe x4 (maioria dos SSDs)', 'NVMe PCIe x4 (la mayoría de SSD)'), [0.72]), (T('B+M key', 'Chave B+M', 'Muesca B+M'), T('Usually M.2 SATA SSD', 'Normalmente SSD M.2 SATA', 'Normalmente SSD M.2 SATA'), [0.25, 0.72]), (T('A+E key', 'Chave A+E', 'Muesca A+E'), T('Wi-Fi / Bluetooth', 'Wi-Fi / Bluetooth', 'Wi-Fi / Bluetooth'), [0.2, 0.55])]
+    for i, (k, d, notches) in enumerate(keys):
+        x = 60 + i * 240; y = 240
+        b += f"<rect x='{x}' y='{y}' width='180' height='30' fill='#fcd34d' stroke='#b45309' stroke-width='1.5'/>"
+        for n in notches: b += f"<rect x='{x + 180 * n - 5}' y='{y + 10}' width='10' height='22' fill='#fff'/>"
+        b += text(x + 90, y + 54, k[L], 14, 800) + text(x + 90, y + 74, d[L], 12, 500, MUTED, wrapn=26)
+    return svg(W, H, b, title)
+
+def ch03_layout(L):
+    title = T('A Windows 11 system disk (GPT)', 'Um disco de sistema do Windows 11 (GPT)', 'Un disco de sistema de Windows 11 (GPT)')[L]
+    W, H = 780, 270; b = text(W / 2, 28, title, 19, 700)
+    parts = [(40, 40, 'rose', 'GPT', T('table', 'tabela', 'tabla')), (82, 90, 'amber', 'EFI', 'FAT32 · 100 MB'), (174, 50, 'slate', 'MSR', '16 MB'), (226, 376, 'blue', 'C: Windows', 'NTFS'), (606, 90, 'teal', T('Recovery', 'Recuperação', 'Recuperación'), 'WinRE'), (700, 40, 'rose', 'GPT', T('backup', 'cópia', 'copia'))]
+    for x, w, col, n, sub in parts:
+        nn = n[L] if isinstance(n, dict) else n; ss = sub[L] if isinstance(sub, dict) else sub
+        b += box(x, 70, w, 90, col, 4) + text(x + w / 2, 110, nn, 13 if w > 60 else 11.5, 800, wrapn=12) + text(x + w / 2, 132, ss, 11, 500, MUTED, wrapn=12)
+    b += text(W / 2, 200, T('1. Initialize (GPT)   →   2. Create partitions   →   3. Format with a file system', '1. Inicializar (GPT)   →   2. Criar partições   →   3. Formatar com um sistema de arquivos', '1. Inicializar (GPT)   →   2. Crear particiones   →   3. Formatear con un sistema de archivos')[L], 14, 700)
+    b += text(W / 2, 236, T('GPT keeps a backup copy of the partition table at the end of the disk.', 'O GPT guarda uma cópia da tabela de partições no fim do disco.', 'GPT guarda una copia de la tabla de particiones al final del disco.')[L], 12.5, 600, MUTED)
+    return svg(W, H, b, title)
+
+def ch03_diskmgmt(L):
+    title = T('Reading Disk Management', 'Lendo o Gerenciamento de Disco', 'Cómo leer Administración de discos')[L]
+    W, H = 780, 330; b = text(W / 2, 28, title, 19, 700)
+    rows = [(T('Disk 0\nNVMe 931 GB\nOnline', 'Disco 0\nNVMe 931 GB\nOnline', 'Disco 0\nNVMe 931 GB\nEn línea'), [(70, 'amber', T('EFI', 'EFI', 'EFI')), (390, 'blue', T('(C:) NTFS\nHealthy (Boot)', '(C:) NTFS\nÍntegro (Inicialização)', '(C:) NTFS\nCorrecto (Arranque)')), (60, 'teal', T('Recovery', 'Recuper.', 'Recuper.'))]),
+            (T('Disk 1\n1.82 TB\nNot Initialized', 'Disco 1\n1,82 TB\nNão inicializado', 'Disco 1\n1,82 TB\nNo inicializado'), [(520, 'slate', T('Unallocated', 'Não alocado', 'No asignado'))]),
+            (T('Disk 2\n58 GB\nRemovable', 'Disco 2\n58 GB\nRemovível', 'Disco 2\n58 GB\nExtraíble'), [(520, 'green', T('(E:) exFAT\nHealthy', '(E:) exFAT\nÍntegro', '(E:) exFAT\nCorrecto'))])]
+    for i, (hd, parts) in enumerate(rows):
+        y = 56 + i * 86
+        b += box(30, y, 160, 70, 'slate', 4) + text(110, y + 24, hd[L], 12, 700, wrapn=40)
+        x = 200
+        for w, col, lab in parts:
+            if col == 'slate':
+                b += f"<rect x='{x}' y='{y}' width='{w}' height='70' fill='#fff' stroke='#1e293b' stroke-width='2'/><rect x='{x}' y='{y}' width='{w}' height='8' fill='#1e293b'/>"
+            else:
+                b += f"<rect x='{x}' y='{y}' width='{w}' height='70' fill='#fff' stroke='{C[col][1]}' stroke-width='2'/><rect x='{x}' y='{y}' width='{w}' height='8' fill='{C[col][1]}'/>"
+            b += text(x + w / 2, y + 34, lab[L], 12, 600, wrapn=40)
+            x += w + 4
+    b += text(W / 2, 318, T('Black bar = unallocated. Blue bar = primary partition. Right-click a disk or volume for actions.', 'Barra preta = não alocado. Barra azul = partição primária. Clique com o botão direito para ver as ações.', 'Barra negra = no asignado. Barra azul = partición primaria. Clic derecho para ver las acciones.')[L], 12.5, 600, MUTED)
+    return svg(W, H, b, title)
+
+def ch03_raid(L):
+    title = T('RAID levels at a glance', 'Níveis de RAID num relance', 'Niveles RAID de un vistazo')[L]
+    W, H = 780, 470; b = text(W / 2, 28, title, 19, 700)
+    def disk(x, y, blocks):
+        o = f"<rect x='{x}' y='{y}' width='58' height='118' rx='8' fill='#f8fafc' stroke='#475569' stroke-width='2'/>"
+        for j, (t, col) in enumerate(blocks):
+            o += f"<rect x='{x + 6}' y='{y + 8 + j * 27}' width='46' height='22' rx='3' fill='{C[col][0]}' stroke='{C[col][1]}' stroke-width='1.5'/>" + text(x + 29, y + 24 + j * 27, t, 11, 700)
+        return o
+    lv = [
+        (40, 50, 'RAID 0', [[('A1', 'blue'), ('A3', 'blue'), ('A5', 'blue'), ('A7', 'blue')], [('A2', 'blue'), ('A4', 'blue'), ('A6', 'blue'), ('A8', 'blue')]], T('Fast, no protection', 'Rápido, sem proteção', 'Rápido, sin protección')),
+        (300, 50, 'RAID 1', [[('A1', 'teal'), ('A2', 'teal'), ('A3', 'teal'), ('A4', 'teal')], [('A1', 'teal'), ('A2', 'teal'), ('A3', 'teal'), ('A4', 'teal')]], T('Mirror: 1 can fail', 'Espelho: 1 pode falhar', 'Espejo: puede fallar 1')),
+        (540, 50, 'RAID 5', [[('A1', 'blue'), ('B1', 'blue'), ('Cp', 'amber'), ('D1', 'blue')], [('A2', 'blue'), ('Bp', 'amber'), ('C1', 'blue'), ('D2', 'blue')], [('Ap', 'amber'), ('B2', 'blue'), ('C2', 'blue'), ('Dp', 'amber')]], T('Parity: 1 can fail', 'Paridade: 1 pode falhar', 'Paridad: puede fallar 1')),
+        (40, 270, 'RAID 6', [[('A1', 'blue'), ('B1', 'blue'), ('Cp', 'amber'), ('Dq', 'rose')], [('A2', 'blue'), ('Bp', 'amber'), ('Cq', 'rose'), ('D1', 'blue')], [('Ap', 'amber'), ('Bq', 'rose'), ('C1', 'blue'), ('D2', 'blue')], [('Aq', 'rose'), ('B2', 'blue'), ('C2', 'blue'), ('Dp', 'amber')]], T('Double parity: 2 can fail', 'Paridade dupla: 2 podem falhar', 'Doble paridad: pueden fallar 2')),
+        (400, 270, 'RAID 10', [[('A1', 'teal'), ('A3', 'teal'), ('A5', 'teal'), ('A7', 'teal')], [('A1', 'teal'), ('A3', 'teal'), ('A5', 'teal'), ('A7', 'teal')], [('A2', 'violet'), ('A4', 'violet'), ('A6', 'violet'), ('A8', 'violet')], [('A2', 'violet'), ('A4', 'violet'), ('A6', 'violet'), ('A8', 'violet')]], T('Mirrors, striped: fast + safe', 'Espelhos em faixa: rápido + seguro', 'Espejos en bandas: rápido + seguro'))]
+    for x, y, n, disks, cap in lv:
+        b += text(x + len(disks) * 33, y + 14, n, 15, 800)
+        for k, d in enumerate(disks): b += disk(x + k * 66, y + 24, d)
+        b += text(x + len(disks) * 33, y + 166, cap[L], 12.5, 600, MUTED)
+    b += text(W / 2, 462, T('p, q = parity blocks. None of these replaces a backup.', 'p, q = blocos de paridade. Nenhum deles substitui um backup.', 'p, q = bloques de paridad. Ninguno sustituye a una copia de seguridad.')[L], 13, 700, C['rose'][1])
+    return svg(W, H, b, title)
+
+def ch03_321(L):
+    title = T('The 3-2-1-1-0 backup rule', 'A regra de backup 3-2-1-1-0', 'La regla de copias 3-2-1-1-0')[L]
+    W, H = 780, 250; b = text(W / 2, 28, title, 19, 700)
+    items = [('3', 'blue', T('copies of the data', 'cópias dos dados', 'copias de los datos')), ('2', 'teal', T('different media types', 'tipos de mídia diferentes', 'tipos de soporte distintos')), ('1', 'amber', T('copy off-site', 'cópia fora do local', 'copia fuera de las instalaciones')), ('1', 'violet', T('offline or immutable', 'offline ou imutável', 'sin conexión o inmutable')), ('0', 'green', T('errors after testing restores', 'erros depois de testar a restauração', 'errores tras probar la restauración'))]
+    for i, (n, col, lab) in enumerate(items):
+        x = 24 + i * 150
+        b += box(x, 56, 134, 160, col) + text(x + 67, 130, n, 54, 800, C[col][1]) + text(x + 67, 172, lab[L], 13, 600, INK, wrapn=16)
+    return svg(W, H, b, title)
+
+def ch03_notdetected(L):
+    title = T('New drive not showing up?', 'Disco novo não aparece?', '¿No aparece el disco nuevo?')[L]
+    W, H = 780, 400; b = text(W / 2, 28, title, 19, 700)
+    steps = [(T('Seen in UEFI?', 'Aparece na UEFI?', '¿Aparece en la UEFI?'), T('No: reseat, check cables/power, M.2 type (SATA vs NVMe), lane sharing, firmware', 'Não: reencaixe, cabos/energia, tipo M.2 (SATA x NVMe), linhas compartilhadas, firmware', 'No: reasienta, cables/energía, tipo M.2 (SATA o NVMe), carriles compartidos, firmware'), 'rose'),
+             (T('Seen in Disk Management?', 'Aparece no Gerenciamento de Disco?', '¿Aparece en Administración de discos?'), T('No: install storage/RAID driver (Intel RST/VMD), check Device Manager', 'Não: instale o driver de armazenamento/RAID (Intel RST/VMD), veja o Gerenciador de Dispositivos', 'No: instala el controlador de almacenamiento/RAID (Intel RST/VMD), revisa el Administrador de dispositivos'), 'amber'),
+             (T('Initialized?', 'Inicializado?', '¿Inicializado?'), T('No: initialize as GPT', 'Não: inicialize como GPT', 'No: inicialízalo como GPT'), 'blue'),
+             (T('Has a volume?', 'Tem um volume?', '¿Tiene un volumen?'), T('No: New Simple Volume, format, assign a letter', 'Não: Novo Volume Simples, formate, atribua uma letra', 'No: Nuevo volumen simple, formatea, asigna una letra'), 'teal'),
+             (T('Has a letter and is Online?', 'Tem letra e está Online?', '¿Tiene letra y está En línea?'), T('No: bring Online, add a drive letter', 'Não: coloque Online, adicione uma letra', 'No: ponlo En línea, añade una letra'), 'green')]
+    for i, (q, a, col) in enumerate(steps):
+        y = 52 + i * 68
+        b += box(30, y, 230, 52, col, 8) + text(145, y + 31, q[L], 13.5, 700, INK, wrapn=28)
+        b += arrow(262, y + 26, 296, y + 26) + text(306, y + 31, a[L], 12.5, 500, INK, 'start', wrapn=62)
+        if i < 4: b += arrow(145, y + 54, 145, y + 66)
+    return svg(W, H, b, title)
+
+FIGS.update({'ch03-hdd': ch03_hdd, 'ch03-ssd': ch03_ssd, 'ch03-speed': ch03_speed, 'ch03-m2': ch03_m2, 'ch03-layout': ch03_layout, 'ch03-diskmgmt': ch03_diskmgmt, 'ch03-raid': ch03_raid, 'ch03-321': ch03_321, 'ch03-notdetected': ch03_notdetected})
+
+# ---------------------------------------------------------------- Chapter 4 figures
+def ch04_ohm(L):
+    title = T("Ohm's law and the power formula", 'Lei de Ohm e fórmula da potência', 'Ley de Ohm y fórmula de la potencia')[L]
+    W, H = 780, 330; b = text(W / 2, 28, title, 19, 700)
+    def tri(cx, top, a, bl, br, col):
+        o = f"<polygon points='{cx},{top} {cx - 130},{top + 200} {cx + 130},{top + 200}' fill='{C[col][0]}' stroke='{C[col][1]}' stroke-width='2.5'/>"
+        o += f"<line x1='{cx - 78}' y1='{top + 120}' x2='{cx + 78}' y2='{top + 120}' stroke='{C[col][1]}' stroke-width='2'/><line x1='{cx}' y1='{top + 120}' x2='{cx}' y2='{top + 200}' stroke='{C[col][1]}' stroke-width='2'/>"
+        o += text(cx, top + 95, a, 34, 800, C[col][1]) + text(cx - 50, top + 175, bl, 30, 800, C[col][1]) + text(cx + 50, top + 175, br, 30, 800, C[col][1])
+        return o
+    b += tri(200, 60, 'V', 'I', 'R', 'blue') + tri(580, 60, 'P', 'V', 'I', 'amber')
+    b += text(200, 292, 'V = I × R    I = V ÷ R    R = V ÷ I', 14, 700, INK)
+    b += text(580, 292, 'P = V × I    I = P ÷ V    V = P ÷ I', 14, 700, INK)
+    b += text(W / 2, 320, T('Cover the value you want: what is left shows how to calculate it.', 'Cubra o valor que você quer: o que sobra mostra a conta.', 'Tapa el valor que buscas: lo que queda muestra el cálculo.')[L], 12.5, 600, MUTED)
+    return svg(W, H, b, title)
+
+def ch04_psu(L):
+    title = T('Power supply connectors', 'Conectores da fonte', 'Conectores de la fuente')[L]
+    W, H = 780, 330; b = text(W / 2, 28, title, 19, 700)
+    def plug(x, y, cols, rows, col, name, sub, pin=14):
+        w = cols * pin + 12; h = rows * pin + 12
+        o = f"<rect x='{x}' y='{y}' width='{w}' height='{h}' rx='4' fill='{C[col][0]}' stroke='{C[col][1]}' stroke-width='2'/>"
+        for i in range(cols):
+            for j in range(rows): o += f"<rect x='{x + 6 + i * pin + 2}' y='{y + 6 + j * pin + 2}' width='{pin - 4}' height='{pin - 4}' rx='2' fill='#1e293b'/>"
+        o += text(x + w / 2, y + h + 22, name, 13.5, 800) + text(x + w / 2, y + h + 40, sub, 11.5, 500, MUTED, wrapn=22)
+        return o
+    b += plug(30, 70, 12, 2, 'slate', T('24-pin ATX', 'ATX 24 pinos', 'ATX 24 pines')[L], T('motherboard', 'placa-mãe', 'placa base')[L])
+    b += plug(250, 70, 4, 2, 'amber', T('8-pin EPS', 'EPS 8 pinos', 'EPS 8 pines')[L], 'CPU')
+    b += plug(360, 70, 4, 2, 'blue', T('6+2-pin PCIe', 'PCIe 6+2 pinos', 'PCIe 6+2 pines')[L], T('graphics, 150 W', 'vídeo, 150 W', 'gráfica, 150 W')[L])
+    b += plug(480, 70, 6, 2, 'violet', '12V-2x6', T('graphics, up to 600 W', 'vídeo, até 600 W', 'gráfica, hasta 600 W')[L], 12)
+    b += plug(620, 74, 8, 1, 'teal', 'SATA', T('15 pins: drives', '15 pinos: discos', '15 pines: discos')[L], 14)
+    cols = [('#facc15', '+12 V', T('yellow', 'amarelo', 'amarillo')), ('#ef4444', '+5 V', T('red', 'vermelho', 'rojo')), ('#f97316', '+3.3 V', T('orange', 'laranja', 'naranja')), ('#111827', '0 V (GND)', T('black', 'preto', 'negro')), ('#a855f7', '+5 V SB', T('purple: standby', 'roxo: standby', 'morado: standby')), ('#22c55e', 'PS_ON', T('green: turns PSU on', 'verde: liga a fonte', 'verde: enciende la fuente'))]
+    for i, (hexc, v, lab) in enumerate(cols):
+        x = 40 + i * 120
+        b += f"<rect x='{x}' y='230' width='100' height='14' rx='7' fill='{hexc}'/>" + text(x + 50, 268, v, 13.5, 800) + text(x + 50, 286, lab[L], 11.5, 500, MUTED, wrapn=16)
+    return svg(W, H, b, title)
+
+def ch04_budget(L):
+    title = T('Sizing a PSU: loads plus headroom', 'Dimensionando a fonte: cargas mais folga', 'Dimensionar la fuente: cargas más margen')[L]
+    W, H = 780, 300; b = text(W / 2, 28, title, 19, 700)
+    parts = [(125, 'blue', 'CPU 125 W'), (300, 'violet', T('GPU 300 W', 'Placa de vídeo 300 W', 'Gráfica 300 W')), (100, 'teal', T('Other 100 W', 'Outros 100 W', 'Otros 100 W')), (210, 'slate', T('Headroom ~40%', 'Folga ~40%', 'Margen ~40%'))]
+    x = 40; k = 0.9
+    for w, col, lab in parts:
+        lb = lab[L] if isinstance(lab, dict) else lab
+        b += box(x, 70, w * k, 70, col, 4) + text(x + w * k / 2, 110, lb, 12.5, 700, wrapn=14)
+        x += w * k
+    b += f"<line x1='{40 + 750 * k}' y1='56' x2='{40 + 750 * k}' y2='160' stroke='{C['rose'][1]}' stroke-width='3' stroke-dasharray='6 4'/>" + text(40 + 750 * k, 180, T('750 W PSU', 'Fonte de 750 W', 'Fuente de 750 W')[L], 14, 800, C['rose'][1])
+    b += text(W / 2, 230, T('525 W load × 1.4 ≈ 735 W → next standard size: 750 W (ATX 3.1, 80 PLUS Gold)', 'Carga de 525 W × 1,4 ≈ 735 W → próximo tamanho padrão: 750 W (ATX 3.1, 80 PLUS Gold)', 'Carga de 525 W × 1,4 ≈ 735 W → siguiente tamaño estándar: 750 W (ATX 3.1, 80 PLUS Gold)')[L], 14, 700)
+    b += text(W / 2, 262, T('PSUs run most efficiently, coolest and quietest at about 40–60% load.', 'Fontes são mais eficientes, frias e silenciosas com cerca de 40–60% de carga.', 'Las fuentes son más eficientes, frías y silenciosas a un 40–60 % de carga.')[L], 12.5, 600, MUTED)
+    return svg(W, H, b, title)
+
+def ch04_ups(L):
+    title = T('Three UPS designs', 'Três tipos de nobreak (UPS)', 'Tres tipos de SAI (UPS)')[L]
+    W, H = 780, 420; b = text(W / 2, 28, title, 19, 700)
+    rows = [(T('Standby', 'Standby (offline)', 'En espera (offline)'), 'slate', [T('Wall', 'Tomada', 'Red'), T('Switch', 'Chave', 'Conmutador'), T('Load', 'Carga', 'Carga')], T('Battery joins only when power fails (ms switch)', 'A bateria só entra quando a energia cai (troca em ms)', 'La batería solo entra si falla la red (cambio en ms)')),
+            (T('Line-interactive', 'Interativo', 'Interactivo'), 'amber', [T('Wall', 'Tomada', 'Red'), 'AVR', T('Load', 'Carga', 'Carga')], T('AVR fixes sags and brownouts without the battery', 'O AVR corrige quedas e subtensões sem usar a bateria', 'El AVR corrige caídas y bajadas sin usar la batería')),
+            (T('Online (double conversion)', 'Online (dupla conversão)', 'Online (doble conversión)'), 'green', [T('Wall', 'Tomada', 'Red'), 'AC→DC', 'DC→AC', T('Load', 'Carga', 'Carga')], T('Load always runs from the inverter: zero transfer time', 'A carga sempre roda pelo inversor: tempo de troca zero', 'La carga siempre funciona desde el inversor: transferencia cero'))]
+    for i, (n, col, chain, note) in enumerate(rows):
+        y = 56 + i * 122
+        b += text(30, y + 14, n[L], 15, 800, C[col][1], 'start')
+        x = 30
+        for j, c in enumerate(chain):
+            lb = c[L] if isinstance(c, dict) else c
+            b += box(x, y + 26, 120, 46, col if j not in (0, len(chain) - 1) else 'slate', 6) + text(x + 60, y + 54, lb, 13, 700)
+            if j < len(chain) - 1: b += arrow(x + 122, y + 49, x + 150, y + 49)
+            x += 152
+        b += box(x + 10, y + 26, 90, 46, 'teal', 6) + text(x + 55, y + 54, T('Battery', 'Bateria', 'Batería')[L], 13, 700)
+        b += text(30, y + 98, note[L], 12.5, 500, MUTED, 'start')
+    return svg(W, H, b, title)
+
+def ch04_thermal(L):
+    title = T('The thermal path', 'O caminho do calor', 'El recorrido del calor')[L]
+    W, H = 780, 250; b = text(W / 2, 28, title, 19, 700)
+    st = [('rose', T('CPU die', 'Die da CPU', 'Chip de la CPU')), ('amber', T('Heat spreader', 'Dissipador integrado (IHS)', 'Difusor de calor (IHS)')), ('violet', T('Thermal paste', 'Pasta térmica', 'Pasta térmica')), ('blue', T('Heatsink / cold plate', 'Dissipador / cold plate', 'Disipador / bloque')), ('teal', T('Fans', 'Ventoinhas', 'Ventiladores')), ('slate', T('Room air', 'Ar do ambiente', 'Aire de la sala'))]
+    for i, (col, lab) in enumerate(st):
+        x = 20 + i * 126
+        b += box(x, 70, 110, 90, col) + text(x + 55, 120, lab[L], 13, 700, wrapn=14)
+        if i < 5: b += arrow(x + 112, 115, x + 124, 115)
+    b += text(W / 2, 200, T('Each step must pass heat on. A gap anywhere (no paste, dust, dead fan) makes the CPU throttle.', 'Cada etapa precisa passar o calor adiante. Uma falha em qualquer ponto (sem pasta, poeira, fan parado) faz a CPU reduzir a velocidade.', 'Cada paso debe pasar el calor. Un fallo en cualquier punto (sin pasta, polvo, ventilador parado) hace que la CPU baje su velocidad.')[L], 12.5, 600, MUTED, wrapn=100)
+    return svg(W, H, b, title)
+
+def ch04_airflow(L):
+    title = T('Case airflow: front in, rear and top out', 'Fluxo de ar: entra pela frente, sai por trás e por cima', 'Flujo de aire: entra por delante, sale por detrás y arriba')[L]
+    W, H = 780, 440; b = text(W / 2, 28, title, 19, 700)
+    b += f"<rect x='220' y='100' width='340' height='290' rx='10' fill='#f8fafc' stroke='#475569' stroke-width='2.5'/>"
+    b += box(260, 140, 170, 130, 'slate', 6) + text(345, 210, T('Motherboard', 'Placa-mãe', 'Placa base')[L], 13, 700)
+    b += box(250, 320, 280, 50, 'slate', 6) + text(390, 350, T('PSU (own airflow)', 'Fonte (fluxo próprio)', 'Fuente (flujo propio)')[L], 12, 600)
+    for y in (150, 230):
+        b += f"<circle cx='545' cy='{y + 20}' r='22' fill='{C['blue'][0]}' stroke='{C['blue'][1]}' stroke-width='2'/>"
+        b += f"<line x1='690' y1='{y + 20}' x2='580' y2='{y + 20}' stroke='{C['blue'][1]}' stroke-width='4' marker-end='url(#ar)'/>"
+    b += text(640, 132, T('cool air IN (filtered)', 'ar frio ENTRA (com filtro)', 'aire frío ENTRA (con filtro)')[L], 12.5, 700, C['blue'][1], wrapn=18)
+    b += f"<circle cx='236' cy='170' r='22' fill='{C['rose'][0]}' stroke='{C['rose'][1]}' stroke-width='2'/>" + f"<line x1='205' y1='170' x2='110' y2='170' stroke='{C['rose'][1]}' stroke-width='4' marker-end='url(#ar)'/>"
+    b += text(110, 205, T('warm air OUT (rear)', 'ar quente SAI (trás)', 'aire caliente SALE (detrás)')[L], 12.5, 700, C['rose'][1], wrapn=16)
+    b += f"<circle cx='340' cy='112' r='20' fill='{C['rose'][0]}' stroke='{C['rose'][1]}' stroke-width='2'/>" + f"<line x1='340' y1='88' x2='340' y2='52' stroke='{C['rose'][1]}' stroke-width='4' marker-end='url(#ar)'/>"
+    b += text(358, 70, T('warm air OUT (top)', 'ar quente SAI (topo)', 'aire caliente SALE (arriba)')[L], 12.5, 700, C['rose'][1], 'start')
+    b += text(640, 300, T('FRONT', 'FRENTE', 'FRONTAL')[L], 12, 800, MUTED) + text(150, 300, T('REAR', 'TRASEIRA', 'TRASERA')[L], 12, 800, MUTED)
+    b += text(W / 2, 425, T('Slightly more intake than exhaust = positive pressure: less dust inside.', 'Um pouco mais de entrada que de saída = pressão positiva: menos poeira dentro.', 'Algo más de entrada que de salida = presión positiva: menos polvo dentro.')[L], 12.5, 600, MUTED)
+    return svg(W, H, b, title)
+
+def ch04_build(L):
+    title = T('Build order', 'Ordem de montagem', 'Orden de montaje')[L]
+    W, H = 780, 330; b = text(W / 2, 28, title, 19, 700)
+    st = [T('Check parts and standoffs', 'Confira peças e espaçadores', 'Revisa piezas y separadores'), T('CPU, RAM, M.2 on the board (outside the case)', 'CPU, RAM e M.2 na placa (fora do gabinete)', 'CPU, RAM y M.2 en la placa (fuera del gabinete)'), T('Cooler', 'Cooler', 'Disipador'), T('Board into case', 'Placa no gabinete', 'Placa en el gabinete'), T('PSU', 'Fonte', 'Fuente'), T('24-pin + 8-pin EPS', '24 pinos + EPS 8 pinos', '24 pines + EPS 8 pines'), T('Front panel, USB, audio', 'Painel frontal, USB, áudio', 'Panel frontal, USB, audio'), T('Fans and pump', 'Ventoinhas e bomba', 'Ventiladores y bomba'), T('Drives', 'Discos', 'Discos'), T('Graphics card last', 'Placa de vídeo por último', 'Gráfica al final'), T('Cable management', 'Organize os cabos', 'Ordena los cables'), T('First boot and burn-in', 'Primeiro boot e testes', 'Primer arranque y pruebas')]
+    cols = ['slate', 'blue', 'blue', 'teal', 'amber', 'amber', 'violet', 'violet', 'green', 'rose', 'slate', 'green']
+    for i, (s_, col) in enumerate(zip(st, cols)):
+        r, c = divmod(i, 6); x = 18 + c * 126; y = 60 + r * 130
+        b += box(x, y, 112, 104, col) + text(x + 18, y + 24, str(i + 1), 16, 800, C[col][1]) + text(x + 56, y + 52, s_[L], 12, 600, INK, wrapn=15)
+        if c < 5: b += arrow(x + 113, y + 52, x + 124, y + 52)
+    return svg(W, H, b, title)
+
+def ch04_nopower(L):
+    title = T('No power at all? Work from the wall inward', 'Nenhum sinal de energia? Vá da tomada para dentro', '¿Ni rastro de energía? Ve de la pared hacia dentro')[L]
+    W, H = 780, 300; b = text(W / 2, 28, title, 19, 700)
+    st = [('slate', T('Outlet works?', 'Tomada funciona?', '¿Funciona el enchufe?')), ('slate', T('Cable and PSU switch', 'Cabo e chave da fonte', 'Cable e interruptor')), ('amber', T('Bypass strip / UPS', 'Tire filtro / nobreak', 'Quita regleta / SAI')), ('amber', T('Front button: jump PWR_SW', 'Botão: faça ponte no PWR_SW', 'Botón: puentea PWR_SW')), ('blue', T('Standby LED on board?', 'LED de standby na placa?', '¿LED de standby en la placa?')), ('violet', T('PSU tester / swap PSU', 'Testador / troque a fonte', 'Probador / cambia la fuente')), ('rose', T('Minimal config: find the short', 'Configuração mínima: ache o curto', 'Configuración mínima: busca el corto'))]
+    for i, (col, lab) in enumerate(st):
+        x = 16 + i * 109
+        b += box(x, 80, 98, 120, col) + text(x + 49, 106, str(i + 1), 16, 800, C[col][1]) + text(x + 49, 140, lab[L], 12, 600, INK, wrapn=13)
+        if i < 6: b += arrow(x + 99, 140, x + 107, 140)
+    b += text(W / 2, 250, T('Unplug before touching anything inside. Burning smell or smoke: unplug and do not power on again.', 'Tire da tomada antes de mexer dentro. Cheiro de queimado ou fumaça: desligue e não ligue de novo.', 'Desenchufa antes de tocar el interior. Olor a quemado o humo: desenchufa y no vuelvas a encender.')[L], 12.5, 700, C['rose'][1], wrapn=95)
+    return svg(W, H, b, title)
+
+FIGS.update({'ch04-ohm': ch04_ohm, 'ch04-psu': ch04_psu, 'ch04-budget': ch04_budget, 'ch04-ups': ch04_ups, 'ch04-thermal': ch04_thermal, 'ch04-airflow': ch04_airflow, 'ch04-build': ch04_build, 'ch04-nopower': ch04_nopower})
+
+# ---------------------------------------------------------------- Chapter 5 figures
+def ch05_panels(L):
+    title = T('How LCD and OLED make light', 'Como LCD e OLED produzem luz', 'Cómo producen la luz LCD y OLED')[L]
+    W, H = 780, 340; b = text(W / 2, 28, title, 19, 700)
+    def stack(x, name, layers):
+        o = text(x + 140, 64, name, 16, 800)
+        for i, (lab, col) in enumerate(layers):
+            y = 80 + i * 44
+            o += box(x, y, 280, 36, col, 4) + text(x + 140, y + 23, lab[L] if isinstance(lab, dict) else lab, 12.5, 700)
+        return o
+    b += stack(40, 'LCD', [(T('Glass + anti-glare coating', 'Vidro + antirreflexo', 'Cristal + antirreflejo'), 'slate'), (T('Color filters (R, G, B)', 'Filtros de cor (R, G, B)', 'Filtros de color (R, G, B)'), 'violet'), (T('Liquid crystals (open/close)', 'Cristais líquidos (abrem/fecham)', 'Cristales líquidos (abren/cierran)'), 'teal'), (T('Polarizers', 'Polarizadores', 'Polarizadores'), 'slate'), (T('LED backlight (always on)', 'Luz de fundo LED (sempre acesa)', 'Retroiluminación LED (siempre encendida)'), 'amber')])
+    b += stack(460, 'OLED', [(T('Glass + coating', 'Vidro + revestimento', 'Cristal + recubrimiento'), 'slate'), (T('Each pixel emits its own light', 'Cada pixel emite a própria luz', 'Cada píxel emite su propia luz'), 'rose'), (T('Thin-film transistors', 'Transistores de filme fino', 'Transistores de película fina'), 'slate')])
+    b += text(600, 245, T('Black pixel = off: perfect black', 'Pixel preto = apagado: preto perfeito', 'Píxel negro = apagado: negro perfecto')[L], 13, 700, C['green'][1])
+    b += text(600, 268, T('Static images can burn in', 'Imagens estáticas podem marcar', 'Las imágenes fijas pueden marcarse')[L], 13, 700, C['rose'][1])
+    b += text(180, 318, T('Mini-LED: the backlight is split into many dimming zones', 'Mini-LED: a luz de fundo é dividida em muitas zonas', 'Mini-LED: la retroiluminación se divide en muchas zonas')[L], 12.5, 600, MUTED)
+    return svg(W, H, b, title)
+
+def ch05_resolutions(L):
+    title = T('Common resolutions, to scale', 'Resoluções comuns, em escala', 'Resoluciones habituales, a escala')[L]
+    W, H = 780, 360; b = text(W / 2, 28, title, 19, 700)
+    k = 0.07; x0, y0 = 40, 50
+    rs = [('8K 7680×4320', 7680, 4320, 'slate'), ('4K 3840×2160', 3840, 2160, 'blue'), ('QHD 2560×1440', 2560, 1440, 'teal'), ('FHD 1920×1080', 1920, 1080, 'amber'), ('HD 1280×720', 1280, 720, 'rose')]
+    for n, w, h, col in rs:
+        f, s2 = C[col]
+        b += f"<rect x='{x0}' y='{y0}' width='{w * k}' height='{h * k}' fill='{f}' stroke='{s2}' stroke-width='2' opacity='.85'/>" + text(x0 + 8, y0 + h * k - 8, n, 12, 700, s2, 'start')
+    b += text(720, 80, T('4K has 4× the pixels of Full HD', '4K tem 4× os pixels do Full HD', '4K tiene 4× los píxeles de Full HD')[L], 13, 700, INK, 'end', wrapn=20)
+    b += text(720, 140, T('8K has 16×', '8K tem 16×', '8K tiene 16×')[L], 13, 700, INK, 'end')
+    return svg(W, H, b, title)
+
+def ch05_video(L):
+    title = T('Video connectors', 'Conectores de vídeo', 'Conectores de vídeo')[L]
+    W, H = 780, 300; b = text(W / 2, 28, title, 19, 700)
+    def shape(x, kind, col):
+        f, s2 = C[col]
+        if kind == 'hdmi': return f"<path d='M{x} 80 h110 v26 l-14 14 h-82 l-14 -14 z' fill='{f}' stroke='{s2}' stroke-width='2.5'/>"
+        if kind == 'dp': return f"<path d='M{x} 80 h110 v40 h-96 l-14 -14 z' fill='{f}' stroke='{s2}' stroke-width='2.5'/>"
+        if kind == 'usbc': return f"<rect x='{x + 20}' y='88' width='70' height='26' rx='13' fill='{f}' stroke='{s2}' stroke-width='2.5'/>"
+        if kind == 'dvi': return f"<path d='M{x} 80 h110 v40 h-110 z' fill='{f}' stroke='{s2}' stroke-width='2.5'/>" + ''.join(f"<circle cx='{x + 14 + i * 10}' cy='{92 + j * 10}' r='2.2' fill='{s2}'/>" for i in range(8) for j in range(3))
+        if kind == 'vga': return f"<path d='M{x} 80 h110 l-10 40 h-90 z' fill='{f}' stroke='{s2}' stroke-width='2.5'/>" + ''.join(f"<circle cx='{x + 22 + i * 16}' cy='{90 + j * 10}' r='2.6' fill='{s2}'/>" for i in range(5) for j in range(3))
+    items = [('hdmi', 'blue', 'HDMI', T('TVs, projectors; audio, CEC, eARC', 'TVs, projetores; áudio, CEC, eARC', 'TV, proyectores; audio, CEC, eARC')), ('dp', 'teal', 'DisplayPort', T('PC monitors; MST daisy-chain; latch', 'Monitores de PC; MST; trava', 'Monitores de PC; MST; pestillo')), ('usbc', 'violet', 'USB-C / TB', T('DP Alt Mode, Thunderbolt, charging', 'DP Alt Mode, Thunderbolt, carga', 'DP Alt Mode, Thunderbolt, carga')), ('dvi', 'slate', 'DVI', T('Legacy digital; no audio', 'Digital legado; sem áudio', 'Digital heredado; sin audio')), ('vga', 'amber', 'VGA', T('Analog; blurry at high res.', 'Analógico; borrado em alta res.', 'Analógico; borroso en alta res.'))]
+    for i, (k, col, n, d) in enumerate(items):
+        x = 30 + i * 150
+        b += shape(x, k, col) + text(x + 55, 160, n, 15, 800) + text(x + 55, 184, d[L], 12, 500, MUTED, wrapn=20)
+    b += text(W / 2, 280, T('Adapters are one-way: DisplayPort-to-HDMI works from a DP output, not the reverse.', 'Adaptadores são de mão única: DP para HDMI funciona a partir de uma saída DP, não o contrário.', 'Los adaptadores son de un solo sentido: DP a HDMI funciona desde una salida DP, no al revés.')[L], 12.5, 700, C['rose'][1])
+    return svg(W, H, b, title)
+
+def ch05_usb(L):
+    title = T('USB connectors', 'Conectores USB', 'Conectores USB')[L]
+    W, H = 780, 250; b = text(W / 2, 28, title, 19, 700)
+    def c(x, kind):
+        if kind == 'A': return f"<rect x='{x + 15}' y='70' width='90' height='36' rx='3' fill='#dbeafe' stroke='#1d4ed8' stroke-width='2.5'/><rect x='{x + 25}' y='78' width='70' height='12' fill='#1d4ed8'/>"
+        if kind == 'B': return f"<path d='M{x + 30} 64 h60 v40 l-10 10 h-40 l-10 -10 z' fill='#ccfbf1' stroke='#0f766e' stroke-width='2.5'/>"
+        if kind == 'micro': return f"<path d='M{x + 25} 80 h70 l-8 16 h-54 z' fill='#fef3c7' stroke='#b45309' stroke-width='2.5'/>"
+        if kind == 'C': return f"<rect x='{x + 25}' y='76' width='70' height='26' rx='13' fill='#ede9fe' stroke='#6d28d9' stroke-width='2.5'/><rect x='{x + 37}' y='86' width='46' height='6' rx='3' fill='#6d28d9'/>"
+        if kind == 'L': return f"<rect x='{x + 30}' y='76' width='60' height='22' rx='11' fill='#f1f5f9' stroke='#475569' stroke-width='2.5'/>"
+    items = [('A', 'Type-A', T('PCs, chargers, hubs', 'PCs, carregadores, hubs', 'PC, cargadores, hubs')), ('B', 'Type-B', T('printers, docks', 'impressoras, docks', 'impresoras, docks')), ('micro', 'Micro-B', T('older phones, accessories', 'celulares antigos, acessórios', 'móviles antiguos, accesorios')), ('C', 'Type-C', T('reversible; laptops, phones, monitors', 'reversível; notebooks, celulares, monitores', 'reversible; portátiles, móviles, monitores')), ('L', 'Lightning', T('older iPhones (before iPhone 15)', 'iPhones antigos (antes do 15)', 'iPhone antiguos (antes del 15)'))]
+    for i, (k, n, d) in enumerate(items):
+        x = 25 + i * 150
+        b += c(x, k) + text(x + 60, 150, n, 15, 800) + text(x + 60, 174, d[L], 12, 500, MUTED, wrapn=20)
+    return svg(W, H, b, title)
+
+def ch05_usbc(L):
+    title = T('One USB-C shape, many possible features', 'Um formato USB-C, muitos recursos possíveis', 'Una forma USB-C, muchas funciones posibles')[L]
+    W, H = 780, 330; b = text(W / 2, 28, title, 19, 700)
+    b += f"<rect x='300' y='130' width='180' height='60' rx='30' fill='#ede9fe' stroke='#6d28d9' stroke-width='3'/>" + text(390, 167, 'USB-C', 18, 800, C['violet'][1])
+    feats = [(80, 70, 'blue', T('Data: 480 Mb/s … 80 Gb/s', 'Dados: 480 Mb/s … 80 Gb/s', 'Datos: 480 Mb/s … 80 Gb/s'), 'USB 10/20/40/80Gbps'), (560, 70, 'teal', T('Video: DisplayPort Alt Mode', 'Vídeo: DisplayPort Alt Mode', 'Vídeo: DisplayPort Alt Mode'), T('icon: D-shape', 'ícone: D', 'icono: D')), (80, 230, 'amber', T('Power: USB PD up to 240 W', 'Energia: USB PD até 240 W', 'Energía: USB PD hasta 240 W'), T('icon: plug / battery', 'ícone: tomada / bateria', 'icono: enchufe / batería')), (560, 230, 'rose', 'Thunderbolt 4 / 5', T('icon: lightning bolt', 'ícone: raio', 'icono: rayo'))]
+    for x, y, col, a, sub in feats:
+        b += box(x, y - 10, 200, 76, col, 8) + text(x + 100, y + 12, a[L] if isinstance(a, dict) else a, 12.5, 700, wrapn=24) + text(x + 100, y + 54, sub[L] if isinstance(sub, dict) else sub, 11.5, 500, MUTED)
+        ex = x + 200 if x < 300 else x; b += f"<line x1='{ex}' y1='{y + 28}' x2='{300 if x < 300 else 480}' y2='160' stroke='{LINE}' stroke-width='1.5' stroke-dasharray='4 3'/>"
+    b += text(W / 2, 320, T('The cable must support the feature too: many charging cables are USB 2.0 only.', 'O cabo também precisa suportar: muitos cabos de carga são só USB 2.0.', 'El cable también debe admitirlo: muchos cables de carga son solo USB 2.0.')[L], 12.5, 700, MUTED)
+    return svg(W, H, b, title)
+
+def ch05_dock(L):
+    title = T('A docked desk: one cable to the laptop', 'Mesa com dock: um cabo até o notebook', 'Puesto con dock: un cable al portátil')[L]
+    W, H = 780, 330; b = text(W / 2, 28, title, 19, 700)
+    b += box(40, 200, 150, 80, 'slate') + text(115, 245, T('Laptop', 'Notebook', 'Portátil')[L], 15, 800)
+    b += box(300, 210, 170, 60, 'violet') + text(385, 245, T('Dock', 'Dock', 'Dock')[L], 15, 800)
+    b += f"<line x1='192' y1='240' x2='298' y2='240' stroke='{C['violet'][1]}' stroke-width='5'/>" + text(245, 230, T('USB-C / TB', 'USB-C / TB', 'USB-C / TB')[L], 11.5, 700, C['violet'][1])
+    b += text(245, 302, T('power + video + data', 'energia + vídeo + dados', 'energía + vídeo + datos')[L], 10.5, 600, MUTED)
+    for i, x in enumerate((250, 490)):
+        b += box(x, 56, 200, 110, 'blue') + text(x + 100, 116, T('Monitor', 'Monitor', 'Monitor')[L] + f' {i + 1}', 14, 700)
+        b += f"<line x1='{x + 100}' y1='168' x2='385' y2='208' stroke='{C['blue'][1]}' stroke-width='2.5'/>"
+    for i, lab in enumerate([T('Ethernet', 'Rede', 'Red'), T('Keyboard + mouse', 'Teclado + mouse', 'Teclado + ratón'), T('Headset', 'Headset', 'Auriculares'), T('Power adapter', 'Fonte', 'Alimentación')]):
+        y = 196 + i * 30
+        b += box(560, y, 180, 26, 'teal', 4) + text(650, y + 18, lab[L], 12, 600) + f"<line x1='472' y1='240' x2='558' y2='{y + 13}' stroke='{LINE}' stroke-width='1.5'/>"
+    return svg(W, H, b, title)
+
+def ch05_nosignal(L):
+    title = T('"No signal" on an external display', '"Sem sinal" no monitor externo', '"Sin señal" en la pantalla externa')[L]
+    W, H = 780, 290; b = text(W / 2, 28, title, 19, 700)
+    st = [('slate', T('Monitor input source', 'Entrada do monitor', 'Entrada del monitor')), ('slate', T('Reseat or swap cable', 'Reencaixe ou troque o cabo', 'Reconecta o cambia el cable')), ('amber', T('Right port? GPU / video USB-C', 'Porta certa? GPU / USB-C com vídeo', '¿Puerto correcto? GPU / USB-C con vídeo')), ('blue', T('Win+P, Detect', 'Win+P, Detectar', 'Win+P, Detectar')), ('teal', 'Win+Ctrl+\nShift+B'), ('violet', T('Driver and dock firmware', 'Driver e firmware do dock', 'Controlador y firmware del dock')), ('rose', T('Test another monitor', 'Teste outro monitor', 'Prueba otro monitor'))]
+    for i, (col, lab) in enumerate(st):
+        x = 16 + i * 109
+        b += box(x, 70, 98, 130, col) + text(x + 49, 96, str(i + 1), 16, 800, C[col][1]) + text(x + 49, 132, lab[L] if isinstance(lab, dict) else lab, 12, 600, INK, wrapn=12)
+        if i < 6: b += arrow(x + 99, 135, x + 107, 135)
+    b += text(W / 2, 250, T('Most "broken monitor" tickets end at step 1, 2 or 3.', 'A maioria dos chamados de "monitor quebrado" termina no passo 1, 2 ou 3.', 'La mayoría de las incidencias de "monitor roto" acaban en el paso 1, 2 o 3.')[L], 13, 700, MUTED)
+    return svg(W, H, b, title)
+
+FIGS.update({'ch05-panels': ch05_panels, 'ch05-resolutions': ch05_resolutions, 'ch05-video': ch05_video, 'ch05-usb': ch05_usb, 'ch05-usbc': ch05_usbc, 'ch05-dock': ch05_dock, 'ch05-nosignal': ch05_nosignal})
+
+# ---------------------------------------------------------------- Chapter 6 figures
+def ch06_inside(L):
+    title = T('Inside a business laptop (bottom cover removed)', 'Por dentro de um notebook corporativo (sem a tampa inferior)', 'Dentro de un portátil de empresa (sin la tapa inferior)')[L]
+    W, H = 780, 400; b = text(W / 2, 28, title, 19, 700)
+    b += f"<rect x='40' y='50' width='700' height='330' rx='22' fill='#f8fafc' stroke='#475569' stroke-width='2.5'/>"
+    parts = [(60, 220, 660, 140, 'amber', T('Battery (disconnect first)', 'Bateria (desconecte primeiro)', 'Batería (desconéctala primero)')),
+             (60, 70, 180, 130, 'slate', T('Fan + heat pipe', 'Ventoinha + heat pipe', 'Ventilador + heat pipe')),
+             (255, 70, 140, 130, 'blue', T('CPU (soldered)', 'CPU (soldada)', 'CPU (soldada)')),
+             (410, 70, 120, 60, 'teal', 'SODIMM'), (410, 140, 120, 60, 'teal', 'SODIMM'),
+             (545, 70, 175, 50, 'violet', 'M.2 SSD 2280'), (545, 130, 80, 70, 'rose', 'Wi-Fi'), (635, 130, 85, 70, 'green', T('USB-C / DC-in board', 'Placa USB-C / energia', 'Placa USB-C / carga'))]
+    for x, y, w, h, col, lab in parts:
+        b += box(x, y, w, h, col, 6) + text(x + w / 2, y + h / 2 + 5, lab[L] if isinstance(lab, dict) else lab, 12.5, 700, wrapn=18 if w < 200 else 40)
+    return svg(W, H, b, title)
+
+def ch06_workflow(L):
+    title = T('Safe laptop repair workflow', 'Fluxo seguro de reparo de notebook', 'Flujo seguro de reparación de portátiles')[L]
+    W, H = 780, 300; b = text(W / 2, 28, title, 19, 700)
+    st = [('slate', T('Service manual + backup', 'Manual de serviço + backup', 'Manual de servicio + copia')), ('amber', T('Power off, unplug, disconnect battery', 'Desligue, tire da tomada, desconecte a bateria', 'Apaga, desenchufa, desconecta la batería')), ('blue', T('ESD + plastic tools', 'ESD + ferramentas plásticas', 'ESD + herramientas de plástico')), ('teal', T('Screw map + photos', 'Mapa de parafusos + fotos', 'Mapa de tornillos + fotos')), ('violet', T('Open ZIF latch, then cable', 'Abra a trava ZIF, depois o cabo', 'Abre el cierre ZIF y luego el cable')), ('green', T('Reassemble, route cables', 'Remonte, passe os cabos', 'Vuelve a montar, guía los cables')), ('rose', T('Test everything, document', 'Teste tudo, documente', 'Prueba todo, documenta'))]
+    for i, (col, lab) in enumerate(st):
+        x = 16 + i * 109
+        b += box(x, 70, 98, 150, col) + text(x + 49, 96, str(i + 1), 16, 800, C[col][1]) + text(x + 49, 134, lab[L], 12, 600, INK, wrapn=13)
+        if i < 6: b += arrow(x + 99, 145, x + 107, 145)
+    return svg(W, H, b, title)
+
+def ch06_battery(L):
+    title = T('Battery health over charge cycles (illustrative)', 'Saúde da bateria ao longo dos ciclos (ilustrativo)', 'Salud de la batería según los ciclos (ilustrativo)')[L]
+    W, H = 780, 360; b = text(W / 2, 28, title, 19, 700)
+    x0, y0, x1, y1 = 80, 60, 740, 300
+    b += f"<line x1='{x0}' y1='{y1}' x2='{x1}' y2='{y1}' stroke='{LINE}' stroke-width='1.5'/><line x1='{x0}' y1='{y0}' x2='{x0}' y2='{y1}' stroke='{LINE}' stroke-width='1.5'/>"
+    for v in (100, 90, 80, 70, 60):
+        y = y1 - (v - 50) / 50 * (y1 - y0); b += text(x0 - 8, y + 4, f'{v}%', 11.5, 600, MUTED, 'end') + f"<line x1='{x0}' y1='{y}' x2='{x1}' y2='{y}' stroke='#e2e8f0'/>"
+    for c in (0, 250, 500, 750, 1000):
+        x = x0 + c / 1000 * (x1 - x0); b += text(x, y1 + 18, str(c), 11.5, 600, MUTED)
+    b += text((x0 + x1) / 2, y1 + 40, T('charge cycles', 'ciclos de carga', 'ciclos de carga')[L], 12.5, 600, MUTED)
+    def curve(pts, col, lab, ly):
+        d = ' '.join(f"{'M' if i == 0 else 'L'}{x0 + c / 1000 * (x1 - x0)},{y1 - (v - 50) / 50 * (y1 - y0)}" for i, (c, v) in enumerate(pts))
+        return f"<path d='{d}' fill='none' stroke='{C[col][1]}' stroke-width='3.5'/>" + text(x1 - 4, ly, lab[L], 12.5, 700, C[col][1], 'end')
+    b += curve([(0, 100), (250, 95), (500, 90), (750, 86), (1000, 82)], 'green', T('cool, kept at 20–80%', 'fria, mantida entre 20–80%', 'fresca, entre 20–80 %'), 118)
+    b += curve([(0, 100), (250, 91), (500, 82), (750, 73), (1000, 65)], 'rose', T('hot, kept at 100%', 'quente, sempre em 100%', 'caliente, siempre al 100 %'), 258)
+    b += f"<line x1='{x0}' y1='{y1 - 30 / 50 * (y1 - y0)}' x2='{x1}' y2='{y1 - 30 / 50 * (y1 - y0)}' stroke='{C['amber'][1]}' stroke-dasharray='6 4' stroke-width='2'/>" + text(x0 + 6, y1 - 30 / 50 * (y1 - y0) - 6, T('80%: common "replace soon" point', '80%: ponto comum de "trocar em breve"', '80 %: punto habitual de "cambiar pronto"')[L], 11.5, 700, C['amber'][1], 'start')
+    return svg(W, H, b, title)
+
+def ch06_sleep(L):
+    title = T('Power states', 'Estados de energia', 'Estados de energía')[L]
+    W, H = 780, 270; b = text(W / 2, 28, title, 19, 700)
+    st = [('green', T('On (S0)', 'Ligado (S0)', 'Encendido (S0)'), T('full power', 'energia total', 'energía total')), ('teal', 'Modern Standby', T('screen off, can stay connected', 'tela desligada, pode ficar conectado', 'pantalla apagada, puede seguir conectado')), ('blue', T('Sleep (S3)', 'Suspensão (S3)', 'Suspensión (S3)'), T('RAM powered', 'RAM alimentada', 'RAM alimentada')), ('violet', T('Hibernate (S4)', 'Hibernação (S4)', 'Hibernación (S4)'), T('RAM saved to disk', 'RAM salva no disco', 'RAM guardada en disco')), ('slate', T('Shut down (S5)', 'Desligado (S5)', 'Apagado (S5)'), T('Fast Startup saves kernel', 'Inicialização rápida salva o kernel', 'Inicio rápido guarda el kernel'))]
+    for i, (col, n, d) in enumerate(st):
+        x = 20 + i * 150; hgt = 150 - i * 22
+        b += box(x, 210 - hgt, 136, hgt, col) + text(x + 68, 230, n[L] if isinstance(n, dict) else n, 13, 800) + text(x + 68, 252, d[L], 11, 500, MUTED, wrapn=20)
+    b += text(80, 52, T('power use', 'consumo', 'consumo')[L], 12, 700, MUTED, 'start')
+    return svg(W, H + 20, b, title)
+
+def ch06_wireless(L):
+    title = T('Wireless on a phone: range and typical use', 'Sem fio no celular: alcance e uso típico', 'Inalámbrico en el móvil: alcance y uso típico')[L]
+    W, H = 780, 330; b = text(W / 2, 28, title, 19, 700)
+    rows = [('rose', 'NFC', T('~4 cm', '~4 cm', '~4 cm'), T('payments, badges, pairing', 'pagamentos, crachás, pareamento', 'pagos, tarjetas de acceso, emparejamiento'), 60), ('amber', 'UWB', T('~10–50 m, precise', '~10–50 m, preciso', '~10–50 m, preciso'), T('finding devices, car keys', 'localizar objetos, chaves de carro', 'localizar objetos, llaves de coche'), 150), ('blue', 'Bluetooth', T('~10 m+', '~10 m+', '~10 m+'), T('headsets, watches, cars', 'fones, relógios, carros', 'auriculares, relojes, coches'), 190), ('teal', 'Wi-Fi', T('~30–50 m indoors', '~30–50 m em ambiente interno', '~30–50 m en interiores'), T('most data, Wi-Fi Calling', 'a maioria dos dados, Wi-Fi Calling', 'la mayoría de datos, llamadas Wi-Fi'), 260), ('violet', T('Cellular 4G/5G', 'Celular 4G/5G', 'Móvil 4G/5G'), T('kilometers', 'quilômetros', 'kilómetros'), T('voice, data, hotspot', 'voz, dados, hotspot', 'voz, datos, punto de acceso'), 360), ('green', 'GPS / GNSS', T('satellites', 'satélites', 'satélites'), T('location (receive only)', 'localização (só recebe)', 'ubicación (solo recibe)'), 395)]
+    for i, (col, n, rng, use, w) in enumerate(rows):
+        y = 52 + i * 44
+        b += text(140, y + 23, n[L] if isinstance(n, dict) else n, 13.5, 800, INK, 'end') + f"<rect x='150' y='{y + 6}' width='{w}' height='24' rx='5' fill='{C[col][0]}' stroke='{C[col][1]}' stroke-width='2'/>"
+        b += text(158, y + 23, rng[L], 11.5, 700, C[col][1], 'start') + text(560, y + 23, use[L], 11.5, 500, MUTED, 'start')
+    return svg(W, H, b, title)
+
+def ch06_mdm(L):
+    title = T('Getting a device under management', 'Como um aparelho passa a ser gerenciado', 'Cómo un dispositivo pasa a estar gestionado')[L]
+    W, H = 780, 330; b = text(W / 2, 28, title, 19, 700)
+    b += box(30, 60, 330, 120, 'blue') + text(195, 86, T('Company-owned', 'Da empresa', 'De la empresa')[L], 15, 800, C['blue'][1]) + text(195, 116, T('Apple Business Manager, Android zero-touch, Knox: enrolls itself at first power-on, full management, re-enrolls after reset', 'Apple Business Manager, zero-touch Android, Knox: se registra ao ligar, gerenciamento total, volta a se registrar após reset', 'Apple Business Manager, zero-touch Android, Knox: se inscribe al encender, gestión completa, se reinscribe tras restablecer')[L], 12, 500, INK, wrapn=44)
+    b += box(420, 60, 330, 120, 'teal') + text(585, 86, T('Personal (BYOD)', 'Pessoal (BYOD)', 'Personal (BYOD)')[L], 15, 800, C['teal'][1]) + text(585, 116, T('Android work profile, Apple User Enrollment, or app protection (MAM): only work data is managed and wiped', 'Perfil de trabalho Android, User Enrollment da Apple ou proteção de apps (MAM): só os dados de trabalho são gerenciados e apagados', 'Perfil de trabajo Android, User Enrollment de Apple o protección de aplicaciones (MAM): solo se gestionan y borran los datos de trabajo')[L], 12, 500, INK, wrapn=44)
+    b += arrow(195, 182, 360, 230) + arrow(585, 182, 420, 230)
+    b += box(200, 230, 380, 70, 'violet') + text(390, 258, T('MDM policies + compliance', 'Políticas MDM + conformidade', 'Políticas MDM + cumplimiento')[L], 14, 800) + text(390, 282, T('lock, encryption, OS version, apps, Wi-Fi/VPN, wipe', 'bloqueio, criptografia, versão do SO, apps, Wi-Fi/VPN, apagar', 'bloqueo, cifrado, versión de SO, apps, Wi-Fi/VPN, borrado')[L], 11.5, 500, MUTED)
+    b += text(W / 2, 322, T('Conditional access lets only compliant devices reach company email and files.', 'O acesso condicional só libera e-mail e arquivos para aparelhos em conformidade.', 'El acceso condicional solo permite el correo y archivos a dispositivos que cumplen.')[L], 12.5, 600, MUTED)
+    return svg(W, H, b, title)
+
+def ch06_charging(L):
+    title = T('"It won\'t charge" / "battery dies fast"', '"Não carrega" / "a bateria acaba rápido"', '"No carga" / "la batería dura poco"')[L]
+    W, H = 780, 290; b = text(W / 2, 28, title, 19, 700)
+    st = [('slate', T('Charge limit or setting?', 'Limite de carga ativado?', '¿Límite de carga activado?')), ('amber', T('Port: lint, damage, moisture', 'Porta: sujeira, dano, umidade', 'Puerto: pelusa, daño, humedad')), ('blue', T('Known-good charger + cable (enough W)', 'Carregador e cabo bons (W suficiente)', 'Cargador y cable buenos (W suficientes)')), ('teal', T('Battery health report', 'Relatório de saúde da bateria', 'Informe de salud de la batería')), ('violet', T('Background apps, signal, brightness', 'Apps em segundo plano, sinal, brilho', 'Apps en segundo plano, señal, brillo')), ('rose', T('Replace battery or charging board', 'Troque bateria ou placa de carga', 'Cambia batería o placa de carga'))]
+    for i, (col, lab) in enumerate(st):
+        x = 20 + i * 126
+        b += box(x, 70, 112, 140, col) + text(x + 56, 96, str(i + 1), 16, 800, C[col][1]) + text(x + 56, 132, lab[L], 12, 600, INK, wrapn=15)
+        if i < 5: b += arrow(x + 113, 140, x + 124, 140)
+    b += text(W / 2, 256, T('Swollen battery at any step: stop, power off, remove safely, recycle.', 'Bateria estufada em qualquer passo: pare, desligue, retire com segurança, recicle.', 'Batería hinchada en cualquier paso: para, apaga, retírala con seguridad, recicla.')[L], 13, 700, C['rose'][1])
+    return svg(W, H, b, title)
+
+FIGS.update({'ch06-inside': ch06_inside, 'ch06-workflow': ch06_workflow, 'ch06-battery': ch06_battery, 'ch06-sleep': ch06_sleep, 'ch06-wireless': ch06_wireless, 'ch06-mdm': ch06_mdm, 'ch06-charging': ch06_charging})
+
+# ---------------------------------------------------------------- Chapter 7 figures
+def ch07_types(L):
+    title = T('Which printer for which job?', 'Qual impressora para qual trabalho?', '¿Qué impresora para cada trabajo?')[L]
+    W, H = 780, 300; b = text(W / 2, 28, title, 19, 700)
+    it = [('blue', T('Laser', 'Laser', 'Láser'), T('office volume, sharp text', 'volume de escritório, texto nítido', 'volumen de oficina, texto nítido')), ('violet', T('Inkjet', 'Jato de tinta', 'Inyección de tinta'), T('color, photos, ink tanks', 'cor, fotos, tanques de tinta', 'color, fotos, depósitos de tinta')), ('amber', T('Thermal', 'Térmica', 'Térmica'), T('receipts, labels, tickets', 'cupons, etiquetas, ingressos', 'tiques, etiquetas, entradas')), ('slate', T('Impact', 'Matricial', 'Matricial'), T('multipart forms', 'formulários com cópias', 'formularios con copias')), ('green', '3D', T('prototypes, parts', 'protótipos, peças', 'prototipos, piezas'))]
+    for i, (col, n, d) in enumerate(it):
+        x = 20 + i * 150
+        b += box(x, 70, 136, 170, col) + text(x + 68, 130, n[L] if isinstance(n, dict) else n, 18, 800, C[col][1]) + text(x + 68, 170, d[L], 12.5, 600, INK, wrapn=16)
+    return svg(W, H, b, title)
+
+def ch07_laser(L):
+    title = T('The laser printing process', 'O processo de impressão a laser', 'El proceso de impresión láser')[L]
+    W, H = 780, 460; b = text(W / 2, 28, title, 19, 700)
+    cx, cy, r = 390, 248, 70
+    b += f"<circle cx='{cx}' cy='{cy}' r='{r}' fill='#dcfce7' stroke='#15803d' stroke-width='3'/>" + text(cx, cy + 6, T('Drum', 'Cilindro', 'Tambor')[L], 16, 800, '#15803d')
+    import math
+    st = [(T('1 Processing', '1 Processamento', '1 Procesamiento'), T('page image in memory', 'imagem da página na memória', 'imagen de la página en memoria'), 'slate'), (T('2 Charging', '2 Carga', '2 Carga'), T('drum gets uniform charge', 'cilindro recebe carga uniforme', 'el tambor recibe carga uniforme'), 'blue'), (T('3 Exposing', '3 Exposição', '3 Exposición'), T('laser writes the image', 'o laser escreve a imagem', 'el láser escribe la imagen'), 'rose'), (T('4 Developing', '4 Revelação', '4 Revelado'), T('toner sticks to image', 'o toner gruda na imagem', 'el tóner se adhiere a la imagen'), 'violet'), (T('5 Transferring', '5 Transferência', '5 Transferencia'), T('toner moves to paper', 'o toner passa ao papel', 'el tóner pasa al papel'), 'teal'), (T('6 Fusing', '6 Fusão', '6 Fusión'), T('heat + pressure ~200 °C', 'calor + pressão ~200 °C', 'calor + presión ~200 °C'), 'amber'), (T('7 Cleaning', '7 Limpeza', '7 Limpieza'), T('blade removes leftovers', 'lâmina remove o resto', 'la cuchilla retira restos'), 'green')]
+    for i, (n, d, col) in enumerate(st):
+        a = -math.pi / 2 + i * 2 * math.pi / 7
+        x = cx + 255 * math.cos(a); y = cy + 165 * math.sin(a)
+        b += box(x - 95, y - 32, 190, 64, col, 8) + text(x, y - 6, n[L], 14, 800, C[col][1]) + text(x, y + 16, d[L], 11.5, 500, INK, wrapn=28)
+        x2 = cx + (r + 6) * math.cos(a); y2 = cy + (r + 6) * math.sin(a)
+        b += f"<line x1='{cx + 160 * math.cos(a)}' y1='{cy + 110 * math.sin(a)}' x2='{x2}' y2='{y2}' stroke='{LINE}' stroke-width='1.5' stroke-dasharray='4 3'/>"
+    return svg(W, H, b, title)
+
+def ch07_network(L):
+    title = T('Three ways to deliver print jobs', 'Três formas de entregar trabalhos de impressão', 'Tres formas de enviar trabajos de impresión')[L]
+    W, H = 780, 380; b = text(W / 2, 28, title, 19, 700)
+    rows = [(T('Direct IP', 'IP direto', 'IP directo'), [('slate', 'PC'), ('blue', T('Printer\n(9100 / IPP)', 'Impressora\n(9100 / IPP)', 'Impresora\n(9100 / IPP)'))], T('simple; drivers on every PC', 'simples; driver em cada PC', 'sencillo; controlador en cada PC')),
+            (T('Print server', 'Servidor de impressão', 'Servidor de impresión'), [('slate', 'PC'), ('violet', T('Print server\n(queues, drivers, GPO)', 'Servidor\n(filas, drivers, GPO)', 'Servidor\n(colas, controladores, GPO)')), ('blue', T('Printer', 'Impressora', 'Impresora'))], T('central control, quotas, pull printing', 'controle central, cotas, impressão segura', 'control central, cuotas, impresión segura')),
+            (T('Cloud', 'Nuvem', 'Nube'), [('slate', T('PC anywhere', 'PC em qualquer lugar', 'PC en cualquier lugar')), ('teal', 'Universal Print'), ('blue', T('Printer', 'Impressora', 'Impresora'))], T('no on-premises server or VPN', 'sem servidor local nem VPN', 'sin servidor local ni VPN'))]
+    for i, (n, chain, note) in enumerate(rows):
+        y = 60 + i * 105
+        b += text(30, y + 36, n[L], 14, 800, INK, 'start')
+        x = 190
+        for j, (col, lab) in enumerate(chain):
+            b += box(x, y, 150, 62, col, 6) + text(x + 75, y + 28, lab[L] if isinstance(lab, dict) else lab, 12, 700, wrapn=30)
+            if j < len(chain) - 1: b += arrow(x + 152, y + 31, x + 178, y + 31)
+            x += 180
+        b += text(190, y + 82, note[L], 12, 500, MUTED, 'start')
+    return svg(W, H, b, title)
+
+def ch07_pull(L):
+    title = T('Secure pull printing', 'Impressão segura (pull printing)', 'Impresión segura (pull printing)')[L]
+    W, H = 780, 260; b = text(W / 2, 28, title, 19, 700)
+    st = [('slate', T('User prints', 'Usuário imprime', 'El usuario imprime')), ('violet', T('Job held on server', 'Trabalho retido no servidor', 'Trabajo retenido en el servidor')), ('amber', T('Badge / PIN at any printer', 'Crachá / PIN em qualquer impressora', 'Tarjeta / PIN en cualquier impresora')), ('green', T('Job released and printed', 'Trabalho liberado e impresso', 'Trabajo liberado e impreso')), ('rose', T('Unclaimed jobs deleted (e.g. 24 h)', 'Não retirados são apagados (ex.: 24 h)', 'Los no recogidos se borran (p. ej. 24 h)'))]
+    for i, (col, lab) in enumerate(st):
+        x = 20 + i * 150
+        b += box(x, 80, 132, 110, col) + text(x + 66, 128, lab[L], 13, 700, INK, wrapn=15)
+        if i < 4: b += arrow(x + 134, 135, x + 148, 135)
+    b += text(W / 2, 232, T('No confidential pages left in trays, and far fewer wasted prints.', 'Nada de páginas confidenciais esquecidas na bandeja, e muito menos desperdício.', 'Ninguna página confidencial olvidada en la bandeja y mucho menos desperdicio.')[L], 13, 700, MUTED)
+    return svg(W, H, b, title)
+
+def ch07_quality(L):
+    title = T('Laser print defects and their usual causes', 'Defeitos de impressão laser e causas comuns', 'Defectos de impresión láser y sus causas habituales')[L]
+    W, H = 780, 330; b = text(W / 2, 28, title, 19, 700)
+    def page(x, kind):
+        o = f"<rect x='{x}' y='56' width='110' height='150' fill='#fff' stroke='#475569' stroke-width='2'/>"
+        for j in range(6): o += f"<rect x='{x + 14}' y='{72 + j * 20}' width='{82 if j % 2 == 0 else 64}' height='7' fill='{'#cbd5e1' if kind == 'faded' else '#334155'}'/>"
+        if kind == 'streak': o += f"<rect x='{x + 52}' y='56' width='4' height='150' fill='#111827'/>"
+        if kind == 'repeat':
+            for j in range(3): o += f"<circle cx='{x + 30}' cy='{80 + j * 50}' r='5' fill='#111827'/>"
+        if kind == 'smear': o += f"<rect x='{x + 14}' y='112' width='90' height='20' fill='#64748b' opacity='.5'/>"
+        if kind == 'ghost':
+            for j in range(2): o += f"<rect x='{x + 22}' y='{152 + j * 20}' width='70' height='7' fill='#94a3b8' opacity='.6'/>"
+        return o
+    items = [('faded', T('Faded', 'Desbotado', 'Desvaído'), T('toner low or toner save', 'toner baixo ou economia', 'tóner bajo o ahorro')), ('streak', T('Vertical line', 'Linha vertical', 'Línea vertical'), T('scratched drum, blade', 'cilindro riscado, lâmina', 'tambor rayado, cuchilla')), ('repeat', T('Repeating marks', 'Marcas repetidas', 'Marcas repetidas'), T('roller/drum: measure gap', 'rolo/cilindro: meça a distância', 'rodillo/tambor: mide la distancia')), ('smear', T('Smears / rubs off', 'Borra / sai ao esfregar', 'Mancha / se borra')), ('ghost', T('Ghost image', 'Imagem fantasma', 'Imagen fantasma'), T('drum or fuser', 'cilindro ou fusor', 'tambor o fusor'))]
+    items[3] = ('smear', T('Smears / rubs off', 'Borra / sai ao esfregar', 'Mancha / se borra'), T('fuser or paper setting', 'fusor ou tipo de papel', 'fusor o tipo de papel'))
+    for i, (k, n, d) in enumerate(items):
+        x = 30 + i * 148
+        b += page(x, k) + text(x + 55, 232, n[L], 13.5, 800) + text(x + 55, 254, d[L], 11.5, 500, MUTED, wrapn=18)
+    return svg(W, H, b, title)
+
+FIGS.update({'ch07-types': ch07_types, 'ch07-laser': ch07_laser, 'ch07-network': ch07_network, 'ch07-pull': ch07_pull, 'ch07-quality': ch07_quality})
+
+if __name__ == '__main__':
+    for L in ('en', 'pt', 'es'):
+        os.makedirs(os.path.join(OUT, L), exist_ok=True)
+        for k, f in FIGS.items():
+            open(os.path.join(OUT, L, k + '.svg'), 'w').write(f(L))
+    print(f'{len(FIGS)} figures × 3 languages → {OUT}')
