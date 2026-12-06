@@ -1,0 +1,15 @@
+{
+  "title": "TechQuest Incident: the web server is down",
+  "description": "A real nginx server has been broken on purpose. Read the logs, find the causes and bring it back.",
+  "details": {
+    "intro": { "text": "intro.md", "background": "setup.sh", "foreground": "foreground.sh" },
+    "steps": [
+      { "title": "Fix the configuration", "text": "step1/text.md", "verify": "step1/verify.sh" },
+      { "title": "Start the service", "text": "step2/text.md", "verify": "step2/verify.sh" },
+      { "title": "Fix the 403 error", "text": "step3/text.md", "verify": "step3/verify.sh" },
+      { "title": "Write the incident note", "text": "step4/text.md", "verify": "step4/verify.sh" }
+    ],
+    "finish": { "text": "finish.md" }
+  },
+  "backend": { "imageid": "ubuntu" }
+}

@@ -23,7 +23,7 @@
   };
   const LABS = V9.LABS;
   const finish = (A, id) => { const S = A.S; S.lab = S.lab || {}; const first = !S.lab[id]; S.lab[id] = 1; A.save(); V9.markToday(A); A.play('win'); A.confetti && A.confetti(); if (first) A.addXP(30); A.check && A.check(); };
-  const LIC = { net: 'network', linux: 'terminal', sql: 'database', win: 'window', desk: 'headset', drive: 'folder', rma: 'tag', ios: 'router', vm: 'server', soho: 'wifi', ntool: 'gear', srv: 'rack', mdm: 'devices', sheet: 'table', azure: 'cloud', phone: 'devices', mac: 'window', printer: 'printer', ml: 'ai', prompt: 'chat', crypto: 'lock', logs: 'shield', entra: 'users', apple: 'devices', risk: 'shield', cloudops: 'cloud', sandbox: 'rack', itsm: 'headset' };
+  const LIC = { code: 'code', net: 'network', linux: 'terminal', sql: 'database', win: 'window', desk: 'headset', drive: 'folder', rma: 'tag', ios: 'router', vm: 'server', soho: 'wifi', ntool: 'gear', srv: 'rack', mdm: 'devices', sheet: 'table', azure: 'cloud', phone: 'devices', mac: 'window', printer: 'printer', ml: 'ai', prompt: 'chat', crypto: 'lock', logs: 'shield', entra: 'users', apple: 'devices', risk: 'shield', cloudops: 'cloud', sandbox: 'rack', itsm: 'headset' };
   const labIc = (id, sz) => `<span class="arc-emo lab-ic">${UIC(LIC[id] || 'lab', sz || 28)}</span>`;
   V9.labIc = labIc;
   const shell = ($app, A, lab, inner) => { $app.innerHTML = `<div class="wrap"><div class="crumb"><button data-go="lab">${A.t(L.back)}</button></div><div class="game-head">${labIc(Object.keys(LABS).find(k => LABS[k] === lab), 32)}<div><h1>${A.esc(A.t(lab.t))}</h1><p>${A.esc(A.t(lab.d))}</p></div></div><div class="act lab-stage">${inner}</div></div>`; return $app.querySelector('.lab-stage'); };

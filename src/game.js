@@ -78,18 +78,38 @@
   }
 
   // ---------- Start screen (also unlocks sound on phones and tablets)
-  function splash(A, onGo) {
-    if (window.__TQ_NOSPLASH) return;
-    try { if (sessionStorage.getItem('tq-splash')) return; } catch (e) {}
+  // Cover screen (logo, tap to start) -> chooser (App, Book, Lab). force = reopened from the home screen.
+  const CH = {
+    tap: ["Tap anywhere to start", "Toque em qualquer lugar para começar", "Toca en cualquier lugar para empezar"],
+    pickWhere: ["Where do you want to go?", "Para onde você quer ir?", "¿Adónde quieres ir?"],
+    app: ["TechQuest App", "App TechQuest", "App TechQuest"], appD: ["Lessons, labs, games and practice exams.", "Lições, laboratórios, jogos e simulados.", "Lecciones, laboratorios, juegos y simulacros."],
+    book: ["TechQuest Books", "Livros TechQuest", "Libros TechQuest"], bookD: ["The 7-volume IT book series. Coming soon.", "A série de 7 volumes de TI. Em breve.", "La serie de 7 volúmenes de TI. Próximamente."],
+    lab: ["TechQuest Lab", "Laboratório TechQuest", "Laboratorio TechQuest"], labD: ["A full test space: code, Linux, Windows, security.", "Um espaço completo de testes: código, Linux, Windows, segurança.", "Un espacio completo de pruebas: código, Linux, Windows, seguridad."],
+  };
+  function splash(A, onGo, force) {
+    if (window.__TQ_NOSPLASH && !force) return;
+    if (!force) try { if (sessionStorage.getItem('tq-splash')) return; } catch (e) {}
+    if (document.querySelector('.splash')) return;
     const S = A.S; const back = !!(S.name || S.xp);
     const d = document.createElement('div'); d.className = 'splash'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'TechQuest');
+    let stage = force ? 'choose' : 'cover';
     const draw = () => {
+      if (stage === 'cover') {
+        d.innerHTML = `<button class="sp-cover" aria-label="TechQuest: ${A.esc(A.t(CH.tap))}"><span class="sp-cbot">${UIC.logo(132)}</span><span class="sp-title sp-ctitle">TechQuest</span><span class="sp-ctag">${A.esc(A.t(G.tagline))}</span>${back ? `<span class="sp-wb">${A.t(G.welcome)}${S.name ? ', <b>' + A.esc(S.name) + '</b>' : ''}!</span>` : ''}<span class="sp-tap">${A.esc(A.t(CH.tap))}</span></button>`;
+        d.querySelector('.sp-cover').onclick = () => { FX.unlock(); A.play('click'); stage = 'choose'; draw(); const f = d.querySelector('.sp-name') || d.querySelector('.sp-go'); if (f) f.focus(); };
+        return;
+      }
       d.innerHTML = `<div class="sp-card"><div class="sp-bot">${UIC.logo(72)}</div><h1 class="sp-title">TechQuest</h1><p class="sp-tag">${A.t(G.tagline)}</p>
         ${back ? `<p class="sp-wb">${A.t(G.welcome)}${S.name ? ', <b>' + A.esc(S.name) + '</b>' : ''}! · ${A.t(G.level)} ${levelOf(S.xp)}</p>` : `<div class="sp-sec"><b>${A.t(G.pick)}</b><div class="sp-avs">${AVATARS.map(a => `<button class="sp-av ${UIC.avKey(S.avatar) === a ? 'on' : ''}" data-av="${a}" aria-label="${A.t(G.colour)} ${a.slice(1)}">${UIC.avatar(a, S.name, 34)}</button>`).join('')}</div></div>
         <div class="sp-sec"><label for="sp-name"><b>${A.t(G.yourName)}</b></label><input id="sp-name" class="sp-name" maxlength="30" value="${A.esc(S.name || '')}" autocomplete="off"></div>`}
         <div class="sp-row"><div class="sp-langs">${['en', 'pt', 'es'].map(l => `<button data-l="${l}" class="${S.lang === l ? 'on' : ''}">${l.toUpperCase()}</button>`).join('')}</div>
         <label class="sp-tg"><input type="checkbox" class="sp-sfx" ${S.sound ? 'checked' : ''}> 🔊 ${A.t(G.sfx)}</label><label class="sp-tg"><input type="checkbox" class="sp-mus" ${S.music ? 'checked' : ''}> 🎵 ${A.t(G.music)}</label></div>
-        <button class="btn sp-go">${back ? A.t(G.cont) : A.t(G.start)}</button></div>`;
+        <p class="sp-pick"><b>${A.esc(A.t(CH.pickWhere))}</b></p>
+        <div class="sp-choose">
+          <button class="sp-tile sp-go" data-dest="app" style="--c:#4F46E5">${UIC('bookOpen', 30)}<span class=\"sp-tt\"><b>${A.esc(A.t(CH.app))}</b><small>${A.esc(A.t(CH.appD))}</small></span></button>
+          <button class="sp-tile" data-dest="book" style="--c:#B45309">${UIC('book', 30)}<span class=\"sp-tt\"><b>${A.esc(A.t(CH.book))}</b><small>${A.esc(A.t(CH.bookD))}</small></span></button>
+          <button class="sp-tile" data-dest="lab" style="--c:#0D9488">${UIC('lab', 30)}<span class=\"sp-tt\"><b>${A.esc(A.t(CH.lab))}</b><small>${A.esc(A.t(CH.labD))}</small></span></button>
+        </div></div>`;
       // keep whatever name was typed: save it on every keystroke, and before any redraw
       const keepName = () => { const nm = d.querySelector('.sp-name'); if (nm) { S.name = nm.value.trim().slice(0, 30); A.save(); } };
       const nmIn = d.querySelector('.sp-name'); if (nmIn) nmIn.oninput = keepName;
@@ -97,14 +117,18 @@
       d.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { keepName(); S.lang = b.dataset.l; A.setLang(b.dataset.l); FX.unlock(); A.play('click'); draw(); });
       d.querySelector('.sp-sfx').onchange = e => { S.sound = e.target.checked; FX.setSound(S.sound); FX.unlock(); if (S.sound) A.play('ok'); };
       d.querySelector('.sp-mus').onchange = e => { S.music = e.target.checked; FX.unlock(); FX.music(S.music); };
-      d.querySelector('.sp-go').onclick = () => {
+      d.querySelectorAll('.sp-tile').forEach(b => b.onclick = () => {
+        const dest = b.dataset.dest;
         FX.unlock(); const nm = d.querySelector('.sp-name'); if (nm && nm.value.trim()) S.name = nm.value.trim().slice(0, 30); if (!S.avatar) S.avatar = 'a1';
         A.save(); FX.setSound(S.sound); A.play('boot'); FX.music(!!S.music);
         try { sessionStorage.setItem('tq-splash', '1'); } catch (e) {}
+        // the standalone Lab is a separate page on the website; the single offline file falls back to the in-app Lab
+        if (dest === 'lab' && A.SITE && /^https?:/.test(location.protocol)) { location.href = 'lab/'; return; }
         d.classList.add('out'); setTimeout(() => d.remove(), 450); onGo && onGo();
-      };
+        if (dest === 'book') A.go('book'); else if (dest === 'lab') A.go('lab');
+      });
     };
-    draw(); document.body.appendChild(d); setTimeout(() => { const g = d.querySelector('.sp-go'); if (g) g.focus(); }, 50);
+    draw(); document.body.appendChild(d); setTimeout(() => { const g = d.querySelector('.sp-cover') || d.querySelector('.sp-go'); if (g) g.focus(); }, 50);
   }
 
   // ---------- Arcade

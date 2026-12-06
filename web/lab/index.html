@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TechQuest Lab</title>
+<meta name="description" content="TechQuest Lab: a full test space for IT learners. Code workbench, Linux, Windows and macOS practice, and a legal security range.">
+<meta name="theme-color" content="#0B1220">
+<link rel="icon" href="../icons/favicon-32.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<style>
+:root{--bg:#060A14;--card:#0F172A;--card2:#111B31;--line:#1E293B;--ink:#E2E8F0;--muted:#94A3B8;--brand:#3B82F6;--teal:#14B8A6;--amber:#F59E0B;--rose:#F43F5E;--violet:#8B5CF6;--green:#22C55E}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+a{color:#93C5FD}
+.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;padding:10px 16px;background:rgba(6,10,20,.9);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .brand{display:flex;align-items:center;gap:8px;font-weight:900;font-size:1.15rem;color:var(--ink);text-decoration:none}
+.top .brand b{background:linear-gradient(90deg,#93C5FD,#5EEAD4);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sp{flex:1}.langs{display:flex;gap:4px}.langs button,.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 12px;font:inherit;font-weight:800;cursor:pointer;min-height:40px}
+.langs button.on{background:var(--brand);border-color:var(--brand)}
+.btn.pri{background:var(--brand);border-color:var(--brand)}.btn.ok{background:#15803D;border-color:#15803D}.btn:disabled{opacity:.5;cursor:not-allowed}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 16px 60px}
+.hero{padding:26px 0 12px}.hero h1{font-size:clamp(1.9rem,5vw,2.8rem);margin:0 0 6px;line-height:1.1}.hero p{color:var(--muted);max-width:780px;margin:0}
+.nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}.nav button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 15px;font:inherit;font-weight:800;cursor:pointer;min-height:42px}
+.nav button.on{background:linear-gradient(90deg,#2563EB,#0D9488);border-color:transparent}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.card h3{margin:0;font-size:1.08rem}.card p{margin:0;color:var(--muted)}.card .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:6px}
+.tag{display:inline-block;font-size:.75rem;font-weight:900;letter-spacing:.02em;padding:3px 8px;border-radius:999px;background:#1E293B;color:#CBD5E1;width:max-content}
+.tag.free{background:#14532D;color:#BBF7D0}.tag.pro{background:#4C1D95;color:#DDD6FE}.tag.soon{background:#78350F;color:#FDE68A}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}
+.panel h2{margin:0 0 8px}.note{color:var(--muted);font-size:.92rem}
+ol li,ul li{margin:6px 0}
+.ws{display:grid;grid-template-columns:220px 1fr;gap:12px}
+.files{display:flex;flex-direction:column;gap:6px}.files button{text-align:left}
+.files button.on{border-color:var(--brand);background:#172554}
+textarea.ed{width:100%;min-height:340px;resize:vertical;background:#0B1220;color:#E2E8F0;border:1px solid #1E293B;border-radius:12px;padding:12px;font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;tab-size:4}
+pre.out{min-height:110px;margin:8px 0 0;white-space:pre-wrap;word-break:break-word;background:#020617;color:#A7F3D0;border:1px solid #1E293B;border-radius:12px;padding:10px 12px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.seg button{border:0;border-radius:0;background:var(--card);color:var(--ink);padding:8px 12px;font:inherit;font-weight:800;cursor:pointer}.seg button.on{background:var(--brand)}
+.warn{border-left:4px solid var(--amber);background:#1C1408}.danger{border-left:4px solid var(--rose);background:#1F0A10}
+footer{color:var(--muted);text-align:center;font-size:.9rem;margin-top:30px}
+@media (max-width:720px){.ws{grid-template-columns:1fr}.files{flex-direction:row;flex-wrap:wrap}}
+:focus-visible{outline:3px solid #93C5FD;outline-offset:2px}
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="../"><svg width="28" height="28" viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="10" width="52" height="36" rx="8" fill="#2563EB"/><rect x="12" y="16" width="40" height="24" rx="4" fill="#0B1220"/><path d="M20 24l6 4-6 4M30 34h12" stroke="#5EEAD4" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="22" y="50" width="20" height="4" rx="2" fill="#475569"/></svg><span>TechQuest <b>Lab</b></span></a><span class="sp"></span><div class="langs" role="group" aria-label="Language"><button data-l="en">EN</button><button data-l="pt">PT</button><button data-l="es">ES</button></div></header>
+<main class="wrap">
+  <section class="hero"><h1 data-t="h1"></h1><p data-t="lead"></p></section>
+  <nav class="nav" role="tablist"></nav>
+  <div id="view"></div>
+  <footer><span data-t="foot"></span> · <a href="../" data-t="backApp"></a></footer>
+</main>
+<script src="runner.js"></script>
+<script>
+(function () {
+  // Start of the Killercoda scenario links, e.g. 'https://killercoda.com/YOUR-NAME/scenario/'.
+  // Leave empty until the TechQuest scenarios are connected (see killercoda/README.md in the repo).
+  const KC_BASE = '';
+  const T = {
+    h1: ['TechQuest Lab', 'Laboratório TechQuest', 'Laboratorio TechQuest'],
+    lead: ['A full test space for real IT practice: write and run code, use Linux, practice Windows and Mac support, and learn security legally. The app has the basic labs; this is the dedicated space to go deeper.', 'Um espaço completo de testes para prática real de TI: escreva e rode código, use Linux, pratique suporte a Windows e Mac e aprenda segurança de forma legal. O app tem os laboratórios básicos; este é o espaço dedicado para ir mais fundo.', 'Un espacio completo de pruebas para práctica real de TI: escribe y ejecuta código, usa Linux, practica soporte de Windows y Mac y aprende seguridad de forma legal. La app tiene los laboratorios básicos; este es el espacio dedicado para profundizar.'],
+    foot: ['TechQuest Lab · free tier. Pro cloud machines are coming.', 'Laboratório TechQuest · versão grátis. As máquinas na nuvem do Pro estão chegando.', 'Laboratorio TechQuest · nivel gratuito. Las máquinas en la nube de Pro están en camino.'],
+    backApp: ['Back to the app', 'Voltar ao app', 'Volver a la app'],
+    tabs: { code: ['Code workbench', 'Bancada de código', 'Banco de código'], linux: ['Linux', 'Linux', 'Linux'], win: ['Windows', 'Windows', 'Windows'], mac: ['macOS', 'macOS', 'macOS'], sec: ['Security range', 'Campo de segurança', 'Campo de seguridad'], pro: ['Pro cloud lab', 'Laboratório Pro na nuvem', 'Laboratorio Pro en la nube'] },
+    free: ['FREE', 'GRÁTIS', 'GRATIS'], pro: ['PRO', 'PRO', 'PRO'], soon: ['COMING SOON', 'EM BREVE', 'PRÓXIMAMENTE'], ext: ['opens another site', 'abre outro site', 'abre otro sitio'],
+    open: ['Open', 'Abrir', 'Abrir'], openApp: ['Open in the app', 'Abrir no app', 'Abrir en la app'],
+    // code
+    codeH: ['Code workbench', 'Bancada de código', 'Banco de código'],
+    codeP: ['Real Python 3 and JavaScript in your browser. Your scripts are saved on this device. Python downloads once (about 10 MB) the first time; JavaScript works offline.', 'Python 3 e JavaScript de verdade no navegador. Seus scripts ficam salvos neste aparelho. O Python é baixado uma vez (cerca de 10 MB) na primeira vez; o JavaScript funciona offline.', 'Python 3 y JavaScript reales en el navegador. Tus scripts se guardan en este dispositivo. Python se descarga una vez (unos 10 MB) la primera vez; JavaScript funciona sin conexión.'],
+    run: ['▶ Run', '▶ Executar', '▶ Ejecutar'], newF: ['+ New script', '+ Novo script', '+ Nuevo script'], del: ['Delete', 'Excluir', 'Eliminar'], dl: ['Download', 'Baixar', 'Descargar'], clear: ['Clear output', 'Limpar saída', 'Borrar salida'],
+    loading: ['Downloading Python (about 10 MB, first time only)…', 'Baixando o Python (cerca de 10 MB, só na primeira vez)…', 'Descargando Python (unos 10 MB, solo la primera vez)…'],
+    timeout: ['Stopped: the script ran for more than 15 seconds.', 'Parado: o script rodou por mais de 15 segundos.', 'Detenido: el script se ejecutó más de 15 segundos.'],
+    offline: ['Python needs an internet connection the first time.', 'O Python precisa de internet na primeira vez.', 'Python necesita internet la primera vez.'],
+    chal: ['Want checked exercises? The app\'s Code Lab has 10 IT automation challenges that grade your code.', 'Quer exercícios corrigidos? O Laboratório de Código do app tem 10 desafios de automação de TI que corrigem seu código.', '¿Quieres ejercicios corregidos? El Laboratorio de Código de la app tiene 10 retos de automatización de TI que corrigen tu código.'],
+    confirmDel: ['Delete this script?', 'Excluir este script?', '¿Eliminar este script?'], name: ['Script name', 'Nome do script', 'Nombre del script'],
+  };
+  const C = {
+    linux: [
+      { tag: 'free', t: ['TechQuest Linux sandbox', 'Sandbox Linux do TechQuest', 'Sandbox Linux de TechQuest'], d: ['A safe practice server: files, permissions, users, services, logs and incidents. Works offline.', 'Um servidor seguro para treinar: arquivos, permissões, usuários, serviços, logs e incidentes. Funciona offline.', 'Un servidor seguro para practicar: archivos, permisos, usuarios, servicios, registros e incidentes. Funciona sin conexión.'], app: '#lab-sandbox' },
+      { tag: 'free', t: ['Linux terminal missions', 'Missões no terminal Linux', 'Misiones en la terminal Linux'], d: ['Guided command-line missions for beginners.', 'Missões guiadas de linha de comando para iniciantes.', 'Misiones guiadas de línea de comandos para principiantes.'], app: '#lab-linux' },
+      { tag: 'free', ext: 'https://webvm.io/', t: ['Real Debian Linux in your browser (WebVM)', 'Debian Linux de verdade no navegador (WebVM)', 'Debian Linux real en el navegador (WebVM)'], d: ['A full Linux system that runs inside the browser tab using WebAssembly: apt, Python, gcc and more. Made by Leaning Technologies; nothing is installed on your computer.', 'Um sistema Linux completo que roda dentro da aba do navegador com WebAssembly: apt, Python, gcc e mais. Feito pela Leaning Technologies; nada é instalado no seu computador.', 'Un sistema Linux completo que se ejecuta dentro de la pestaña del navegador con WebAssembly: apt, Python, gcc y más. Creado por Leaning Technologies; no se instala nada en tu ordenador.'] },
+      { tag: 'soon', kc: 'techquest-linux-first-day', t: ['Real Ubuntu server: your first day', 'Servidor Ubuntu real: seu primeiro dia', 'Servidor Ubuntu real: tu primer día'], d: ['A real cloud Ubuntu machine for 1 hour (free Killercoda account): navigate, users, permissions and services, with automatic checks.', 'Uma máquina Ubuntu real na nuvem por 1 hora (conta grátis no Killercoda): navegação, usuários, permissões e serviços, com conferência automática.', 'Una máquina Ubuntu real en la nube durante 1 hora (cuenta gratuita de Killercoda): navegación, usuarios, permisos y servicios, con comprobación automática.'] },
+      { tag: 'soon', kc: 'techquest-web-server-down', t: ['Incident: the web server is down', 'Incidente: o servidor web caiu', 'Incidente: el servidor web está caído'], d: ['A real nginx server has been broken on purpose. Read the logs, find the cause and bring it back.', 'Um servidor nginx real foi quebrado de propósito. Leia os logs, ache a causa e coloque-o no ar.', 'Un servidor nginx real se ha roto a propósito. Lee los registros, encuentra la causa y vuelve a ponerlo en marcha.'] },
+      { tag: 'soon', kc: 'techquest-python-automation', t: ['Python automation on a real server', 'Automação com Python num servidor real', 'Automatización con Python en un servidor real'], d: ['Write a script that reads a real auth log, finds attackers and writes a report.', 'Escreva um script que lê um log de autenticação real, encontra atacantes e gera um relatório.', 'Escribe un script que lee un registro de autenticación real, encuentra atacantes y genera un informe.'] },
+    ],
+    win: [
+      { tag: 'free', t: ['Windows break-fix', 'Conserte o Windows', 'Repara Windows'], d: ['Four broken PCs: Task Manager, Device Manager, Event Viewer and startup apps.', 'Quatro PCs com defeito: Gerenciador de Tarefas, de Dispositivos, Visualizador de Eventos e inicialização.', 'Cuatro PC con fallas: Administrador de tareas, de dispositivos, Visor de eventos y arranque.'], app: '#lab-win' },
+      { tag: 'free', t: ['Virtual machines lab', 'Laboratório de máquinas virtuais', 'Laboratorio de máquinas virtuales'], d: ['Plan VMs, meet Windows 11 requirements, virtual networks and snapshots.', 'Planeje VMs, cumpra os requisitos do Windows 11, redes virtuais e snapshots.', 'Planifica VM, cumple los requisitos de Windows 11, redes virtuales e instantáneas.'], app: '#lab-vm' },
+      { tag: 'free', guide: 'eval', t: ['Your own Windows 11 lab VM (free 90-day evaluation)', 'Sua própria VM de Windows 11 (avaliação grátis de 90 dias)', 'Tu propia VM de Windows 11 (evaluación gratis de 90 días)'], d: ['Microsoft offers Windows 11 Enterprise and Windows Server as free evaluations for testing. Run them in Hyper-V or VirtualBox on your own computer.', 'A Microsoft oferece o Windows 11 Enterprise e o Windows Server em avaliações grátis para testes. Rode-os no Hyper-V ou VirtualBox no seu computador.', 'Microsoft ofrece Windows 11 Enterprise y Windows Server como evaluaciones gratuitas para pruebas. Ejecútalos en Hyper-V o VirtualBox en tu ordenador.'] },
+      { tag: 'free', ext: 'https://reactos.org/', t: ['ReactOS: a free, open-source Windows-compatible system', 'ReactOS: um sistema livre e aberto compatível com Windows', 'ReactOS: un sistema libre y abierto compatible con Windows'], d: ['Looks and works like classic Windows (XP/2003 era) and is legal to download and share. Great for practising older-style Windows in a VM. Still in development, so expect bugs.', 'Parece e funciona como o Windows clássico (época XP/2003) e pode ser baixado e compartilhado legalmente. Ótimo para praticar o Windows antigo numa VM. Ainda em desenvolvimento, então espere bugs.', 'Se parece y funciona como el Windows clásico (época XP/2003) y se puede descargar y compartir legalmente. Ideal para practicar el Windows antiguo en una VM. Aún en desarrollo, así que espera errores.'] },
+    ],
+    mac: [
+      { tag: 'free', t: ['Mac support lab', 'Laboratório de suporte a Mac', 'Laboratorio de soporte de Mac'], d: ['Set up a Mac, FileVault, Time Machine, a slow Mac, Terminal and recovery.', 'Configure um Mac, FileVault, Time Machine, um Mac lento, Terminal e recuperação.', 'Configura una Mac, FileVault, Time Machine, una Mac lenta, Terminal y recuperación.'], app: '#lab-mac' },
+      { tag: 'free', t: ['Apple Business and devices', 'Apple Business e dispositivos', 'Apple Business y dispositivos'], d: ['Enroll iPhones and Macs, Managed Apple Accounts and MDM.', 'Registre iPhones e Macs, Contas Apple Gerenciadas e MDM.', 'Inscribe iPhone y Mac, Cuentas de Apple administradas y MDM.'], app: '#lab-apple' },
+      { tag: 'free', guide: 'mac', t: ['Practise on a real macOS VM (if you own a Mac)', 'Pratique numa VM de macOS real (se você tem um Mac)', 'Practica en una VM real de macOS (si tienes una Mac)'], d: ['Apple only allows macOS virtual machines on Apple computers. With a Mac you can run up to two macOS VMs for testing with the free UTM app.', 'A Apple só permite máquinas virtuais de macOS em computadores Apple. Com um Mac, você pode rodar até duas VMs de macOS para testes com o app grátis UTM.', 'Apple solo permite máquinas virtuales de macOS en ordenadores Apple. Con una Mac puedes ejecutar hasta dos VM de macOS para pruebas con la app gratuita UTM.'] },
+    ],
+    sec: [
+      { tag: 'free', t: ['Log triage: a night in the SOC', 'Triagem de logs: uma noite no SOC', 'Triaje de registros: una noche en el SOC'], d: ['Find password guessing, impossible travel and a rogue admin in real-looking logs.', 'Ache tentativas de senha, viagem impossível e um admin indevido em logs realistas.', 'Encuentra adivinación de contraseñas, viaje imposible y un administrador indebido en registros realistas.'], app: '#lab-logs' },
+      { tag: 'free', t: ['Hashing and encryption', 'Hash e criptografia', 'Hash y cifrado'], d: ['SHA-256, verifying downloads, password hashes and keys.', 'SHA-256, conferir downloads, hashes de senha e chaves.', 'SHA-256, verificar descargas, hashes de contraseñas y claves.'], app: '#lab-crypto' },
+      { tag: 'free', ext: 'https://portswigger.net/web-security', t: ['PortSwigger Web Security Academy', 'PortSwigger Web Security Academy', 'PortSwigger Web Security Academy'], d: ['Free, legal labs to practise real web attacks (SQL injection, XSS, access control) against targets built for it.', 'Laboratórios grátis e legais para praticar ataques web reais (injeção SQL, XSS, controle de acesso) contra alvos feitos para isso.', 'Laboratorios gratuitos y legales para practicar ataques web reales (inyección SQL, XSS, control de acceso) contra objetivos creados para ello.'] },
+      { tag: 'free', ext: 'https://overthewire.org/wargames/bandit/', t: ['OverTheWire: Bandit', 'OverTheWire: Bandit', 'OverTheWire: Bandit'], d: ['A free Linux and security wargame played over SSH, level by level.', 'Um jogo grátis de Linux e segurança jogado por SSH, nível a nível.', 'Un juego gratuito de Linux y seguridad que se juega por SSH, nivel a nivel.'] },
+      { tag: 'soon', kc: 'techquest-pentest-juice-shop', t: ['Pentest range: OWASP Juice Shop', 'Campo de pentest: OWASP Juice Shop', 'Campo de pentest: OWASP Juice Shop'], d: ['A real, deliberately vulnerable web shop running on your own private cloud machine: scan it, find the hidden pages and break the login. Nothing outside your machine is touched.', 'Uma loja web real e propositalmente vulnerável rodando na sua máquina privada na nuvem: faça a varredura, ache as páginas ocultas e quebre o login. Nada fora da sua máquina é tocado.', 'Una tienda web real y vulnerable a propósito que se ejecuta en tu propia máquina privada en la nube: escanéala, encuentra las páginas ocultas y rompe el inicio de sesión. No se toca nada fuera de tu máquina.'] },
+    ],
+  };
+  const G = {
+    eval: { h: ['Build your own Windows 11 lab VM', 'Monte sua VM de laboratório com Windows 11', 'Monta tu VM de laboratorio con Windows 11'], s: [
+      ['Download the Windows 11 Enterprise evaluation ISO from the Microsoft Evaluation Center (free registration). Windows Server evaluations are there too.', 'Baixe a ISO de avaliação do Windows 11 Enterprise no Microsoft Evaluation Center (cadastro grátis). As avaliações do Windows Server também estão lá.', 'Descarga la ISO de evaluación de Windows 11 Enterprise en el Microsoft Evaluation Center (registro gratuito). Allí también están las evaluaciones de Windows Server.'],
+      ['Windows 11 Pro PCs: turn on Hyper-V (Turn Windows features on or off). Other PCs and Linux: install VirtualBox (free).', 'PCs com Windows 11 Pro: ative o Hyper-V (Ativar ou desativar recursos do Windows). Outros PCs e Linux: instale o VirtualBox (grátis).', 'PC con Windows 11 Pro: activa Hyper-V (Activar o desactivar las características de Windows). Otros PC y Linux: instala VirtualBox (gratis).'],
+      ['Create a VM with UEFI, Secure Boot, a virtual TPM, 4 GB+ RAM and a 64 GB+ disk, and attach the ISO.', 'Crie uma VM com UEFI, Secure Boot, TPM virtual, 4 GB+ de RAM e disco de 64 GB+, e conecte a ISO.', 'Crea una VM con UEFI, Secure Boot, TPM virtual, 4 GB+ de RAM y disco de 64 GB+, y conecta la ISO.'],
+      ['Install, then take a snapshot right away. Break things on purpose, practise the fixes, and roll back to the snapshot.', 'Instale e tire um snapshot logo em seguida. Quebre coisas de propósito, pratique os consertos e volte ao snapshot.', 'Instala y haz una instantánea enseguida. Rompe cosas a propósito, practica las reparaciones y vuelve a la instantánea.'],
+      ['The evaluation expires after 90 days; just reinstall a fresh one. It is for learning and testing only, not for daily use.', 'A avaliação expira em 90 dias; é só reinstalar uma nova. Ela serve só para aprender e testar, não para uso diário.', 'La evaluación caduca a los 90 días; simplemente reinstala una nueva. Es solo para aprender y probar, no para el uso diario.']],
+      link: 'https://www.microsoft.com/evalcenter/evaluate-windows-11-enterprise',
+      old: ['Older Windows (XP, 7, 8.1, 10)? They are still protected by copyright even after support ends, and Microsoft no longer offers them for download, so TechQuest can\'t provide them. Use the free evaluation for modern Windows, ReactOS for a classic-Windows feel, and the app\'s simulations for older screens. If you own an old licensed copy and its install media, you can run it in an offline VM for practice.', 'Windows antigos (XP, 7, 8.1, 10)? Continuam protegidos por direitos autorais mesmo depois do fim do suporte, e a Microsoft não os oferece mais para download, então o TechQuest não pode fornecê-los. Use a avaliação grátis para o Windows moderno, o ReactOS para o visual do Windows clássico e as simulações do app para telas antigas. Se você tem uma cópia antiga licenciada e a mídia de instalação, pode rodá-la numa VM offline para praticar.', '¿Windows antiguos (XP, 7, 8.1, 10)? Siguen protegidos por derechos de autor aunque termine su soporte, y Microsoft ya no los ofrece para descargar, así que TechQuest no puede proporcionarlos. Usa la evaluación gratuita para el Windows moderno, ReactOS para el aspecto del Windows clásico y las simulaciones de la app para pantallas antiguas. Si tienes una copia antigua con licencia y su medio de instalación, puedes ejecutarla en una VM sin conexión para practicar.'] },
+    mac: { h: ['macOS VMs on your own Mac', 'VMs de macOS no seu Mac', 'VM de macOS en tu Mac'], s: [
+      ['Install UTM (free) on an Apple silicon Mac.', 'Instale o UTM (grátis) num Mac com Apple silicon.', 'Instala UTM (gratis) en una Mac con Apple silicon.'],
+      ['Create a new macOS virtual machine; UTM downloads the official restore image from Apple.', 'Crie uma nova máquina virtual macOS; o UTM baixa a imagem oficial de restauração da Apple.', 'Crea una nueva máquina virtual macOS; UTM descarga la imagen oficial de restauración de Apple.'],
+      ['Older versions: Apple publishes installers for previous macOS releases on its support site ("How to download and install macOS").', 'Versões antigas: a Apple publica instaladores de versões anteriores do macOS no site de suporte ("Como baixar e instalar o macOS").', 'Versiones antiguas: Apple publica instaladores de versiones anteriores de macOS en su sitio de soporte ("Cómo descargar e instalar macOS").'],
+      ['Apple\'s license allows up to two extra macOS copies in VMs per Mac, for development, testing and personal use. It does not allow macOS on non-Apple computers.', 'A licença da Apple permite até duas cópias extras de macOS em VMs por Mac, para desenvolvimento, testes e uso pessoal. Ela não permite macOS em computadores que não sejam da Apple.', 'La licencia de Apple permite hasta dos copias adicionales de macOS en VM por Mac, para desarrollo, pruebas y uso personal. No permite macOS en ordenadores que no sean de Apple.']],
+      link: 'https://support.apple.com/102662' },
+  };
+  const SEC_RULES = ['Rules of the range: only attack machines that you own or that are built and offered for practice (like the ones on this page). Scanning or attacking anyone else\'s systems without written permission is illegal in most countries, even "just to test". Every TechQuest range runs on your own private machine.', 'Regras do campo: só ataque máquinas que são suas ou que foram feitas e oferecidas para treino (como as desta página). Varrer ou atacar sistemas de outras pessoas sem permissão por escrito é crime na maioria dos países, mesmo "só para testar". Todo campo do TechQuest roda na sua própria máquina privada.', 'Reglas del campo: ataca solo máquinas que sean tuyas o que estén hechas y ofrecidas para practicar (como las de esta página). Escanear o atacar sistemas ajenos sin permiso por escrito es delito en la mayoría de los países, aunque sea "solo para probar". Cada campo de TechQuest se ejecuta en tu propia máquina privada.'];
+  const PRO = { h: ['TechQuest Pro cloud lab', 'Laboratório Pro do TechQuest na nuvem', 'Laboratorio Pro de TechQuest en la nube'], p: ['Your own private machines, created in seconds and deleted when you are done. No setup and nothing to install.', 'Suas próprias máquinas privadas, criadas em segundos e apagadas quando você termina. Sem configuração e nada para instalar.', 'Tus propias máquinas privadas, creadas en segundos y eliminadas al terminar. Sin configuración y nada que instalar.'], items: [
+    ['On-demand Linux machines (Ubuntu, Debian, Rocky, Alpine) with a real terminal in your browser', 'Máquinas Linux sob demanda (Ubuntu, Debian, Rocky, Alpine) com terminal de verdade no navegador', 'Máquinas Linux bajo demanda (Ubuntu, Debian, Rocky, Alpine) con terminal real en el navegador'],
+    ['Python, PowerShell 7, Bash and Ansible automation projects with saved workspaces', 'Projetos de automação com Python, PowerShell 7, Bash e Ansible com áreas de trabalho salvas', 'Proyectos de automatización con Python, PowerShell 7, Bash y Ansible con espacios de trabajo guardados'],
+    ['Private pentest ranges: attack tools plus vulnerable targets on an isolated network', 'Campos de pentest privados: ferramentas de ataque e alvos vulneráveis numa rede isolada', 'Campos de pentest privados: herramientas de ataque y objetivos vulnerables en una red aislada'],
+    ['Windows Server labs (Active Directory, DNS, Group Policy) through a licensed hosting partner', 'Laboratórios de Windows Server (Active Directory, DNS, Política de Grupo) por um parceiro de hospedagem licenciado', 'Laboratorios de Windows Server (Active Directory, DNS, directiva de grupo) mediante un socio de alojamiento con licencia'],
+    ['Graded scenarios, certificates of completion, and dashboards for teachers and teams', 'Cenários com nota, certificados de conclusão e painéis para professores e equipes', 'Escenarios calificados, certificados de finalización y paneles para docentes y equipos']] };
+  const NONE_KC = ['This real-machine lab is being prepared. Use the free labs above in the meantime.', 'Este laboratório em máquina real está sendo preparado. Enquanto isso, use os laboratórios grátis acima.', 'Este laboratorio en máquina real se está preparando. Mientras tanto, usa los laboratorios gratuitos de arriba.'];
+
+  let lang = 'en';
+  try { const s = JSON.parse(localStorage.getItem('techquest-v1') || '{}'); if (['en', 'pt', 'es'].includes(s.lang)) lang = s.lang; else if (/^pt/i.test(navigator.language)) lang = 'pt'; else if (/^es/i.test(navigator.language)) lang = 'es'; } catch (e) {}
+  try { const q = new URLSearchParams(location.search).get('lang'); if (['en', 'pt', 'es'].includes(q)) lang = q; } catch (e) {}
+  const li = () => ({ en: 0, pt: 1, es: 2 })[lang];
+  const t = a => (Array.isArray(a) ? a[li()] : a);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  let tab = (location.hash || '#code').slice(1); if (!T.tabs[tab]) tab = 'code';
+
+  function setLang(l) { lang = l; try { const s = JSON.parse(localStorage.getItem('techquest-v1') || '{}'); s.lang = l; localStorage.setItem('techquest-v1', JSON.stringify(s)); } catch (e) {} document.documentElement.lang = l === 'pt' ? 'pt-BR' : l; draw(); }
+  document.querySelectorAll('.langs [data-l]').forEach(b => b.onclick = () => setLang(b.dataset.l));
+
+  function cards(list) {
+    return `<div class="grid">${list.map(c => {
+      const tagTxt = c.tag === 'free' ? T.free : c.tag === 'pro' ? T.pro : T.soon;
+      let act = '';
+      if (c.app) act = `<a class="btn pri" href="../${c.app}">${esc(t(T.openApp))}</a>`;
+      else if (c.ext) act = `<a class="btn pri" href="${c.ext}" target="_blank" rel="noopener noreferrer">${esc(t(T.open))} ↗</a><span class="note">${esc(t(T.ext))}</span>`;
+      else if (c.guide) act = `<button class="btn pri" data-guide="${c.guide}">${esc(t(T.open))}</button>`;
+      else if (c.kc) act = KC_BASE ? `<a class="btn pri" href="${KC_BASE}${c.kc}" target="_blank" rel="noopener noreferrer">${esc(t(T.open))} ↗</a>` : `<span class="note">${esc(t(NONE_KC))}</span>`;
+      const tg = c.kc && KC_BASE ? T.free : tagTxt;
+      return `<div class="card"><span class="tag ${c.kc && KC_BASE ? 'free' : c.tag}">${esc(t(tg))}</span><h3>${esc(t(c.t))}</h3><p>${esc(t(c.d))}</p><div class="row">${act}</div></div>`;
+    }).join('')}</div><div id="guide"></div>`;
+  }
+  function guide(id) {
+    const g = G[id]; const el = document.getElementById('guide');
+    el.innerHTML = `<div class="panel"><h2>${esc(t(g.h))}</h2><ol>${g.s.map(s => `<li>${esc(t(s))}</li>`).join('')}</ol><p><a class="btn" href="${g.link}" target="_blank" rel="noopener noreferrer">${esc(t(T.open))} ↗</a> <span class="note">${esc(t(T.ext))}</span></p>${g.old ? `<div class="panel warn"><p style="margin:0">${esc(t(g.old))}</p></div>` : ''}</div>`;
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  // ----- code workbench -----
+  const SAMPLES = [
+    { n: 'subnet_calculator.py', l: 'py', c: `# Subnet calculator using Python's ipaddress module\nimport ipaddress\n\nnet = ipaddress.ip_network("192.168.10.0/26")\nprint("Network:  ", net.network_address)\nprint("Broadcast:", net.broadcast_address)\nprint("Mask:     ", net.netmask)\nprint("Usable:   ", net.num_addresses - 2, "hosts")\nhosts = list(net.hosts())\nprint("Range:    ", hosts[0], "-", hosts[-1])\n` },
+    { n: 'log_report.py', l: 'py', c: `# Find the IPs with the most failed logins\nfrom collections import Counter\n\nlog = """Failed password for root from 203.0.113.5 port 22\nFailed password for admin from 203.0.113.5 port 22\nAccepted password for ana from 192.0.2.10 port 22\nFailed password for root from 198.51.100.7 port 22\nFailed password for test from 203.0.113.5 port 22"""\n\nfails = Counter(line.split()[line.split().index("from") + 1] for line in log.splitlines() if "Failed password" in line)\nfor ip, n in fails.most_common():\n    flag = "  <-- block?" if n >= 3 else ""\n    print(f"{ip:<16}{n}{flag}")\n` },
+    { n: 'asset_inventory.js', l: 'js', c: `// Summarize an asset list and flag devices that need replacing\nconst assets = [\n  { host: "PC-001", os: "Windows 11", year: 2023 },\n  { host: "PC-002", os: "Windows 10", year: 2018 },\n  { host: "MAC-01", os: "macOS", year: 2022 },\n  { host: "PC-003", os: "Windows 11", year: 2019 },\n];\nconst thisYear = new Date().getFullYear();\nconst byOs = {};\nfor (const a of assets) byOs[a.os] = (byOs[a.os] || 0) + 1;\nconsole.log("By OS:", byOs);\nfor (const a of assets) {\n  const age = thisYear - a.year;\n  if (age >= 5 || a.os === "Windows 10") console.log("Replace:", a.host, "(" + a.os + ", " + age + " years)");\n}\n` },
+  ];
+  const KEY = 'tq-lab-scripts';
+  const loadScripts = () => { try { const v = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(v) && v.length) return v; } catch (e) {} return SAMPLES.map(s => Object.assign({}, s)); };
+  const saveScripts = a => { try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) {} };
+  let scripts = loadScripts(), curS = 0;
+  function codeView(v) {
+    const s = scripts[curS] || scripts[0];
+    v.innerHTML = `<div class="panel"><h2>${esc(t(T.codeH))}</h2><p class="note">${esc(t(T.codeP))}</p>
+      <div class="ws"><div class="files">${scripts.map((x, i) => `<button class="btn ${i === curS ? 'on' : ''}" data-i="${i}">${x.l === 'py' ? '🐍' : '🟨'} ${esc(x.n)}</button>`).join('')}<button class="btn" data-new="1">${esc(t(T.newF))}</button></div>
+      <div><div class="bar"><div class="seg"><button data-l="py" class="${s.l === 'py' ? 'on' : ''}">Python</button><button data-l="js" class="${s.l === 'js' ? 'on' : ''}">JavaScript</button></div><button class="btn pri run">${esc(t(T.run))}</button><button class="btn dl">${esc(t(T.dl))}</button><button class="btn clr">${esc(t(T.clear))}</button><button class="btn del">${esc(t(T.del))}</button></div>
+      <textarea class="ed" spellcheck="false" autocapitalize="off" aria-label="Code editor">${esc(s.c)}</textarea><pre class="out" aria-live="polite"></pre></div></div>
+      <p class="note">${esc(t(T.chal))} <a href="../#lab-code">${esc(t(T.openApp))} →</a></p></div>`;
+    const ed = v.querySelector('.ed'), out = v.querySelector('.out');
+    ed.oninput = () => { s.c = ed.value; saveScripts(scripts); };
+    ed.onkeydown = e => { if (e.key === 'Tab') { e.preventDefault(); const a = ed.selectionStart; ed.value = ed.value.slice(0, a) + '    ' + ed.value.slice(ed.selectionEnd); ed.selectionStart = ed.selectionEnd = a + 4; s.c = ed.value; saveScripts(scripts); } if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') v.querySelector('.run').click(); };
+    v.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { curS = +b.dataset.i; codeView(v); });
+    v.querySelector('[data-new]').onclick = () => { const n = prompt(t(T.name), s.l === 'py' ? 'script.py' : 'script.js'); if (!n) return; const l = /\.js$/i.test(n) ? 'js' : 'py'; scripts.push({ n: n.slice(0, 40), l, c: l === 'py' ? 'print("Hello")\n' : 'console.log("Hello");\n' }); curS = scripts.length - 1; saveScripts(scripts); codeView(v); };
+    v.querySelectorAll('.seg [data-l]').forEach(b => b.onclick = () => { s.l = b.dataset.l; s.n = s.n.replace(/\.(py|js)$/i, '') + (s.l === 'py' ? '.py' : '.js'); saveScripts(scripts); codeView(v); });
+    v.querySelector('.clr').onclick = () => { out.textContent = ''; };
+    v.querySelector('.del').onclick = () => { if (scripts.length < 2 || !confirm(t(T.confirmDel))) return; scripts.splice(curS, 1); curS = 0; saveScripts(scripts); codeView(v); };
+    v.querySelector('.dl').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ed.value], { type: 'text/plain' })); a.download = s.n; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
+    v.querySelector('.run').onclick = async () => {
+      const btn = v.querySelector('.run'); btn.disabled = true; out.textContent = '';
+      const r = await window.TQRUN.run(s.l, ed.value, '', st => { if (st === 'loading') out.textContent = t(T.loading); }, 15000);
+      btn.disabled = false;
+      if (r.err === 'TIMEOUT') { out.textContent = t(T.timeout); return; }
+      if (r.err && s.l === 'py' && !r.out && /importScripts|NetworkError|Failed to fetch/i.test(r.err)) { out.textContent = t(T.offline); return; }
+      out.textContent = (r.out || '') + (r.err ? (r.out ? '\n' : '') + '✖ ' + r.err : '');
+    };
+  }
+
+  function draw() {
+    document.querySelectorAll('[data-t]').forEach(n => { n.textContent = t(T[n.dataset.t]); });
+    document.querySelectorAll('.langs [data-l]').forEach(b => { b.classList.toggle('on', b.dataset.l === lang); b.setAttribute('aria-pressed', b.dataset.l === lang); });
+    const nav = document.querySelector('.nav');
+    nav.innerHTML = Object.keys(T.tabs).map(k => `<button role="tab" aria-selected="${k === tab}" class="${k === tab ? 'on' : ''}" data-tab="${k}">${esc(t(T.tabs[k]))}</button>`).join('');
+    nav.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; history.replaceState(null, '', '#' + tab); draw(); });
+    const v = document.getElementById('view');
+    if (tab === 'code') codeView(v);
+    else if (tab === 'sec') { v.innerHTML = `<div class="panel danger"><p style="margin:0">${esc(t(SEC_RULES))}</p></div>` + cards(C.sec); }
+    else if (tab === 'pro') v.innerHTML = `<div class="panel"><span class="tag pro">${esc(t(T.pro))}</span> <span class="tag soon">${esc(t(T.soon))}</span><h2 style="margin-top:8px">${esc(t(PRO.h))}</h2><p class="note">${esc(t(PRO.p))}</p><ul>${PRO.items.map(i => `<li>${esc(t(i))}</li>`).join('')}</ul></div>`;
+    else v.innerHTML = cards(C[tab]);
+    v.querySelectorAll('[data-guide]').forEach(b => b.onclick = () => guide(b.dataset.guide));
+  }
+  draw();
+})();
+</script>
+</body>
+</html>

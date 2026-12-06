@@ -13,7 +13,7 @@ const { chromium } = require('playwright');
 
   // --- welcome flow with the real splash
   await p.goto(url); await p.waitForTimeout(500);
-  await p.fill('.sp-name', 'Bia'); await p.click(`.splash [data-l="${lang}"]`); await p.click('.sp-go', { force: true }); await p.waitForTimeout(700);
+  await p.click('.sp-cover'); await p.waitForTimeout(300); await p.fill('.sp-name', 'Bia'); await p.click(`.splash [data-l="${lang}"]`); await p.click('.sp-go', { force: true }); await p.waitForTimeout(700);
   ok(await p.isVisible('.onb'), 'welcome questions appear after the start screen');
   await p.click('.onb [data-v="teen"]'); await p.click('.onb [data-v="job"]'); await p.click('.onb [data-v="do"]'); await p.waitForTimeout(400);
   let s = await S();
@@ -45,7 +45,7 @@ const { chromium } = require('playwright');
   }
 
   // --- Lab home
-  await hash('lab'); ok((await p.$$('.arc')).length === 28, 'Lab shows 28 labs');
+  await hash('lab'); ok((await p.$$('.arc')).length === 29, 'Lab shows 29 labs');
 
   // --- Network builder: solve all 5 missions through the UI
   await hash('lab-net');

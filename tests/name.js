@@ -6,7 +6,7 @@ const { chromium } = require('playwright');
   const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto('file://' + __dirname + '/../dist/' + (process.env.TQ_FILE || 'index.html')); await p.waitForTimeout(600);
   const r = []; const ok = (c, m) => { r.push(c); console.log((c ? '✓ ' : '✗ ') + m); };
-  await p.fill('.sp-name', 'Maria');
+  await p.click('.sp-cover'); await p.waitForTimeout(300); await p.fill('.sp-name', 'Maria');
   await (await p.$$('.splash [data-av]'))[3].click(); await p.waitForTimeout(200);
   ok(await p.inputValue('.sp-name') === 'Maria', 'name kept after picking an avatar');
   await (await p.$$('.splash [data-av]'))[5].click(); await p.waitForTimeout(200);

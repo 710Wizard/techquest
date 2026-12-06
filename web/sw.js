@@ -1,6 +1,6 @@
 /* TechQuest service worker: makes the app work offline. Bump VERSION when you publish an update. */
-const VERSION = 'techquest-beta-1-2-b4';
-const CORE = ['./', './index.html', './manifest.webmanifest', './privacy.html', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png'];
+const VERSION = 'techquest-beta-1-2-b5';
+const CORE = ['./', './index.html', './manifest.webmanifest', './privacy.html', './lab/', './lab/runner.js', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
@@ -14,7 +14,9 @@ self.addEventListener('fetch', e => {
   if (url.origin !== location.origin) return;
   // Pages: try network first (gets updates), fall back to cache when offline
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then(res => { caches.open(VERSION).then(c => c.put('./index.html', res.clone())); return res; }).catch(() => caches.match('./index.html')));
+    // cache each page under its own address (the app and the /lab/ page are different pages)
+    const isLab = /\/lab\/?(index\.html)?$/.test(url.pathname); const keyUrl = isLab ? './lab/' : './index.html';
+    e.respondWith(fetch(req).then(res => { if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(keyUrl, copy)); } return res; }).catch(() => caches.match(keyUrl)));
     return;
   }
   e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => { if (res.ok) caches.open(VERSION).then(c => c.put(req, res.clone())); return res; })));

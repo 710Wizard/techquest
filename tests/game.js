@@ -18,6 +18,8 @@ const { chromium, devices } = require('playwright');
 
   // 1. start screen
   ok(!!(await p.$('.splash')), 'start screen shows on first visit');
+  ok(await p.isVisible('.sp-cover'), 'cover screen first'); await p.tap('.sp-cover'); await p.waitForTimeout(200);
+  ok((await p.$$('.sp-tile')).length === 3, 'chooser: App, Book, Lab');
   await p.tap('.sp-av[data-av="a2"]');
   await p.tap('#sp-name'); await p.fill('#sp-name', 'Ana');
   await p.tap('.sp-go', { force: true }); await p.waitForTimeout(600);
@@ -74,14 +76,14 @@ const { chromium, devices } = require('playwright');
   const bd = await p.evaluate(() => JSON.parse(JSON.stringify(window.GAME.cfgFor(window.__TQ, 'board'))));
   const cdp = await ctx.newCDPSession(p);
   const touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
-  await p.evaluate(() => { document.querySelector('.game-stage .lb-board').scrollIntoView({ block: 'center' }); }); await p.waitForTimeout(150);
+  await p.evaluate(() => { document.querySelector('.game-stage .lb-board').scrollIntoView({ block: 'center' }); }); await p.waitForTimeout(500);
   const center = async sel => { const bb = await (await p.$(sel)).boundingBox(); return [bb.x + bb.width / 2, bb.y + bb.height / 2]; };
   const lab0 = bd.labels[0]; const sid0 = [].concat(lab0.to)[0];
   const [sx2, sy2] = await center(`.game-stage .lb-spot[data-s="${sid0}"]`);
   const [cx2, cy2] = await center('.game-stage .lb-chip[data-l="0"]');
   await touch('touchStart', cx2, cy2);
   for (let i = 1; i <= 12; i++) await touch('touchMove', cx2 + (sx2 - cx2) * i / 12, cy2 + (sy2 - cy2) * i / 12);
-  await touch('touchEnd'); await p.waitForTimeout(150);
+  await touch('touchEnd'); await p.waitForTimeout(400);
   ok(!!(await p.$(`.game-stage .lb-spot[data-s="${sid0}"].ok`)), 'finger drag drops a label on the board');
   for (let k = 1; k < bd.labels.length; k++) {
     for (const sid of [].concat(bd.labels[k].to)) { const chip = await p.$(`.game-stage .lb-chip[data-l="${k}"]`); if (!chip) break; const spot = await p.$(`.game-stage .lb-spot[data-s="${sid}"]:not(.ok)`); if (!spot) continue; await chip.tap(); await spot.tap(); }
