@@ -43,6 +43,7 @@ for f in ('manifest.webmanifest', 'sw.js', 'privacy.html'):
 for f in os.listdir(os.path.join(web, 'icons')):
     shutil.copy(os.path.join(web, 'icons', f), os.path.join(kit, 'icons'))
 open(os.path.join(kit, '.nojekyll'), 'w').write('')
+shutil.copy(os.path.join(web, '_headers'), kit)  # Cloudflare security and cache headers
 # single offline file people can download and double-click (no install needed)
 shutil.copy(os.path.join(root, 'dist', 'index.html'), os.path.join(kit, 'TechQuest-offline.html'))
 shutil.copy(os.path.join(web, 'HOW-TO-PUBLISH-FOR-FREE.md'), os.path.join(root, 'dist-web'))

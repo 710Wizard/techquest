@@ -766,7 +766,7 @@ def ch07_types(L):
     it = [('blue', T('Laser', 'Laser', 'Láser'), T('office volume, sharp text', 'volume de escritório, texto nítido', 'volumen de oficina, texto nítido')), ('violet', T('Inkjet', 'Jato de tinta', 'Inyección de tinta'), T('color, photos, ink tanks', 'cor, fotos, tanques de tinta', 'color, fotos, depósitos de tinta')), ('amber', T('Thermal', 'Térmica', 'Térmica'), T('receipts, labels, tickets', 'cupons, etiquetas, ingressos', 'tiques, etiquetas, entradas')), ('slate', T('Impact', 'Matricial', 'Matricial'), T('multipart forms', 'formulários com cópias', 'formularios con copias')), ('green', '3D', T('prototypes, parts', 'protótipos, peças', 'prototipos, piezas'))]
     for i, (col, n, d) in enumerate(it):
         x = 20 + i * 150
-        b += box(x, 70, 136, 170, col) + text(x + 68, 130, n[L] if isinstance(n, dict) else n, 18, 800, C[col][1]) + text(x + 68, 170, d[L], 12.5, 600, INK, wrapn=16)
+        b += box(x, 70, 136, 170, col) + text(x + 68, 122, n[L] if isinstance(n, dict) else n, 17, 800, C[col][1], wrapn=11) + text(x + 68, 170, d[L], 12.5, 600, INK, wrapn=16)
     return svg(W, H, b, title)
 
 def ch07_laser(L):
@@ -833,6 +833,61 @@ def ch07_quality(L):
     return svg(W, H, b, title)
 
 FIGS.update({'ch07-types': ch07_types, 'ch07-laser': ch07_laser, 'ch07-network': ch07_network, 'ch07-pull': ch07_pull, 'ch07-quality': ch07_quality})
+
+# ---------------------------------------------------------------- Chapter 8 figures
+def ch08_deploy(L):
+    title = T('Choosing how to install Windows', 'Escolhendo como instalar o Windows', 'Cómo elegir la forma de instalar Windows')[L]
+    W, H = 780, 330; b = text(W / 2, 28, title, 19, 700)
+    it = [('slate', T('Clean install', 'Instalação limpa', 'Instalación limpia'), T('1 PC, fresh start, broken system', '1 PC, recomeço, sistema quebrado', '1 PC, empezar de cero, sistema roto')), ('blue', T('In-place upgrade', 'Atualização in-place', 'Actualización en el sitio'), T('keep apps and files; also repairs', 'mantém apps e arquivos; também repara', 'conserva apps y archivos; también repara')), ('violet', T('Image + PXE / MECM', 'Imagem + PXE / MECM', 'Imagen + PXE / MECM'), T('many PCs on the office network', 'muitos PCs na rede do escritório', 'muchos PC en la red de la oficina')), ('teal', 'Windows Autopilot', T('cloud: user unboxes, Intune configures', 'nuvem: usuário desembala, Intune configura', 'nube: el usuario desembala, Intune configura')), ('amber', T('Unattended file', 'Arquivo de resposta', 'Archivo de respuesta'), T('autounattend.xml answers setup', 'autounattend.xml responde ao setup', 'autounattend.xml responde al programa'))]
+    for i, (col, n, d) in enumerate(it):
+        x = 20 + i * 150
+        b += box(x, 70, 136, 200, col) + text(x + 68, 118, n[L] if isinstance(n, dict) else n, 14, 800, C[col][1], wrapn=14) + text(x + 68, 180, d[L], 12, 500, INK, wrapn=16)
+    return svg(W, H, b, title)
+
+def ch08_tools(L):
+    title = T('Windows tools by job', 'Ferramentas do Windows por tarefa', 'Herramientas de Windows por tarea')[L]
+    W, H = 780, 380; b = text(W / 2, 28, title, 19, 700)
+    grp = [('blue', T('What happened?', 'O que aconteceu?', '¿Qué pasó?'), ['eventvwr.msc', 'perfmon /rel', 'msinfo32']), ('teal', T('What is slow?', 'O que está lento?', '¿Qué va lento?'), [T('Task Manager', 'Gerenciador de Tarefas', 'Administrador de tareas'), 'resmon', 'perfmon']), ('violet', T('Hardware and disks', 'Hardware e discos', 'Hardware y discos'), ['devmgmt.msc', 'diskmgmt.msc', 'dxdiag']), ('amber', T('Startup and services', 'Inicialização e serviços', 'Inicio y servicios'), ['services.msc', 'msconfig', 'taskschd.msc']), ('rose', T('Users and policy', 'Usuários e políticas', 'Usuarios y directivas'), ['lusrmgr.msc', 'gpedit.msc', 'secpol.msc']), ('slate', T('Deep settings', 'Configurações profundas', 'Ajustes avanzados'), ['regedit', 'certmgr.msc', 'compmgmt.msc'])]
+    for i, (col, n, tools) in enumerate(grp):
+        r, c = divmod(i, 3); x = 30 + c * 245; y = 56 + r * 158
+        b += box(x, y, 225, 140, col) + text(x + 112, y + 28, n[L], 14, 800, C[col][1])
+        for j, t in enumerate(tools):
+            b += text(x + 112, y + 62 + j * 24, t[L] if isinstance(t, dict) else t, 13, 600, INK, mono=not isinstance(t, dict))
+    return svg(W, H, b, title)
+
+def ch08_join(L):
+    title = T('Where accounts live: workgroup, domain, Entra ID', 'Onde ficam as contas: grupo de trabalho, domínio, Entra ID', 'Dónde están las cuentas: grupo de trabajo, dominio, Entra ID')[L]
+    W, H = 780, 340; b = text(W / 2, 28, title, 19, 700)
+    # workgroup
+    b += text(130, 64, T('Workgroup', 'Grupo de trabalho', 'Grupo de trabajo')[L], 15, 800)
+    for i in range(3): b += box(40 + i * 62, 90, 54, 44, 'slate', 4) + text(67 + i * 62, 117, 'PC', 12, 700)
+    b += text(130, 160, T('accounts on each PC', 'contas em cada PC', 'cuentas en cada PC')[L], 12, 500, MUTED)
+    # domain
+    b += text(390, 64, T('AD domain', 'Domínio AD', 'Dominio AD')[L], 15, 800)
+    b += box(330, 84, 120, 50, 'blue', 6) + text(390, 114, T('Domain controller', 'Controlador de domínio', 'Controlador de dominio')[L], 11.5, 700, wrapn=14)
+    for i in range(3):
+        b += box(300 + i * 62, 180, 54, 44, 'slate', 4) + text(327 + i * 62, 207, 'PC', 12, 700) + f"<line x1='{327 + i * 62}' y1='178' x2='390' y2='136' stroke='{C['blue'][1]}' stroke-width='2'/>"
+    b += text(390, 250, T('Group Policy, on-premises', 'Política de Grupo, local', 'Directiva de grupo, local')[L], 12, 500, MUTED)
+    # entra
+    b += text(650, 64, 'Microsoft Entra ID', 15, 800)
+    b += f"<ellipse cx='650' cy='112' rx='80' ry='30' fill='{C['teal'][0]}' stroke='{C['teal'][1]}' stroke-width='2'/>" + text(650, 117, T('Cloud + Intune', 'Nuvem + Intune', 'Nube + Intune')[L], 12.5, 700)
+    for i in range(3):
+        b += box(560 + i * 62, 180, 54, 44, 'slate', 4) + text(587 + i * 62, 207, 'PC', 12, 700) + f"<line x1='{587 + i * 62}' y1='178' x2='650' y2='142' stroke='{C['teal'][1]}' stroke-width='2' stroke-dasharray='5 4'/>"
+    b += text(650, 250, T('anywhere with internet', 'em qualquer lugar com internet', 'desde cualquier lugar con internet')[L], 12, 500, MUTED)
+    b += text(W / 2, 310, T('Hybrid join = domain-joined and registered in Entra ID at the same time.', 'Ingresso híbrido = no domínio e registrado no Entra ID ao mesmo tempo.', 'Unión híbrida = unido al dominio y registrado en Entra ID a la vez.')[L], 12.5, 600, MUTED)
+    return svg(W, H, b, title)
+
+def ch08_recovery(L):
+    title = T('Recovery options, lightest first', 'Opções de recuperação, da mais leve à mais pesada', 'Opciones de recuperación, de la más ligera a la más fuerte')[L]
+    W, H = 780, 300; b = text(W / 2, 28, title, 19, 700)
+    st = [('green', T('Roll back driver / uninstall update', 'Reverter driver / desinstalar atualização', 'Revertir controlador / desinstalar actualización')), ('teal', 'Safe Mode'), ('blue', T('System Restore', 'Restauração do Sistema', 'Restaurar sistema')), ('violet', T('Startup Repair', 'Reparo de Inicialização', 'Reparación de inicio')), ('amber', T('In-place repair upgrade', 'Reparo por atualização in-place', 'Reparación con actualización')), ('rose', T('Reset this PC', 'Restaurar o PC', 'Restablecer este PC'))]
+    for i, (col, lab) in enumerate(st):
+        x = 20 + i * 126; hgt = 120 + i * 16
+        b += box(x, 230 - hgt, 112, hgt, col) + text(x + 56, 230 - hgt + 30, str(i + 1), 16, 800, C[col][1]) + text(x + 56, 230 - hgt + 62, lab[L] if isinstance(lab, dict) else lab, 12, 600, INK, wrapn=14)
+    b += text(W / 2, 266, T('Each step removes more of the user\'s setup. Back up data before the last two.', 'Cada passo apaga mais da configuração do usuário. Faça backup antes dos dois últimos.', 'Cada paso borra más de la configuración del usuario. Haz copia antes de los dos últimos.')[L], 12.5, 700, MUTED)
+    return svg(W, H, b, title)
+
+FIGS.update({'ch08-deploy': ch08_deploy, 'ch08-tools': ch08_tools, 'ch08-join': ch08_join, 'ch08-recovery': ch08_recovery})
 
 if __name__ == '__main__':
     for L in ('en', 'pt', 'es'):
