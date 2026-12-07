@@ -1432,6 +1432,101 @@ def ch13_layers(L):
 
 FIGS.update({'ch13-cia': ch13_cia, 'ch13-mfa': ch13_mfa, 'ch13-malware': ch13_malware, 'ch13-removal': ch13_removal, 'ch13-phish': ch13_phish, 'ch13-layers': ch13_layers})
 
+# ---------------------------------------------------------------- Chapter 14 figures
+def ch14_method(L):
+    title = T('A troubleshooting method in six steps', 'Um método de diagnóstico em seis passos', 'Un método de diagnóstico en seis pasos')[L]
+    W, H = 800, 480; b = text(W / 2, 28, title, 19, 700)
+    st = [('blue', T('Identify the problem', 'Identifique o problema', 'Identifica el problema'), T('ask, reproduce, check logs, back up first', 'pergunte, reproduza, veja logs, faça backup antes', 'pregunta, reproduce, mira registros, copia antes')),
+          ('violet', T('Establish a theory', 'Formule uma teoria', 'Formula una teoría'), T('obvious causes first; research if needed', 'causas óbvias primeiro; pesquise se precisar', 'causas obvias primero; investiga si hace falta')),
+          ('amber', T('Test the theory', 'Teste a teoria', 'Prueba la teoría'), T('confirmed → plan; not confirmed → new theory or escalate', 'confirmada → plano; não → nova teoria ou escale', 'confirmada → plan; no → nueva teoría o escala')),
+          ('teal', T('Plan and implement', 'Planeje e implemente', 'Planifica e implementa'), T('consider impact, follow change policy', 'considere o impacto, siga a política de mudanças', 'ten en cuenta el impacto, sigue la política de cambios')),
+          ('green', T('Verify and prevent', 'Verifique e previna', 'Verifica y previene'), T('full functionality; stop it happening again', 'funcionamento completo; evite que se repita', 'funcionamiento completo; evita que se repita')),
+          ('slate', T('Document', 'Documente', 'Documenta'), T('findings, actions, outcome, lessons', 'descobertas, ações, resultado, lições', 'hallazgos, acciones, resultado, lecciones'))]
+    import math
+    cx, cy, R = 400, 258, 176
+    for i, (col, h, d) in enumerate(st):
+        a = -math.pi / 2 + i * 2 * math.pi / 6
+        x, y = cx + 262 * math.cos(a), cy + R * math.sin(a)
+        b += box(x - 120, y - 34, 240, 68, col, 12)
+        b += f"<circle cx='{x - 120}' cy='{y - 34}' r='14' fill='{C[col][1]}'/>" + text(x - 120, y - 29, str(i + 1), 13, 800, '#fff')
+        b += text(x, y - 8, h[L], 14.5, 800, C[col][1]) + text(x, y + 14, d[L], 11.5, 500, INK, wrapn=38)
+    b += f"<circle cx='{cx}' cy='{cy}' r='52' fill='none' stroke='{LINE}' stroke-width='3' stroke-dasharray='8 6'/>"
+    b += text(cx, cy - 2, T('repeat if', 'repita se', 'repite si')[L], 12, 700, MUTED) + text(cx, cy + 16, T('not fixed', 'não resolver', 'no se arregla')[L], 12, 700, MUTED)
+    return svg(W, H, b, title)
+
+def ch14_noboot(L):
+    title = T('"It won\'t start": find the stage where it stops', '"Não liga": descubra em que etapa ele para', '"No arranca": encuentra la etapa en la que se detiene')[L]
+    W, H = 800, 470; b = text(W / 2, 28, title, 19, 700)
+    rows = [('rose', T('No power at all: no lights, no fans', 'Sem energia: sem luzes, sem ventoinhas', 'Sin corriente: ni luces ni ventiladores'), T('outlet and surge protector · PSU switch and cable · PSU (tester) · front-panel button · laptop: charger, battery', 'tomada e filtro de linha · chave e cabo da fonte · fonte (testador) · botão do painel · notebook: carregador, bateria', 'enchufe y regleta · interruptor y cable de la fuente · fuente (comprobador) · botón frontal · portátil: cargador, batería')),
+            ('amber', T('Fans spin, no picture, no POST', 'Ventoinhas giram, sem imagem, sem POST', 'Giran los ventiladores, sin imagen, sin POST'), T('beep codes or debug LEDs · reseat RAM (one stick) · monitor cable and input · GPU and its power · clear CMOS · CPU power connector', 'bipes ou LEDs de diagnóstico · reencaixe a RAM (um pente) · cabo e entrada do monitor · GPU e sua alimentação · limpe o CMOS · conector de energia da CPU', 'pitidos o LED de diagnóstico · recoloca la RAM (un módulo) · cable y entrada del monitor · GPU y su alimentación · borra la CMOS · conector de la CPU')),
+            ('violet', T('POST passes, no operating system', 'Passa no POST, sem sistema operacional', 'Pasa el POST, sin sistema operativo'), T('"no boot device": boot order, drive detected in UEFI · cables · Secure Boot/mode · repair boot files (WinRE)', '"no boot device": ordem de boot, disco detectado no UEFI · cabos · Secure Boot/modo · reparar arquivos de boot (WinRE)', '"no boot device": orden de arranque, disco detectado en UEFI · cables · Secure Boot/modo · reparar arranque (WinRE)')),
+            ('blue', T('OS starts, then crashes or freezes', 'O SO inicia, depois trava ou reinicia', 'El SO arranca y luego se cuelga o reinicia'), T('stop code · recent driver or update · heat · RAM test · disk health (SMART) · safe mode', 'código de parada · driver ou atualização recente · calor · teste de RAM · saúde do disco (SMART) · modo de segurança', 'código de detención · controlador o actualización reciente · calor · prueba de RAM · salud del disco (SMART) · modo seguro'))]
+    for i, (col, h, d) in enumerate(rows):
+        y = 52 + i * 102
+        b += box(30, y, 740, 86, col, 10) + text(50, y + 30, f"{i + 1}. " + h[L], 15.5, 800, C[col][1], anchor='start') + text(50, y + 58, d[L], 12.5, 500, INK, anchor='start', wrapn=110)
+        if i < 3: b += arrow(400, y + 86, 400, y + 102)
+    return svg(W, H, b, title)
+
+def ch14_psu(L):
+    title = T('Power supply voltages and how to test them', 'Tensões da fonte e como testá-las', 'Tensiones de la fuente y cómo probarlas')[L]
+    W, H = 800, 320; b = text(W / 2, 28, title, 19, 700)
+    rails = [('#E2B100', '+12 V', T('yellow · CPU, GPU, fans, drives', 'amarelo · CPU, GPU, ventoinhas, discos', 'amarillo · CPU, GPU, ventiladores, discos'), '11.40–12.60 V'),
+             ('#D63B3B', '+5 V', T('red · USB, some drive logic', 'vermelho · USB, lógica de alguns discos', 'rojo · USB, lógica de algunos discos'), '4.75–5.25 V'),
+             ('#F08A24', '+3.3 V', T('orange · chipset, RAM, M.2', 'laranja · chipset, RAM, M.2', 'naranja · chipset, RAM, M.2'), '3.14–3.47 V'),
+             ('#7A4FB5', '+5 VSB', T('purple · standby (wake, USB charging)', 'roxo · standby (despertar, carga USB)', 'morado · reposo (encendido, carga USB)'), '4.75–5.25 V'),
+             ('#3B8C3B', 'PS_ON', T('green · grounding it turns the PSU on', 'verde · aterrá-lo liga a fonte', 'verde · ponerlo a tierra enciende la fuente'), ''),
+             ('#222', 'GND', T('black · ground', 'preto · terra', 'negro · tierra'), '0 V')]
+    for i, (col, v, d, rng) in enumerate(rails):
+        y = 52 + i * 42
+        b += f"<rect x='30' y='{y}' width='26' height='30' rx='5' fill='{col}'/>" + text(70, y + 21, v, 15, 800, INK, anchor='start', mono=True)
+        b += text(150, y + 21, d[L], 12.5, 600, INK, anchor='start') + text(440, y + 21, rng, 12.5, 700, MUTED, anchor='start', mono=True)
+    b += box(560, 52, 220, 250, 'teal', 10)
+    tips = T('±5% is the usual tolerance|Use a PSU tester or a multimeter (DC volts)|Check wattage covers CPU + GPU with headroom|Never open a PSU: capacitors hold a dangerous charge',
+             '±5% é a tolerância usual|Use testador de fonte ou multímetro (V CC)|A potência deve cobrir CPU + GPU com folga|Nunca abra a fonte: capacitores guardam carga perigosa',
+             '±5 % es la tolerancia habitual|Usa comprobador de fuentes o multímetro (V CC)|La potencia debe cubrir CPU + GPU con margen|Nunca abras la fuente: los condensadores guardan carga peligrosa')[L].split('|')
+    for i, t_ in enumerate(tips):
+        b += text(576, 82 + i * 58, '• ' + t_, 12.5, 600, INK, anchor='start', wrapn=30)
+    return svg(W, H, b, title)
+
+def ch14_symptoms(L):
+    title = T('Symptom → most likely component', 'Sintoma → componente mais provável', 'Síntoma → componente más probable')[L]
+    W, H = 800, 430; b = text(W / 2, 28, title, 19, 700)
+    rows = [(T('Shuts down under load, fans loud', 'Desliga sob carga, ventoinhas altas', 'Se apaga con carga, ventiladores fuertes'), T('cooling: dust, fan, thermal paste', 'refrigeração: pó, ventoinha, pasta térmica', 'refrigeración: polvo, ventilador, pasta térmica'), 'rose'),
+            (T('Random reboots, no pattern', 'Reinícios aleatórios, sem padrão', 'Reinicios aleatorios, sin patrón'), T('power supply, RAM, overheating', 'fonte, RAM, superaquecimento', 'fuente, RAM, sobrecalentamiento'), 'amber'),
+            (T('Blue screen / kernel panic', 'Tela azul / kernel panic', 'Pantalla azul / kernel panic'), T('driver, RAM, storage, update', 'driver, RAM, armazenamento, atualização', 'controlador, RAM, almacenamiento, actualización'), 'blue'),
+            (T('Clock and settings reset at boot', 'Relógio e ajustes zeram no boot', 'Reloj y ajustes se reinician al arrancar'), T('CMOS battery (CR2032)', 'bateria do CMOS (CR2032)', 'pila CMOS (CR2032)'), 'violet'),
+            (T('Clicking or grinding, very slow files', 'Cliques ou ruído, arquivos muito lentos', 'Chasquidos o roces, archivos muy lentos'), T('failing hard drive: back up now', 'disco rígido falhando: backup já', 'disco duro fallando: copia ya'), 'rose'),
+            (T('Artifacts, stripes on screen', 'Artefatos, listras na tela', 'Artefactos, rayas en pantalla'), T('GPU, its driver or overheating', 'GPU, seu driver ou superaquecimento', 'GPU, su controlador o sobrecalentamiento'), 'teal'),
+            (T('Burning smell, smoke', 'Cheiro de queimado, fumaça', 'Olor a quemado, humo'), T('power off and unplug immediately', 'desligue e tire da tomada já', 'apaga y desenchufa de inmediato'), 'rose'),
+            (T('Bulging case, trackpad lifts', 'Gabinete estufado, touchpad levantando', 'Carcasa abombada, el touchpad se levanta'), T('swollen battery: stop using, replace safely', 'bateria inchada: pare de usar, troque com segurança', 'batería hinchada: deja de usarla, sustitúyela con cuidado'), 'amber')]
+    for i, (sym, cause, col) in enumerate(rows):
+        y = 50 + i * 46
+        b += box(20, y, 360, 38, 'slate', 8) + text(36, y + 24, sym[L], 13, 700, INK, anchor='start')
+        b += arrow(384, y + 19, 416, y + 19)
+        b += box(420, y, 360, 38, col, 8) + text(436, y + 24, cause[L], 13, 700, C[col][1], anchor='start')
+    return svg(W, H, b, title)
+
+def ch14_raid(L):
+    title = T('When a drive in a RAID array fails', 'Quando um disco de um arranjo RAID falha', 'Cuando falla un disco de un RAID')[L]
+    W, H = 800, 330; b = text(W / 2, 28, title, 19, 700)
+    arr = [('RAID 0', 2, T('array lost: restore from backup', 'arranjo perdido: restaure do backup', 'RAID perdido: restaura la copia'), 'rose'),
+           ('RAID 1', 2, T('degraded: replace drive, rebuild', 'degradado: troque o disco, reconstrua', 'degradado: cambia el disco, reconstruye'), 'amber'),
+           ('RAID 5', 3, T('degraded: one more failure = data loss', 'degradado: mais uma falha = perda de dados', 'degradado: otro fallo = pérdida de datos'), 'amber'),
+           ('RAID 10', 4, T('degraded: survives if the mirror partner is healthy', 'degradado: resiste se o par espelhado estiver bom', 'degradado: resiste si su espejo está sano'), 'amber')]
+    for i, (n, k, d, col) in enumerate(arr):
+        x = 20 + i * 196
+        b += box(x, 50, 184, 230, col, 10) + text(x + 92, 80, n, 16, 800, C[col][1])
+        for j in range(k):
+            dx = x + 92 - (k * 38) / 2 + j * 38 + 4
+            failed = j == 0
+            b += f"<rect x='{dx}' y='100' width='30' height='60' rx='5' fill='{'#fff' if not failed else C['rose'][0]}' stroke='{C['rose'][1] if failed else INK}' stroke-width='2'/>"
+            if failed: b += f"<line x1='{dx}' y1='100' x2='{dx + 30}' y2='160' stroke='{C['rose'][1]}' stroke-width='3'/><line x1='{dx + 30}' y1='100' x2='{dx}' y2='160' stroke='{C['rose'][1]}' stroke-width='3'/>"
+        b += text(x + 92, 196, d[L], 12.5, 700, INK, wrapn=24)
+    b += text(W / 2, 306, T('RAID is not a backup. Replace failed drives quickly and watch the rebuild; keep backups regardless.', 'RAID não é backup. Troque discos com falha logo e acompanhe a reconstrução; mantenha backups de qualquer forma.', 'RAID no es una copia de seguridad. Cambia pronto los discos fallidos y vigila la reconstrucción; mantén copias igualmente.')[L], 12.5, 700, MUTED)
+    return svg(W, H, b, title)
+
+FIGS.update({'ch14-method': ch14_method, 'ch14-noboot': ch14_noboot, 'ch14-psu': ch14_psu, 'ch14-symptoms': ch14_symptoms, 'ch14-raid': ch14_raid})
+
 if __name__ == '__main__':
     for L in ('en', 'pt', 'es'):
         os.makedirs(os.path.join(OUT, L), exist_ok=True)
