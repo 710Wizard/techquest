@@ -1083,6 +1083,94 @@ def ch10_boot(L):
 
 FIGS.update({'ch10-mac': ch10_mac, 'ch10-fhs': ch10_fhs, 'ch10-perms': ch10_perms, 'ch10-packages': ch10_packages, 'ch10-boot': ch10_boot})
 
+# ---------------------------------------------------------------- Chapter 11 figures
+def ch11_hyper(L):
+    title = T('Type 1 and Type 2 hypervisors', 'Hipervisores Tipo 1 e Tipo 2', 'Hipervisores de tipo 1 y tipo 2')[L]
+    W, H = 800, 360; b = text(W / 2, 28, title, 19, 700)
+    def stack(x, layers, head):
+        out = text(x + 165, 62, head, 15, 800)
+        y = 80
+        for col, lab in layers:
+            if isinstance(lab, list):
+                n = len(lab); w = (330 - (n - 1) * 8) / n
+                for i, l2 in enumerate(lab): out += box(x + i * (w + 8), y, w, 46, col, 6) + text(x + i * (w + 8) + w / 2, y + 28, l2, 12, 700, wrapn=12)
+            else:
+                two = len(lab) > 44
+                out += box(x, y, 330, 46, col, 6) + text(x + 165, y + (21 if two else 28), lab, 12 if two else 13, 700, wrapn=46)
+            y += 54
+        return out
+    vm = T('VM', 'VM', 'VM')[L]
+    b += stack(30, [('teal', [vm + ' 1', vm + ' 2', vm + ' 3']), ('blue', T('Hypervisor (Hyper-V, ESXi, Proxmox, KVM)', 'Hipervisor (Hyper-V, ESXi, Proxmox, KVM)', 'Hipervisor (Hyper-V, ESXi, Proxmox, KVM)')[L]), ('slate', T('Hardware', 'Hardware', 'Hardware')[L])], T('Type 1: bare metal', 'Tipo 1: bare metal', 'Tipo 1: bare metal')[L])
+    b += stack(440, [('teal', [vm + ' 1', vm + ' 2']), ('violet', T('Hypervisor app (VirtualBox, VMware Workstation, Parallels, UTM)', 'App hipervisor (VirtualBox, VMware Workstation, Parallels, UTM)', 'App hipervisor (VirtualBox, VMware Workstation, Parallels, UTM)')[L]), ('blue', T('Host OS (Windows, macOS, Linux)', 'SO hospedeiro (Windows, macOS, Linux)', 'SO anfitrión (Windows, macOS, Linux)')[L]), ('slate', T('Hardware', 'Hardware', 'Hardware')[L])], T('Type 2: hosted', 'Tipo 2: hospedado', 'Tipo 2: alojado')[L])
+    b += text(195, 260, T('Servers and data centers: fast, efficient', 'Servidores e data centers: rápido, eficiente', 'Servidores y centros de datos: rápido, eficiente')[L], 12.5, 600, MUTED)
+    b += text(605, 316, T('Desktops and labs: easy, runs beside your apps', 'Desktops e laboratórios: fácil, roda junto aos seus apps', 'Escritorios y laboratorios: fácil, junto a tus apps')[L], 12.5, 600, MUTED)
+    return svg(W, H, b, title)
+
+def ch11_vnet(L):
+    title = T('Virtual network modes', 'Modos de rede virtual', 'Modos de red virtual')[L]
+    W, H = 800, 230; b = text(W / 2, 28, title, 19, 700)
+    modes = [('blue', 'NAT', T('VM shares the host\'s IP to reach the internet; outsiders can\'t reach the VM. Default and safest for labs.', 'A VM usa o IP do hospedeiro para sair à internet; ninguém de fora alcança a VM. Padrão e mais seguro para laboratórios.', 'La VM usa la IP del anfitrión para salir a internet; nadie de fuera llega a la VM. Predeterminado y más seguro para laboratorios.')),
+             ('teal', T('Bridged (External)', 'Bridge (Externa)', 'Puente (Externa)'), T('VM joins the real network with its own IP from DHCP, like another PC on the LAN.', 'A VM entra na rede real com IP próprio do DHCP, como mais um PC na LAN.', 'La VM entra en la red real con su propia IP del DHCP, como otro PC de la LAN.')),
+             ('amber', T('Host-only / Internal', 'Somente hospedeiro / Interna', 'Solo anfitrión / Interna'), T('VMs talk to each other (and maybe the host) only. Isolated: perfect for malware and attack labs.', 'As VMs só falam entre si (e talvez com o hospedeiro). Isoladas: perfeitas para laboratórios de malware e ataques.', 'Las VM solo hablan entre sí (y quizá con el anfitrión). Aisladas: perfectas para laboratorios de malware y ataques.'))]
+    for i, (col, h, d) in enumerate(modes):
+        x = 20 + i * 258
+        b += box(x, 50, 240, 140, col) + text(x + 120, 80, h if isinstance(h, str) else h[L], 16, 800, C[col][1]) + text(x + 120, 110, d[L], 12.5, 500, INK, wrapn=30)
+    b += text(W / 2, 214, T('Pick the mode on purpose: an infected test VM must never be bridged to the office network.', 'Escolha o modo de propósito: uma VM de teste infectada nunca deve estar em bridge com a rede do escritório.', 'Elige el modo a propósito: una VM de pruebas infectada nunca debe estar en puente con la red de la oficina.')[L], 12.5, 700, C['rose'][1])
+    return svg(W, H, b, title)
+
+def ch11_models(L):
+    title = T('Who manages what: on-premises, IaaS, PaaS, SaaS', 'Quem gerencia o quê: local, IaaS, PaaS, SaaS', 'Quién gestiona qué: local, IaaS, PaaS, SaaS')[L]
+    W, H = 800, 420; b = text(W / 2, 28, title, 19, 700)
+    layers = [T('Data and users', 'Dados e usuários', 'Datos y usuarios'), T('Application', 'Aplicação', 'Aplicación'), T('Runtime and middleware', 'Runtime e middleware', 'Runtime y middleware'), T('Operating system', 'Sistema operacional', 'Sistema operativo'), T('Virtualization', 'Virtualização', 'Virtualización'), T('Servers, storage', 'Servidores, armazenamento', 'Servidores, almacenamiento'), T('Network, data center', 'Rede, data center', 'Red, centro de datos')]
+    cols = [(T('On-premises', 'Local', 'Local'), 7), ('IaaS', 4), ('PaaS', 2), ('SaaS', 1)]
+    for c, (name, you) in enumerate(cols):
+        x = 40 + c * 186
+        b += text(x + 85, 62, name if isinstance(name, str) else name[L], 15, 800)
+        for r, lay in enumerate(layers):
+            mine = r < you if c else True
+            col = 'blue' if mine else 'slate'
+            if c == 3 and r == 0: col = 'amber'
+            b += box(x, 74 + r * 42, 170, 36, col, 5) + text(x + 85, 97 + r * 42, lay[L], 11.5, 600, INK if mine else MUTED)
+    b += box(150, 384, 18, 16, 'blue', 3) + text(176, 397, T('you manage', 'você gerencia', 'gestionas tú')[L], 12.5, 600, INK, anchor='start')
+    b += box(330, 384, 18, 16, 'slate', 3) + text(356, 397, T('provider manages', 'o provedor gerencia', 'gestiona el proveedor')[L], 12.5, 600, INK, anchor='start')
+    b += box(530, 384, 18, 16, 'amber', 3) + text(556, 397, T('always yours: data, accounts', 'sempre seu: dados, contas', 'siempre tuyo: datos, cuentas')[L], 12.5, 600, INK, anchor='start')
+    return svg(W, H, b, title)
+
+def ch11_deploy(L):
+    title = T('Cloud deployment models', 'Modelos de implantação de nuvem', 'Modelos de implementación de nube')[L]
+    W, H = 800, 230; b = text(W / 2, 28, title, 19, 700)
+    m = [('blue', T('Public', 'Pública', 'Pública'), T('Shared provider infrastructure (Azure, AWS, Google Cloud). Pay as you go, huge scale.', 'Infraestrutura compartilhada do provedor (Azure, AWS, Google Cloud). Paga pelo uso, escala enorme.', 'Infraestructura compartida del proveedor (Azure, AWS, Google Cloud). Pago por uso, escala enorme.')),
+         ('violet', T('Private', 'Privada', 'Privada'), T('Dedicated to one organization, in its data center or hosted. More control, more cost.', 'Dedicada a uma organização, no data center dela ou hospedada. Mais controle, mais custo.', 'Dedicada a una organización, en su centro de datos o alojada. Más control, más coste.')),
+         ('teal', T('Hybrid', 'Híbrida', 'Híbrida'), T('Private and public connected, workloads move between them. The most common in companies.', 'Privada e pública conectadas, cargas se movem entre elas. A mais comum nas empresas.', 'Privada y pública conectadas, las cargas se mueven entre ellas. La más común en empresas.')),
+         ('amber', T('Community', 'Comunitária', 'Comunitaria'), T('Shared by organizations with the same needs, such as government agencies or hospitals.', 'Compartilhada por organizações com as mesmas necessidades, como órgãos públicos ou hospitais.', 'Compartida por organizaciones con las mismas necesidades, como organismos públicos u hospitales.'))]
+    for i, (col, h, d) in enumerate(m):
+        x = 14 + i * 196
+        b += box(x, 50, 182, 160, col) + text(x + 91, 80, h[L], 16, 800, C[col][1]) + text(x + 91, 110, d[L], 12, 500, INK, wrapn=22)
+    return svg(W, H, b, title)
+
+def ch11_elastic(L):
+    title = T('Rapid elasticity: capacity follows demand', 'Elasticidade rápida: a capacidade acompanha a demanda', 'Elasticidad rápida: la capacidad sigue a la demanda')[L]
+    W, H = 800, 300; b = text(W / 2, 30, title, 19, 700)
+    x0, y0, w, h = 70, 250, 680, 196
+    b += f"<line x1='{x0}' y1='{y0}' x2='{x0 + w}' y2='{y0}' stroke='{LINE}' stroke-width='2'/><line x1='{x0}' y1='{y0}' x2='{x0}' y2='{y0 - h}' stroke='{LINE}' stroke-width='2'/>"
+    import math
+    pts = [(x0 + i * w / 60, y0 - 30 - 120 * max(0, math.sin(i / 60 * math.pi * 2 - 0.6)) ** 2 - 20 * math.sin(i / 3)) for i in range(61)]
+    b += "<polyline fill='none' stroke='" + C['rose'][1] + "' stroke-width='3' points='" + ' '.join(f"{x:.0f},{y:.0f}" for x, y in pts) + "'/>"
+    cap = []
+    for x, y in pts:
+        lvl = math.ceil((y0 - y + 8) / 30) * 30
+        cap.append((x, y0 - lvl))
+    d = f"M{cap[0][0]:.0f},{cap[0][1]:.0f}" + ''.join(f" H{x:.0f} V{y:.0f}" for x, y in cap[1:])
+    b += f"<path d='{d}' fill='none' stroke='{C['blue'][1]}' stroke-width='2.5' stroke-dasharray='6 4'/>"
+    b += f"<line x1='{x0}' y1='{y0 - 186}' x2='{x0 + w}' y2='{y0 - 186}' stroke='{C['amber'][1]}' stroke-width='2' stroke-dasharray='3 4'/>"
+    b += text(x0 + w - 4, y0 - 192, T('fixed servers sized for the peak: idle most of the time', 'servidores fixos para o pico: ociosos quase sempre', 'servidores fijos para el pico: ociosos casi siempre')[L], 12, 700, C['amber'][1], anchor='end')
+    b += box(90, 266, 16, 12, 'rose', 2) + text(112, 277, T('demand (users)', 'demanda (usuários)', 'demanda (usuarios)')[L], 12, 600, INK, anchor='start')
+    b += box(300, 266, 16, 12, 'blue', 2) + text(322, 277, T('cloud capacity (auto scaling)', 'capacidade na nuvem (escala automática)', 'capacidad en la nube (escalado automático)')[L], 12, 600, INK, anchor='start')
+    b += text(x0 + w, 277, T('time →', 'tempo →', 'tiempo →')[L], 12, 600, MUTED, anchor='end')
+    return svg(W, H, b, title)
+
+FIGS.update({'ch11-hyper': ch11_hyper, 'ch11-vnet': ch11_vnet, 'ch11-models': ch11_models, 'ch11-deploy': ch11_deploy, 'ch11-elastic': ch11_elastic})
+
 if __name__ == '__main__':
     for L in ('en', 'pt', 'es'):
         os.makedirs(os.path.join(OUT, L), exist_ok=True)
