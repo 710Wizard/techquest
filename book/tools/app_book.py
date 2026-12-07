@@ -119,7 +119,7 @@ def run(vol):
             open(os.path.join(od, 'speech', f'ch{n:02d}.json'), 'w').write(sp)
             json.dump({'n': n, 'title': c['title'], 'html': body, 'rq': rq}, open(os.path.join(od, f'ch{n:02d}.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
             idx.append({'n': n, 'title': c['title'], 'words': c['words'], 'min': max(5, round(c['words'] / 200)), 'rq': len(rq), 'sec': secs})
-        json.dump({'vol': vol, 'lang': lang, 'title': meta['title'][lang], 'sub': meta['subtitle'][lang], 'planned': len(meta['chapters']), 'chapters': idx}, open(os.path.join(od, 'index.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
+        json.dump({'vol': vol, 'lang': lang, 'title': meta['title'][lang], 'sub': meta['subtitle'][lang], 'planned': len([c for c in meta['chapters'] if 'appendix' not in c]), 'chapters': idx}, open(os.path.join(od, 'index.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
         print(f'{vol} {lang}: {len(idx)} chapters, {sum(len(open(os.path.join(od, f)).read()) for f in os.listdir(od) if f.endswith('.json')) // 1024} KB')
 
 

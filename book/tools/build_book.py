@@ -10,9 +10,9 @@ import json, os, re, subprocess, sys, html
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BUILD = os.path.join(ROOT, 'build')
 LABELS = {
-    'en': {'objectives': 'In this chapter you will learn to', 'field': 'In the field', 'exam': 'Exam tip', 'try': 'Try it', 'oops': 'Common mistake', 'terms': 'Key terms', 'answers': 'Answers', 'app': 'Practice in the app', 'contents': 'Contents', 'chapter': 'Chapter', 'figure': 'Figure'},
-    'pt': {'objectives': 'Neste capítulo você vai aprender a', 'field': 'Na prática', 'exam': 'Dica de prova', 'try': 'Mão na massa', 'oops': 'Erro comum', 'terms': 'Termos-chave', 'answers': 'Respostas', 'app': 'Pratique no app', 'contents': 'Sumário', 'chapter': 'Capítulo', 'figure': 'Figura'},
-    'es': {'objectives': 'En este capítulo aprenderás a', 'field': 'En la práctica', 'exam': 'Consejo de examen', 'try': 'Manos a la obra', 'oops': 'Error común', 'terms': 'Términos clave', 'answers': 'Respuestas', 'app': 'Practica en la app', 'contents': 'Contenido', 'chapter': 'Capítulo', 'figure': 'Figura'},
+    'en': {'objectives': 'In this chapter you will learn to', 'field': 'In the field', 'exam': 'Exam tip', 'try': 'Try it', 'oops': 'Common mistake', 'terms': 'Key terms', 'answers': 'Answers', 'app': 'Practice in the app', 'contents': 'Contents', 'chapter': 'Chapter', 'figure': 'Figure', 'appendix': 'Appendix'},
+    'pt': {'objectives': 'Neste capítulo você vai aprender a', 'field': 'Na prática', 'exam': 'Dica de prova', 'try': 'Mão na massa', 'oops': 'Erro comum', 'terms': 'Termos-chave', 'answers': 'Respostas', 'app': 'Pratique no app', 'contents': 'Sumário', 'chapter': 'Capítulo', 'figure': 'Figura', 'appendix': 'Apêndice'},
+    'es': {'objectives': 'En este capítulo aprenderás a', 'field': 'En la práctica', 'exam': 'Consejo de examen', 'try': 'Manos a la obra', 'oops': 'Error común', 'terms': 'Términos clave', 'answers': 'Respuestas', 'app': 'Practica en la app', 'contents': 'Contenido', 'chapter': 'Capítulo', 'figure': 'Figura', 'appendix': 'Apéndice'},
 }
 
 def pandoc(md, to, extra=()):
@@ -24,6 +24,11 @@ def chapters(vol, lang):
     meta = json.load(open(os.path.join(ROOT, vol, 'book.json')))
     files = [os.path.join(ROOT, vol, lang, c['file']) for c in meta['chapters'] if os.path.exists(os.path.join(ROOT, vol, lang, c['file']))]
     return meta, files
+
+def appendix_of(meta, f):
+    for c in meta['chapters']:
+        if c['file'] == os.path.basename(f): return c.get('appendix')
+    return None
 
 def number_figures(body, lang, chap_no):
     n = [0]
@@ -48,12 +53,15 @@ def build(vol, lang):
     meta, files = chapters(vol, lang)
     L = meta['title'][lang]; sub = meta['subtitle'][lang]
     chaps = []
-    for i, f in enumerate(files, 1):
-        md = open(f).read()
+    i = 0
+    for f in files:
+        md = open(f).read(); ap = appendix_of(meta, f)
+        if not ap: i += 1
+        n = ap or i
         body = pandoc(md, 'html5', ['--section-divs'])
-        body = boxes(inline_svgs(number_figures(body, lang, i), lang), lang)
+        body = boxes(inline_svgs(number_figures(body, lang, n), lang), lang)
         title = re.match(r'#\s+(.+?)(\s*\{.*\})?\n', md).group(1)
-        chaps.append({'n': i, 'title': title, 'html': body, 'words': len(re.findall(r'\w+', md))})
+        chaps.append({'n': n, 'title': title, 'html': body, 'words': len(re.findall(r'\w+', md)), 'label': (LABELS[lang]['appendix'] if ap else LABELS[lang]['chapter']) + f' {n}'})
     css = open(os.path.join(ROOT, 'tools', 'book.css')).read()
     toc = ''.join(f"<li><span class='toc-n'>{c['n']}</span> {html.escape(c['title'])}</li>" for c in chaps)
     cover = open(os.path.join(ROOT, 'tools', 'cover.html')).read().replace('{{TITLE}}', html.escape(L)).replace('{{SUB}}', html.escape(sub)).replace('{{VOL}}', html.escape(meta['volume'][lang])).replace('{{SERIES}}', html.escape(meta['series'][lang])).replace('{{ED}}', html.escape(meta['edition'][lang]))
@@ -61,13 +69,13 @@ def build(vol, lang):
 {cover}
 <section class="front"><h1 class="toc-h">{LABELS[lang]['contents']}</h1><ol class="toc">{toc}</ol>
 <p class="legal">{meta['legal'][lang]}</p></section>
-{''.join(f"<article class='chapter' data-ch='{c['n']}'><div class='ch-label'>{LABELS[lang]['chapter']} {c['n']}</div>{c['html']}</article>" for c in chaps)}
+{''.join(f"<article class='chapter' data-ch='{c['n']}'><div class='ch-label'>{c['label']}</div>{c['html']}</article>" for c in chaps)}
 </body></html>"""
     os.makedirs(BUILD, exist_ok=True)
     out = os.path.join(BUILD, f'{vol}-{lang}.html'); open(out, 'w').write(doc)
     # app JSON
     os.makedirs(os.path.join(BUILD, 'app'), exist_ok=True)
-    json.dump({'vol': vol, 'lang': lang, 'title': L, 'chapters': [{k: c[k] for k in ('n', 'title', 'html', 'words')} for c in chaps]}, open(os.path.join(BUILD, 'app', f'{vol}-{lang}.json'), 'w'), ensure_ascii=False)
+    json.dump({'vol': vol, 'lang': lang, 'title': L, 'chapters': [{k: c[k] for k in ('n', 'title', 'html', 'words')} for c in chaps if isinstance(c['n'], int)]}, open(os.path.join(BUILD, 'app', f'{vol}-{lang}.json'), 'w'), ensure_ascii=False)
     # EPUB: figures as files, callout labels as headings
     tmp = os.path.join(BUILD, f'epub-{lang}'); os.makedirs(tmp, exist_ok=True)
     mds = []
