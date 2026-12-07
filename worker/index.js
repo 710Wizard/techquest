@@ -1,11 +1,13 @@
 // TechQuest Worker: serves the static site and a text-to-speech endpoint.
 //   GET /api/tts?l=en|pt|es&t=<text>  ->  audio/mpeg
-// English and Spanish use MeloTTS on Workers AI. Portuguese uses Inworld TTS-2 (Brazilian voice) through Workers AI.
+// English and Spanish use Deepgram Aura 2 on Workers AI (MeloTTS was retired on 2026-11-20).
+// Portuguese uses Inworld TTS-2 through Workers AI (multilingual voices; the language comes from the text).
 // Every clip is cached at the edge, so a sentence is only generated once.
 // If a voice is not available on the account the endpoint answers 503 and the app falls back to the device voice.
 
 const MAX = 1200;
-const VOICE_PT = 'Bruna';
+const VOICE_PT = 'Julia';
+const AURA = { en: { model: '@cf/deepgram/aura-2-en', speaker: 'asteria' }, es: { model: '@cf/deepgram/aura-2-es', speaker: 'diana' } };
 
 function b64ToBytes(b64) {
   const bin = atob(b64);
@@ -19,7 +21,7 @@ async function toBytes(r) {
   if (r instanceof ReadableStream) return new Uint8Array(await new Response(r).arrayBuffer());
   if (r instanceof ArrayBuffer) return new Uint8Array(r);
   if (ArrayBuffer.isView(r)) return new Uint8Array(r.buffer, r.byteOffset, r.byteLength);
-  if (r instanceof Response) return new Uint8Array(await r.arrayBuffer());
+  if (r instanceof Response) { if (!r.ok) throw new Error('model ' + r.status + ' ' + (await r.text()).slice(0, 150)); return new Uint8Array(await r.arrayBuffer()); }
   const a = r.audio ?? (r.result && r.result.audio) ?? r.audioContent;
   if (!a) throw new Error('no audio in response');
   if (typeof a === 'string') {
@@ -35,11 +37,16 @@ async function toBytes(r) {
 
 async function synth(env, lang, text) {
   if (lang === 'pt') {
-    const r = await env.AI.run('inworld/tts-2', { text, voice_id: VOICE_PT, output_format: 'mp3', timestamp_type: 'none' });
+    const r = await env.AI.run('inworld/tts-2', { text, voice_id: VOICE_PT, output_format: 'mp3', temperature: 1, timestamp_type: 'none', sample_rate: 24000, bit_rate: 64000 });
     return toBytes(r);
   }
-  const r = await env.AI.run('@cf/myshell-ai/melotts', { prompt: text, lang });
-  return toBytes(r);
+  const a = AURA[lang];
+  try {
+    return await toBytes(await env.AI.run(a.model, { text, speaker: a.speaker, encoding: 'mp3' }, { returnRawResponse: true }));
+  } catch (e) {
+    // a speaker name the model doesn't know: try its default voice
+    return toBytes(await env.AI.run(a.model, { text, encoding: 'mp3' }, { returnRawResponse: true }));
+  }
 }
 
 function json(obj, status) {

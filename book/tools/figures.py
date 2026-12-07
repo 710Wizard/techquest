@@ -985,6 +985,104 @@ def ch09_script(L):
 
 FIGS.update({'ch09-shells': ch09_shells, 'ch09-path': ch09_path, 'ch09-pipeline': ch09_pipeline, 'ch09-netflow': ch09_netflow, 'ch09-script': ch09_script})
 
+# ---------------------------------------------------------------- Chapter 10 figures
+def ch10_mac(L):
+    title = T('macOS tools a technician uses', 'Ferramentas do macOS que um técnico usa', 'Herramientas de macOS que usa un técnico')[L]
+    W, H = 800, 360; b = text(W / 2, 28, title, 19, 700)
+    items = [('blue', 'System Settings', T('accounts, network, privacy, updates', 'contas, rede, privacidade, atualizações', 'cuentas, red, privacidad, actualizaciones')),
+             ('teal', 'Finder', T('files, drives, network shares', 'arquivos, discos, compartilhamentos', 'archivos, discos, recursos compartidos')),
+             ('violet', 'Spotlight (Cmd+Space)', T('find and open anything', 'achar e abrir qualquer coisa', 'buscar y abrir cualquier cosa')),
+             ('amber', 'Activity Monitor', T('CPU, memory, energy, disk, network', 'CPU, memória, energia, disco, rede', 'CPU, memoria, energía, disco, red')),
+             ('rose', T('Force Quit (Opt+Cmd+Esc)', 'Forçar Encerrar (Opt+Cmd+Esc)', 'Forzar salida (Opt+Cmd+Esc)'), T('close a frozen app', 'fechar um app travado', 'cerrar una app colgada')),
+             ('green', 'Disk Utility', T('First Aid, erase, APFS volumes', 'Primeiros Socorros, apagar, volumes APFS', 'Primeros auxilios, borrar, volúmenes APFS')),
+             ('slate', 'Keychain Access', T('saved passwords and certificates', 'senhas e certificados salvos', 'contraseñas y certificados guardados')),
+             ('blue', 'Time Machine', T('automatic hourly backups', 'backups automáticos a cada hora', 'copias automáticas cada hora')),
+             ('teal', 'Terminal', T('zsh shell, same commands as Linux', 'shell zsh, mesmos comandos do Linux', 'shell zsh, mismos comandos que Linux')),
+             ('violet', 'Console', T('system logs and crash reports', 'logs do sistema e relatórios de falha', 'registros y informes de fallos')),
+             ('amber', 'FileVault', T('full-disk encryption', 'criptografia do disco', 'cifrado del disco')),
+             ('rose', T('macOS Recovery', 'Recuperação do macOS', 'Recuperación de macOS'), T('reinstall, restore, Startup Security', 'reinstalar, restaurar, Segurança de Inicialização', 'reinstalar, restaurar, Seguridad de arranque'))]
+    for i, (col, h, d) in enumerate(items):
+        r, c = divmod(i, 3); x = 20 + c * 256; y = 50 + r * 74
+        hh = h if isinstance(h, str) else h[L]
+        b += box(x, y, 244, 64, col, 8) + text(x + 122, y + 26, hh, 13.5, 800, C[col][1]) + text(x + 122, y + 48, d[L], 11.5, 500, INK)
+    return svg(W, H, b, title)
+
+def ch10_fhs(L):
+    title = T('The Linux directory tree: everything starts at /', 'A árvore de diretórios do Linux: tudo começa em /', 'El árbol de directorios de Linux: todo empieza en /')[L]
+    W, H = 800, 400; b = text(W / 2, 28, title, 19, 700)
+    b += box(360, 46, 80, 34, 'slate', 6) + text(400, 69, '/', 18, 800)
+    dirs = [('/etc', T('configuration files', 'arquivos de configuração', 'archivos de configuración'), 'blue'),
+            ('/home', T('users\' personal folders', 'pastas pessoais dos usuários', 'carpetas personales de los usuarios'), 'teal'),
+            ('/root', T('home of the root user', 'pasta do usuário root', 'carpeta del usuario root'), 'rose'),
+            ('/var', T('changing data; /var/log = logs', 'dados variáveis; /var/log = logs', 'datos variables; /var/log = registros'), 'amber'),
+            ('/usr', T('installed programs and libraries', 'programas e bibliotecas instalados', 'programas y bibliotecas instalados'), 'violet'),
+            ('/bin /sbin', T('essential commands', 'comandos essenciais', 'comandos esenciales'), 'green'),
+            ('/boot', T('kernel and bootloader files', 'kernel e arquivos de boot', 'kernel y archivos de arranque'), 'slate'),
+            ('/dev', T('devices as files (/dev/sda)', 'dispositivos como arquivos (/dev/sda)', 'dispositivos como archivos (/dev/sda)'), 'blue'),
+            ('/tmp', T('temporary files, cleared often', 'arquivos temporários', 'archivos temporales'), 'teal'),
+            ('/mnt /media', T('mounted drives and USB sticks', 'discos montados e pendrives', 'discos montados y memorias USB'), 'amber'),
+            ('/opt', T('optional third-party software', 'software opcional de terceiros', 'software opcional de terceros'), 'violet'),
+            ('/proc', T('live kernel and process info', 'informações do kernel e processos', 'información del kernel y procesos'), 'green')]
+    for i, (d, desc, col) in enumerate(dirs):
+        c, r = divmod(i, 6); x = 40 + c * 380; y = 100 + r * 48
+        b += f"<path d='M400 80 V92 H{x + 60} V{y}' fill='none' stroke='{LINE}' stroke-width='1.5'/>" if r == 0 else ''
+        b += box(x, y, 120, 36, col, 6) + text(x + 60, y + 23, d, 13, 800, C[col][1], mono=True) + text(x + 132, y + 23, desc[L], 12.5, 500, INK, anchor='start')
+    b += text(W / 2, 392, T('No drive letters: other disks are mounted as folders inside this one tree.', 'Sem letras de unidade: outros discos são montados como pastas dentro desta árvore.', 'Sin letras de unidad: los otros discos se montan como carpetas dentro de este árbol.')[L], 12.5, 700, MUTED)
+    return svg(W, H, b, title)
+
+def ch10_perms(L):
+    title = T('Reading Linux permissions', 'Lendo permissões do Linux', 'Cómo leer los permisos de Linux')[L]
+    W, H = 800, 330; b = text(W / 2, 28, title, 19, 700)
+    b += text(W / 2, 74, '-rwxr-x---  1  ana  finance  4096  report.sh', 20, 700, INK, mono=True)
+    segs = [(137, 10, 'slate', T('type', 'tipo', 'tipo'), T('- file, d dir, l link', '- arquivo, d pasta, l link', '- archivo, d carpeta, l enlace')),
+            (149, 34, 'blue', T('owner (u)', 'dono (u)', 'propietario (u)'), 'rwx = 4+2+1 = 7'),
+            (185, 34, 'teal', T('group (g)', 'grupo (g)', 'grupo (g)'), 'r-x = 4+0+1 = 5'),
+            (221, 34, 'amber', T('others (o)', 'outros (o)', 'otros (o)'), '--- = 0')]
+    for x, w, col, lab, val in segs:
+        b += f"<rect x='{x}' y='84' width='{w}' height='8' rx='3' fill='{C[col][1]}'/>"
+    for i, (x, w, col, lab, val) in enumerate(segs):
+        bx = 40 + i * 185
+        b += f"<line x1='{x + w / 2}' y1='92' x2='{bx + 85}' y2='128' stroke='{C[col][1]}' stroke-width='2'/>"
+        b += box(bx, 128, 170, 70, col, 8) + text(bx + 85, 154, lab[L], 14, 800, C[col][1]) + text(bx + 85, 180, val if isinstance(val, str) else val[L], 12.5, 600, INK, mono=isinstance(val, str))
+    b += box(40, 216, 720, 92, 'slate', 8)
+    b += text(400, 242, T('r = read (4)   w = write (2)   x = execute / enter a directory (1)', 'r = ler (4)   w = gravar (2)   x = executar / entrar na pasta (1)', 'r = leer (4)   w = escribir (2)   x = ejecutar / entrar en la carpeta (1)')[L], 14, 700, INK)
+    b += text(400, 268, 'chmod 750 report.sh      chmod u+x,o-r report.sh      chown ana:finance report.sh', 13, 600, INK, mono=True)
+    b += text(400, 292, T('Common: 644 files, 755 programs and folders, 600 private keys', 'Comuns: 644 arquivos, 755 programas e pastas, 600 chaves privadas', 'Habituales: 644 archivos, 755 programas y carpetas, 600 claves privadas')[L], 12.5, 600, MUTED)
+    return svg(W, H, b, title)
+
+def ch10_packages(L):
+    title = T('Installing software on Linux with a package manager', 'Instalando software no Linux com um gerenciador de pacotes', 'Instalar software en Linux con un gestor de paquetes')[L]
+    W, H = 800, 300; b = text(W / 2, 28, title, 19, 700)
+    b += box(20, 70, 200, 120, 'violet') + text(120, 100, T('Repositories', 'Repositórios', 'Repositorios')[L], 15, 800, C['violet'][1]) + text(120, 130, T('signed packages from the distribution', 'pacotes assinados da distribuição', 'paquetes firmados de la distribución')[L], 12, 500, INK, wrapn=22)
+    b += arrow(220, 130, 290, 130)
+    b += box(290, 60, 220, 140, 'blue') + text(400, 88, T('Package manager', 'Gerenciador de pacotes', 'Gestor de paquetes')[L], 15, 800, C['blue'][1])
+    b += text(400, 116, 'sudo apt update', 13, 600, INK, mono=True) + text(400, 138, 'sudo apt install nginx', 13, 600, INK, mono=True) + text(400, 160, 'sudo dnf install nginx', 13, 600, INK, mono=True) + text(400, 184, T('resolves dependencies', 'resolve dependências', 'resuelve dependencias')[L], 12, 500, MUTED)
+    b += arrow(510, 130, 580, 130)
+    b += box(580, 70, 200, 120, 'green') + text(680, 100, T('Your system', 'Seu sistema', 'Tu sistema')[L], 15, 800, C['green'][1]) + text(680, 130, T('programs, libraries, services, updates', 'programas, bibliotecas, serviços, atualizações', 'programas, bibliotecas, servicios, actualizaciones')[L], 12, 500, INK, wrapn=22)
+    rows = [('Debian, Ubuntu, Mint', 'apt  (.deb)'), ('RHEL, Fedora, Rocky, Alma', 'dnf  (.rpm)'), ('openSUSE', 'zypper  (.rpm)'), ('Arch', 'pacman'), (T('Any distro', 'Qualquer distro', 'Cualquier distro')[L], 'snap / flatpak')]
+    for i, (d, m) in enumerate(rows):
+        x = 20 + i * 154
+        b += text(x + 72, 232, d, 11.5, 700, INK, wrapn=18) + text(x + 72, 270, m, 12, 600, C['blue'][1], mono=True)
+    return svg(W, H, b, title)
+
+def ch10_boot(L):
+    title = T('How Linux starts', 'Como o Linux inicia', 'Cómo arranca Linux')[L]
+    W, H = 800, 250; b = text(W / 2, 28, title, 19, 700)
+    st = [('slate', 'UEFI', T('firmware, Secure Boot', 'firmware, Secure Boot', 'firmware, Secure Boot')),
+          ('blue', 'GRUB', T('bootloader: pick a kernel', 'carregador: escolhe o kernel', 'cargador: elige el kernel')),
+          ('violet', 'Kernel', T('drivers, mounts the root /', 'drivers, monta a raiz /', 'controladores, monta la raíz /')),
+          ('teal', 'systemd', T('PID 1: starts services', 'PID 1: inicia serviços', 'PID 1: inicia servicios')),
+          ('green', T('Login', 'Login', 'Inicio de sesión'), T('graphical or text target', 'modo gráfico ou texto', 'modo gráfico o texto'))]
+    for i, (col, h, d) in enumerate(st):
+        x = 14 + i * 157; hh = h if isinstance(h, str) else h[L]
+        b += box(x, 60, 140, 110, col) + text(x + 70, 94, hh, 16, 800, C[col][1]) + text(x + 70, 124, d[L], 12, 500, INK, wrapn=18)
+        if i < 4: b += arrow(x + 140, 115, x + 157, 115)
+    b += text(W / 2, 206, 'systemctl status sshd     journalctl -b -p err     sudo systemctl enable --now nginx', 12.5, 600, INK, mono=True)
+    b += text(W / 2, 232, T('Logs of every step: journalctl. Services: systemctl.', 'Logs de cada etapa: journalctl. Serviços: systemctl.', 'Registros de cada paso: journalctl. Servicios: systemctl.')[L], 12.5, 600, MUTED)
+    return svg(W, H, b, title)
+
+FIGS.update({'ch10-mac': ch10_mac, 'ch10-fhs': ch10_fhs, 'ch10-perms': ch10_perms, 'ch10-packages': ch10_packages, 'ch10-boot': ch10_boot})
+
 if __name__ == '__main__':
     for L in ('en', 'pt', 'es'):
         os.makedirs(os.path.join(OUT, L), exist_ok=True)
