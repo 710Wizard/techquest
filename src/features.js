@@ -122,8 +122,15 @@
   // Cloud voice: real MP3 audio from the TechQuest site (/api/tts, Cloudflare Workers AI). Works on phones with no installed voices.
   const cloudBase = () => { try { if (window.__TQ_TTS_URL) return window.__TQ_TTS_URL; return /^https?:$/.test(location.protocol) ? location.origin + '/api/tts' : ''; } catch (e) { return ''; } };
   const cloudBad = {};
-  const cloudOn = lang => !!cloudBase() && !cloudBad[lang] && navigator.onLine !== false && (function () { try { return localStorage.getItem('tq-voice-src') !== 'device'; } catch (e) { return true; } })();
-  const canSpeak = () => devCan() || !!cloudBase();
+  const cloudOn = lang => !!cloudBase() && !cloudBad[lang] && navigator.onLine !== false && (function () { try { return localStorage.getItem('tq-voice-src') === 'cloud'; } catch (e) { return false; } })();
+  // Pre-recorded narration clips (free): audio/vid/<lang>/<hash>.mp3, listed in audio/vid/<lang>.json
+  const clipText = list => (Array.isArray(list) ? list.join(' ') : String(list || '')).replace(/\s+/g, ' ').trim();
+  const clipHash = t => { const b = new TextEncoder().encode(t); let h = 0x811c9dc5; for (let i = 0; i < b.length; i++) { h ^= b[i]; h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0'); };
+  const clipSets = {}, clipLoading = {};
+  function loadClips(lang) { if (clipSets[lang] || clipLoading[lang] || !/^https?:$/.test(location.protocol)) return; clipLoading[lang] = 1; fetch('audio/vid/' + lang + '.json').then(r => r.ok ? r.json() : []).then(a => { clipSets[lang] = new Set(a); }).catch(() => { clipLoading[lang] = 0; }); }
+  const clipFor = (list, lang) => { const t = clipText(list); const h = t && clipSets[lang] && clipHash(t); return h && clipSets[lang].has(h) ? 'audio/vid/' + lang + '/' + h + '.mp3' : ''; };
+  try { ['en', 'pt', 'es'].forEach(l => setTimeout(() => loadClips(l), 1500)); } catch (e) {}
+  const canSpeak = () => devCan() || /^https?:$/.test(location.protocol);
   const LANGTAG = { en: 'en-US', pt: 'pt-BR', es: 'es-ES' };
   let voices = [];
   function loadVoices() { try { voices = speechSynthesis.getVoices() || []; } catch (e) { voices = []; } }
@@ -234,7 +241,7 @@
   // One audio element, "blessed" by the first tap (iPhone/iPad only let an element play sound after a tap).
   let cloudEl = null, cloudPrimed = false;
   function getCloudEl() { if (!cloudEl) { cloudEl = new Audio(); cloudEl.setAttribute('playsinline', ''); cloudEl.preload = 'auto'; } return cloudEl; }
-  function primeCloud() { if (cloudPrimed || !cloudBase()) return; cloudPrimed = true; try { const el = getCloudEl(); el.src = silentWav(); el.volume = 1; const pr = el.play(); if (pr && pr.catch) pr.catch(() => { cloudPrimed = false; }); } catch (e) { cloudPrimed = false; } }
+  function primeCloud() { if (cloudPrimed || !cloudBase()) return; cloudPrimed = true; try { const el = getCloudEl(); if (el.src && !el.src.startsWith('data:')) return; /* already in use: real audio counts as unlocked */ el.src = silentWav(); el.volume = 1; const pr = el.play(); if (pr && pr.catch) pr.catch(e => { if (e && e.name === 'NotAllowedError') cloudPrimed = false; }); } catch (e) { cloudPrimed = false; } }
   ['pointerdown', 'touchend', 'click', 'keydown'].forEach(ev => window.addEventListener(ev, () => { if (!cloudPrimed) primeCloud(); }, { capture: true, passive: true }));
   const audioCache = new Map(); // url -> Promise<objectURL>
   function fetchAudio(url) {
@@ -251,15 +258,16 @@
     return out;
   }
   const ttsUrl = (lang, text) => cloudBase() + '?l=' + encodeURIComponent(lang) + '&t=' + encodeURIComponent(text.slice(0, 1200));
-  function cloudSpeakList(list, lang, hooks) {
-    const id = ++session; const parts = chunk(list); let k = 0, started = false, failed = false;
+  function cloudSpeakList(list, lang, hooks, clipUrl) {
+    const id = ++session; const parts = clipUrl ? [{ text: clipText(list), idx: list.map((_, i) => i), len: list.map(x => x.length), url: clipUrl }] : chunk(list); let k = 0, started = false, failed = false;
     const el = getCloudEl(); el.playbackRate = Math.max(0.5, Math.min(2, hooks.rate || 1)); try { el.preservesPitch = true; } catch (e) {}
-    const fallback = why => { if (failed || started || id !== session) return; failed = true; cloudBad[lang] = true; session++; devSpeakList(list, lang, hooks); };
+    const fallback = why => { if (failed || started || id !== session) return; failed = true; if (!clipUrl) cloudBad[lang] = true; session++; devSpeakList(list, lang, hooks); };
+    const urlOf = p => p.url || ttsUrl(lang, p.text);
     const play = () => {
       if (id !== session) return;
       if (k >= parts.length) { duck(false); hooks.onend && hooks.onend(); return; }
-      const part = parts[k]; if (parts[k + 1]) fetchAudio(ttsUrl(lang, parts[k + 1].text)).catch(() => {});
-      fetchAudio(ttsUrl(lang, part.text)).then(src => {
+      const part = parts[k]; if (parts[k + 1]) fetchAudio(urlOf(parts[k + 1])).catch(() => {});
+      fetchAudio(urlOf(part)).then(src => {
         if (id !== session) return;
         el.onended = () => { if (id !== session) return; k++; play(); };
         el.onerror = () => { if (id !== session) return; if (!started) fallback('error'); else { k++; play(); } };
@@ -275,6 +283,9 @@
   }
   function speakList(list, lang, hooks) {
     hooks = hooks || {};
+    loadClips(lang);
+    const clip = list && list.length ? clipFor(list, lang) : '';
+    if (clip) { stopSpeech(); return cloudSpeakList(list, lang, hooks, clip); }
     if (cloudOn(lang) && list && list.length) { stopSpeech(); return cloudSpeakList(list, lang, hooks); }
     return devSpeakList(list, lang, hooks);
   }
@@ -304,5 +315,5 @@
   });
   try { new MutationObserver(() => a11yScan()).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) {}
 
-  window.FX = { cloudOn, setVoiceSource: v => { try { localStorage.setItem('tq-voice-src', v); } catch (e) {} if (v !== 'device') for (const k in cloudBad) delete cloudBad[k]; }, voiceInfo, voicesFor, setVoice, sayOnce, primeSpeech, bed, play, confetti, setSound: v => { enabled = !!v; if (!enabled) bed(false); }, music, musicVol, audioState, unlock, setVibe: v => { vibeOn = !!v; }, isMusic: () => musicWanted, canSpeak, speakList, sentences, stopSpeech, isSpeaking, htmlToText, makeCode, readCode, a11yScan, pickVoice };
+  window.FX = { cloudOn, clipText, clipHash, clipFor, loadClips, primeAudio: () => primeCloud(), audioEl: () => getCloudEl(), setVoiceSource: v => { try { localStorage.setItem('tq-voice-src', v); } catch (e) {} if (v !== 'device') for (const k in cloudBad) delete cloudBad[k]; }, voiceInfo, voicesFor, setVoice, sayOnce, primeSpeech, bed, play, confetti, setSound: v => { enabled = !!v; if (!enabled) bed(false); }, music, musicVol, audioState, unlock, setVibe: v => { vibeOn = !!v; }, isMusic: () => musicWanted, canSpeak, speakList, sentences, stopSpeech, isSpeaking, htmlToText, makeCode, readCode, a11yScan, pickVoice };
 })();

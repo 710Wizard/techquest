@@ -1,0 +1,17 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});const R=[];const ok=(x,m)=>R.push((x?'PASS ':'FAIL ')+m);
+const c=await b.newContext({viewport:{width:390,height:844}});await c.addInitScript(()=>{window.__TQ_NOSPLASH=1});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('http://127.0.0.1:8766/#ch-5');await p.waitForTimeout(2000);
+ok(await p.locator('.cr-player input[type=range]').count()===1,'audiobook bar shown');
+await p.click('.cr-listen');await p.waitForTimeout(5000);
+const st=await p.evaluate(()=>{const el=FX.audioEl();return {src:el.src.slice(-30),t:el.currentTime,paused:el.paused,hl:document.querySelector('.cr-hl')&&document.querySelector('.cr-hl').dataset.a,time:document.querySelector('.cr-time').textContent}});
+ok(/ch05\.mp3/.test(st.src)&&st.t>2&&!st.paused,'recorded audio playing '+JSON.stringify(st));
+ok(st.hl!==undefined&&st.hl!==null,'paragraph highlighted');
+await p.locator('[data-a="40"]').click();await p.waitForTimeout(800);
+const t2=await p.evaluate(()=>FX.audioEl().currentTime);ok(t2>=79&&t2<84,'tap paragraph jumps there '+t2.toFixed(1));
+await p.click('.cr-rate');await p.waitForTimeout(200);ok(await p.evaluate(()=>FX.audioEl().playbackRate)!==1,'speed changes');
+await p.click('.cr-listen');await p.waitForTimeout(300);ok(await p.evaluate(()=>FX.audioEl().paused),'pause works');
+await p.click('.cr-listen');await p.waitForTimeout(800);const t3=await p.evaluate(()=>FX.audioEl().currentTime);ok(t3>=79,'resumes where paused '+t3.toFixed(1));
+await p.screenshot({path:'/tmp/t/abook.png'});
+await p.goto('http://127.0.0.1:8766/#course');await p.waitForTimeout(800);ok(await p.evaluate(()=>FX.audioEl().paused),'leaving stops audio');
+ok(errs.length===0,'no errors '+errs.join(';'));console.log(R.join('\n'));await b.close();})();

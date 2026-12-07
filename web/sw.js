@@ -1,5 +1,5 @@
 /* TechQuest service worker: makes the app work offline. Bump VERSION when you publish an update. */
-const VERSION = 'techquest-beta-1-3-a1';
+const VERSION = 'techquest-beta-1-3-a2';
 const AUDIO = 'techquest-audio-1';
 const CORE = ['./', './index.html', './manifest.webmanifest', './privacy.html', './lab/', './lab/runner.js', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
@@ -25,7 +25,7 @@ self.addEventListener('fetch', e => {
     e.respondWith(caches.open(AUDIO).then(c => c.match(req).then(hit => hit || fetch(req).then(res => { if (res.ok) { const copy = res.clone(); c.put(req, copy); } return res; }))));
     return;
   }
-  if (url.pathname.startsWith('/api/')) return;
+  if (url.pathname.startsWith('/api/') || url.pathname.endsWith('.mp3')) return; // audio streams straight from the network
   // Book chapters: newest version when online (chapters get revised), saved copy when offline
   if (url.pathname.includes('/book/')) {
     e.respondWith(fetch(req).then(res => { if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); } return res; }).catch(() => caches.match(req)));

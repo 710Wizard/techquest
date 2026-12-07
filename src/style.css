@@ -1029,3 +1029,4 @@ body.dark .sp-tile{background:color-mix(in srgb,var(--c) 14%,var(--card))}
 .cr-lesson-link span:nth-child(2){flex:1;display:flex;flex-direction:column}.cr-lesson-link small{color:var(--muted)}.cr-lesson-link>span:last-child{font-weight:900;color:#B45309}
 .cr-unav{margin-top:18px}
 @media (max-width:760px){.cr-hero,.cr-cols{grid-template-columns:1fr}.cr-units{grid-template-columns:1fr}.cr-tabs button{min-width:0;flex:1 1 45%;font-size:.88rem}.cr-bar .btn.small{padding:8px 10px}}
+.cr-player{flex-basis:100%;display:flex;align-items:center;gap:8px}.cr-player input[type=range]{flex:1;accent-color:var(--brand);min-width:80px}.cr-time{font-variant-numeric:tabular-nums;font-size:.85rem;color:var(--muted);white-space:nowrap}

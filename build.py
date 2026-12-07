@@ -49,6 +49,8 @@ os.makedirs(os.path.join(kit, 'lab'), exist_ok=True)
 shutil.copy(os.path.join(web, 'lab', 'index.html'), os.path.join(kit, 'lab', 'index.html'))
 shutil.copy(os.path.join(src, 'v10-runner.js'), os.path.join(kit, 'lab', 'runner.js'))
 # textbook chapters for the in-app course (made by book/tools/app_book.py)
+if os.path.isdir(os.path.join(web, 'audio')):
+    shutil.copytree(os.path.join(web, 'audio'), os.path.join(kit, 'audio'), dirs_exist_ok=True)
 if os.path.isdir(os.path.join(web, 'book')):
     shutil.copytree(os.path.join(web, 'book'), os.path.join(kit, 'book'), dirs_exist_ok=True)
 # single offline file people can download and double-click (no install needed)

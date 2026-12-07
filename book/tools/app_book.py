@@ -4,7 +4,8 @@ Output: web/book/<vol>/<lang>/index.json   chapter list (title, words, minutes, 
         web/book/<vol>/<lang>/chNN.json    {n, title, html, rq:[{q,a}]}
 The review questions are taken out of the chapter HTML and given separately, so the app can quiz on them.
 Usage: python3 tools/app_book.py vol1"""
-import html as H, json, os, re, sys
+import hashlib, html as H, json, os, re, sys
+from bs4 import BeautifulSoup
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(os.path.dirname(ROOT), 'web', 'book')
@@ -50,6 +51,48 @@ def strip_review(body):
     return body[:s] + '<section class="level2">' + body[div_end(body, a):]
 
 
+SPEAK = ('h1', 'h2', 'h3', 'h4', 'p', 'li', 'figcaption', 'tr')
+
+
+def tts_text(t):
+    t = re.sub(r'\s+', ' ', t).strip()
+    t = t.replace('→', ', ').replace('·', ',').replace('×', ' x ').replace('…', '...')
+    t = re.sub(r'\s+,', ',', t)
+    return t
+
+
+def tag_speech(body):
+    """Mark every block that is read aloud with data-a="k", and return (html, [{k, t}]) in reading order."""
+    soup = BeautifulSoup(body, 'lxml')
+    segs, k = [], 0
+    for el in soup.find_all(True):
+        name = el.name
+        is_boxh = name == 'div' and 'box-h' in (el.get('class') or [])
+        if name not in SPEAK and not is_boxh:
+            continue
+        if el.find_parent('svg') or el.find_parent('pre'):
+            continue
+        if name == 'li' and el.find('p'):
+            continue
+        if name == 'p' and el.find_parent(['td', 'th', 'figcaption']):
+            continue
+        if name == 'tr':
+            cells = [tts_text(c.get_text(' ')) for c in el.find_all(['td', 'th'])]
+            txt = ', '.join(c for c in cells if c)
+        else:
+            txt = tts_text(el.get_text(' '))
+        if len(txt) < 2:
+            continue
+        if name in ('h1', 'h2', 'h3', 'h4') or is_boxh:
+            if not re.search(r'[.!?:]$', txt):
+                txt += ':' if re.search(r'\b(to|a|para|de)$', txt) else '.'
+        el['data-a'] = str(k)
+        segs.append({'k': k, 't': txt, 'h': 1 if (name in ('h1', 'h2', 'h3') or is_boxh) else 0})
+        k += 1
+    out = soup.body.decode_contents() if soup.body else str(soup)
+    return out, segs
+
+
 def sections(body):
     return [{'id': i, 't': H.unescape(re.sub('<[^>]+>', '', t))} for i, t in re.findall(r'<section id="([^"]+)" class="level2">\s*<h2>(.*?)</h2>', body, re.S)]
 
@@ -69,11 +112,15 @@ def run(vol):
             md = open(os.path.join(ROOT, vol, lang, f'ch{n:02d}.md')).read()
             rq = review(md)
             body = strip_review(c['html'])
+            body, segs = tag_speech(body)
             secs = [s for s in sections(body)]
+            sp = json.dumps(segs, ensure_ascii=False, separators=(',', ':'))
+            os.makedirs(os.path.join(od, 'speech'), exist_ok=True)
+            open(os.path.join(od, 'speech', f'ch{n:02d}.json'), 'w').write(sp)
             json.dump({'n': n, 'title': c['title'], 'html': body, 'rq': rq}, open(os.path.join(od, f'ch{n:02d}.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
             idx.append({'n': n, 'title': c['title'], 'words': c['words'], 'min': max(5, round(c['words'] / 200)), 'rq': len(rq), 'sec': secs})
         json.dump({'vol': vol, 'lang': lang, 'title': meta['title'][lang], 'sub': meta['subtitle'][lang], 'planned': len(meta['chapters']), 'chapters': idx}, open(os.path.join(od, 'index.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
-        print(f'{vol} {lang}: {len(idx)} chapters, {sum(len(open(os.path.join(od, f)).read()) for f in os.listdir(od)) // 1024} KB')
+        print(f'{vol} {lang}: {len(idx)} chapters, {sum(len(open(os.path.join(od, f)).read()) for f in os.listdir(od) if f.endswith('.json')) // 1024} KB')
 
 
 if __name__ == '__main__':
