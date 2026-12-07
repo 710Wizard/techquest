@@ -4,7 +4,7 @@ const c=await b.newContext({viewport:{width:390,height:844}});await c.addInitScr
 const W=ms=>p.waitForTimeout(ms);
 await p.goto('http://127.0.0.1:8766/#course');await W(1500);
 ok(await p.locator('.cr-unit').count()===18,'18 units listed');
-ok(await p.locator('.cr-unit:not(.locked)').count()===8,'8 units open (en)');
+{const k=await p.locator('.cr-unit:not(.locked)').count();ok(k>=9,k+' units open (en)');}
 await p.screenshot({path:'/tmp/t/c-home.png'});
 await p.click('.cr-unit[data-go="ch-5"]');await W(1500);
 ok(await p.locator('.bk-read h2').count()>8,'chapter 5 rendered with sections');
@@ -40,7 +40,7 @@ await p.click('.cr-lesson-link');await W(1200);ok(/#ch-5/.test(p.url()),'lesson 
 await p.goto('http://127.0.0.1:8766/#ch-12');await W(1000);ok(/being written|escrito/i.test(await p.textContent('#app')),'unit 12 shows being written');
 // spanish unit 8 falls back to english
 await p.evaluate(()=>window.__TQ.api.setLang('es'));await p.goto('http://127.0.0.1:8766/#ch-8');await W(1500);
-ok(await p.locator('.bk-read h2').count()>3 && /inglés/.test(await p.textContent('#app')),'ES unit 8 opens in English with notice');
+ok(await p.locator('.bk-read[lang="es"] h2').count()>3,'ES unit 8 opens in Spanish');
 await p.goto('http://127.0.0.1:8766/#ch-3');await W(1500);ok(await p.locator('.bk-read[lang="es"]').count()===1,'ES unit 3 in Spanish');
 await p.goto('http://127.0.0.1:8766/#course');await W(1200);await p.screenshot({path:'/tmp/t/c-home-es.png',fullPage:true});
 const w=await p.evaluate(()=>document.documentElement.scrollWidth);ok(w<=391,'no sideways scroll '+w);

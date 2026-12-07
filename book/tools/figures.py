@@ -889,6 +889,102 @@ def ch08_recovery(L):
 
 FIGS.update({'ch08-deploy': ch08_deploy, 'ch08-tools': ch08_tools, 'ch08-join': ch08_join, 'ch08-recovery': ch08_recovery})
 
+# ---------------------------------------------------------------- Chapter 9 figures
+def _term(x, y, w, h, title, lines, color='#0f172a'):
+    b = f"<rect x='{x}' y='{y}' width='{w}' height='{h}' rx='10' fill='{color}' stroke='#334155' stroke-width='2'/>"
+    b += f"<rect x='{x}' y='{y}' width='{w}' height='26' rx='10' fill='#1e293b'/><rect x='{x}' y='{y + 16}' width='{w}' height='10' fill='#1e293b'/>"
+    b += ''.join(f"<circle cx='{x + 14 + i * 14}' cy='{y + 13}' r='4.5' fill='{c}'/>" for i, c in enumerate(['#f87171', '#fbbf24', '#4ade80']))
+    b += text(x + w / 2, y + 18, title, 12, 700, '#e2e8f0')
+    for i, (ln, col) in enumerate(lines):
+        b += text(x + 12, y + 50 + i * 20, ln, 12, 500, col, anchor='start', mono=True)
+    return b
+
+def ch09_shells(L):
+    title = T('Three shells a technician uses', 'Três shells que um técnico usa', 'Tres shells que usa un técnico')[L]
+    W, H = 800, 330; b = text(W / 2, 28, title, 19, 700)
+    G, Y, Wt = '#86efac', '#fde68a', '#e2e8f0'
+    b += _term(16, 48, 248, 200, 'Command Prompt', [('C:\\Users\\ana>ipconfig', G), ('IPv4 Address: 10.0.0.25', Wt), ('Default Gateway: 10.0.0.1', Wt), ('', Wt), ('C:\\Users\\ana>dir /a', G), ('  12 File(s)  4,210 bytes', Wt)])
+    b += _term(276, 48, 248, 200, 'PowerShell 7 (pwsh)', [('PS C:\\> Get-Service |', G), ('>> Where Status -eq', G), ('>>   Stopped', G), ('Status  Name', Y), ('------  ----', Y), ('Stopped Spooler', Wt)], '#012456')
+    b += _term(536, 48, 248, 200, 'Bash (Linux, macOS, WSL)', [('ana@srv:~$ ls -l', G), ('-rw-r--r-- 1 ana report.txt', Wt), ('ana@srv:~$ df -h /', G), ('Size Used Avail Use%', Y), ('50G  31G  19G   62%', Wt)])
+    notes = [T('Text in, text out. Classic commands, batch files (.bat, .cmd).', 'Entra texto, sai texto. Comandos clássicos, arquivos em lote (.bat, .cmd).', 'Entra texto, sale texto. Comandos clásicos, archivos por lotes (.bat, .cmd).'),
+             T('Objects through a pipeline. Cmdlets Verb-Noun, scripts (.ps1).', 'Objetos passando por um pipeline. Cmdlets Verbo-Substantivo, scripts (.ps1).', 'Objetos por una canalización. Cmdlets Verbo-Sustantivo, scripts (.ps1).'),
+             T('Text streams and small tools. Scripts (.sh). Chapter 10.', 'Fluxos de texto e ferramentas pequenas. Scripts (.sh). Capítulo 10.', 'Flujos de texto y herramientas pequeñas. Scripts (.sh). Capítulo 10.')]
+    for i, n in enumerate(notes): b += text(140 + i * 260, 272, n[L], 12.5, 600, MUTED, wrapn=34)
+    return svg(W, H, b, title)
+
+def ch09_path(L):
+    title = T('Absolute and relative paths', 'Caminhos absolutos e relativos', 'Rutas absolutas y relativas')[L]
+    W, H = 780, 340; b = text(W / 2, 28, title, 19, 700)
+    nodes = [(40, 60, 'C:\\', 'slate'), (90, 110, 'Users', 'slate'), (140, 160, 'ana', 'blue'), (190, 210, 'Documents', 'teal'), (190, 260, 'Downloads', 'slate'), (90, 300, 'Windows', 'slate')]
+    for x, y, lab, col in nodes: b += box(x, y - 20, 130, 32, col, 6) + text(x + 65, y + 1, lab, 13, 700)
+    for (x1, y1), (x2, y2) in [((60, 72), (90, 104)), ((110, 122), (140, 154)), ((160, 172), (190, 204)), ((160, 172), (190, 254)), ((60, 72), (90, 294))]:
+        b += f"<path d='M{x1} {y1} V{y2 - 4} H{x2}' fill='none' stroke='{LINE}' stroke-width='2'/>"
+    b += box(380, 60, 380, 92, 'blue', 8)
+    b += text(570, 84, T('Absolute: starts at the root', 'Absoluto: começa na raiz', 'Absoluta: empieza en la raíz')[L], 14, 800, C['blue'][1])
+    b += text(570, 112, 'C:\\Users\\ana\\Documents', 14, 600, INK, mono=True) + text(570, 136, T('works from anywhere', 'funciona de qualquer lugar', 'funciona desde cualquier lugar')[L], 12, 500, MUTED)
+    b += box(380, 172, 380, 120, 'teal', 8)
+    b += text(570, 196, T('Relative: starts where you are', 'Relativo: começa onde você está', 'Relativa: empieza donde estás')[L], 14, 800, C['teal'][1])
+    b += text(570, 222, T('You are in  C:\\Users\\ana\\Documents', 'Você está em  C:\\Users\\ana\\Documents', 'Estás en  C:\\Users\\ana\\Documents')[L], 12, 500, MUTED)
+    b += text(570, 248, 'cd ..\\Downloads', 14, 600, INK, mono=True) + text(570, 274, T('.. = one level up   . = here', '.. = um nível acima   . = aqui', '.. = un nivel arriba   . = aquí')[L], 12, 600, MUTED)
+    b += text(570, 318, T('Spaces in a path? Use quotes: cd "Program Files"', 'Espaços no caminho? Use aspas: cd "Program Files"', '¿Espacios en la ruta? Usa comillas: cd "Program Files"')[L], 12, 600, MUTED)
+    return svg(W, H, b, title)
+
+def ch09_pipeline(L):
+    title = T('The PowerShell pipeline passes objects, not text', 'O pipeline do PowerShell passa objetos, não texto', 'La canalización de PowerShell pasa objetos, no texto')[L]
+    W, H = 800, 300; b = text(W / 2, 28, title, 19, 700)
+    st = [('blue', 'Get-Service', T('all services (objects)', 'todos os serviços (objetos)', 'todos los servicios (objetos)')),
+          ('teal', 'Where-Object', T('keep Status -eq Stopped', 'mantém Status -eq Stopped', 'deja Status -eq Stopped')),
+          ('violet', 'Sort-Object', T('order by Name', 'ordena por Name', 'ordena por Name')),
+          ('amber', 'Select-Object', T('only Name, StartType', 'só Name, StartType', 'solo Name, StartType')),
+          ('green', 'Export-Csv', T('save a report file', 'salva um relatório', 'guarda un informe'))]
+    for i, (col, cmd, d) in enumerate(st):
+        x = 14 + i * 157
+        b += box(x, 66, 140, 110, col) + text(x + 70, 100, cmd, 13.5, 800, C[col][1], mono=True) + text(x + 70, 130, d[L], 12, 600, INK, wrapn=18)
+        if i < 4: b += arrow(x + 140, 121, x + 157, 121)
+    for i, n in enumerate([120, 7, 7, 7, 1]):
+        x = 14 + i * 157 + 70
+        b += text(x, 200, f"{n} " + (T('objects', 'objetos', 'objetos')[L] if i < 4 else T('file', 'arquivo', 'archivo')[L]), 12, 700, MUTED)
+    b += box(60, 222, 680, 56, 'slate', 8)
+    b += text(400, 246, "Get-Service | Where-Object Status -eq 'Stopped' | Sort-Object Name |", 12.5, 600, INK, mono=True)
+    b += text(400, 266, "Select-Object Name, StartType | Export-Csv stopped.csv -NoTypeInformation", 12.5, 600, INK, mono=True)
+    return svg(W, H, b, title)
+
+def ch09_netflow(L):
+    title = T('Network commands in troubleshooting order', 'Comandos de rede na ordem do diagnóstico', 'Comandos de red en el orden del diagnóstico')[L]
+    W, H = 800, 410; b = text(W / 2, 28, title, 19, 700)
+    rows = [('ipconfig /all', T('Do I have a valid IP, mask, gateway and DNS? 169.254.x.x = no DHCP.', 'Tenho IP, máscara, gateway e DNS válidos? 169.254.x.x = sem DHCP.', '¿Tengo IP, máscara, puerta de enlace y DNS válidos? 169.254.x.x = sin DHCP.'), 'blue'),
+            ('ping 127.0.0.1', T('Is the TCP/IP stack on this PC working?', 'A pilha TCP/IP deste PC funciona?', '¿Funciona la pila TCP/IP de este PC?'), 'slate'),
+            ('ping 10.0.0.1', T('Can I reach my default gateway (the local network)?', 'Alcanço meu gateway padrão (a rede local)?', '¿Llego a mi puerta de enlace (la red local)?'), 'teal'),
+            ('ping 8.8.8.8', T('Can I reach the internet by IP address?', 'Alcanço a internet pelo endereço IP?', '¿Llego a internet por dirección IP?'), 'violet'),
+            ('nslookup example.com', T('Do names resolve? IP works but names fail = DNS.', 'Os nomes resolvem? IP funciona e nome não = DNS.', '¿Se resuelven los nombres? IP sí y nombres no = DNS.'), 'amber'),
+            ('tracert / pathping', T('Where along the path do packets stop or get lost?', 'Em que ponto do caminho os pacotes param ou se perdem?', '¿En qué punto del camino se detienen o pierden los paquetes?'), 'rose'),
+            ('Test-NetConnection -Port 443', T('Is a specific service port open on the server?', 'Uma porta de serviço específica está aberta no servidor?', '¿Está abierto un puerto de servicio concreto en el servidor?'), 'green')]
+    for i, (cmd, d, col) in enumerate(rows):
+        y = 50 + i * 46
+        b += box(20, y, 270, 36, col, 6) + text(155, y + 23, cmd, 13, 700, C[col][1], mono=True)
+        b += text(306, y + 23, d[L], 13, 500, INK, anchor='start')
+        if i < 6: b += arrow(155, y + 36, 155, y + 46)
+    b += text(W / 2, 396, T('Stop at the first step that fails: that is the layer to fix.', 'Pare no primeiro passo que falhar: essa é a camada a consertar.', 'Detente en el primer paso que falle: esa es la capa que hay que arreglar.')[L], 13, 700, MUTED)
+    return svg(W, H, b, title)
+
+def ch09_script(L):
+    title = T('Safe automation: from idea to fleet', 'Automação segura: da ideia à frota', 'Automatización segura: de la idea a la flota')[L]
+    W, H = 800, 290; b = text(W / 2, 28, title, 19, 700)
+    st = [('blue', T('Write', 'Escrever', 'Escribir'), T('small steps, comments, variables at the top', 'passos pequenos, comentários, variáveis no topo', 'pasos pequeños, comentarios, variables arriba')),
+          ('teal', T('Test', 'Testar', 'Probar'), T('lab VM first, -WhatIf, one test PC', 'VM de teste primeiro, -WhatIf, um PC de teste', 'VM de pruebas primero, -WhatIf, un PC de prueba')),
+          ('violet', T('Review', 'Revisar', 'Revisar'), T('peer review, sign the script, store in Git', 'revisão por colega, assinar o script, guardar no Git', 'revisión por un compañero, firmar el script, guardarlo en Git')),
+          ('amber', T('Deploy', 'Implantar', 'Implementar'), T('pilot group, then everyone (Intune, Task Scheduler)', 'grupo piloto, depois todos (Intune, Agendador)', 'grupo piloto, luego todos (Intune, Programador)')),
+          ('green', T('Log', 'Registrar', 'Registrar'), T('log what changed, check results, keep a rollback', 'registre o que mudou, confira, tenha como desfazer', 'registra qué cambió, revisa, ten cómo deshacer'))]
+    for i, (col, h, d) in enumerate(st):
+        x = 14 + i * 157
+        b += box(x, 60, 140, 150, col) + text(x + 70, 92, f"{i + 1}. {h[L]}", 15, 800, C[col][1]) + text(x + 70, 124, d[L], 12, 500, INK, wrapn=18)
+        if i < 4: b += arrow(x + 140, 135, x + 157, 135)
+    b += text(W / 2, 246, T('A script repeats mistakes as fast as it repeats good work.', 'Um script repete erros tão rápido quanto repete acertos.', 'Un script repite errores tan rápido como repite aciertos.')[L], 14, 700, C['rose'][1])
+    b += text(W / 2, 270, T('Never run code you don\'t understand, especially as administrator.', 'Nunca rode código que você não entende, ainda mais como administrador.', 'Nunca ejecutes código que no entiendes, menos aún como administrador.')[L], 12.5, 600, MUTED)
+    return svg(W, H, b, title)
+
+FIGS.update({'ch09-shells': ch09_shells, 'ch09-path': ch09_path, 'ch09-pipeline': ch09_pipeline, 'ch09-netflow': ch09_netflow, 'ch09-script': ch09_script})
+
 if __name__ == '__main__':
     for L in ('en', 'pt', 'es'):
         os.makedirs(os.path.join(OUT, L), exist_ok=True)
