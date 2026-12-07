@@ -1171,6 +1171,150 @@ def ch11_elastic(L):
 
 FIGS.update({'ch11-hyper': ch11_hyper, 'ch11-vnet': ch11_vnet, 'ch11-models': ch11_models, 'ch11-deploy': ch11_deploy, 'ch11-elastic': ch11_elastic})
 
+# ---------------------------------------------------------------- Chapter 12 figures
+def ch12_layers(L):
+    title = T('Network layers: OSI and TCP/IP', 'Camadas de rede: OSI e TCP/IP', 'Capas de red: OSI y TCP/IP')[L]
+    W, H = 800, 440; b = text(W / 2, 28, title, 19, 700)
+    rows = [('7', T('Application', 'Aplicação', 'Aplicación'), 'HTTP, DNS, SMTP, RDP', 'violet'),
+            ('6', T('Presentation', 'Apresentação', 'Presentación'), T('encryption, formats', 'criptografia, formatos', 'cifrado, formatos'), 'violet'),
+            ('5', T('Session', 'Sessão', 'Sesión'), T('opens and closes sessions', 'abre e fecha sessões', 'abre y cierra sesiones'), 'violet'),
+            ('4', T('Transport', 'Transporte', 'Transporte'), 'TCP, UDP, ports', 'blue'),
+            ('3', T('Network', 'Rede', 'Red'), T('IP addresses, routers', 'endereços IP, roteadores', 'direcciones IP, routers'), 'teal'),
+            ('2', T('Data link', 'Enlace', 'Enlace de datos'), T('MAC addresses, switches, Wi-Fi', 'endereços MAC, switches, Wi-Fi', 'direcciones MAC, switches, wifi'), 'amber'),
+            ('1', T('Physical', 'Física', 'Física'), T('cables, radio, signals', 'cabos, rádio, sinais', 'cables, radio, señales'), 'rose')]
+    for i, (n, name, ex, col) in enumerate(rows):
+        y = 50 + i * 50
+        b += box(20, y, 300, 42, col, 6) + text(42, y + 27, n, 16, 800, C[col][1]) + text(70, y + 27, name[L], 14, 800, INK, anchor='start')
+        b += text(340, y + 27, ex if isinstance(ex, str) else ex[L], 13, 500, INK, anchor='start')
+    tcp = [(50, 150, T('Application', 'Aplicação', 'Aplicación'), 'violet'), (200, 50, T('Transport', 'Transporte', 'Transporte'), 'blue'), (250, 50, T('Internet', 'Internet', 'Internet'), 'teal'), (300, 100, T('Link', 'Enlace', 'Enlace'), 'amber')]
+    b += text(690, 44, 'TCP/IP', 15, 800)
+    for y, h, name, col in tcp:
+        b += box(600, y, 180, h - 8, col, 6) + text(690, y + (h - 8) / 2 + 5, name[L], 14, 800, C[col][1])
+    b += text(W / 2, 420, T('Troubleshoot from the bottom up: cable and signal, then addressing, then the application.', 'Diagnostique de baixo para cima: cabo e sinal, depois endereçamento, depois a aplicação.', 'Diagnostica de abajo arriba: cable y señal, luego direccionamiento, luego la aplicación.')[L], 13, 700, MUTED)
+    return svg(W, H, b, title)
+
+def ch12_ports(L):
+    title = T('Ports every technician should know', 'Portas que todo técnico deve saber', 'Puertos que todo técnico debe conocer')[L]
+    W, H = 800, 400; b = text(W / 2, 28, title, 19, 700)
+    P = [('20/21', 'FTP', 'TCP', 'slate'), ('22', 'SSH, SFTP', 'TCP', 'green'), ('23', 'Telnet', 'TCP', 'rose'), ('25', 'SMTP', 'TCP', 'blue'),
+         ('53', 'DNS', 'TCP/UDP', 'teal'), ('67/68', 'DHCP', 'UDP', 'teal'), ('80', 'HTTP', 'TCP', 'blue'), ('110', 'POP3', 'TCP', 'blue'),
+         ('137-139', 'NetBIOS', 'TCP/UDP', 'slate'), ('143', 'IMAP', 'TCP', 'blue'), ('161/162', 'SNMP', 'UDP', 'amber'), ('389', 'LDAP', 'TCP/UDP', 'violet'),
+         ('443', 'HTTPS', 'TCP', 'green'), ('445', 'SMB/CIFS', 'TCP', 'violet'), ('3389', 'RDP', 'TCP', 'amber'), ('587', T('SMTP send', 'SMTP envio', 'SMTP envío'), 'TCP', 'blue')]
+    for i, (port, name, proto, col) in enumerate(P):
+        r, c = divmod(i, 4); x = 20 + c * 192; y = 50 + r * 80
+        b += box(x, y, 180, 70, col, 8) + text(x + 90, y + 30, port, 20, 800, C[col][1]) + text(x + 90, y + 52, (name if isinstance(name, str) else name[L]) + ' · ' + proto, 12.5, 600, INK)
+    b += text(W / 2, 384, T('Green = encrypted. Telnet, FTP, HTTP and POP3/IMAP without TLS send passwords in clear text.', 'Verde = criptografado. Telnet, FTP, HTTP e POP3/IMAP sem TLS mandam senhas em texto puro.', 'Verde = cifrado. Telnet, FTP, HTTP y POP3/IMAP sin TLS envían contraseñas en texto claro.')[L], 12.5, 700, MUTED)
+    return svg(W, H, b, title)
+
+def ch12_ipv4(L):
+    title = T('An IPv4 address and its subnet mask', 'Um endereço IPv4 e sua máscara de sub-rede', 'Una dirección IPv4 y su máscara de subred')[L]
+    W, H = 800, 400; b = text(W / 2, 28, title, 19, 700)
+    octs = ['192', '168', '1', '25']
+    for i, o in enumerate(octs):
+        x = 110 + i * 150; col = 'blue' if i < 3 else 'green'
+        b += box(x, 50, 120, 50, col, 8) + text(x + 60, 83, o, 24, 800, C[col][1])
+        b += text(x + 60, 122, format(int(o), '08b'), 13, 600, MUTED, mono=True)
+        if i < 3: b += text(x + 135, 83, '.', 28, 800)
+    b += text(305, 150, T('network: 192.168.1.0', 'rede: 192.168.1.0', 'red: 192.168.1.0')[L], 14, 800, C['blue'][1]) + text(620, 150, T('host: .25', 'host: .25', 'host: .25')[L], 14, 800, C['green'][1])
+    b += text(W / 2, 182, T('Mask 255.255.255.0  =  /24  →  254 usable addresses (.1 to .254), .255 = broadcast', 'Máscara 255.255.255.0  =  /24  →  254 endereços úteis (.1 a .254), .255 = broadcast', 'Máscara 255.255.255.0  =  /24  →  254 direcciones útiles (.1 a .254), .255 = difusión')[L], 14, 700, INK)
+    rows = [(T('Private (RFC 1918)', 'Privados (RFC 1918)', 'Privadas (RFC 1918)'), '10.0.0.0/8 · 172.16.0.0/12 · 192.168.0.0/16', 'teal'),
+            ('APIPA', T('169.254.x.x = no DHCP answer', '169.254.x.x = DHCP não respondeu', '169.254.x.x = el DHCP no respondió'), 'rose'),
+            ('Loopback', T('127.0.0.1 = this computer', '127.0.0.1 = este computador', '127.0.0.1 = esta computadora'), 'slate'),
+            ('IPv6', T('2001:db8::25 · fe80:: = link-local', '2001:db8::25 · fe80:: = link-local', '2001:db8::25 · fe80:: = de vínculo local'), 'violet')]
+    for i, (h, d, col) in enumerate(rows):
+        y = 206 + i * 46
+        b += box(40, y, 230, 38, col, 6) + text(155, y + 24, h if isinstance(h, str) else h[L], 13.5, 800, C[col][1]) + text(290, y + 24, d if isinstance(d, str) else d[L], 13, 600, INK, anchor='start', mono=isinstance(d, str))
+    return svg(W, H, b, title)
+
+def ch12_soho(L):
+    title = T('A typical small office network', 'Uma rede típica de escritório pequeno', 'Una red típica de oficina pequeña')[L]
+    W, H = 800, 380; b = text(W / 2, 28, title, 19, 700)
+    def node(x, y, w, col, h1, h2):
+        return box(x, y, w, 58, col, 8) + text(x + w / 2, y + 25, h1, 13.5, 800, C[col][1]) + text(x + w / 2, y + 45, h2, 11.5, 500, INK)
+    b += node(20, 150, 120, 'slate', 'ISP', T('fiber, cable, DSL', 'fibra, cabo, DSL', 'fibra, cable, DSL')[L])
+    b += node(170, 150, 130, 'violet', T('ONT / modem', 'ONT / modem', 'ONT / módem')[L], T('public IP', 'IP público', 'IP pública')[L])
+    b += node(330, 150, 150, 'rose', T('Router + firewall', 'Roteador + firewall', 'Router + firewall')[L], 'NAT · DHCP · DNS')
+    b += node(520, 70, 130, 'blue', 'Switch PoE', T('wired devices', 'dispositivos cabeados', 'dispositivos cableados')[L])
+    b += node(520, 240, 130, 'teal', T('Access point', 'Ponto de acesso', 'Punto de acceso')[L], 'Wi-Fi 6/7 · WPA3')
+    for x1, y1, x2, y2 in [(140, 179, 170, 179), (300, 179, 330, 179), (480, 170, 520, 99), (480, 190, 520, 269), (585, 128, 585, 240)]:
+        b += f"<line x1='{x1}' y1='{y1}' x2='{x2}' y2='{y2}' stroke='{LINE}' stroke-width='3'/>"
+    for i, d in enumerate([T('PCs', 'PCs', 'PC'), T('printer', 'impressora', 'impresora'), T('IP phones', 'telefones IP', 'teléfonos IP'), T('cameras', 'câmeras', 'cámaras')]):
+        b += box(680, 40 + i * 36, 100, 30, 'blue', 5) + text(730, 60 + i * 36, d[L], 12, 600)
+        b += f"<line x1='650' y1='99' x2='680' y2='{55 + i * 36}' stroke='{LINE}' stroke-width='1.5'/>"
+    for i, d in enumerate([T('laptops', 'notebooks', 'portátiles'), T('phones', 'celulares', 'móviles'), T('guest Wi-Fi', 'Wi-Fi visitantes', 'wifi invitados')]):
+        b += box(680, 222 + i * 36, 100, 30, 'teal', 5) + text(730, 242 + i * 36, d[L], 12, 600)
+        b += f"<line x1='650' y1='269' x2='680' y2='{237 + i * 36}' stroke='{LINE}' stroke-width='1.5'/>"
+    b += text(W / 2, 350, T('Inside: private addresses from DHCP (192.168.1.x). Outside: one public address shared through NAT.', 'Dentro: endereços privados do DHCP (192.168.1.x). Fora: um endereço público compartilhado via NAT.', 'Dentro: direcciones privadas del DHCP (192.168.1.x). Fuera: una dirección pública compartida mediante NAT.')[L], 12.5, 700, MUTED)
+    return svg(W, H, b, title)
+
+def ch12_wifi(L):
+    title = T('Wi-Fi standards and bands', 'Padrões e faixas de Wi-Fi', 'Estándares y bandas de wifi')[L]
+    W, H = 800, 360; b = text(W / 2, 28, title, 19, 700)
+    hdr = [T('Standard', 'Padrão', 'Estándar'), T('Name', 'Nome', 'Nombre'), T('Bands', 'Faixas', 'Bandas'), T('Max (theory)', 'Máx. (teórico)', 'Máx. (teórico)')]
+    xs = [40, 220, 360, 580]
+    for x, h in zip(xs, hdr): b += text(x, 60, h[L], 13.5, 800, MUTED, anchor='start')
+    rows = [('802.11b/g', '—', '2.4 GHz', '11 / 54 Mbps', 'slate'), ('802.11a', '—', '5 GHz', '54 Mbps', 'slate'), ('802.11n', 'Wi-Fi 4', '2.4 + 5 GHz', '600 Mbps', 'blue'),
+            ('802.11ac', 'Wi-Fi 5', '5 GHz', '~3.5–6.9 Gbps', 'teal'), ('802.11ax', 'Wi-Fi 6 / 6E', '2.4 + 5 (+6 GHz)', '9.6 Gbps', 'violet'), ('802.11be', 'Wi-Fi 7', '2.4 + 5 + 6 GHz', '~46 Gbps', 'green')]
+    for i, (st, nm, bd, sp, col) in enumerate(rows):
+        y = 74 + i * 38
+        b += f"<rect x='28' y='{y}' width='744' height='32' rx='6' fill='{C[col][0]}' stroke='{C[col][1]}'/>"
+        for x, v in zip(xs, (st, nm, bd, sp)): b += text(x, y + 21, v, 13.5, 700 if x == 40 else 600, INK, anchor='start')
+    b += text(W / 2, 316, T('2.4 GHz: longer range, more interference, only 3 non-overlapping channels (1, 6, 11).', '2,4 GHz: mais alcance, mais interferência, só 3 canais sem sobreposição (1, 6, 11).', '2,4 GHz: más alcance, más interferencias, solo 3 canales sin solapamiento (1, 6, 11).')[L], 12.5, 600, MUTED)
+    b += text(W / 2, 338, T('5 and 6 GHz: much faster and less crowded, shorter range through walls.', '5 e 6 GHz: bem mais rápidos e menos congestionados, menor alcance através de paredes.', '5 y 6 GHz: mucho más rápidos y menos saturados, menor alcance a través de paredes.')[L], 12.5, 600, MUTED)
+    return svg(W, H, b, title)
+
+def ch12_cables(L):
+    title = T('Network cables and connectors', 'Cabos e conectores de rede', 'Cables y conectores de red')[L]
+    W, H = 800, 380; b = text(W / 2, 28, title, 19, 700)
+    cols568b = ['#f8b26a', '#f97316', '#86efac', '#2563eb', '#bfdbfe', '#16a34a', '#d6d3d1', '#78350f']
+    names = ['W-O', 'O', 'W-G', 'Bl', 'W-Bl', 'G', 'W-Br', 'Br']
+    b += text(160, 62, 'T568B (RJ45)', 15, 800)
+    for i, (c, n) in enumerate(zip(cols568b, names)):
+        x = 50 + i * 28
+        b += f"<rect x='{x}' y='74' width='22' height='90' rx='3' fill='{c}' stroke='#475569'/>" + text(x + 11, 182, str(i + 1), 12, 700) + text(x + 11, 200, n, 9.5, 600, MUTED)
+    b += text(160, 226, T('Same standard on both ends = straight-through', 'Mesmo padrão nas duas pontas = direto', 'Mismo estándar en ambos extremos = directo')[L], 12, 600, MUTED, wrapn=34)
+    rows = [('Cat 5e', '1 Gbps · 100 m', 'slate'), ('Cat 6', T('1 Gbps 100 m · 10 Gbps 55 m', '1 Gbps 100 m · 10 Gbps 55 m', '1 Gbps 100 m · 10 Gbps 55 m'), 'blue'), ('Cat 6a', '10 Gbps · 100 m', 'teal'),
+            (T('Coax RG-6 (F-type)', 'Coaxial RG-6 (tipo F)', 'Coaxial RG-6 (tipo F)'), T('cable internet, TV', 'internet a cabo, TV', 'internet por cable, TV'), 'amber'),
+            (T('Fiber multimode', 'Fibra multimodo', 'Fibra multimodo'), T('LC/SC/ST · buildings, hundreds of m', 'LC/SC/ST · prédios, centenas de m', 'LC/SC/ST · edificios, cientos de m'), 'violet'),
+            (T('Fiber single-mode', 'Fibra monomodo', 'Fibra monomodo'), T('LC/SC · kilometers, ISPs', 'LC/SC · quilômetros, provedores', 'LC/SC · kilómetros, proveedores'), 'green'),
+            (T('Plenum / direct burial', 'Plenum / enterramento direto', 'Plenum / enterramiento directo'), T('fire-safe ceilings / underground', 'forros com segurança contra fogo / subterrâneo', 'techos ignífugos / subterráneo'), 'rose')]
+    for i, (h, d, col) in enumerate(rows):
+        y = 52 + i * 44
+        hh = h if isinstance(h, str) else h[L]; dd = d if isinstance(d, str) else d[L]
+        b += box(330, y, 190, 36, col, 6) + text(425, y + 23, hh, 12.5, 800, C[col][1]) + text(532, y + 23, dd, 12, 500, INK, anchor='start')
+    return svg(W, H, b, title)
+
+def ch12_dns(L):
+    title = T('How a name becomes an IP address (DNS)', 'Como um nome vira endereço IP (DNS)', 'Cómo un nombre se convierte en una dirección IP (DNS)')[L]
+    W, H = 800, 300; b = text(W / 2, 28, title, 19, 700)
+    st = [('blue', T('PC', 'PC', 'PC'), T('cache? hosts file?', 'cache? arquivo hosts?', '¿caché? ¿archivo hosts?')),
+          ('teal', T('Resolver', 'Resolvedor', 'Resolutor'), T('router or company DNS (from DHCP)', 'roteador ou DNS da empresa (do DHCP)', 'router o DNS de la empresa (del DHCP)')),
+          ('violet', T('Root', 'Raiz', 'Raíz'), T('who handles .com?', 'quem cuida do .com?', '¿quién lleva .com?')),
+          ('amber', 'TLD .com', T('who handles example.com?', 'quem cuida do example.com?', '¿quién lleva example.com?')),
+          ('green', T('Authoritative', 'Autoritativo', 'Autoritativo'), 'A 93.184.215.14')]
+    for i, (col, h, d) in enumerate(st):
+        x = 14 + i * 157
+        b += box(x, 60, 140, 110, col) + text(x + 70, 92, h if isinstance(h, str) else h[L], 15, 800, C[col][1]) + text(x + 70, 122, d if isinstance(d, str) else d[L], 12, 500, INK, wrapn=18)
+        if i < 4: b += arrow(x + 140, 115, x + 157, 115)
+    b += text(W / 2, 206, T('Records: A (IPv4) · AAAA (IPv6) · CNAME (alias) · MX (mail) · TXT (SPF, DKIM, DMARC) · PTR (reverse)', 'Registros: A (IPv4) · AAAA (IPv6) · CNAME (apelido) · MX (e-mail) · TXT (SPF, DKIM, DMARC) · PTR (reverso)', 'Registros: A (IPv4) · AAAA (IPv6) · CNAME (alias) · MX (correo) · TXT (SPF, DKIM, DMARC) · PTR (inverso)')[L], 13, 700, INK)
+    b += text(W / 2, 236, T('Answers are cached for their TTL, which is why changes take time and why ipconfig /flushdns helps.', 'As respostas ficam em cache pelo TTL; por isso mudanças demoram e o ipconfig /flushdns ajuda.', 'Las respuestas se guardan en caché según su TTL; por eso los cambios tardan y ipconfig /flushdns ayuda.')[L], 12.5, 600, MUTED)
+    return svg(W, H, b, title)
+
+def ch12_dhcp(L):
+    title = T('DHCP in four messages (DORA)', 'DHCP em quatro mensagens (DORA)', 'DHCP en cuatro mensajes (DORA)')[L]
+    W, H = 800, 300; b = text(W / 2, 28, title, 19, 700)
+    b += box(40, 50, 160, 200, 'blue') + text(120, 80, T('New PC', 'PC novo', 'PC nuevo')[L], 15, 800, C['blue'][1]) + text(120, 104, T('no address yet', 'ainda sem endereço', 'aún sin dirección')[L], 12, 500, INK)
+    b += box(600, 50, 160, 200, 'teal') + text(680, 80, T('DHCP server', 'Servidor DHCP', 'Servidor DHCP')[L], 15, 800, C['teal'][1]) + text(680, 104, T('router or Windows Server', 'roteador ou Windows Server', 'router o Windows Server')[L], 12, 500, INK, wrapn=20)
+    msgs = [(T('1 Discover (broadcast)', '1 Discover (broadcast)', '1 Discover (difusión)'), 1), (T('2 Offer: 192.168.1.25', '2 Offer: 192.168.1.25', '2 Offer: 192.168.1.25'), -1), (T('3 Request: I take .25', '3 Request: quero o .25', '3 Request: me quedo con .25'), 1), (T('4 Ack: mask, gateway, DNS, lease 24 h', '4 Ack: máscara, gateway, DNS, concessão 24 h', '4 Ack: máscara, puerta de enlace, DNS, concesión 24 h'), -1)]
+    for i, (m, d) in enumerate(msgs):
+        y = 130 + i * 30
+        b += arrow(205, y, 595, y) if d > 0 else arrow(595, y, 205, y)
+        b += text(400, y - 6, m[L], 12.5, 700, INK)
+    b += text(W / 2, 280, T('Scope = address pool · exclusions = addresses kept out · reservation = always the same IP for one MAC', 'Escopo = faixa de endereços · exclusões = endereços fora da faixa · reserva = sempre o mesmo IP para um MAC', 'Ámbito = rango de direcciones · exclusiones = direcciones apartadas · reserva = siempre la misma IP para una MAC')[L], 12.5, 600, MUTED)
+    return svg(W, H, b, title)
+
+FIGS.update({'ch12-layers': ch12_layers, 'ch12-ports': ch12_ports, 'ch12-ipv4': ch12_ipv4, 'ch12-soho': ch12_soho, 'ch12-wifi': ch12_wifi, 'ch12-cables': ch12_cables, 'ch12-dns': ch12_dns, 'ch12-dhcp': ch12_dhcp})
+
 if __name__ == '__main__':
     for L in ('en', 'pt', 'es'):
         os.makedirs(os.path.join(OUT, L), exist_ok=True)
