@@ -1722,6 +1722,105 @@ def ch16_incident(L):
 
 FIGS.update({'ch16-tiers': ch16_tiers, 'ch16-priority': ch16_priority, 'ch16-ticket': ch16_ticket, 'ch16-change': ch16_change, 'ch16-remote': ch16_remote, 'ch16-incident': ch16_incident})
 
+# ---------------------------------------------------------------- Chapter 17 figures
+def ch17_lifecycle(L):
+    title = T('The IT asset life cycle', 'O ciclo de vida dos ativos de TI', 'El ciclo de vida de los activos de TI')[L]
+    W, H = 800, 480; b = text(W / 2, 28, title, 19, 700)
+    import math
+    st = [('blue', T('Plan and procure', 'Planejar e comprar', 'Planificar y comprar'), T('standards, quotes, approval, purchase order', 'padrões, cotações, aprovação, pedido de compra', 'estándares, presupuestos, aprobación, pedido')),
+          ('violet', T('Receive and tag', 'Receber e etiquetar', 'Recibir y etiquetar'), T('asset tag, serial, record in the inventory', 'etiqueta de patrimônio, série, registro no inventário', 'etiqueta de inventario, serie, alta en el inventario')),
+          ('teal', T('Deploy', 'Implantar', 'Desplegar'), T('image or Autopilot, assign to a user', 'imagem ou Autopilot, atribuir a um usuário', 'imagen o Autopilot, asignar a un usuario')),
+          ('green', T('Operate and maintain', 'Operar e manter', 'Operar y mantener'), T('patches, repairs, warranty, moves', 'atualizações, reparos, garantia, mudanças', 'parches, reparaciones, garantía, traslados')),
+          ('amber', T('Retire', 'Aposentar', 'Retirar'), T('end of life or lease; recover from the user', 'fim de vida ou de leasing; recolher do usuário', 'fin de vida o de renting; recoger del usuario')),
+          ('rose', T('Sanitize and dispose', 'Sanitizar e descartar', 'Borrar y eliminar'), T('wipe or destroy data; certificate; recycle', 'apagar ou destruir dados; certificado; reciclar', 'borrar o destruir datos; certificado; reciclar'))]
+    cx, cy = 400, 258
+    for i, (col, h, d) in enumerate(st):
+        a = -math.pi / 2 + i * 2 * math.pi / 6
+        x, y = cx + 262 * math.cos(a), cy + 176 * math.sin(a)
+        b += box(x - 120, y - 34, 240, 68, col, 12)
+        b += f"<circle cx='{x - 120}' cy='{y - 34}' r='14' fill='{C[col][1]}'/>" + text(x - 120, y - 29, str(i + 1), 13, 800, '#fff')
+        b += text(x, y - 8, h[L], 14.5, 800, C[col][1]) + text(x, y + 14, d[L], 11.5, 500, INK, wrapn=38)
+    b += text(cx, cy - 6, T('inventory /', 'inventário /', 'inventario /')[L], 13, 800, MUTED) + text(cx, cy + 12, 'CMDB', 13, 800, MUTED)
+    return svg(W, H, b, title)
+
+def ch17_power(L):
+    title = T('Power problems and what protects against them', 'Problemas de energia e o que protege contra eles', 'Problemas eléctricos y qué protege contra ellos')[L]
+    W, H = 800, 400; b = text(W / 2, 28, title, 19, 700)
+    rows = [(T('Spike / surge', 'Pico / surto', 'Pico / sobretensión'), T('very short high voltage (lightning, switching)', 'tensão alta muito breve (raio, manobras)', 'tensión alta muy breve (rayo, conmutaciones)'), T('surge suppressor, UPS', 'protetor contra surtos, nobreak', 'protector contra sobretensiones, SAI'), 'rose'),
+            (T('Sag / brownout', 'Afundamento / subtensão', 'Hueco / subtensión'), T('voltage drops below normal', 'tensão cai abaixo do normal', 'la tensión baja de lo normal'), T('line-interactive or online UPS', 'nobreak interativo ou online', 'SAI interactivo u online'), 'amber'),
+            (T('Blackout', 'Apagão', 'Apagón'), T('power lost completely', 'perda total de energia', 'pérdida total de corriente'), T('UPS for minutes, generator for hours', 'nobreak por minutos, gerador por horas', 'SAI para minutos, generador para horas'), 'slate'),
+            (T('Noise', 'Ruído', 'Ruido'), T('electrical interference on the line', 'interferência elétrica na linha', 'interferencias eléctricas en la línea'), T('line conditioner, online UPS', 'condicionador de linha, nobreak online', 'acondicionador de línea, SAI online'), 'violet')]
+    b += text(30, 64, T('Problem', 'Problema', 'Problema')[L], 12.5, 800, MUTED, anchor='start') + text(210, 64, T('What happens', 'O que acontece', 'Qué ocurre')[L], 12.5, 800, MUTED, anchor='start') + text(520, 64, T('Protection', 'Proteção', 'Protección')[L], 12.5, 800, MUTED, anchor='start')
+    for i, (p_, d, pr, col) in enumerate(rows):
+        y = 76 + i * 52
+        b += box(20, y, 760, 44, col, 8) + text(32, y + 28, p_[L], 13.5, 800, C[col][1], anchor='start') + text(210, y + 28, d[L], 12, 600, INK, anchor='start') + text(520, y + 28, pr[L], 12, 700, INK, anchor='start')
+    ups = [(T('Standby (offline)', 'Standby (offline)', 'En espera (offline)'), T('switches to battery when power fails; cheapest', 'passa para a bateria na falha; mais barato', 'pasa a batería si falla la red; el más barato')),
+           (T('Line-interactive', 'Interativo', 'Interactivo'), T('also corrects sags and swells without battery', 'também corrige afundamentos sem usar bateria', 'también corrige huecos sin usar batería')),
+           (T('Online (double conversion)', 'Online (dupla conversão)', 'Online (doble conversión)'), T('always runs from the inverter; cleanest power', 'sempre pelo inversor; energia mais limpa', 'siempre desde el inversor; la corriente más limpia'))]
+    b += text(30, 306, T('UPS types', 'Tipos de nobreak', 'Tipos de SAI')[L], 13, 800, INK, anchor='start')
+    for i, (h, d) in enumerate(ups):
+        x = 20 + i * 256
+        b += box(x, 316, 244, 70, 'teal', 8) + text(x + 122, 340, h[L], 13, 800, C['teal'][1]) + text(x + 122, 362, d[L], 11.5, 500, INK, wrapn=36)
+    return svg(W, H, b, title)
+
+def ch17_safety(L):
+    title = T('Personal safety on the job', 'Segurança pessoal no trabalho', 'Seguridad personal en el trabajo')[L]
+    W, H = 800, 380; b = text(W / 2, 28, title, 19, 700)
+    cards = [('rose', T('Electrical', 'Elétrica', 'Eléctrica'), T('unplug first; never open PSUs or CRTs; grounded equipment', 'tire da tomada antes; nunca abra fontes ou CRTs; equipamento aterrado', 'desenchufa primero; nunca abras fuentes ni CRT; equipos con toma de tierra')),
+             ('blue', 'ESD', T('wrist strap, mat, antistatic bags; hold boards by the edges', 'pulseira, manta, sacos antiestáticos; segure placas pelas bordas', 'pulsera, alfombrilla, bolsas antiestáticas; sujeta las placas por los bordes')),
+             ('amber', T('Fire', 'Incêndio', 'Incendio'), T('Class C (electrical): CO2 or clean agent; never water', 'Classe C (elétrico): CO2 ou agente limpo; nunca água', 'Clase eléctrica: CO2 o agente limpio; nunca agua')),
+             ('violet', T('Lifting', 'Levantamento', 'Levantar peso'), T('bend knees, straight back, get help or a cart for heavy loads', 'dobre os joelhos, costas retas, peça ajuda ou carrinho', 'dobla las rodillas, espalda recta, pide ayuda o un carro')),
+             ('teal', T('Eyes and lungs', 'Olhos e pulmões', 'Ojos y pulmones'), T('safety glasses; mask for toner and dust', 'óculos de proteção; máscara para toner e poeira', 'gafas de seguridad; mascarilla para tóner y polvo')),
+             ('green', T('Workspace', 'Local de trabalho', 'Lugar de trabajo'), T('cables taped or covered; no jewelry near circuits; ladders', 'cabos presos ou cobertos; sem joias perto de circuitos; escadas', 'cables sujetos o cubiertos; sin joyas cerca de circuitos; escaleras'))]
+    for i, (col, h, d) in enumerate(cards):
+        r, c = divmod(i, 3); x = 20 + c * 256; y = 50 + r * 150
+        b += box(x, y, 244, 138, col, 10) + text(x + 122, y + 32, h if isinstance(h, str) else h[L], 16, 800, C[col][1]) + text(x + 122, y + 64, d[L], 12, 500, INK, wrapn=32)
+    b += text(W / 2, 362, T('Follow local regulations and the organization\'s safety policy; report hazards and injuries.', 'Siga as normas locais e a política de segurança da organização; informe riscos e acidentes.', 'Sigue la normativa local y la política de seguridad de la organización; informa de riesgos y accidentes.')[L], 12.5, 700, MUTED)
+    return svg(W, H, b, title)
+
+def ch17_disposal(L):
+    title = T('Disposing of IT waste responsibly', 'Descarte responsável de resíduos de TI', 'Eliminar los residuos de TI de forma responsable')[L]
+    W, H = 800, 360; b = text(W / 2, 28, title, 19, 700)
+    rows = [('amber', T('Batteries', 'Baterias', 'Baterías'), T('never in the trash; tape terminals; battery recycling point; swollen ones in a fire-safe container', 'nunca no lixo comum; isole os polos com fita; ponto de coleta; estufadas em recipiente à prova de fogo', 'nunca a la basura; aísla los bornes con cinta; punto de reciclaje; las hinchadas en un contenedor ignífugo')),
+            ('slate', T('Toner and ink', 'Toner e tinta', 'Tóner y tinta'), T('return programs or recyclers; clean spills with a toner vacuum, not a normal one', 'programas de devolução ou recicladores; limpe vazamentos com aspirador de toner', 'programas de devolución o recicladores; limpia derrames con aspiradora de tóner')),
+            ('teal', T('E-waste', 'Lixo eletrônico', 'Residuos electrónicos'), T('certified e-waste recyclers; wipe or destroy data first', 'recicladores certificados; apague ou destrua os dados antes', 'recicladores certificados; borra o destruye antes los datos')),
+            ('violet', T('CRTs and old monitors', 'CRTs e monitores antigos', 'CRT y monitores antiguos'), T('contain lead; hazardous waste handling', 'contêm chumbo; resíduo perigoso', 'contienen plomo; tratamiento como residuo peligroso')),
+            ('blue', T('Chemicals and cleaners', 'Produtos químicos e de limpeza', 'Productos químicos y de limpieza'), T('read the safety data sheet (SDS) for handling, spills and disposal', 'leia a ficha de segurança (FDS/SDS) sobre manuseio, vazamentos e descarte', 'lee la ficha de datos de seguridad (FDS/SDS) sobre manipulación, derrames y eliminación'))]
+    for i, (col, h, d) in enumerate(rows):
+        y = 50 + i * 60
+        b += box(20, y, 760, 52, col, 8) + text(32, y + 31, h[L], 12.5, 800, C[col][1], anchor='start') + text(268, y + 31, d[L], 12, 600, INK, anchor='start', wrapn=80)
+    return svg(W, H, b, title)
+
+def ch17_licenses(L):
+    title = T('Software licenses at a glance', 'Licenças de software num relance', 'Licencias de software de un vistazo')[L]
+    W, H = 800, 380; b = text(W / 2, 28, title, 19, 700)
+    rows = [('blue', T('Perpetual', 'Perpétua', 'Perpetua'), T('pay once, use that version indefinitely; updates may cost extra', 'paga uma vez, usa a versão para sempre; atualizações podem custar à parte', 'pagas una vez y usas esa versión indefinidamente; las actualizaciones pueden costar aparte')),
+            ('violet', T('Subscription', 'Assinatura', 'Suscripción'), T('pay monthly or yearly; stops working if not renewed', 'paga por mês ou ano; para de funcionar se não renovar', 'pagas al mes o al año; deja de funcionar si no renuevas')),
+            ('teal', T('Per user / per device', 'Por usuário / por dispositivo', 'Por usuario / por dispositivo'), T('who or what may run it; count installs against licenses', 'quem ou o que pode usar; compare instalações e licenças', 'quién o qué puede usarlo; compara instalaciones con licencias')),
+            ('amber', T('Personal vs. corporate', 'Pessoal x corporativa', 'Personal frente a empresarial'), T('home or student licenses usually forbid business use', 'licenças domésticas ou de estudante costumam proibir uso comercial', 'las licencias domésticas o de estudiante suelen prohibir el uso empresarial')),
+            ('green', T('Open source', 'Código aberto', 'Código abierto'), T('source available; follow the license terms (GPL, MIT, Apache)', 'código disponível; siga os termos (GPL, MIT, Apache)', 'código disponible; respeta los términos (GPL, MIT, Apache)')),
+            ('slate', 'EULA / DRM', T('the agreement you accept; technical limits on copying and use', 'o contrato que você aceita; limites técnicos de cópia e uso', 'el contrato que aceptas; límites técnicos de copia y uso'))]
+    for i, (col, h, d) in enumerate(rows):
+        y = 50 + i * 52
+        b += box(20, y, 760, 44, col, 8) + text(34, y + 28, h if isinstance(h, str) else h[L], 13.5, 800, C[col][1], anchor='start') + text(250, y + 28, d[L], 12, 600, INK, anchor='start')
+    return svg(W, H, b, title)
+
+def ch17_data(L):
+    title = T('Regulated data: handle with extra care', 'Dados regulados: cuidado redobrado', 'Datos regulados: máximo cuidado')[L]
+    W, H = 800, 330; b = text(W / 2, 28, title, 19, 700)
+    cards = [('blue', 'PII', T('names with ID numbers, addresses, birth dates: anything that identifies a person', 'nomes com documentos, endereços, datas de nascimento: o que identifica uma pessoa', 'nombres con documentos, direcciones, fechas de nacimiento: lo que identifica a alguien')),
+             ('rose', 'PHI', T('health records, diagnoses, insurance details', 'prontuários, diagnósticos, dados de convênio', 'historias clínicas, diagnósticos, datos del seguro')),
+             ('amber', 'PCI', T('payment card numbers, CVV codes, cardholder data', 'números de cartão, CVV, dados do titular', 'números de tarjeta, CVV, datos del titular')),
+             ('violet', T('Government', 'Governo', 'Gobierno')[L], T('passports, tax and social security numbers, classified data', 'passaportes, CPF/NIS, dados sigilosos', 'pasaportes, números fiscales y de seguridad social, datos clasificados'))]
+    for i, (col, h, d) in enumerate(cards):
+        x = 20 + i * 192
+        b += box(x, 50, 180, 170, col, 10) + text(x + 90, 86, h, 20, 800, C[col][1]) + text(x + 90, 120, d[L], 12, 500, INK, wrapn=24)
+    b += text(W / 2, 252, T('Laws and standards: GDPR (EU), LGPD (Brazil), HIPAA (US health), PCI DSS (cards), and national privacy laws.', 'Leis e normas: GDPR (UE), LGPD (Brasil), HIPAA (saúde, EUA), PCI DSS (cartões) e leis nacionais de privacidade.', 'Leyes y normas: RGPD (UE), LGPD (Brasil), HIPAA (salud, EE. UU.), PCI DSS (tarjetas) y leyes nacionales de privacidad.')[L], 12.5, 700, INK, wrapn=110)
+    b += text(W / 2, 294, T('Collect only what is needed, encrypt it, limit access, keep it only as long as required.', 'Colete só o necessário, criptografe, limite o acesso, guarde só pelo tempo exigido.', 'Recoge solo lo necesario, cífralo, limita el acceso, consérvalo solo el tiempo exigido.')[L], 12.5, 700, MUTED)
+    return svg(W, H, b, title)
+
+FIGS.update({'ch17-lifecycle': ch17_lifecycle, 'ch17-power': ch17_power, 'ch17-safety': ch17_safety, 'ch17-disposal': ch17_disposal, 'ch17-licenses': ch17_licenses, 'ch17-data': ch17_data})
+
 if __name__ == '__main__':
     for L in ('en', 'pt', 'es'):
         os.makedirs(os.path.join(OUT, L), exist_ok=True)
