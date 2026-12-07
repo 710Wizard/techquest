@@ -2,13 +2,18 @@
 name: Test
 on:
   push:
-    paths-ignore: ['book/**', '**.md']
+    paths-ignore: ['book/**', '**.md', 'web/book/**', 'web/audio/**', 'tools/tts/**', '.github/workflows/audio.yml']
   pull_request:
-    paths-ignore: ['book/**', '**.md']
+    paths-ignore: ['book/**', '**.md', 'web/book/**', 'web/audio/**', 'tools/tts/**', '.github/workflows/audio.yml']
   workflow_dispatch:
+# Save Actions minutes: a newer push cancels an older test run that is still going.
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   e2e:
     runs-on: ubuntu-latest
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
