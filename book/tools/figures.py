@@ -1615,6 +1615,113 @@ def ch15_compromised(L):
 
 FIGS.update({'ch15-ladder': ch15_ladder, 'ch15-winre': ch15_winre, 'ch15-slow': ch15_slow, 'ch15-mobile': ch15_mobile, 'ch15-compromised': ch15_compromised})
 
+# ---------------------------------------------------------------- Chapter 16 figures
+def ch16_tiers(L):
+    title = T('Support tiers: who handles what', 'Níveis de suporte: quem cuida de quê', 'Niveles de soporte: quién se ocupa de qué')[L]
+    W, H = 800, 400; b = text(W / 2, 28, title, 19, 700)
+    tiers = [('green', T('Tier 0: self-service', 'Nível 0: autoatendimento', 'Nivel 0: autoservicio'), T('knowledge base, portal, password reset, chatbot', 'base de conhecimento, portal, redefinir senha, chatbot', 'base de conocimiento, portal, restablecer contraseña, chatbot')),
+             ('teal', T('Tier 1: service desk', 'Nível 1: central de serviços', 'Nivel 1: centro de servicios'), T('log every ticket, known fixes, accounts, first diagnosis', 'registra todo chamado, soluções conhecidas, contas, primeiro diagnóstico', 'registra cada incidencia, soluciones conocidas, cuentas, primer diagnóstico')),
+             ('blue', T('Tier 2: desktop and field support', 'Nível 2: suporte de campo e desktop', 'Nivel 2: soporte de campo y puesto'), T('deeper troubleshooting, hardware, on-site visits, imaging', 'diagnóstico mais profundo, hardware, visitas, imagens', 'diagnóstico más profundo, hardware, visitas, imágenes')),
+             ('violet', T('Tier 3: specialists and engineers', 'Nível 3: especialistas e engenheiros', 'Nivel 3: especialistas e ingenieros'), T('servers, network, security, cloud, applications', 'servidores, rede, segurança, nuvem, aplicações', 'servidores, red, seguridad, nube, aplicaciones')),
+             ('slate', T('Vendors and manufacturers', 'Fornecedores e fabricantes', 'Proveedores y fabricantes'), T('warranty, bugs, product support', 'garantia, bugs, suporte do produto', 'garantía, errores, soporte del producto'))]
+    for i, (col, h, d) in enumerate(tiers):
+        y = 50 + i * 66; w = 480 + i * 60; x = (W - w) / 2
+        b += box(x, y, w, 56, col, 10) + text(W / 2, y + 23, h[L], 15, 800, C[col][1]) + text(W / 2, y + 44, d[L], 12, 500, INK)
+    b += text(W / 2, 392, T('Escalate with full notes so the next person never starts from zero.', 'Escale com anotações completas para a próxima pessoa nunca começar do zero.', 'Escala con notas completas para que la siguiente persona nunca empiece de cero.')[L], 12.5, 700, MUTED)
+    return svg(W, H, b, title)
+
+def ch16_priority(L):
+    title = T('Priority = impact × urgency', 'Prioridade = impacto × urgência', 'Prioridad = impacto × urgencia')[L]
+    W, H = 800, 380; b = text(W / 2, 28, title, 19, 700)
+    imp = T('High impact|many users or a critical service|Medium impact|a team or department|Low impact|one user', 'Impacto alto|muitos usuários ou serviço crítico|Impacto médio|uma equipe ou setor|Impacto baixo|um usuário', 'Impacto alto|muchos usuarios o servicio crítico|Impacto medio|un equipo o departamento|Impacto bajo|un usuario')[L].split('|')
+    urg = T('High urgency|work stopped|Medium urgency|workaround exists|Low urgency|can wait', 'Urgência alta|trabalho parado|Urgência média|há alternativa|Urgência baixa|pode esperar', 'Urgencia alta|trabajo parado|Urgencia media|hay alternativa|Urgencia baja|puede esperar')[L].split('|')
+    grid = [['P1', 'P2', 'P3'], ['P2', 'P3', 'P4'], ['P3', 'P4', 'P4']]
+    cols = {'P1': 'rose', 'P2': 'amber', 'P3': 'blue', 'P4': 'green'}
+    for j in range(3):
+        x = 250 + j * 140
+        b += text(x + 65, 62, urg[j * 2], 13, 800, INK) + text(x + 65, 80, urg[j * 2 + 1], 11.5, 500, MUTED)
+    for i in range(3):
+        y = 96 + i * 70
+        b += text(30, y + 30, imp[i * 2], 13, 800, INK, anchor='start') + text(30, y + 48, imp[i * 2 + 1], 11.5, 500, MUTED, anchor='start')
+        for j in range(3):
+            pr = grid[i][j]; x = 250 + j * 140
+            b += box(x, y, 130, 60, cols[pr], 8) + text(x + 65, y + 38, pr, 20, 800, C[cols[pr]][1])
+    sla = T('P1 critical: respond 15 min, update hourly|P2 high: respond 1 h|P3 medium: respond 4 h|P4 low: respond 1 business day', 'P1 crítica: resposta 15 min, atualização a cada hora|P2 alta: resposta 1 h|P3 média: resposta 4 h|P4 baixa: resposta 1 dia útil', 'P1 crítica: respuesta 15 min, actualización cada hora|P2 alta: respuesta 1 h|P3 media: respuesta 4 h|P4 baja: respuesta 1 día laborable')[L].split('|')
+    for i, t_ in enumerate(sla):
+        b += text(40 + (i % 2) * 380, 330 + (i // 2) * 22, '• ' + t_, 12, 600, INK, anchor='start')
+    b += text(W / 2, 374, T('Example targets; every organization sets its own in its SLA.', 'Metas de exemplo; cada organização define as suas no SLA.', 'Objetivos de ejemplo; cada organización fija los suyos en su SLA.')[L], 11.5, 700, MUTED)
+    return svg(W, H, b, title)
+
+def ch16_ticket(L):
+    title = T('The life of a ticket', 'A vida de um chamado', 'La vida de una incidencia')[L]
+    W, H = 800, 300; b = text(W / 2, 28, title, 19, 700)
+    st = [('slate', T('New', 'Novo', 'Nueva'), T('logged with user, device, category, impact', 'registrado com usuário, aparelho, categoria, impacto', 'registrada con usuario, equipo, categoría, impacto')),
+          ('blue', T('Assigned', 'Atribuído', 'Asignada'), T('priority set; owner chosen', 'prioridade definida; responsável escolhido', 'prioridad fijada; responsable elegido')),
+          ('violet', T('In progress', 'Em andamento', 'En curso'), T('troubleshoot; notes as you go', 'diagnóstico; anotações durante', 'diagnóstico; notas sobre la marcha')),
+          ('amber', T('Pending', 'Pendente', 'Pendiente'), T('waiting on user, vendor, parts or change', 'aguardando usuário, fornecedor, peças ou mudança', 'esperando al usuario, proveedor, piezas o cambio')),
+          ('green', T('Resolved', 'Resolvido', 'Resuelta'), T('fix applied; user confirms', 'correção aplicada; usuário confirma', 'solución aplicada; el usuario confirma')),
+          ('teal', T('Closed', 'Fechado', 'Cerrada'), T('documented; survey; KB updated', 'documentado; pesquisa; base atualizada', 'documentada; encuesta; base actualizada'))]
+    for i, (col, h, d) in enumerate(st):
+        x = 14 + i * 130
+        b += box(x, 70, 118, 150, col, 10) + text(x + 59, 104, h[L], 15, 800, C[col][1]) + text(x + 59, 136, d[L], 11.5, 500, INK, wrapn=16)
+        if i < 5: b += arrow(x + 118, 145, x + 130, 145)
+    b += text(W / 2, 260, T('A ticket can go back from Resolved to In progress if the user says it is not fixed.', 'Um chamado pode voltar de Resolvido para Em andamento se o usuário disser que não foi resolvido.', 'Una incidencia puede volver de Resuelta a En curso si el usuario dice que no está arreglada.')[L], 12.5, 700, MUTED)
+    return svg(W, H, b, title)
+
+def ch16_change(L):
+    title = T('Change management: no surprises', 'Gestão de mudanças: sem surpresas', 'Gestión de cambios: sin sorpresas')[L]
+    W, H = 800, 330; b = text(W / 2, 28, title, 19, 700)
+    st = [('blue', T('Request', 'Solicitação', 'Solicitud'), T('purpose, scope, affected systems, date and time', 'objetivo, escopo, sistemas afetados, data e hora', 'objetivo, alcance, sistemas afectados, fecha y hora')),
+          ('violet', T('Risk analysis', 'Análise de risco', 'Análisis de riesgos'), T('impact and likelihood; risk level', 'impacto e probabilidade; nível de risco', 'impacto y probabilidad; nivel de riesgo')),
+          ('amber', T('Test', 'Teste', 'Prueba'), T('try it in a sandbox or on a pilot group', 'teste em sandbox ou num grupo piloto', 'pruébalo en un entorno aislado o un grupo piloto')),
+          ('rose', T('Approve (CAB)', 'Aprovar (CAB)', 'Aprobar (CAB)'), T('change advisory board signs off; users notified', 'comitê de mudanças aprova; usuários avisados', 'el comité de cambios aprueba; se avisa a los usuarios')),
+          ('teal', T('Implement', 'Implementar', 'Implementar'), T('in the window, with a backout plan ready', 'na janela, com plano de reversão pronto', 'en la ventana, con un plan de vuelta atrás listo')),
+          ('green', T('Review and document', 'Revisar e documentar', 'Revisar y documentar'), T('did it work? update records and diagrams', 'funcionou? atualize registros e diagramas', '¿funcionó? actualiza registros y diagramas'))]
+    for i, (col, h, d) in enumerate(st):
+        r, c = divmod(i, 3); x = 20 + c * 256; y = 50 + r * 130
+        b += box(x, y, 236, 110, col, 10)
+        b += f"<circle cx='{x + 24}' cy='{y + 26}' r='14' fill='{C[col][1]}'/>" + text(x + 24, y + 31, str(i + 1), 13, 800, '#fff')
+        b += text(x + 46, y + 31, h[L], 14.5, 800, C[col][1], anchor='start') + text(x + 118, y + 64, d[L], 12, 500, INK, wrapn=32)
+        if c < 2: b += arrow(x + 236, y + 55, x + 256, y + 55)
+    b += text(W / 2, 318, T('Standard (pre-approved), normal and emergency changes follow different paths.', 'Mudanças padrão (pré-aprovadas), normais e emergenciais seguem caminhos diferentes.', 'Los cambios estándar (preaprobados), normales y de emergencia siguen caminos distintos.')[L], 12.5, 700, MUTED)
+    return svg(W, H, b, title)
+
+def ch16_remote(L):
+    title = T('Remote access tools and how to keep them safe', 'Ferramentas de acesso remoto e como mantê-las seguras', 'Herramientas de acceso remoto y cómo mantenerlas seguras')[L]
+    W, H = 800, 400; b = text(W / 2, 28, title, 19, 700)
+    rows = [('RDP', T('full Windows desktop (TCP 3389)', 'área de trabalho completa do Windows (TCP 3389)', 'escritorio completo de Windows (TCP 3389)'), T('only via VPN or gateway, NLA, MFA', 'só por VPN ou gateway, NLA, MFA', 'solo por VPN o pasarela, NLA, MFA')),
+            ('SSH', T('command line on Linux, network devices (TCP 22)', 'linha de comando em Linux e equipamentos (TCP 22)', 'línea de comandos en Linux y equipos de red (TCP 22)'), T('keys instead of passwords', 'chaves em vez de senhas', 'claves en lugar de contraseñas')),
+            ('VNC', T('screen sharing, cross-platform', 'compartilhamento de tela, multiplataforma', 'compartir pantalla, multiplataforma'), T('encrypt it or tunnel it; strong password', 'criptografe ou use túnel; senha forte', 'cífralo o túnelo; contraseña fuerte')),
+            ('VPN', T('puts the device on the company network', 'coloca o aparelho na rede da empresa', 'coloca el equipo en la red de la empresa'), T('MFA; only what the role needs', 'MFA; só o que a função precisa', 'MFA; solo lo que el puesto necesita')),
+            ('RMM', T('manage, patch and script many endpoints', 'gerenciar, atualizar e rodar scripts em muitos endpoints', 'gestionar, parchear y ejecutar scripts en muchos equipos'), T('protect the console: it controls everything', 'proteja o console: ele controla tudo', 'protege la consola: lo controla todo')),
+            (T('Screen sharing', 'Compart. de tela', 'Compartir pantalla')[L], T('Quick Assist, Teams, vendor tools', 'Assistência Rápida, Teams, ferramentas do fornecedor', 'Asistencia rápida, Teams, herramientas del proveedor'), T('user consent; verify who is calling', 'consentimento do usuário; confirme quem liga', 'consentimiento del usuario; verifica quién llama'))]
+    b += text(30, 64, T('Tool', 'Ferramenta', 'Herramienta')[L], 12.5, 800, MUTED, anchor='start') + text(160, 64, T('What it does', 'O que faz', 'Qué hace')[L], 12.5, 800, MUTED, anchor='start') + text(476, 64, T('Keep it safe', 'Segurança', 'Seguridad')[L], 12.5, 800, MUTED, anchor='start')
+    cl = ['blue', 'slate', 'violet', 'teal', 'amber', 'green']
+    for i, (n, d, sfe) in enumerate(rows):
+        y = 76 + i * 50
+        b += box(20, y, 760, 42, cl[i], 8) + text(32, y + 27, n if isinstance(n, str) else n[L], 12.5, 800, C[cl[i]][1], anchor='start')
+        b += text(160, y + 27, d[L], 11.5, 600, INK, anchor='start') + text(476, y + 27, sfe[L], 11.5, 600, INK, anchor='start')
+    b += text(W / 2, 390, T('Scammers use the same tools: never let an unexpected caller connect to your computer.', 'Golpistas usam as mesmas ferramentas: nunca deixe quem ligou sem aviso se conectar ao seu computador.', 'Los estafadores usan las mismas herramientas: nunca dejes que alguien que llama sin aviso se conecte a tu equipo.')[L], 12.5, 700, MUTED)
+    return svg(W, H, b, title)
+
+def ch16_incident(L):
+    title = T('Security incident response', 'Resposta a incidentes de segurança', 'Respuesta a incidentes de seguridad')[L]
+    W, H = 800, 300; b = text(W / 2, 28, title, 19, 700)
+    st = [('slate', T('Prepare', 'Preparar', 'Preparar'), T('plan, contacts, tools, backups', 'plano, contatos, ferramentas, backups', 'plan, contactos, herramientas, copias')),
+          ('blue', T('Detect and analyze', 'Detectar e analisar', 'Detectar y analizar'), T('what happened? how big? report it', 'o que houve? qual o tamanho? reporte', '¿qué pasó? ¿qué alcance? notifícalo')),
+          ('rose', T('Contain', 'Conter', 'Contener'), T('isolate devices, disable accounts', 'isolar aparelhos, desativar contas', 'aislar equipos, desactivar cuentas')),
+          ('amber', T('Eradicate', 'Erradicar', 'Erradicar'), T('remove malware and the way in', 'remover o malware e a porta de entrada', 'eliminar el malware y la vía de entrada')),
+          ('teal', T('Recover', 'Recuperar', 'Recuperar'), T('restore, monitor closely', 'restaurar, monitorar de perto', 'restaurar, vigilar de cerca')),
+          ('green', T('Lessons learned', 'Lições aprendidas', 'Lecciones aprendidas'), T('what to change so it does not recur', 'o que mudar para não se repetir', 'qué cambiar para que no se repita'))]
+    for i, (col, h, d) in enumerate(st):
+        x = 14 + i * 130
+        b += box(x, 70, 118, 140, col, 10) + text(x + 59, 104, h[L], 14, 800, C[col][1], wrapn=14) + text(x + 59, 150, d[L], 11.5, 500, INK, wrapn=16)
+        if i < 5: b += arrow(x + 118, 140, x + 130, 140)
+    b += text(W / 2, 250, T('First responder: identify, report, preserve evidence (chain of custody), document everything.', 'Primeiro a responder: identificar, reportar, preservar evidências (cadeia de custódia), documentar tudo.', 'Primer interviniente: identificar, notificar, preservar pruebas (cadena de custodia), documentarlo todo.')[L], 12.5, 700, MUTED, wrapn=110)
+    return svg(W, H, b, title)
+
+FIGS.update({'ch16-tiers': ch16_tiers, 'ch16-priority': ch16_priority, 'ch16-ticket': ch16_ticket, 'ch16-change': ch16_change, 'ch16-remote': ch16_remote, 'ch16-incident': ch16_incident})
+
 if __name__ == '__main__':
     for L in ('en', 'pt', 'es'):
         os.makedirs(os.path.join(OUT, L), exist_ok=True)
