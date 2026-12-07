@@ -1821,6 +1821,89 @@ def ch17_data(L):
 
 FIGS.update({'ch17-lifecycle': ch17_lifecycle, 'ch17-power': ch17_power, 'ch17-safety': ch17_safety, 'ch17-disposal': ch17_disposal, 'ch17-licenses': ch17_licenses, 'ch17-data': ch17_data})
 
+# ---------------------------------------------------------------- Chapter 18 figures
+def ch18_domains(L):
+    title = T('What the A+ exams cover (V15 domain weights)', 'O que as provas A+ cobram (pesos dos domínios V15)', 'Qué cubren los exámenes A+ (peso de los dominios V15)')[L]
+    W, H = 800, 430; b = text(W / 2, 28, title, 19, 700)
+    c1 = [(T('Mobile devices', 'Dispositivos móveis', 'Dispositivos móviles'), 13, '6'), (T('Networking', 'Redes', 'Redes'), 23, '12'), (T('Hardware', 'Hardware', 'Hardware'), 25, '2–5, 7'), (T('Virtualization and cloud', 'Virtualização e nuvem', 'Virtualización y nube'), 11, '11'), (T('Hardware and network troubleshooting', 'Diagnóstico de hardware e rede', 'Diagnóstico de hardware y red'), 28, '12, 14')]
+    c2 = [(T('Operating systems', 'Sistemas operacionais', 'Sistemas operativos'), 28, '8–10'), (T('Security', 'Segurança', 'Seguridad'), 28, '13'), (T('Software troubleshooting', 'Diagnóstico de software', 'Diagnóstico de software'), 23, '15'), (T('Operational procedures', 'Procedimentos operacionais', 'Procedimientos operativos'), 21, '16–17')]
+    for k, (rows, head, col) in enumerate([(c1, T('Core 1 (220-1201) · pass 675', 'Core 1 (220-1201) · aprovação 675', 'Core 1 (220-1201) · aprobado 675'), 'blue'), (c2, T('Core 2 (220-1202) · pass 700', 'Core 2 (220-1202) · aprovação 700', 'Core 2 (220-1202) · aprobado 700'), 'violet')]):
+        y0 = 56 + k * 200
+        b += text(30, y0 + 4, head[L], 14.5, 800, C[col][1], anchor='start')
+        for i, (n, pct, chs) in enumerate(rows):
+            y = y0 + 16 + i * 34
+            b += text(30, y + 19, n[L], 12.5, 600, INK, anchor='start')
+            b += f"<rect x='300' y='{y + 4}' width='{pct * 13}' height='22' rx='4' fill='{C[col][0]}' stroke='{C[col][1]}' stroke-width='1.5'/>"
+            b += text(306 + pct * 13, y + 20, f"{pct}%", 12.5, 800, C[col][1], anchor='start')
+            b += text(780, y + 19, T('ch ', 'cap. ', 'cap. ')[L] + chs, 11.5, 600, MUTED, anchor='end')
+    b += text(W / 2, 420, T('Each exam: up to 90 questions in 90 minutes; scale 100–900; both exams from the same version.', 'Cada prova: até 90 questões em 90 minutos; escala de 100 a 900; as duas provas da mesma versão.', 'Cada examen: hasta 90 preguntas en 90 minutos; escala de 100 a 900; ambos de la misma versión.')[L], 12, 700, MUTED)
+    return svg(W, H, b, title)
+
+def ch18_path(L):
+    title = T('Where A+ can lead', 'Para onde o A+ pode levar', 'Adónde puede llevar A+')[L]
+    W, H = 800, 420; b = text(W / 2, 28, title, 19, 700)
+    b += box(300, 46, 200, 56, 'green', 12) + text(400, 70, 'CompTIA A+', 16, 800, C['green'][1]) + text(400, 90, T('help desk · desktop support', 'help desk · suporte técnico', 'soporte · técnico de puesto')[L], 11.5, 600, INK)
+    tracks = [('blue', T('Networking', 'Redes', 'Redes'), 'Network+ · CCNA', T('network technician, NOC, network engineer', 'técnico de redes, NOC, engenheiro de redes', 'técnico de redes, NOC, ingeniero de redes')),
+              ('rose', T('Security', 'Segurança', 'Seguridad'), 'Security+ · CySA+', T('SOC analyst, security engineer', 'analista de SOC, engenheiro de segurança', 'analista SOC, ingeniero de seguridad')),
+              ('teal', T('Cloud', 'Nuvem', 'Nube'), 'Azure · AWS · Cloud+', T('cloud administrator, cloud engineer', 'administrador de nuvem, engenheiro de nuvem', 'administrador cloud, ingeniero cloud')),
+              ('violet', T('Systems and endpoints', 'Sistemas e endpoints', 'Sistemas y equipos'), 'Microsoft · Linux+', T('systems administrator, endpoint engineer', 'administrador de sistemas, engenheiro de endpoints', 'administrador de sistemas, ingeniero de puestos')),
+              ('amber', T('Service management', 'Gestão de serviços', 'Gestión de servicios'), 'ITIL · Project+', T('service desk lead, IT manager', 'líder da central, gerente de TI', 'responsable del centro, gerente de TI'))]
+    for i, (col, h, certs, roles) in enumerate(tracks):
+        x = 14 + i * 156
+        b += arrow(400, 102, x + 72, 150)
+        b += box(x, 152, 144, 200, col, 10) + text(x + 72, 180, h[L], 14, 800, C[col][1], wrapn=16) + text(x + 72, 226, certs, 12, 700, INK, wrapn=18) + text(x + 72, 280, roles[L], 11.5, 500, MUTED, wrapn=18)
+    b += text(W / 2, 390, T('Pick one direction after a year or so of real support work; experience counts as much as certificates.', 'Escolha uma direção depois de cerca de um ano de suporte real; experiência conta tanto quanto certificados.', 'Elige una dirección tras un año más o menos de soporte real; la experiencia cuenta tanto como los certificados.')[L], 12.5, 700, MUTED, wrapn=110)
+    return svg(W, H, b, title)
+
+def ch18_plan(L):
+    title = T('A 12-week study plan for both exams', 'Um plano de estudo de 12 semanas para as duas provas', 'Un plan de estudio de 12 semanas para ambos exámenes')[L]
+    W, H = 800, 360; b = text(W / 2, 28, title, 19, 700)
+    weeks = [('blue', '1–2', T('Hardware, mobile (ch 1–7)', 'Hardware, móveis (cap. 1–7)', 'Hardware, móviles (cap. 1–7)')),
+             ('teal', '3', T('Networking (ch 12)', 'Redes (cap. 12)', 'Redes (cap. 12)')),
+             ('violet', '4', T('Virtualization, cloud (ch 11)', 'Virtualização, nuvem (cap. 11)', 'Virtualización, nube (cap. 11)')),
+             ('amber', '5', T('Troubleshooting (ch 14) + Core 1 practice exams', 'Diagnóstico (cap. 14) + simulados Core 1', 'Diagnóstico (cap. 14) + simulacros Core 1')),
+             ('rose', '6', T('Review weak areas; sit Core 1', 'Revise pontos fracos; faça a Core 1', 'Repasa puntos débiles; haz el Core 1')),
+             ('blue', '7–8', T('Windows, CLI, macOS, Linux (ch 8–10)', 'Windows, CLI, macOS, Linux (cap. 8–10)', 'Windows, CLI, macOS, Linux (cap. 8–10)')),
+             ('rose', '9', T('Security (ch 13)', 'Segurança (cap. 13)', 'Seguridad (cap. 13)')),
+             ('teal', '10', T('Software troubleshooting (ch 15)', 'Diagnóstico de software (cap. 15)', 'Diagnóstico de software (cap. 15)')),
+             ('green', '11', T('Operational procedures (ch 16–17) + Core 2 practice', 'Procedimentos (cap. 16–17) + simulados Core 2', 'Procedimientos (cap. 16–17) + simulacros Core 2')),
+             ('violet', '12', T('Review weak areas; sit Core 2', 'Revise pontos fracos; faça a Core 2', 'Repasa puntos débiles; haz el Core 2'))]
+    for i, (col, wk, d) in enumerate(weeks):
+        r, c = divmod(i, 5); x = 14 + c * 156; y = 52 + r * 130
+        b += box(x, y, 146, 116, col, 10) + text(x + 73, y + 30, T('Week ', 'Semana ', 'Semana ')[L] + wk, 14, 800, C[col][1]) + text(x + 73, y + 60, d[L], 11.5, 600, INK, wrapn=20)
+    b += text(W / 2, 334, T('Daily: 45–90 minutes reading and listening, one lab, 20 review questions, 10 flashcards.', 'Todo dia: 45–90 minutos de leitura e áudio, um laboratório, 20 questões, 10 flashcards.', 'Cada día: 45–90 minutos de lectura y audio, un laboratorio, 20 preguntas, 10 tarjetas.')[L], 12.5, 700, MUTED)
+    return svg(W, H, b, title)
+
+def ch18_star(L):
+    title = T('Answering interview questions with STAR', 'Respondendo a entrevistas com o método STAR', 'Responder en entrevistas con el método STAR')[L]
+    W, H = 800, 300; b = text(W / 2, 28, title, 19, 700)
+    st = [('blue', 'S', T('Situation', 'Situação', 'Situación'), T('where, when, who: set the scene in one or two sentences', 'onde, quando, quem: contexto em uma ou duas frases', 'dónde, cuándo, quién: el contexto en una o dos frases')),
+          ('violet', 'T', T('Task', 'Tarefa', 'Tarea'), T('what you had to achieve or fix', 'o que você precisava conseguir ou resolver', 'qué tenías que conseguir o resolver')),
+          ('amber', 'A', T('Action', 'Ação', 'Acción'), T('the steps you took (your method, not the team\'s)', 'os passos que você deu (seu método, não o da equipe)', 'los pasos que diste (tu método, no el del equipo)')),
+          ('green', 'R', T('Result', 'Resultado', 'Resultado'), T('the outcome, with numbers if possible, and what you learned', 'o resultado, com números se possível, e o que aprendeu', 'el resultado, con cifras si puedes, y lo que aprendiste'))]
+    for i, (col, letter, h, d) in enumerate(st):
+        x = 20 + i * 192
+        b += box(x, 56, 180, 196, col, 12)
+        b += f"<circle cx='{x + 90}' cy='98' r='26' fill='{C[col][1]}'/>" + text(x + 90, 108, letter, 26, 800, '#fff')
+        b += text(x + 90, 152, h[L], 15, 800, C[col][1]) + text(x + 90, 182, d[L], 12, 500, INK, wrapn=24)
+    b += text(W / 2, 282, T('Prepare five STAR stories: a hard problem, an upset user, a mistake you fixed, teamwork, learning something fast.', 'Prepare cinco histórias STAR: um problema difícil, um usuário irritado, um erro que você corrigiu, trabalho em equipe, aprender algo rápido.', 'Prepara cinco historias STAR: un problema difícil, un usuario enfadado, un error que corregiste, trabajo en equipo, aprender algo rápido.')[L], 12, 700, MUTED, wrapn=118)
+    return svg(W, H, b, title)
+
+def ch18_pbq(L):
+    title = T('Question types you will meet', 'Tipos de questão que você vai encontrar', 'Tipos de pregunta que encontrarás')[L]
+    W, H = 800, 330; b = text(W / 2, 28, title, 19, 700)
+    cards = [('blue', T('Single answer', 'Resposta única', 'Respuesta única'), T('choose the best option; watch for words like BEST, FIRST, MOST likely', 'escolha a melhor opção; atenção a MELHOR, PRIMEIRO, MAIS provável', 'elige la mejor opción; atención a MEJOR, PRIMERO, MÁS probable')),
+             ('violet', T('Multiple response', 'Múltipla resposta', 'Respuesta múltiple'), T('"Choose two": all must be right to score', '"Escolha duas": todas precisam estar certas', '"Elige dos": todas deben ser correctas')),
+             ('teal', T('Drag and drop', 'Arrastar e soltar', 'Arrastrar y soltar'), T('match ports, order steps, place devices', 'ligar portas, ordenar passos, posicionar aparelhos', 'relacionar puertos, ordenar pasos, colocar equipos')),
+             ('amber', T('Performance-based (PBQ)', 'Baseadas em desempenho (PBQ)', 'Basadas en el desempeño (PBQ)'), T('simulations: configure a router, run commands, fix a setting', 'simulações: configurar roteador, rodar comandos, corrigir ajustes', 'simulaciones: configurar un router, ejecutar comandos, corregir ajustes'))]
+    for i, (col, h, d) in enumerate(cards):
+        x = 20 + i * 192
+        b += box(x, 56, 180, 190, col, 12) + text(x + 90, 92, h[L], 14.5, 800, C[col][1], wrapn=18) + text(x + 90, 150, d[L], 12, 500, INK, wrapn=24)
+    b += text(W / 2, 286, T('PBQs usually come first. Flag them, answer the quick questions, then come back with the time you saved.', 'As PBQs costumam vir primeiro. Marque-as, responda às rápidas e volte com o tempo que sobrou.', 'Las PBQ suelen ir primero. Márcalas, responde las rápidas y vuelve con el tiempo que te sobre.')[L], 12.5, 700, MUTED, wrapn=110)
+    return svg(W, H, b, title)
+
+FIGS.update({'ch18-domains': ch18_domains, 'ch18-path': ch18_path, 'ch18-plan': ch18_plan, 'ch18-star': ch18_star, 'ch18-pbq': ch18_pbq})
+
 if __name__ == '__main__':
     for L in ('en', 'pt', 'es'):
         os.makedirs(os.path.join(OUT, L), exist_ok=True)
