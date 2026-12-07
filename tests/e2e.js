@@ -240,7 +240,8 @@ const LANG = process.argv[2] || 'en';
   // final
   await p.evaluate(()=>location.hash='final'); await p.waitForTimeout(100);
   await p.click('.sf');
-  for (let q=0;q<15;q++){ await p.click('.opts button[data-k="0"]'); await p.click('.fbx .nx'); }
+  // answer correctly: in test mode (__TQFAST) the app marks the right option with data-ok
+  for (let q=0;q<15;q++){ if (await p.$('.opts button[data-ok]')) await p.click('.opts button[data-ok]'); else { await p.fill('.tq-in', 'x'); await p.click('.tq-f button'); } await p.click('.fbx .nx'); }
   await p.click('[data-go="certificate"]'); await p.waitForTimeout(200);
   // v9.8: the certificate also needs mastery (day 1/3/10 reviews), every lab and 80% on a full A+ exam
   if (await p.$('.cert')) report.push('certificate shown before mastery, labs and exam');

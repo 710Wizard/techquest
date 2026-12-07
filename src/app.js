@@ -412,7 +412,7 @@
         return;
       }
       const order = shuffle(q.o.map((_, k) => k));
-      el.innerHTML = `<div class="quiz">${opts.head ? opts.head(i) : ''}<div class="qtop"><span>${u('question')} ${i + 1} ${u('of')} ${qs.length}</span><span>${opts.noScore ? '' : `${opts.label || ''} ${u('score')}: ${score}`}</span></div><div class="progress" style="height:8px;margin-bottom:16px"><i style="width:${Math.round(i / qs.length * 100)}%"></i></div><div class="q" id="qq">${t(q.q)}</div><div class="opts" role="group" aria-labelledby="qq">${order.map((k, n) => `<button data-k="${k}"><span class="L">${'ABCD'[n]}</span><span>${t(q.o[k])}</span></button>`).join('')}</div><div class="fbx" aria-live="polite"></div></div>`;
+      el.innerHTML = `<div class="quiz">${opts.head ? opts.head(i) : ''}<div class="qtop"><span>${u('question')} ${i + 1} ${u('of')} ${qs.length}</span><span>${opts.noScore ? '' : `${opts.label || ''} ${u('score')}: ${score}`}</span></div><div class="progress" style="height:8px;margin-bottom:16px"><i style="width:${Math.round(i / qs.length * 100)}%"></i></div><div class="q" id="qq">${t(q.q)}</div><div class="opts" role="group" aria-labelledby="qq">${order.map((k, n) => `<button data-k="${k}"${window.__TQFAST && k === q.a ? ' data-ok="1"' : ''}><span class="L">${'ABCD'[n]}</span><span>${t(q.o[k])}</span></button>`).join('')}</div><div class="fbx" aria-live="polite"></div></div>`;
       el.querySelectorAll('.opts button').forEach(b => b.onclick = () => {
         const k = +b.dataset.k; const ok = k === q.a; if (ok) score++; V9.qhook(api, q, ok); FX.play(ok ? 'ok' : 'bad');
         el.querySelectorAll('.opts button').forEach(x => { x.disabled = true; if (+x.dataset.k === q.a) x.classList.add('right'); });
