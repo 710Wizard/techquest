@@ -1,0 +1,346 @@
+/* v11 TechQuest Course: the textbook is the core of the course.
+   Syllabus (outcomes, schedule, grading, certificate rules), 18 units (one per chapter of Volume 1):
+   full chapter reader with figures and a Listen mode, 30 review questions with answers, a topic practice quiz,
+   matching hands-on labs and app lessons, progress and a gradebook.
+   Chapters are loaded from book/vol1/<lang>/chNN.json (made by book/tools/app_book.py). */
+(function () {
+  const TL = window.TQ_L;
+  const VOL = 'vol1';
+  const T = {
+    course: TL(`Course|Curso|Curso`),
+    title: TL(`IT Support Specialist|Especialista em Suporte de TI|Especialista en Soporte de TI`),
+    sub: TL(`Volume 1 · IT Foundations and Support · prepares for CompTIA A+ Core 1 (220-1201) and Core 2 (220-1202)|Volume 1 · Fundamentos de TI e Suporte · prepara para CompTIA A+ Core 1 (220-1201) e Core 2 (220-1202)|Volumen 1 · Fundamentos de TI y Soporte · prepara para CompTIA A+ Core 1 (220-1201) y Core 2 (220-1202)`),
+    intro: TL(`A complete course, from how a computer works to your first IT job. Each unit is a full textbook chapter you can read or listen to, with figures, real cases, hands-on labs, review questions and a graded quiz.|Um curso completo, de como o computador funciona até o seu primeiro emprego em TI. Cada unidade é um capítulo inteiro do livro, para ler ou ouvir, com figuras, casos reais, laboratórios práticos, questões de revisão e um quiz com nota.|Un curso completo, desde cómo funciona una computadora hasta tu primer empleo en TI. Cada unidad es un capítulo completo del libro, para leer o escuchar, con figuras, casos reales, laboratorios prácticos, preguntas de repaso y un cuestionario con nota.`),
+    units: TL(`units|unidades|unidades`), hours: TL(`hours of reading|horas de leitura|horas de lectura`), labs: TL(`hands-on labs|laboratórios práticos|laboratorios prácticos`), exams: TL(`practice exams|simulados|exámenes de práctica`),
+    yourProg: TL(`Your progress|Seu progresso|Tu progreso`), grade: TL(`Current grade|Nota atual|Nota actual`), unitsDone: TL(`units complete|unidades concluídas|unidades completadas`),
+    contNext: TL(`Continue|Continuar|Continuar`), start: TL(`Start unit 1|Começar a unidade 1|Empezar la unidad 1`),
+    outcomesH: TL(`What you will be able to do|O que você vai saber fazer|Lo que podrás hacer`),
+    outcomes: [
+      TL(`Identify, install, upgrade and troubleshoot PC, laptop, mobile and printer hardware.|Identificar, instalar, atualizar e diagnosticar hardware de PCs, notebooks, celulares e impressoras.|Identificar, instalar, actualizar y diagnosticar hardware de PC, portátiles, móviles e impresoras.`),
+      TL(`Install, configure, secure and repair Windows 11, and support macOS and Linux users.|Instalar, configurar, proteger e reparar o Windows 11, e dar suporte a usuários de macOS e Linux.|Instalar, configurar, proteger y reparar Windows 11, y dar soporte a usuarios de macOS y Linux.`),
+      TL(`Use the command line and PowerShell to diagnose problems and automate routine work.|Usar a linha de comando e o PowerShell para diagnosticar problemas e automatizar tarefas.|Usar la línea de comandos y PowerShell para diagnosticar problemas y automatizar tareas.`),
+      TL(`Set up and troubleshoot small networks, Wi-Fi, IP addressing and DNS.|Montar e diagnosticar redes pequenas, Wi-Fi, endereçamento IP e DNS.|Montar y diagnosticar redes pequeñas, Wi-Fi, direccionamiento IP y DNS.`),
+      TL(`Protect endpoints and users: accounts, MFA, encryption, malware removal and safe practices.|Proteger dispositivos e usuários: contas, MFA, criptografia, remoção de malware e boas práticas.|Proteger dispositivos y usuarios: cuentas, MFA, cifrado, eliminación de malware y buenas prácticas.`),
+      TL(`Explain virtualization and cloud services and create virtual machines.|Explicar virtualização e serviços de nuvem e criar máquinas virtuais.|Explicar la virtualización y los servicios en la nube y crear máquinas virtuales.`),
+      TL(`Work a service desk: tickets, documentation, change management, safety and customer care.|Trabalhar numa central de serviços: chamados, documentação, gestão de mudanças, segurança e atendimento.|Trabajar en una mesa de servicio: tickets, documentación, gestión de cambios, seguridad y atención al cliente.`),
+      TL(`Sit the CompTIA A+ Core 1 and Core 2 exams with confidence and apply for help desk and desktop support jobs.|Fazer as provas CompTIA A+ Core 1 e Core 2 com confiança e se candidatar a vagas de help desk e suporte.|Presentar los exámenes CompTIA A+ Core 1 y Core 2 con confianza y postularte a empleos de mesa de ayuda y soporte.`)],
+    howH: TL(`How each unit works|Como cada unidade funciona|Cómo funciona cada unidad`),
+    how: [
+      TL(`Read or listen: the full chapter, with figures, real cases, exam tips and "Try it" exercises.|Ler ou ouvir: o capítulo inteiro, com figuras, casos reais, dicas de prova e exercícios "Mão na massa".|Leer o escuchar: el capítulo completo, con figuras, casos reales, consejos de examen y ejercicios "Manos a la obra".`),
+      TL(`Review: 30 questions. Answer in your head or on paper, then check the model answer.|Revisão: 30 questões. Responda de cabeça ou no papel e confira a resposta modelo.|Repaso: 30 preguntas. Responde mentalmente o en papel y revisa la respuesta modelo.`),
+      TL(`Quiz: exam-style multiple-choice questions on the unit, with an explanation for every option. Pass with 70%.|Quiz: questões de múltipla escolha no estilo da prova, com explicação de cada opção. Aprovação com 70%.|Cuestionario: preguntas de opción múltiple estilo examen, con explicación de cada opción. Se aprueba con 70%.`),
+      TL(`Practice: hands-on labs and short app lessons on the same topics.|Prática: laboratórios e lições curtas do app sobre os mesmos temas.|Práctica: laboratorios y lecciones cortas de la app sobre los mismos temas.`)],
+    schedH: TL(`Suggested 12-week schedule|Cronograma sugerido de 12 semanas|Calendario sugerido de 12 semanas`),
+    schedP: TL(`About 6–8 hours a week. Go faster or slower as you like; your progress is saved on this device.|Cerca de 6–8 horas por semana. Vá mais rápido ou mais devagar; seu progresso fica salvo neste aparelho.|Unas 6–8 horas por semana. Ve más rápido o más lento; tu progreso se guarda en este dispositivo.`),
+    week: TL(`Week|Semana|Semana`), finalWeek: TL(`Final review and both practice exams|Revisão final e os dois simulados|Repaso final y los dos exámenes de práctica`),
+    gradingH: TL(`Grading|Avaliação|Evaluación`),
+    gRead: TL(`Reading (each chapter read to the end)|Leitura (cada capítulo lido até o fim)|Lectura (cada capítulo leído hasta el final)`),
+    gRev: TL(`Review questions (marked "I got it")|Questões de revisão (marcadas "Acertei")|Preguntas de repaso (marcadas "Acerté")`),
+    gQuiz: TL(`Unit quizzes (best score)|Quizzes das unidades (melhor nota)|Cuestionarios de las unidades (mejor nota)`),
+    gLab: TL(`Hands-on labs|Laboratórios práticos|Laboratorios prácticos`),
+    gExam: TL(`A+ practice exams (best Core 1 and Core 2)|Simulados A+ (melhor Core 1 e Core 2)|Exámenes de práctica A+ (mejor Core 1 y Core 2)`),
+    certH: TL(`Course certificate|Certificado do curso|Certificado del curso`),
+    certP: TL(`Complete all 18 units and pass both A+ practice exams (Core 1: 675, Core 2: 700 on the 100–900 scale) to earn the TechQuest IT Support Specialist certificate. It shows what you studied; the official A+ certification is awarded by CompTIA after you pass its exams at a test center or online.|Conclua as 18 unidades e passe nos dois simulados A+ (Core 1: 675, Core 2: 700 na escala de 100–900) para ganhar o certificado TechQuest Especialista em Suporte de TI. Ele mostra o que você estudou; a certificação oficial A+ é dada pela CompTIA depois que você passa nas provas dela, num centro de testes ou online.|Completa las 18 unidades y aprueba los dos exámenes de práctica A+ (Core 1: 675, Core 2: 700 en la escala de 100–900) para obtener el certificado TechQuest Especialista en Soporte de TI. Muestra lo que estudiaste; la certificación oficial A+ la otorga CompTIA cuando apruebas sus exámenes en un centro de pruebas o en línea.`),
+    examsBtn: TL(`Open the A+ practice exams|Abrir os simulados A+|Abrir los exámenes de práctica A+`), best: TL(`best|melhor|mejor`), notYet: TL(`not taken yet|ainda não feito|aún no presentado`),
+    unitsH: TL(`Units|Unidades|Unidades`), unit: TL(`Unit|Unidade|Unidad`), min: TL(`min|min|min`),
+    writing: TL(`Being written|Em produção|En redacción`), soon: TL(`This unit's chapter is being written and will open here as soon as it is finished.|O capítulo desta unidade está sendo escrito e vai abrir aqui assim que ficar pronto.|El capítulo de esta unidad se está escribiendo y se abrirá aquí en cuanto esté terminado.`),
+    gbH: TL(`Gradebook|Boletim|Calificaciones`), read: TL(`Read|Leitura|Lectura`), review: TL(`Review|Revisão|Repaso`), quiz: TL(`Quiz|Quiz|Cuestionario`), practice: TL(`Practice|Prática|Práctica`), status: TL(`Status|Situação|Estado`),
+    done: TL(`Complete|Concluída|Completada`), inprog: TL(`In progress|Em andamento|En curso`), todo: TL(`Not started|Não iniciada|Sin empezar`),
+    libraryH: TL(`TechQuest Library|Biblioteca TechQuest|Biblioteca TechQuest`), libraryP: TL(`This course uses Volume 1. Volumes 2–7 (networking, security, cloud, servers, data and leadership) follow, each with its own course.|Este curso usa o Volume 1. Os Volumes 2–7 (redes, segurança, nuvem, servidores, dados e liderança) vêm a seguir, cada um com seu curso.|Este curso usa el Volumen 1. Los Volúmenes 2–7 (redes, seguridad, nube, servidores, datos y liderazgo) vienen después, cada uno con su curso.`),
+    // unit page
+    tabRead: TL(`Read & listen|Ler e ouvir|Leer y escuchar`), tabRev: TL(`Review questions|Questões de revisão|Preguntas de repaso`), tabQuiz: TL(`Quiz|Quiz|Cuestionario`), tabPrac: TL(`Labs & lessons|Laboratórios e lições|Laboratorios y lecciones`),
+    listen: TL(`Listen|Ouvir|Escuchar`), pause: TL(`Pause|Pausar|Pausar`), contents: TL(`Sections|Seções|Secciones`), size: TL(`Text size|Tamanho do texto|Tamaño del texto`), speed: TL(`Speed|Velocidade|Velocidad`),
+    listenHint: TL(`Listening starts at the part of the page you are looking at. Tap a paragraph to start there.|A leitura começa na parte da página que você está vendo. Toque num parágrafo para começar dali.|La lectura empieza en la parte de la página que estás viendo. Toca un párrafo para empezar ahí.`),
+    loading: TL(`Opening the chapter…|Abrindo o capítulo…|Abriendo el capítulo…`),
+    offline: TL(`The textbook opens on the TechQuest website. Connect to the internet and open techquest.jameslesesnects.workers.dev (chapters you have opened before also work offline).|O livro abre no site do TechQuest. Conecte-se à internet e abra techquest.jameslesesnects.workers.dev (capítulos já abertos também funcionam offline).|El libro se abre en el sitio de TechQuest. Conéctate a internet y abre techquest.jameslesesnects.workers.dev (los capítulos que ya abriste también funcionan sin conexión).`),
+    otherLang: TL(`This chapter isn't available in your language yet, so it opens in English.|Este capítulo ainda não está no seu idioma, então abre em inglês.|Este capítulo aún no está en tu idioma, así que se abre en inglés.`),
+    endRead: TL(`End of the chapter. Next: check yourself with the review questions.|Fim do capítulo. A seguir: teste-se com as questões de revisão.|Fin del capítulo. Siguiente: ponte a prueba con las preguntas de repaso.`),
+    revP: TL(`Answer each question in your head or on paper first. Then show the model answer and mark yourself honestly.|Responda cada questão de cabeça ou no papel primeiro. Depois mostre a resposta modelo e marque-se com honestidade.|Responde cada pregunta mentalmente o en papel primero. Luego muestra la respuesta modelo y califícate con honestidad.`),
+    show: TL(`Show answer|Mostrar resposta|Mostrar respuesta`), got: TL(`I got it|Acertei|Acerté`), miss: TL(`Review again|Revisar de novo|Repasar otra vez`), answer: TL(`Answer|Resposta|Respuesta`),
+    revScore: TL(`marked "I got it"|marcadas "Acertei"|marcadas "Acerté"`), revAgain: TL(`Show only the ones to review|Mostrar só as que preciso revisar|Mostrar solo las que debo repasar`), revAll: TL(`Show all|Mostrar todas|Mostrar todas`),
+    quizP: TL(`Exam-style questions on this unit's topics. Each option has an explanation. Pass mark: 70%.|Questões no estilo da prova sobre os temas desta unidade. Cada opção tem explicação. Nota mínima: 70%.|Preguntas estilo examen sobre los temas de esta unidad. Cada opción tiene explicación. Nota mínima: 70%.`),
+    quizStart: TL(`Start the quiz|Começar o quiz|Empezar el cuestionario`), qOf: TL(`of|de|de`), next: TL(`Next|Próxima|Siguiente`), finish: TL(`See my result|Ver meu resultado|Ver mi resultado`),
+    right: TL(`Correct.|Certo.|Correcto.`), wrong: TL(`Not quite.|Quase.|Casi.`), passed: TL(`Passed!|Aprovado!|¡Aprobado!`), failed: TL(`Not yet: review the chapter sections you missed and try again.|Ainda não: revise as seções do capítulo que você errou e tente de novo.|Aún no: repasa las secciones del capítulo que fallaste e inténtalo otra vez.`),
+    again: TL(`Try again with new questions|Tentar de novo com outras questões|Intentar otra vez con otras preguntas`), bestScore: TL(`Best score|Melhor nota|Mejor nota`),
+    labsH: TL(`Hands-on labs|Laboratórios práticos|Laboratorios prácticos`), lessonsH: TL(`Short app lessons on this unit (video, cards and mini-quiz)|Lições curtas do app sobre esta unidade (vídeo, cartões e mini-quiz)|Lecciones cortas de la app sobre esta unidad (video, tarjetas y mini-cuestionario)`),
+    checklist: TL(`To complete this unit|Para concluir esta unidade|Para completar esta unidad`),
+    ckRead: TL(`Read or listen to the chapter to the end|Ler ou ouvir o capítulo até o fim|Leer o escuchar el capítulo hasta el final`), ckRev: TL(`Go through all review questions (70% "I got it")|Passar por todas as questões de revisão (70% "Acertei")|Repasar todas las preguntas (70% "Acerté")`), ckQuiz: TL(`Pass the unit quiz (70%)|Passar no quiz da unidade (70%)|Aprobar el cuestionario de la unidad (70%)`),
+    unitDone: TL(`Unit complete!|Unidade concluída!|¡Unidad completada!`), nextUnit: TL(`Next unit|Próxima unidade|Siguiente unidad`), prevUnit: TL(`Previous unit|Unidade anterior|Unidad anterior`),
+    fullCh: TL(`Full textbook chapter|Capítulo completo do livro|Capítulo completo del libro`),
+  };
+
+  // Unit map: app lessons, labs and question-bank filters for each chapter of Volume 1
+  const UNITS = [
+    { mods: ['hw1', 'hw2', 'st1'], labs: ['code'], doms: ['tp:1', 'tp:2', 'c1:3'], kw: /cpu|processor|ram|memory|binary|bit|byte|input|output|storage|motherboard|firmware|computer/i },
+    { mods: ['hw2', 'hw10', 'hw4'], labs: ['drive', 'rma'], doms: ['c1:3', 'c1:5'], kw: /motherboard|cpu|processor|ram|ddr|dimm|memory|bios|uefi|socket|chipset|pcie|xmp|ecc|tpm|cache/i },
+    { mods: ['st2', 'st5', 'hw12', 'st3'], labs: ['drive'], doms: ['c1:3', 'c1:5'], kw: /ssd|hdd|nvme|sata|m\.2|raid|drive|disk|partition|storage|smart|backup|gpt|mbr/i },
+    { mods: ['hw8', 'hw5'], labs: ['rma'], doms: ['c1:3', 'c1:5', 'c2:4'], kw: /power|psu|watt|volt|ups|surge|cool|thermal|fan|heat|build|esd|overheat/i },
+    { mods: ['hw3', 'hw9'], labs: ['drive'], doms: ['c1:3', 'c1:5'], kw: /monitor|display|hdmi|displayport|usb|thunderbolt|port|cable|connector|projector|keyboard|mouse|bluetooth|kvm|webcam|resolution/i },
+    { mods: ['hw7', 'hw13', 'hd3'], labs: ['phone', 'mdm'], doms: ['c1:1', 'c1:5', 'c2:3'], kw: /laptop|mobile|phone|tablet|battery|android|ios|iphone|mdm|sim|bluetooth|nfc|touch|sync|hotspot/i },
+    { mods: ['hw6', 'hw11', 'prn1'], labs: ['printer', 'drive'], doms: ['c1:3', 'c1:5'], kw: /print|toner|laser|inkjet|thermal|fuser|spool|scanner|duplex|tray|drum/i },
+    { mods: ['os1', 'os2', 'osw', 'os5', 'os6'], labs: ['win'], doms: ['c2:1', 'c2:3'], kw: /windows|edition|install|upgrade|control panel|settings|task manager|registry|user account|bitlocker|update|recovery|boot|domain|workgroup|ntfs/i },
+    { mods: ['cd1', 'os6', 'lx3'], labs: ['linux', 'code'], doms: ['c2:1', 'c2:4'], kw: /command|cmd|powershell|ipconfig|ping|chkdsk|sfc|dism|gpupdate|robocopy|script|netstat|tracert|nslookup|\.ps1|\.bat/i },
+    { mods: ['os3', 'os4', 'os7', 'sup5'], labs: ['mac', 'linux', 'sandbox'], doms: ['c2:1'], kw: /macos|mac |linux|finder|time machine|filevault|terminal|sudo|chmod|apt|grep|ls |keychain|spotlight|ext4|apfs/i },
+    { mods: ['cl1', 'cl2', 'cl9', 'vz1'], labs: ['vm', 'azure', 'cloudops'], doms: ['c1:4'], kw: /virtual|hypervisor|vm |cloud|saas|paas|iaas|container|vdi|sandbox|elastic|tenant/i },
+    { mods: ['net1', 'net2', 'net3', 'net7', 'net17'], labs: ['net', 'soho', 'ntool'], doms: ['c1:2'], kw: /network|ip|dns|dhcp|router|switch|wi-?fi|wireless|port|tcp|udp|subnet|gateway|ethernet|vlan|802\.11|nat/i },
+    { mods: ['sec1', 'sec2', 'sec8', 'sec10', 'sec6'], labs: ['crypto', 'logs', 'entra'], doms: ['c2:2'], kw: /malware|virus|ransomware|phishing|password|mfa|encrypt|firewall|antivirus|defender|bitlocker|social engineering|permission|uac|secure/i },
+    { mods: ['hd1', 'hd2', 'hw12'], labs: ['desk', 'rma'], doms: ['c1:5'], kw: /troubleshoot|symptom|beep|post|no power|overheat|noise|crash|dead|failure|intermittent|smart|diagnos/i },
+    { mods: ['hd3', 'os5', 'sec8'], labs: ['win', 'phone'], doms: ['c2:3'], kw: /troubleshoot|slow|crash|bsod|boot|app|malware|update|profile|safe mode|restore|mobile|freez|error/i },
+    { mods: ['job1', 'job2', 'job3', 'hd4', 'itsm1'], labs: ['desk', 'itsm'], doms: ['c2:4'], kw: /ticket|document|change|customer|communicat|incident|sla|knowledge|escalat|professional/i },
+    { mods: ['itam1', 'sup4', 'srv9', 'sec9'], labs: ['rma', 'itsm'], doms: ['c2:4'], kw: /asset|licens|eula|disposal|recycl|safety|esd|msds|sds|environment|privacy|pii|backup|policy|ups/i },
+    { mods: ['job4', 'job5', 'job6'], labs: ['desk'], doms: ['c1:1', 'c1:2', 'c1:3', 'c1:4', 'c1:5', 'c2:1', 'c2:2', 'c2:3', 'c2:4'], kw: /./ },
+  ];
+  const TITLES = [
+    `How a computer works|Como um computador funciona|Cómo funciona un ordenador`, `Motherboards, processors and memory|Placas-mãe, processadores e memória|Placas base, procesadores y memoria`, `Storage|Armazenamento|Almacenamiento`, `Power, cooling and building a PC|Energia, refrigeração e montagem de PC|Energía, refrigeración y montaje de PC`, `Displays, peripherals and ports|Monitores, periféricos e portas|Pantallas, periféricos y puertos`, `Laptops and mobile devices|Notebooks e dispositivos móveis|Portátiles y dispositivos móviles`, `Printers and multifunction devices|Impressoras e multifuncionais|Impresoras y multifunción`, `Windows 11|Windows 11|Windows 11`, `Command line and PowerShell|Linha de comando e PowerShell|Línea de comandos y PowerShell`, `macOS and Linux|macOS e Linux|macOS y Linux`, `Virtualization and cloud basics|Virtualização e noções de nuvem|Virtualización y nociones de nube`, `Networking essentials|Fundamentos de redes|Fundamentos de redes`, `Endpoint security|Segurança de dispositivos|Seguridad de dispositivos`, `Troubleshooting method and hardware|Método de diagnóstico e hardware|Método de diagnóstico y hardware`, `Software, OS and mobile troubleshooting|Diagnóstico de software, SO e celulares|Diagnóstico de software, SO y móviles`, `The service desk|A central de serviços|La mesa de servicio`, `Assets, licensing, safety and environment|Ativos, licenças, segurança e meio ambiente|Activos, licencias, seguridad y medio ambiente`, `Your career and the A+ exams|Sua carreira e as provas A+|Tu carrera y los exámenes A+`].map(TL);
+  const SCHED = [[1, 2], [3], [4, 5], [6, 7], [8], [9], [10, 11], [12], [13], [14, 15], [16, 17], [18]];
+  const PASSMARK = { c1: 675, c2: 700 };
+
+  // ---------- state ----------
+  const st = A => { const S = A.S; S.course = S.course || {}; S.course[VOL] = S.course[VOL] || {}; return S.course[VOL]; };
+  const us = (A, n) => { const c = st(A); c[n] = c[n] || { read: 0, rv: {}, q: 0 }; return c[n]; };
+  const revPct = (u, total) => total ? Math.round(Object.values(u.rv || {}).filter(v => v === 1).length / total * 100) : 0;
+  const revSeen = (u, total) => total ? Object.keys(u.rv || {}).length >= total : false;
+  let IDX = {}; // lang -> index.json
+  const chap = (lang, n) => (IDX[lang] && IDX[lang].chapters.find(c => c.n === n)) || null;
+  const avail = (A, n) => !!(chap(A.S.lang, n) || chap('en', n));
+  function unitDone(A, n) { const u = us(A, n); const c = chap(A.S.lang, n) || chap('en', n); if (!c) return false; return u.read >= 90 && revSeen(u, c.rq) && revPct(u, c.rq) >= 70 && u.q >= 70; }
+  function unitState(A, n) { const u = us(A, n); if (unitDone(A, n)) return 'done'; return (u.read > 2 || Object.keys(u.rv || {}).length || u.q) ? 'inprog' : 'todo'; }
+  const labOk = (A, id) => !!(A.S.lab && A.S.lab[id]);
+  function bestExam(A, c) { return (A.S.exams || []).filter(e => e.c === c && e.n >= 20).reduce((m, e) => Math.max(m, e.s), 0); }
+  function grade(A) {
+    const ns = UNITS.map((_, i) => i + 1);
+    const rd = ns.reduce((s, n) => s + Math.min(100, us(A, n).read), 0) / ns.length;
+    const rv = ns.reduce((s, n) => { const c = chap(A.S.lang, n) || chap('en', n); return s + (c ? revPct(us(A, n), c.rq) : 0); }, 0) / ns.length;
+    const qz = ns.reduce((s, n) => s + (us(A, n).q || 0), 0) / ns.length;
+    const allLabs = [...new Set(UNITS.flatMap(u => u.labs))]; const lb = allLabs.filter(id => labOk(A, id)).length / allLabs.length * 100;
+    const ex = ['c1', 'c2'].reduce((s, c) => { const b = bestExam(A, c); return s + (b ? Math.max(0, Math.min(100, (b - 100) / 8)) : 0); }, 0) / 2;
+    const parts = [[rd, 10], [rv, 20], [qz, 30], [lb, 15], [ex, 25]];
+    return { total: Math.round(parts.reduce((s, [v, w]) => s + v * w / 100, 0)), rd: Math.round(rd), rv: Math.round(rv), qz: Math.round(qz), lb: Math.round(lb), ex: Math.round(ex) };
+  }
+
+  // ---------- data loading ----------
+  const cache = {};
+  function getJSON(path) {
+    if (cache[path]) return cache[path];
+    if (location.protocol === 'file:') return Promise.reject(new Error('offline file'));
+    const p = fetch(path, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+    p.catch(() => delete cache[path]); cache[path] = p; return p;
+  }
+  function loadIndex(lang) { return Promise.all([lang, 'en'].filter((v, i, a) => a.indexOf(v) === i).map(l => getJSON(`book/${VOL}/${l}/index.json`).then(d => { IDX[l] = d; }).catch(() => {}))); }
+
+  const ring = (p, s) => { s = s || 34; const r = s / 2 - 4, c = 2 * Math.PI * r; return `<svg class="cr-ring" width="${s}" height="${s}" viewBox="0 0 ${s} ${s}" aria-hidden="true"><circle cx="${s / 2}" cy="${s / 2}" r="${r}" fill="none" stroke="rgba(148,163,184,.3)" stroke-width="4"/><circle cx="${s / 2}" cy="${s / 2}" r="${r}" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-dasharray="${(c * p / 100).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 ${s / 2} ${s / 2})"/></svg>`; };
+  const unitPct = (A, n) => { const u = us(A, n); const c = chap(A.S.lang, n) || chap('en', n); if (!c) return 0; return Math.round((Math.min(100, u.read) + (revSeen(u, c.rq) ? revPct(u, c.rq) : 0) + Math.min(100, u.q || 0)) / 3); };
+
+  // ---------- course home (syllabus) ----------
+  function home($app, A) {
+    const t = A.t;
+    $app.innerHTML = `<div class="wrap cr"><p class="muted">${t(T.loading)}</p></div>`;
+    loadIndex(A.S.lang).then(() => drawHome($app, A));
+  }
+  function drawHome($app, A) {
+    const t = A.t, esc = A.esc, lang = A.S.lang;
+    const ix = IDX[lang] || IDX.en; const ready = UNITS.map((_, i) => !ix || avail(A, i + 1));
+    const mins = UNITS.reduce((s, _, i) => { const c = chap(lang, i + 1) || chap('en', i + 1); return s + (c ? c.min : 35); }, 0);
+    const labs = [...new Set(UNITS.flatMap(u => u.labs))];
+    const done = UNITS.filter((_, i) => unitDone(A, i + 1)).length; const g = grade(A);
+    const nextN = (UNITS.findIndex((_, i) => ready[i] && !unitDone(A, i + 1)) + 1) || 1;
+    const offline = !ix;
+    const ex = c => { const b = bestExam(A, c); return b ? `${t(T.best)} <b>${b}</b> / ${PASSMARK[c]}` : t(T.notYet); };
+    $app.innerHTML = `<div class="wrap cr">
+      <div class="crumb"><button data-go="home">${UIC('home', 16)} ${A.u('home')}</button> › <span>${t(T.course)}</span></div>
+      <div class="cr-hero"><div class="cr-hero-t"><span class="cr-kicker">${t(T.course)}</span><h1>${t(T.title)}</h1><p class="cr-sub">${t(T.sub)}</p><p>${t(T.intro)}</p>
+        <div class="cr-stats"><span><b>18</b> ${t(T.units)}</span><span><b>${Math.round(mins / 60)}</b> ${t(T.hours)}</span><span><b>${labs.length}</b> ${t(T.labs)}</span><span><b>2</b> ${t(T.exams)}</span></div></div>
+        <div class="cr-prog"><h3>${t(T.yourProg)}</h3><div class="cr-big">${ring(Math.round(done / 18 * 100), 92)}<div><b>${done}/18</b><small>${t(T.unitsDone)}</small></div></div>
+          <p>${t(T.grade)}: <b>${g.total}%</b></p><button class="btn cr-cont" data-go="ch-${nextN}">${done || Object.keys(st(A)).length ? t(T.contNext) + ': ' + t(T.unit) + ' ' + nextN : t(T.start)} →</button></div></div>
+      ${offline ? `<div class="fb bad">${t(T.offline)}</div>` : ''}
+      <h2>${t(T.unitsH)}</h2>
+      <div class="cr-units">${UNITS.map((u, i) => { const n = i + 1; const c = chap(lang, n) || chap('en', n); const s = unitState(A, n); return ready[i]
+        ? `<button class="cr-unit ${s}" data-go="ch-${n}"><span class="cr-n">${n}</span><span class="cr-ut"><b>${esc(c ? c.title : t(TITLES[i]))}</b><small>${c ? c.min + ' ' + t(T.min) + ' · ' : ''}${c ? c.rq : 30} ${t(T.tabRev).toLowerCase()} · ${u.labs.length} ${t(T.labs)}</small></span><span class="cr-st ${s}">${s === 'done' ? UIC('check', 16) + ' ' + t(T.done) : s === 'inprog' ? ring(unitPct(A, n), 26) : ''}</span></button>`
+        : `<div class="cr-unit locked"><span class="cr-n">${n}</span><span class="cr-ut"><b>${esc(t(TITLES[i]))}</b><small>${t(T.writing)}</small></span><span class="cr-st">✎</span></div>`; }).join('')}</div>
+      <div class="cr-cols">
+        <div class="panel"><h3>${t(T.outcomesH)}</h3><ul class="cr-list">${T.outcomes.map(o => `<li>${t(o)}</li>`).join('')}</ul></div>
+        <div class="panel"><h3>${t(T.howH)}</h3><ol class="cr-list">${T.how.map(o => `<li>${t(o)}</li>`).join('')}</ol></div>
+      </div>
+      <div class="panel"><h3>${t(T.schedH)}</h3><p class="muted">${t(T.schedP)}</p><div class="cr-weeks">${SCHED.map((w, i) => `<div class="cr-week"><b>${t(T.week)} ${i + 1}</b><span>${w.map(n => `<button class="linkbtn" data-go="ch-${n}">${n}. ${esc(t(TITLES[n - 1]))}</button>`).join('<br>')}</span></div>`).join('')}<div class="cr-week"><b>${t(T.week)} 13</b><span>${t(T.finalWeek)}</span></div></div></div>
+      <div class="cr-cols">
+        <div class="panel"><h3>${t(T.gradingH)}</h3><table class="cr-tbl"><tbody>
+          <tr><td>${t(T.gRead)}</td><td>10%</td><td>${g.rd}%</td></tr><tr><td>${t(T.gRev)}</td><td>20%</td><td>${g.rv}%</td></tr><tr><td>${t(T.gQuiz)}</td><td>30%</td><td>${g.qz}%</td></tr><tr><td>${t(T.gLab)}</td><td>15%</td><td>${g.lb}%</td></tr><tr><td>${t(T.gExam)}</td><td>25%</td><td>${g.ex}%</td></tr>
+          <tr class="tot"><td>${t(T.grade)}</td><td>100%</td><td><b>${g.total}%</b></td></tr></tbody></table></div>
+        <div class="panel"><h3>${t(T.certH)}</h3><p>${t(T.certP)}</p><p>Core 1: ${ex('c1')}<br>Core 2: ${ex('c2')}</p><button class="btn ghost" data-go="coverage">${t(T.examsBtn)} →</button></div>
+      </div>
+      <div class="panel"><h3>${t(T.gbH)}</h3><div class="cr-scroll"><table class="cr-tbl cr-gb"><thead><tr><th>${t(T.unit)}</th><th>${t(T.read)}</th><th>${t(T.review)}</th><th>${t(T.quiz)}</th><th>${t(T.labs)}</th><th>${t(T.status)}</th></tr></thead><tbody>
+        ${UNITS.map((un, i) => { const n = i + 1; const u = us(A, n); const c = chap(lang, n) || chap('en', n); const s = unitState(A, n); return `<tr><td>${n}. ${esc(t(TITLES[i]))}</td><td>${c ? Math.min(100, u.read) + '%' : '–'}</td><td>${c && Object.keys(u.rv || {}).length ? revPct(u, c.rq) + '%' : '–'}</td><td>${u.q ? u.q + '%' : '–'}</td><td>${un.labs.filter(id => labOk(A, id)).length}/${un.labs.length}</td><td>${c ? t(T[s]) : t(T.writing)}</td></tr>`; }).join('')}</tbody></table></div></div>
+      <div class="panel"><h3>${t(T.libraryH)}</h3><p>${t(T.libraryP)}</p><button class="btn ghost" data-go="library">${t(T.libraryH)} →</button></div>
+    </div>`;
+    A.bindGo($app);
+  }
+
+  // ---------- unit page ----------
+  let reading = null; // active listen session
+  function stopListen() { if (reading) { reading.stop(); reading = null; } }
+  window.addEventListener('hashchange', () => stopListen());
+
+  function unit($app, A, n, tab) {
+    stopListen();
+    const t = A.t; tab = tab || 'read';
+    if (!UNITS[n - 1]) { A.go('course'); return; }
+    $app.innerHTML = `<div class="wrap cr"><p class="muted">${t(T.loading)}</p></div>`;
+    loadIndex(A.S.lang).then(() => {
+      const lang = A.S.lang; const useLang = chap(lang, n) ? lang : (chap('en', n) ? 'en' : null);
+      if (!useLang) { drawUnit($app, A, n, tab, null, lang, !(IDX[lang] || IDX.en)); return; }
+      getJSON(`book/${VOL}/${useLang}/ch${String(n).padStart(2, '0')}.json`).then(d => drawUnit($app, A, n, tab, d, useLang)).catch(() => drawUnit($app, A, n, tab, null, lang, true));
+    });
+  }
+
+  function drawUnit($app, A, n, tab, d, useLang, failed) {
+    const t = A.t, esc = A.esc; const u = us(A, n); const un = UNITS[n - 1];
+    const head = `<div class="crumb"><button data-go="home">${UIC('home', 16)} ${A.u('home')}</button> › <button data-go="course">${t(T.course)}</button> › <span>${t(T.unit)} ${n}</span></div>`;
+    if (!d) {
+      $app.innerHTML = `<div class="wrap cr">${head}<h1><span class="cr-n big">${n}</span> ${esc(t(TITLES[n - 1]))}</h1><div class="panel">${failed ? t(T.offline) : t(T.soon)}</div>${pracHtml(A, n)}<p class="row">${n > 1 ? `<button class="btn ghost" data-go="ch-${n - 1}">← ${t(T.prevUnit)}</button>` : ''}<button class="btn ghost" data-go="course">${t(T.course)}</button></p></div>`;
+      A.bindGo($app); return;
+    }
+    const c = chap(useLang, n);
+    const tabs = [['read', T.tabRead], ['rev', T.tabRev], ['quiz', T.tabQuiz], ['prac', T.tabPrac]];
+    const ok = { read: u.read >= 90, rev: revSeen(u, d.rq.length) && revPct(u, d.rq.length) >= 70, quiz: (u.q || 0) >= 70, prac: un.labs.every(id => labOk(A, id)) };
+    $app.innerHTML = `<div class="wrap cr cr-unitpage">${head}
+      <div class="cr-uhead"><span class="cr-n big">${n}</span><div><span class="cr-kicker">${t(T.unit)} ${n} · ${c ? c.min + ' ' + t(T.min) : ''}</span><h1>${esc(d.title)}</h1></div></div>
+      ${useLang !== A.S.lang ? `<div class="fb">${t(T.otherLang)}</div>` : ''}
+      <div class="steps cr-tabs" role="tablist">${tabs.map(([k, l]) => `<button role="tab" data-tab="${k}" class="${tab === k ? 'on' : ''} ${ok[k] ? 'ok' : ''}" aria-selected="${tab === k}">${t(l)}${k === 'rev' ? ` (${d.rq.length})` : ''}${ok[k] ? ' ✓' : ''}</button>`).join('')}</div>
+      <div class="cr-check"><b>${t(T.checklist)}:</b> <span class="${ok.read ? 'ok' : ''}">${ok.read ? '✓' : '○'} ${t(T.ckRead)}</span> <span class="${ok.rev ? 'ok' : ''}">${ok.rev ? '✓' : '○'} ${t(T.ckRev)}</span> <span class="${ok.quiz ? 'ok' : ''}">${ok.quiz ? '✓' : '○'} ${t(T.ckQuiz)}</span></div>
+      <div id="cr-stage"></div>
+      <div class="row cr-unav">${n > 1 ? `<button class="btn ghost" data-go="ch-${n - 1}">← ${t(T.prevUnit)}</button>` : ''}<span class="spacer"></span>${n < 18 ? `<button class="btn ghost" data-go="ch-${n + 1}">${t(T.nextUnit)} →</button>` : ''}</div></div>`;
+    $app.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { stopListen(); history.replaceState(null, '', '#ch-' + n + (b.dataset.tab === 'read' ? '' : '-' + b.dataset.tab)); drawUnit($app, A, n, b.dataset.tab, d, useLang); window.scrollTo({ top: 0 }); });
+    const stage = $app.querySelector('#cr-stage');
+    if (tab === 'read') readTab(stage, A, n, d, useLang);
+    else if (tab === 'rev') revTab(stage, A, n, d, useLang);
+    else if (tab === 'quiz') quizTab(stage, A, n);
+    else stage.innerHTML = pracHtml(A, n);
+    A.bindGo($app);
+  }
+
+  function markDoneMaybe(A, n) {
+    const c = st(A); const was = c['done' + n];
+    if (!was && unitDone(A, n)) { c['done' + n] = 1; A.save(); A.addXP && A.addXP(50); A.play && A.play('win'); A.confetti && A.confetti(); A.toast && A.toast('🎓 ' + A.t(T.unitDone)); }
+  }
+
+  // ----- Read & listen -----
+  function readTab(stage, A, n, d, lang) {
+    const t = A.t, esc = A.esc; const u = us(A, n);
+    let fs = +(localStorage.getItem('tq-read-fs') || 100); let rate = +(localStorage.getItem('tq-read-rate') || 1);
+    const secs = (chap(lang, n) || { sec: [] }).sec;
+    stage.innerHTML = `<div class="cr-bar"><button class="btn small cr-listen" aria-pressed="false">${UIC('sound', 16)} ${t(T.listen)}</button>
+        <label class="cr-sel"><span class="sr">${t(T.contents)}</span><select class="cr-toc"><option value="">${t(T.contents)}</option>${secs.map(s => `<option value="${esc(s.id)}">${esc(s.t)}</option>`).join('')}</select></label>
+        <span class="spacer"></span><button class="btn small ghost cr-rate" title="${t(T.speed)}">${rate}×</button><button class="btn small ghost cr-fs" data-d="-10" aria-label="${t(T.size)} −">A−</button><button class="btn small ghost cr-fs" data-d="10" aria-label="${t(T.size)} +">A+</button>
+        <div class="cr-readbar" aria-hidden="true"><i style="width:${Math.min(100, u.read)}%"></i></div></div>
+      <p class="muted cr-hint">${t(T.listenHint)}</p>
+      <article class="bk-read" lang="${lang}" style="font-size:${fs}%">${d.html}</article>
+      <div class="panel cr-end"><p>${t(T.endRead)}</p><button class="btn" data-tab2="rev">${t(T.tabRev)} →</button></div>`;
+    const art = stage.querySelector('.bk-read'); const bar = stage.querySelector('.cr-readbar i');
+    const topEl = document.querySelector('.top'); const tb = stage.querySelector('.cr-bar'); if (topEl && tb) tb.style.top = topEl.offsetHeight + 'px';
+    art.querySelectorAll('h2,h3').forEach(h => h.style.scrollMarginTop = ((topEl ? topEl.offsetHeight : 0) + 110) + 'px');
+    art.querySelectorAll('a[href^="http"]').forEach(a => { a.target = '_blank'; a.rel = 'noopener noreferrer'; });
+    stage.querySelectorAll('.cr-fs').forEach(b => b.onclick = () => { fs = Math.max(80, Math.min(150, fs + +b.dataset.d)); art.style.fontSize = fs + '%'; try { localStorage.setItem('tq-read-fs', fs); } catch (e) {} });
+    stage.querySelector('.cr-rate').onclick = e => { const R = [0.85, 1, 1.15, 1.3, 1.5]; rate = R[(R.indexOf(rate) + 1) % R.length]; e.target.textContent = rate + '×'; try { localStorage.setItem('tq-read-rate', rate); } catch (er) {} if (reading) { const at = reading.at(); stopListen(); listen(at); } };
+    stage.querySelector('.cr-toc').onchange = e => { const el = e.target.value && art.querySelector('#' + CSS.escape(e.target.value)); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); e.target.value = ''; };
+    stage.querySelector('[data-tab2]').onclick = () => { const b = document.querySelector('[data-tab="rev"]'); if (b) b.click(); };
+    // reading progress: furthest point scrolled
+    let saveT = 0;
+    const onScroll = () => {
+      if (!art.isConnected) { window.removeEventListener('scroll', onScroll); return; }
+      const r = art.getBoundingClientRect(); const p = Math.max(0, Math.min(100, Math.round((window.innerHeight - r.top) / r.height * 100)));
+      if (p > u.read) { u.read = p; bar.style.width = p + '%'; clearTimeout(saveT); saveT = setTimeout(() => { A.save(); markDoneMaybe(A, n); }, 800); }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true }); setTimeout(onScroll, 300);
+    // Listen: speak the chapter block by block, highlighting and following along
+    const blocks = [...art.querySelectorAll('h1,h2,h3,h4,p,li,figcaption,.box-h,td,th')].filter(el => !el.closest('svg') && !(el.tagName === 'LI' && el.querySelector('p')) && !(el.tagName === 'P' && el.closest('td,th')) && el.textContent.trim().length > 1);
+    const btn = stage.querySelector('.cr-listen');
+    let startAt = -1;
+    blocks.forEach((el, i) => { el.dataset.bi = i; el.addEventListener('click', ev => { if (ev.target.closest('a,button')) return; startAt = i; if (reading) { stopListen(); listen(i); } }); });
+    const clean = s => s.replace(/\s+/g, ' ').replace(/→/g, ', ').replace(/[•·]/g, ', ').trim();
+    function firstVisible() { for (let i = 0; i < blocks.length; i++) { const r = blocks[i].getBoundingClientRect(); if (r.bottom > 80) return i; } return 0; }
+    function setBtn(on) { btn.classList.toggle('on', on); btn.setAttribute('aria-pressed', on); btn.innerHTML = on ? `❚❚ ${t(T.pause)}` : `${UIC('sound', 16)} ${t(T.listen)}`; }
+    function listen(from) {
+      const list = [], map = [];
+      for (let i = from; i < blocks.length; i++) { const tag = blocks[i].tagName; let txt = clean(blocks[i].textContent); if (/^H[1-4]$/.test(tag) && !/[.!?:]$/.test(txt)) txt += '.'; FX.sentences(txt).forEach(s => { list.push(s); map.push(i); }); }
+      if (!list.length) return;
+      let cur = from; setBtn(true);
+      const h = FX.speakList(list, lang, { rate,
+        onsentence: k => { const bi = map[k]; if (bi === cur && art.querySelector('.cr-hl')) return; art.querySelectorAll('.cr-hl').forEach(e => e.classList.remove('cr-hl')); cur = bi; const el = blocks[bi]; el.classList.add('cr-hl'); const r = el.getBoundingClientRect(); if (r.top < 70 || r.bottom > window.innerHeight - 40) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); },
+        onend: () => { art.querySelectorAll('.cr-hl').forEach(e => e.classList.remove('cr-hl')); setBtn(false); reading = null; u.read = 100; A.save(); markDoneMaybe(A, n); },
+        onfail: () => { setBtn(false); reading = null; btn.insertAdjacentHTML('afterend', `<span class="fb bad cr-novoice">${t(TL(`Sound isn't available on this device. Check the volume and the silent switch, then try again.|O som não está disponível neste aparelho. Confira o volume e o modo silencioso e tente de novo.|El sonido no está disponible en este dispositivo. Revisa el volumen y el modo silencio y vuelve a intentarlo.`))}</span>`); } });
+      reading = { stop: () => { h && h.stop && h.stop(); FX.stopSpeech(); art.querySelectorAll('.cr-hl').forEach(e => e.classList.remove('cr-hl')); setBtn(false); }, at: () => cur };
+    }
+    btn.onclick = () => { if (reading) { stopListen(); return; } const nv = stage.querySelector('.cr-novoice'); if (nv) nv.remove(); listen(startAt >= 0 ? startAt : firstVisible()); startAt = -1; };
+  }
+
+  // ----- Review questions -----
+  function revTab(stage, A, n, d, lang) {
+    const t = A.t; const u = us(A, n); let only = false;
+    function draw() {
+      const total = d.rq.length; const got = Object.values(u.rv).filter(v => v === 1).length;
+      stage.innerHTML = `<p>${t(T.revP)}</p><div class="cr-revtop"><b>${got}/${total}</b> ${t(T.revScore)} <div class="progress" style="flex:1"><i style="width:${Math.round(got / total * 100)}%"></i></div><button class="btn small ghost cr-only">${only ? t(T.revAll) : t(T.revAgain)}</button></div>
+        <ol class="cr-rq" lang="${lang}">${d.rq.map((q, i) => (only && u.rv[i] === 1) ? '' : `<li class="cr-q ${u.rv[i] === 1 ? 'good' : u.rv[i] === 0 ? 'bad' : ''}" value="${i + 1}"><div class="cr-qq">${q.q}</div>
+          <div class="cr-qa" ${u.rv[i] === undefined ? 'hidden' : ''}><b>${t(T.answer)}:</b> ${q.a}</div>
+          <div class="row">${u.rv[i] === undefined ? `<button class="btn small ghost cr-show" data-i="${i}">${t(T.show)}</button>` : ''}<button class="btn small cr-mk" data-i="${i}" data-v="1" ${u.rv[i] === undefined ? 'hidden' : ''}>✓ ${t(T.got)}</button><button class="btn small ghost cr-mk" data-i="${i}" data-v="0" ${u.rv[i] === undefined ? 'hidden' : ''}>↺ ${t(T.miss)}</button></div></li>`).join('')}</ol>`;
+      stage.querySelector('.cr-only').onclick = () => { only = !only; draw(); };
+      stage.querySelectorAll('.cr-show').forEach(b => b.onclick = () => { const li = b.closest('li'); li.querySelector('.cr-qa').hidden = false; li.querySelectorAll('.cr-mk').forEach(x => x.hidden = false); b.remove(); });
+      stage.querySelectorAll('.cr-mk').forEach(b => b.onclick = () => { const i = +b.dataset.i; u.rv[i] = +b.dataset.v; A.save(); A.play && A.play(u.rv[i] ? 'ok' : 'click'); const li = b.closest('li'); li.classList.toggle('good', u.rv[i] === 1); li.classList.toggle('bad', u.rv[i] === 0); const got2 = Object.values(u.rv).filter(v => v === 1).length; stage.querySelector('.cr-revtop b').textContent = got2 + '/' + total; stage.querySelector('.cr-revtop .progress i').style.width = Math.round(got2 / total * 100) + '%'; markDoneMaybe(A, n); });
+    }
+    draw();
+  }
+
+  // ----- Unit quiz (from the exam-level question bank) -----
+  function pool(n) {
+    const un = UNITS[n - 1]; const B = (window.V9DATA && V9DATA.BANK) || [];
+    const inDom = B.filter(q => un.doms.includes(q.dom));
+    const txt = q => [q.q && q.q[0], ...(q.o || []).map(o => o && o[0])].join(' ');
+    const hit = inDom.filter(q => un.kw.test(txt(q)));
+    return hit.length >= 12 ? hit : hit.concat(inDom.filter(q => !hit.includes(q)));
+  }
+  function quizTab(stage, A, n) {
+    const t = A.t; const u = us(A, n); const P = pool(n);
+    const N = Math.min(12, P.length);
+    stage.innerHTML = `<div class="panel"><p>${t(T.quizP)}</p><p>${N} ${t(TL(`questions|questões|preguntas`))}${u.q ? ` · ${t(T.bestScore)}: <b>${u.q}%</b>` : ''}</p><button class="btn cr-qs">${t(T.quizStart)}</button></div>`;
+    stage.querySelector('.cr-qs').onclick = () => run();
+    function run() {
+      const qs = A.shuffle(P.slice()).slice(0, N).map(q => ({ q, order: A.shuffle(q.o.map((_, k) => k)) }));
+      let i = 0, score = 0;
+      function draw() {
+        const { q, order } = qs[i];
+        stage.innerHTML = `<div class="quiz"><div class="qtop"><span>${i + 1} ${t(T.qOf)} ${qs.length}</span><span>${score} ✓</span></div><div class="progress" style="height:8px;margin-bottom:14px"><i style="width:${Math.round(i / qs.length * 100)}%"></i></div>
+          <div class="q" id="crq">${A.t(q.q)}</div><div class="opts" role="radiogroup" aria-labelledby="crq">${order.map((k, j) => `<button role="radio" aria-checked="false" data-k="${k}"><span class="L">${'ABCDEF'[j]}</span><span>${A.t(q.o[k])}</span></button>`).join('')}</div><div class="cr-fb"></div></div>`;
+        stage.querySelectorAll('.opts button').forEach(b => b.onclick = () => {
+          const k = +b.dataset.k; const good = k === q.a; if (good) score++;
+          stage.querySelectorAll('.opts button').forEach(x => { x.disabled = true; const kk = +x.dataset.k; if (kk === q.a) x.classList.add('right'); else if (kk === k) x.classList.add('wrong'); });
+          b.setAttribute('aria-checked', 'true'); A.play && A.play(good ? 'ok' : 'bad'); V9.qhook && V9.qhook(A, q, good);
+          stage.querySelector('.cr-fb').innerHTML = `<div class="fb ${good ? 'good' : 'bad'}"><b>${t(good ? T.right : T.wrong)}</b> ${A.t(q.why ? q.why[k] : q.e)}${!good && q.why ? `<br><b>✓ ${A.t(q.o[q.a])}:</b> ${A.t(q.why[q.a])}` : ''}</div><p><button class="btn cr-nx">${i < qs.length - 1 ? t(T.next) : t(T.finish)} →</button></p>`;
+          const nx = stage.querySelector('.cr-nx'); nx.focus(); nx.onclick = () => { if (i < qs.length - 1) { i++; draw(); } else end(); };
+        });
+      }
+      function end() {
+        const pct = Math.round(score / qs.length * 100); const pass = pct >= 70;
+        if (pct > (u.q || 0)) { u.q = pct; A.save(); }
+        if (pass) { A.play && A.play('win'); A.confetti && A.confetti(); } else A.play && A.play('bad');
+        stage.innerHTML = `<div class="panel cr-qres"><div class="ex-score ${pass ? 'good' : 'bad'}"><b>${pct}%</b><small>${score}/${qs.length}</small></div><p><b>${t(pass ? T.passed : T.failed)}</b></p><p>${t(T.bestScore)}: <b>${u.q}%</b></p><p class="row"><button class="btn ghost cr-again">${t(T.again)}</button></p></div>`;
+        stage.querySelector('.cr-again').onclick = run; markDoneMaybe(A, n);
+      }
+      draw();
+    }
+  }
+
+  // ----- Labs & lessons -----
+  function pracHtml(A, n) {
+    const t = A.t, esc = A.esc; const un = UNITS[n - 1]; const LABS = (window.V9 && V9.LABS) || {};
+    const labs = un.labs.filter(id => LABS[id]); const mods = un.mods.map(id => A.findMod(id)).filter(Boolean);
+    return `<div class="panel"><h3>${t(T.labsH)}</h3><div class="cr-links">${labs.map(id => `<button class="cr-link ${labOk(A, id) ? 'ok' : ''}" data-go="lab-${id}"><b>${esc(t(LABS[id].t))}</b><small>${esc(t(LABS[id].d))}</small><span>${labOk(A, id) ? '✓' : '→'}</span></button>`).join('')}</div></div>
+      <div class="panel"><h3>${t(T.lessonsH)}</h3><div class="cr-links">${mods.map(({ m }) => `<button class="cr-link ${A.isDone(m.id) ? 'ok' : ''}" data-go="m-${m.id}"><b>${m.icon || ''} ${esc(t(m.title))}</b>${m.sub ? `<small>${esc(t(m.sub))}</small>` : ''}<span>${A.isDone(m.id) ? '✓' : '→'}</span></button>`).join('')}</div></div>`;
+  }
+
+  // ---------- lesson → chapter link ----------
+  function lessonLink(modId, t) {
+    const i = UNITS.findIndex(u => u.mods.includes(modId)); if (i < 0) return '';
+    return `<button class="cr-lesson-link" data-go="ch-${i + 1}">${UIC('book', 18)}<span><b>${t(T.fullCh)}</b><small>${t(T.unit)} ${i + 1}: ${t(TITLES[i])}</small></span><span>→</span></button>`;
+  }
+
+  window.V11 = { T, UNITS, home, unit, lessonLink, grade, unitDone, _idx: () => IDX };
+})();

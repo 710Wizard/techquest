@@ -3,7 +3,7 @@ root = os.path.dirname(os.path.abspath(__file__))
 src = os.path.join(root, 'src')
 shell = open(os.path.join(src, 'shell.html'), encoding='utf-8').read()
 css = open(os.path.join(src, 'style.css'), encoding='utf-8').read() + '\n' + open(os.path.join(src, 'theme-modern.css'), encoding='utf-8').read()
-parts = [os.path.join(src, 'theme.js'), os.path.join(src, 'ui-icons.js'), os.path.join(src, 'tv-icons.js'), os.path.join(src, 'ui.js')] + sorted(glob.glob(os.path.join(src, 'content', '*.js'))) + [os.path.join(src, f) for f in ('term.js', 'widgets.js')] + sorted(glob.glob(os.path.join(src, 'w-*.js'))) + [os.path.join(src, f) for f in ('features.js', 'player.js', 'teacher.js', 'viz.js', 'pages.js', 'v9-data.js', 'v9-bank2.js', 'v9-bank3.js', 'v9-bank4.js', 'v9-bank5.js', 'v9-bank6.js', 'v9-bank7.js', 'v9-bank8.js', 'v9-bank9.js', 'v9-bank10.js', 'v9-bank11.js', 'v9-ux.js', 'v9-lab.js', 'v9-lab2.js', 'v9-lab3.js', 'v9-lab4.js', 'v9-lab5.js', 'v9-lab6.js', 'v9-lab7.js', 'v9-lab8.js', 'v9-lab9.js', 'v9-lab10.js', 'v9-lab11.js', 'v9-lab12.js', 'v9-lab13.js', 'v9-lab14.js', 'v9-lab15.js', 'v9-lab16.js', 'v9-formlab.js', 'v9-lab17.js', 'v9-lab18.js', 'v9-lab19.js', 'v9-lab20.js', 'v9-sandbox.js', 'v9-lab21.js', 'v9-exam.js', 'v9-community.js', 'v9-paths.js', 'v9-review.js', 'v9-backup.js', 'v9-skills.js', 'v10-runner.js', 'v10-hub.js', 'game.js', 'voice.js', 'emoji-clean.js', 'app.js')]
+parts = [os.path.join(src, 'theme.js'), os.path.join(src, 'ui-icons.js'), os.path.join(src, 'tv-icons.js'), os.path.join(src, 'ui.js')] + sorted(glob.glob(os.path.join(src, 'content', '*.js'))) + [os.path.join(src, f) for f in ('term.js', 'widgets.js')] + sorted(glob.glob(os.path.join(src, 'w-*.js'))) + [os.path.join(src, f) for f in ('features.js', 'player.js', 'teacher.js', 'viz.js', 'pages.js', 'v9-data.js', 'v9-bank2.js', 'v9-bank3.js', 'v9-bank4.js', 'v9-bank5.js', 'v9-bank6.js', 'v9-bank7.js', 'v9-bank8.js', 'v9-bank9.js', 'v9-bank10.js', 'v9-bank11.js', 'v9-ux.js', 'v9-lab.js', 'v9-lab2.js', 'v9-lab3.js', 'v9-lab4.js', 'v9-lab5.js', 'v9-lab6.js', 'v9-lab7.js', 'v9-lab8.js', 'v9-lab9.js', 'v9-lab10.js', 'v9-lab11.js', 'v9-lab12.js', 'v9-lab13.js', 'v9-lab14.js', 'v9-lab15.js', 'v9-lab16.js', 'v9-formlab.js', 'v9-lab17.js', 'v9-lab18.js', 'v9-lab19.js', 'v9-lab20.js', 'v9-sandbox.js', 'v9-lab21.js', 'v9-exam.js', 'v9-community.js', 'v9-paths.js', 'v9-review.js', 'v9-backup.js', 'v9-skills.js', 'v10-runner.js', 'v10-hub.js', 'v11-course.js', 'game.js', 'voice.js', 'emoji-clean.js', 'app.js')]
 js = '\n;\n'.join(open(p, encoding='utf-8').read() for p in parts)
 js = js.replace('</script', '<\\/script')
 js = "window.TQ_THEME = '__THEME__';\n" + js
@@ -48,6 +48,9 @@ shutil.copy(os.path.join(web, '_headers'), kit)  # Cloudflare security and cache
 os.makedirs(os.path.join(kit, 'lab'), exist_ok=True)
 shutil.copy(os.path.join(web, 'lab', 'index.html'), os.path.join(kit, 'lab', 'index.html'))
 shutil.copy(os.path.join(src, 'v10-runner.js'), os.path.join(kit, 'lab', 'runner.js'))
+# textbook chapters for the in-app course (made by book/tools/app_book.py)
+if os.path.isdir(os.path.join(web, 'book')):
+    shutil.copytree(os.path.join(web, 'book'), os.path.join(kit, 'book'), dirs_exist_ok=True)
 # single offline file people can download and double-click (no install needed)
 shutil.copy(os.path.join(root, 'dist', 'index.html'), os.path.join(kit, 'TechQuest-offline.html'))
 shutil.copy(os.path.join(web, 'HOW-TO-PUBLISH-FOR-FREE.md'), os.path.join(root, 'dist-web'))

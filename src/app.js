@@ -56,7 +56,7 @@
   // in-app back button (the phone's own back button may close the app inside some viewers, so the top bar has its own)
   const NAV = [];
   function track(h) { if (NAV.length > 1 && NAV[NAV.length - 2] === h) NAV.pop(); else if (NAV[NAV.length - 1] !== h) NAV.push(h); if (NAV.length > 60) NAV.shift(); }
-  function parentOf(h) { if (h.startsWith('m-')) { const f = findMod(h.slice(2)); return f ? 's-' + f.s.id : 'home'; } if (h.startsWith('lab-')) return 'lab'; if (h.startsWith('path-')) return 'paths'; if (h.startsWith('play-')) return 'arcade'; if (h.startsWith('tk-')) return 'home'; return 'home'; }
+  function parentOf(h) { if (h.startsWith('m-')) { const f = findMod(h.slice(2)); return f ? 's-' + f.s.id : 'home'; } if (h.startsWith('lab-')) return 'lab'; if (h.startsWith('path-')) return 'paths'; if (h.startsWith('play-')) return 'arcade'; if (h.startsWith('tk-')) return 'home'; if (h.startsWith('ch-')) return 'course'; return 'home'; }
   function goBack() { const cur = NAV[NAV.length - 1] || 'home'; if (NAV.length > 1) go(NAV[NAV.length - 2]); else { NAV.length = 0; go(parentOf(cur)); } }
   function updateBack() {
     const w = $top.querySelector('.wrap'); if (!w) return; const old = w.querySelector('.tb-back'); if (old) old.remove();
@@ -69,7 +69,8 @@
     const h = location.hash.replace(/^#/, '');
     if (h.startsWith('s-') && findSec(h.slice(2))) view = { name: 'section', id: h.slice(2) };
     else if (h.startsWith('m-') && findMod(h.slice(2))) view = { name: 'module', id: h.slice(2), step: VIDEOS[h.slice(2)] ? 'watch' : 'learn', card: 0 };
-    else if (['glossary', 'final', 'certificate', 'battle', 'teachers', 'certs', 'history', 'arcade', 'trophies', 'lab', 'community', 'coverage', 'symptoms', 'careers', 'paths', 'review', 'verify', 'skills', 'book', 'toolkit'].includes(h)) view = { name: h };
+    else if (['glossary', 'final', 'certificate', 'battle', 'teachers', 'certs', 'history', 'arcade', 'trophies', 'lab', 'community', 'coverage', 'symptoms', 'careers', 'paths', 'review', 'verify', 'skills', 'book', 'toolkit', 'course', 'library'].includes(h)) view = { name: h === 'book' ? 'course' : h };
+    else if (/^ch-\d+(-(rev|quiz|prac))?$/.test(h)) { const mm = h.split('-'); view = { name: 'unit', n: +mm[1], tab: mm[2] || 'read' }; }
     else if (h === 'start') { view = { name: 'home' }; setTimeout(() => GAME.splash(api, () => { applyPrefs(); renderTop(); if (location.hash === '#start') go('home'); else render(); }, true), 0); }
     else if (h.startsWith('tk-')) view = { name: 'toolkit', tab: h.slice(3) };
     else if (h.startsWith('path-')) view = { name: 'path', id: h.slice(5) };
@@ -104,7 +105,7 @@
   function render() {
     document.title = 'TechQuest: ' + u('tagline');
     const v = view.name;
-    if (v === 'home') home(); else if (v === 'section') section(); else if (v === 'module') moduleView(); else if (v === 'glossary') glossary(); else if (v === 'final') finalView(); else if (v === 'certificate') certView(); else if (v === 'verify') V9.verifyView($app, api); else if (v === 'skills') V9.skillsView($app, api); else if (v === 'battle') battleView(); else if (v === 'teachers') TEACHER($app, api); else if (v === 'certs') PAGES.certs($app, api); else if (v === 'history') PAGES.history($app, api); else if (v === 'arcade') GAME.arcade($app, api); else if (v === 'trophies') GAME.trophies($app, api); else if (v === 'play') GAME.playGame($app, api, view.id); else if (v === 'lab') V9.labHome($app, api); else if (v === 'labrun') V9.labRun($app, api, view.id); else if (v === 'community') V9.community($app, api); else if (v === 'coverage') V9.coverage($app, api); else if (v === 'review') V9.reviewView($app, api); else if (v === 'symptoms') V9.symptoms($app, api); else if (v === 'careers') V9.careers($app, api); else if (v === 'paths') V9.paths($app, api); else if (v === 'path') V9.pathView($app, api, view.id); else if (v === 'book') V10.book($app, api); else if (v === 'toolkit') V10.toolkit($app, api, view.tab);
+    if (v === 'home') home(); else if (v === 'section') section(); else if (v === 'module') moduleView(); else if (v === 'glossary') glossary(); else if (v === 'final') finalView(); else if (v === 'certificate') certView(); else if (v === 'verify') V9.verifyView($app, api); else if (v === 'skills') V9.skillsView($app, api); else if (v === 'battle') battleView(); else if (v === 'teachers') TEACHER($app, api); else if (v === 'certs') PAGES.certs($app, api); else if (v === 'history') PAGES.history($app, api); else if (v === 'arcade') GAME.arcade($app, api); else if (v === 'trophies') GAME.trophies($app, api); else if (v === 'play') GAME.playGame($app, api, view.id); else if (v === 'lab') V9.labHome($app, api); else if (v === 'labrun') V9.labRun($app, api, view.id); else if (v === 'community') V9.community($app, api); else if (v === 'coverage') V9.coverage($app, api); else if (v === 'review') V9.reviewView($app, api); else if (v === 'symptoms') V9.symptoms($app, api); else if (v === 'careers') V9.careers($app, api); else if (v === 'paths') V9.paths($app, api); else if (v === 'path') V9.pathView($app, api, view.id); else if (v === 'course') V11.home($app, api); else if (v === 'library') V10.book($app, api); else if (v === 'unit') V11.unit($app, api, view.n, view.tab); else if (v === 'toolkit') V10.toolkit($app, api, view.tab);
     bindGo($app);
     GAME.bottomNav(api, v === 'play' ? 'play-' + view.id : v === 'labrun' ? 'lab' : v);
     $app.classList.remove('enter'); void $app.offsetWidth; $app.classList.add('enter');
@@ -140,7 +141,7 @@
       <div class="sectitle"><h2>${u('more')}</h2></div>
       <div class="grid">
         <button class="scard" style="--sc:#2563EB" data-go="toolkit"><div class="ic">${UIC('briefcase', 26)}</div><h3>${t(V10.T.tk)}</h3><p>${t(V10.T.tkIntro)}</p></button>
-        <button class="scard" style="--sc:#B45309" data-go="book"><div class="ic">${UIC('book', 26)}</div><h3>${t(V10.T.bk)}</h3><p>${t(V10.T.bkIntro)}</p></button>
+        <button class="scard" style="--sc:#B45309" data-go="course"><div class="ic">${UIC('bookOpen', 26)}</div><h3>${t(V11.T.course)}: ${t(V11.T.title)}</h3><p>${t(V11.T.sub)}</p></button>
         <button class="scard" style="--sc:#16A34A" data-go="paths"><div class="ic">${UIC('path', 26)}</div><h3>${t(V9.L.pw)}</h3><p>${t(V9.L.pwIntro)}</p></button>
         <button class="scard" style="--sc:#0D9488" data-go="lab"><div class="ic">${UIC('lab', 26)}</div><h3>${t(V9.L.lab)}</h3><p>${t(V9.L.labIntro)}</p></button>
         <button class="scard" style="--sc:#DB2777" data-go="community"><div class="ic">${UIC('chat', 26)}</div><h3>${t(V9.L.comm)}</h3><p>${t(V9.L.commIntro)}</p></button>
@@ -225,7 +226,7 @@
     const stepBtn = (k, ic, lbl, ok) => `<button data-step="${k}" class="${step === k ? 'on' : ''} ${ok ? 'ok' : ''}" aria-current="${step === k ? 'step' : 'false'}">${ic} ${lbl}${ok ? ' ✓' : ''}</button>`;
     const actsDone = acts.every((a, i) => S.acts[m.id + ':' + i]);
     $app.innerHTML = `<div class="wrap"><div class="crumb"><button data-go="home">${UIC('home', 16)} ${u('home')}</button> › <button data-go="s-${s.id}">${s.icon} ${t(s.title)}</button> › <span>${t(m.title)}</span></div>
-      <h1>${m.icon} ${t(m.title)}</h1>
+      <h1>${m.icon} ${t(m.title)}</h1>${window.V11 ? V11.lessonLink(m.id, t) : ''}
       <div class="steps">${VIDEOS[m.id] ? stepBtn('watch', UIC('play', 18), u('watch'), !!(S.watched && S.watched[m.id])) : ''}${stepBtn('learn', UIC('bookOpen', 18), u('learn'), false)}${hasAct ? stepBtn('practice', UIC('practice', 18), u('practice'), actsDone) : ''}${stepBtn('quiz', UIC('quiz', 18), u('quiz'), isDone(m.id))}</div>
       <div id="stage"></div></div>`;
     $app.querySelectorAll('[data-step]').forEach(b => b.onclick = () => { FX.stopSpeech(); view.step = b.dataset.step; view.card = 0; moduleView(); bindGo($app); });

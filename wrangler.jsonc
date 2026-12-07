@@ -1,9 +1,15 @@
-// Cloudflare Workers config: serves the built TechQuest site as static files.
+// Cloudflare Workers config: serves the built TechQuest site and the /api/tts voice endpoint.
 // Build command: python3 build.py    Deploy command: npx wrangler deploy
 {
   "name": "techquest",
+  "main": "worker/index.js",
   "compatibility_date": "2026-12-01",
   "assets": {
-    "directory": "./dist-web/techquest-site"
+    "directory": "./dist-web/techquest-site",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "ai": {
+    "binding": "AI"
   }
 }
