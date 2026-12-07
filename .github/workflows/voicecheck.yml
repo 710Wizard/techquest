@@ -1,0 +1,20 @@
+name: voice-check
+on:
+  push:
+    paths: ['.github/workflows/voicecheck.yml', 'worker/**']
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Wait for Cloudflare deploy
+        run: sleep 150
+      - name: Probe the live voice endpoint
+        run: |
+          B=https://techquest.jameslesesnects.workers.dev
+          echo "health: $(curl -s $B/api/health)"
+          for l in en es pt; do
+            curl -s -o /tmp/a.$l -D /tmp/h.$l "$B/api/tts?l=$l&t=Hello%20this%20is%20a%20test%20of%20the%20voice."
+            echo "== $l: $(head -1 /tmp/h.$l) $(grep -i content-type /tmp/h.$l) size=$(stat -c%s /tmp/a.$l)"
+            head -c 300 /tmp/a.$l | grep -a -o '[ -~]*' | head -3
+          done
