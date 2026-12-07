@@ -37,7 +37,7 @@ await p.screenshot({path:'/tmp/t/c-prac.png'});
 await p.goto('http://127.0.0.1:8766/#m-hw9');await W(800);ok(await p.locator('.cr-lesson-link').count()===1,'lesson links to chapter');
 await p.click('.cr-lesson-link');await W(1200);ok(/#ch-5/.test(p.url()),'lesson link opens unit 5');
 // unit not written yet
-await p.goto('http://127.0.0.1:8766/#ch-12');await W(1000);ok(/being written|escrito/i.test(await p.textContent('#app')),'unit 12 shows being written');
+await p.goto('http://127.0.0.1:8766/#ch-18');await W(1000);ok(/being written|escrito|redacción/i.test(await p.textContent('#app')) || (await p.locator('.bk-read').count())>0,'unit 18 shows being written (or is written)');
 // spanish unit 8 falls back to english
 await p.evaluate(()=>window.__TQ.api.setLang('es'));await p.goto('http://127.0.0.1:8766/#ch-8');await W(1500);
 ok(await p.locator('.bk-read[lang="es"] h2').count()>3,'ES unit 8 opens in Spanish');

@@ -1315,6 +1315,123 @@ def ch12_dhcp(L):
 
 FIGS.update({'ch12-layers': ch12_layers, 'ch12-ports': ch12_ports, 'ch12-ipv4': ch12_ipv4, 'ch12-soho': ch12_soho, 'ch12-wifi': ch12_wifi, 'ch12-cables': ch12_cables, 'ch12-dns': ch12_dns, 'ch12-dhcp': ch12_dhcp})
 
+# ---------------------------------------------------------------- Chapter 13 figures
+def ch13_cia(L):
+    title = T('What security protects: the CIA triad', 'O que a segurança protege: a tríade CIA', 'Lo que protege la seguridad: la tríada CIA')[L]
+    W, H = 800, 400; b = text(W / 2, 28, title, 19, 700)
+    b += f"<polygon points='400,92 190,280 610,280' fill='{C['slate'][0]}' stroke='{C['slate'][1]}' stroke-width='2'/>"
+    nodes = [(400, 70, 'blue', T('Confidentiality', 'Confidencialidade', 'Confidencialidad'), T('only the right people can read it: encryption, permissions, MFA', 'só as pessoas certas leem: criptografia, permissões, MFA', 'solo las personas correctas lo leen: cifrado, permisos, MFA')),
+             (190, 280, 'teal', T('Integrity', 'Integridade', 'Integridad'), T('nobody changed it: hashes, signatures, change control', 'ninguém alterou: hashes, assinaturas, controle de mudanças', 'nadie lo cambió: hashes, firmas, control de cambios')),
+             (610, 280, 'amber', T('Availability', 'Disponibilidade', 'Disponibilidad'), T('it works when needed: backups, redundancy, patching', 'funciona quando precisa: backups, redundância, atualizações', 'funciona cuando hace falta: copias, redundancia, parches'))]
+    for x, y, col, h, d in nodes:
+        b += box(x - 105, y - 22, 210, 44, col, 22) + text(x, y + 6, h[L], 15, 800, C[col][1])
+    b += text(520, 64, nodes[0][4][L], 12, 600, INK, anchor='start', wrapn=32)
+    b += text(190, 324, nodes[1][4][L], 12, 600, INK, wrapn=32)
+    b += text(610, 324, nodes[2][4][L], 12, 600, INK, wrapn=32)
+    b += text(400, 210, 'CIA', 22, 800, MUTED)
+    b += text(400, 384, T('AAA: authentication · authorization · accounting', 'AAA: autenticação · autorização · registro', 'AAA: autenticación · autorización · registro')[L], 13, 800, C['violet'][1])
+    return svg(W, H, b, title)
+
+def ch13_mfa(L):
+    title = T('Multifactor authentication: two different kinds of proof', 'Autenticação multifator: duas provas de tipos diferentes', 'Autenticación multifactor: dos pruebas de distinto tipo')[L]
+    W, H = 800, 330; b = text(W / 2, 28, title, 19, 700)
+    f = [('blue', T('Something you know', 'Algo que você sabe', 'Algo que sabes'), T('password, PIN, passphrase', 'senha, PIN, frase-senha', 'contraseña, PIN, frase')),
+         ('teal', T('Something you have', 'Algo que você tem', 'Algo que tienes'), T('authenticator app, security key, smart card, phone', 'app autenticador, chave de segurança, cartão, celular', 'app autenticadora, llave de seguridad, tarjeta, móvil')),
+         ('violet', T('Something you are', 'Algo que você é', 'Algo que eres'), T('fingerprint, face, iris', 'digital, rosto, íris', 'huella, rostro, iris')),
+         ('amber', T('Somewhere / something you do', 'Onde você está / algo que você faz', 'Dónde estás / algo que haces'), T('location, typing pattern', 'localização, padrão de digitação', 'ubicación, forma de teclear'))]
+    for i, (col, h, d) in enumerate(f):
+        x = 14 + i * 196
+        b += box(x, 50, 182, 140, col) + text(x + 91, 84, h[L], 14, 800, C[col][1], wrapn=20) + text(x + 91, 124, d[L], 12, 500, INK, wrapn=22)
+    rows = [(T('Strongest', 'Mais forte', 'Más fuerte'), T('passkeys and FIDO2 security keys (phishing-resistant)', 'chaves-senha (passkeys) e chaves FIDO2 (resistentes a phishing)', 'llaves de acceso (passkeys) y llaves FIDO2 (resistentes al phishing)'), 'green'),
+            (T('Good', 'Bom', 'Bueno'), T('authenticator app with number matching, TOTP codes, hardware tokens', 'app autenticador com correspondência de número, códigos TOTP, tokens físicos', 'app autenticadora con coincidencia de números, códigos TOTP, tokens físicos'), 'blue'),
+            (T('Weakest', 'Mais fraco', 'Más débil'), T('SMS, voice call, email codes (SIM swap, interception)', 'SMS, ligação, código por e-mail (troca de chip, interceptação)', 'SMS, llamada, código por correo (duplicado de SIM, interceptación)'), 'rose')]
+    for i, (h, d, col) in enumerate(rows):
+        y = 208 + i * 38
+        b += box(40, y, 140, 30, col, 6) + text(110, y + 20, h[L], 13, 800, C[col][1]) + text(196, y + 20, d[L], 12.5, 600, INK, anchor='start')
+    return svg(W, H, b, title)
+
+def ch13_malware(L):
+    title = T('Types of malware', 'Tipos de malware', 'Tipos de malware')[L]
+    W, H = 800, 400; b = text(W / 2, 28, title, 19, 700)
+    m = [('rose', T('Ransomware', 'Ransomware', 'Ransomware'), T('encrypts files, demands payment', 'criptografa arquivos, pede resgate', 'cifra archivos, pide rescate')),
+         ('amber', T('Trojan', 'Cavalo de Troia', 'Troyano'), T('looks useful, hides malware', 'parece útil, esconde malware', 'parece útil, esconde malware')),
+         ('violet', 'Rootkit', T('hides deep in the OS or firmware', 'se esconde no SO ou firmware', 'se oculta en el SO o firmware')),
+         ('blue', T('Virus', 'Vírus', 'Virus'), T('attaches to files and spreads when run', 'se anexa a arquivos e se espalha ao rodar', 'se une a archivos y se propaga al ejecutarse')),
+         ('teal', 'Worm', T('spreads by itself over networks', 'se espalha sozinho pela rede', 'se propaga solo por la red')),
+         ('slate', 'Spyware', T('watches activity, steals data', 'observa a atividade, rouba dados', 'vigila la actividad, roba datos')),
+         ('amber', 'Keylogger', T('records keystrokes and passwords', 'registra teclas e senhas', 'registra teclas y contraseñas')),
+         ('green', T('Cryptominer', 'Minerador', 'Minero'), T('steals CPU/GPU to mine coins', 'rouba CPU/GPU para minerar', 'roba CPU/GPU para minar')),
+         ('rose', 'Stalkerware', T('secretly tracks a person', 'rastreia uma pessoa em segredo', 'rastrea a una persona en secreto')),
+         ('violet', T('Boot sector virus', 'Vírus de setor de boot', 'Virus del sector de arranque'), T('infects startup code', 'infecta o código de inicialização', 'infecta el código de arranque')),
+         ('blue', T('Fileless', 'Sem arquivo', 'Sin archivos'), T('runs in memory using built-in tools', 'roda na memória com ferramentas do sistema', 'funciona en memoria con herramientas del sistema')),
+         ('slate', 'Adware / PUP', T('ads, toolbars, unwanted bundles', 'anúncios, barras, programas indesejados', 'anuncios, barras, programas no deseados'))]
+    for i, (col, h, d) in enumerate(m):
+        r, c = divmod(i, 3); x = 20 + c * 256; y = 50 + r * 84
+        b += box(x, y, 244, 74, col, 8) + text(x + 122, y + 28, h if isinstance(h, str) else h[L], 14.5, 800, C[col][1]) + text(x + 122, y + 52, d[L], 12, 500, INK, wrapn=34)
+    return svg(W, H, b, title)
+
+def ch13_removal(L):
+    title = T('The 7-step malware removal process', 'O processo de remoção de malware em 7 passos', 'El proceso de eliminación de malware en 7 pasos')[L]
+    W, H = 800, 400; b = text(W / 2, 28, title, 19, 700)
+    st = [T('Investigate and verify the symptoms', 'Investigue e confirme os sintomas', 'Investiga y confirma los síntomas'),
+          T('Quarantine the infected system (disconnect it)', 'Isole o sistema infectado (desconecte)', 'Aísla el sistema infectado (desconéctalo)'),
+          T('Disable System Restore (Windows Home)', 'Desative a Restauração do Sistema (Windows Home)', 'Desactiva Restaurar sistema (Windows Home)'),
+          T('Remediate: update tools, scan and remove (safe mode, WinRE, offline scan)', 'Corrija: atualize as ferramentas, verifique e remova (modo seguro, WinRE, verificação offline)', 'Corrige: actualiza las herramientas, analiza y elimina (modo seguro, WinRE, análisis sin conexión)'),
+          T('Schedule scans and run updates', 'Agende verificações e rode as atualizações', 'Programa análisis y ejecuta las actualizaciones'),
+          T('Enable System Restore and create a restore point', 'Ative a Restauração e crie um ponto de restauração', 'Activa Restaurar sistema y crea un punto de restauración'),
+          T('Educate the end user', 'Oriente o usuário', 'Forma al usuario')]
+    cols = ['blue', 'rose', 'amber', 'violet', 'teal', 'green', 'slate']
+    for i, (s_, col) in enumerate(zip(st, cols)):
+        y = 48 + i * 48
+        b += f"<circle cx='60' cy='{y + 20}' r='18' fill='{C[col][1]}'/>" + text(60, y + 26, str(i + 1), 16, 800, '#fff')
+        b += box(90, y, 680, 40, col, 8) + text(106, y + 26, s_[L], 14, 700, INK, anchor='start')
+    b += text(W / 2, 392, T('Badly infected or rootkit? Back up data, wipe and reinstall from known-good media.', 'Infecção grave ou rootkit? Faça backup dos dados, apague e reinstale de mídia confiável.', '¿Infección grave o rootkit? Copia los datos, borra y reinstala desde un medio de confianza.')[L], 12.5, 700, MUTED)
+    return svg(W, H, b, title)
+
+def ch13_phish(L):
+    title = T('Anatomy of a phishing email', 'Anatomia de um e-mail de phishing', 'Anatomía de un correo de phishing')[L]
+    W, H = 800, 420; b = text(W / 2, 28, title, 19, 700)
+    b += box(30, 50, 470, 350, 'slate', 10)
+    lines = [(T('From: "Microsoft 365" <security@micros0ft-support.co>', 'De: "Microsoft 365" <security@micros0ft-support.co>', 'De: "Microsoft 365" <security@micros0ft-support.co>'), 1),
+             (T('Subject: URGENT: Your mailbox will be deleted today', 'Assunto: URGENTE: sua caixa será excluída hoje', 'Asunto: URGENTE: tu buzón se eliminará hoy'), 2),
+             (T('Dear user,', 'Prezado usuário,', 'Estimado usuario:'), 0),
+             (T('We detected unusual sign-in activity. Verify your', 'Detectamos um acesso incomum. Confirme sua', 'Detectamos un inicio de sesión inusual. Verifica tu'), 0),
+             (T('password within 2 hours or lose all your email.', 'senha em 2 horas ou perderá todos os e-mails.', 'contraseña en 2 horas o perderás todo tu correo.'), 3),
+             (T('[ Verify account ] → hxxp://m365-verify.top/login', '[ Confirmar conta ] → hxxp://m365-verify.top/login', '[ Verificar cuenta ] → hxxp://m365-verify.top/login'), 4),
+             (T('Attachment: Invoice_2026.pdf.html', 'Anexo: Fatura_2026.pdf.html', 'Adjunto: Factura_2026.pdf.html'), 5)]
+    for i, (t_, flag) in enumerate(lines):
+        y = 82 + i * 42
+        b += text(48, y, t_[L], 12.5, 700 if flag else 500, C['rose'][1] if flag else INK, anchor='start')
+    marks = [(1, T('Look-alike sender domain (0 instead of o)', 'Domínio do remetente parecido (0 no lugar de o)', 'Dominio del remitente parecido (0 en lugar de o)')),
+             (2, T('Urgency and fear', 'Urgência e medo', 'Urgencia y miedo')),
+             (3, T('Generic greeting, a threat, a deadline', 'Saudação genérica, ameaça, prazo', 'Saludo genérico, amenaza, plazo')),
+             (4, T('Link text and real address don\'t match; hover first', 'O texto e o endereço real do link não batem; passe o mouse antes', 'El texto y la dirección real del enlace no coinciden; pasa el ratón antes')),
+             (5, T('Double extension: a web page pretending to be a PDF', 'Extensão dupla: uma página web fingindo ser PDF', 'Doble extensión: una página web que finge ser un PDF'))]
+    for i, (n, t_) in enumerate(marks):
+        y = 70 + i * 66
+        b += f"<circle cx='530' cy='{y + 14}' r='13' fill='{C['rose'][1]}'/>" + text(530, y + 19, str(n), 13, 800, '#fff')
+        b += text(552, y + 18, t_[L], 12.5, 600, INK, anchor='start', wrapn=30)
+    b += text(W / 2, 414, T('When in doubt: don\'t click, report it, and verify through a known phone number or the real website.', 'Na dúvida: não clique, denuncie e confirme por um telefone conhecido ou pelo site verdadeiro.', 'Ante la duda: no hagas clic, repórtalo y verifica por un teléfono conocido o el sitio real.')[L], 12, 700, MUTED)
+    return svg(W, H, b, title)
+
+def ch13_layers(L):
+    title = T('Defense in depth: layers that back each other up', 'Defesa em profundidade: camadas que se protegem', 'Defensa en profundidad: capas que se respaldan')[L]
+    W, H = 800, 380; b = text(W / 2, 28, title, 19, 700)
+    layers = [('slate', T('Policies, training, physical security', 'Políticas, treinamento, segurança física', 'Políticas, formación, seguridad física')),
+              ('violet', T('Identity: MFA, least privilege, conditional access', 'Identidade: MFA, menor privilégio, acesso condicional', 'Identidad: MFA, mínimo privilegio, acceso condicional')),
+              ('blue', T('Network: firewall, segmentation, secure Wi-Fi, filtering', 'Rede: firewall, segmentação, Wi-Fi seguro, filtragem', 'Red: firewall, segmentación, wifi seguro, filtrado')),
+              ('teal', T('Device: updates, EDR/antivirus, encryption, MDM', 'Dispositivo: atualizações, EDR/antivírus, criptografia, MDM', 'Dispositivo: actualizaciones, EDR/antivirus, cifrado, MDM')),
+              ('amber', T('Application: patching, safe browser, app control', 'Aplicação: correções, navegador seguro, controle de apps', 'Aplicación: parches, navegador seguro, control de apps')),
+              ('green', T('Data: backups, permissions, DLP, encryption', 'Dados: backups, permissões, DLP, criptografia', 'Datos: copias, permisos, DLP, cifrado'))]
+    for i, (col, t_) in enumerate(layers):
+        inset = i * 34
+        b += f"<rect x='{40 + inset}' y='{50 + i * 26}' width='{720 - 2 * inset}' height='{310 - i * 40}' rx='14' fill='{C[col][0]}' stroke='{C[col][1]}' stroke-width='2'/>"
+        b += text(400, 70 + i * 26, t_[L], 13, 700, C[col][1])
+    b += text(400, 255, T('your data', 'seus dados', 'tus datos')[L], 18, 800, INK)
+    return svg(W, H, b, title)
+
+FIGS.update({'ch13-cia': ch13_cia, 'ch13-mfa': ch13_mfa, 'ch13-malware': ch13_malware, 'ch13-removal': ch13_removal, 'ch13-phish': ch13_phish, 'ch13-layers': ch13_layers})
+
 if __name__ == '__main__':
     for L in ('en', 'pt', 'es'):
         os.makedirs(os.path.join(OUT, L), exist_ok=True)
