@@ -1527,6 +1527,94 @@ def ch14_raid(L):
 
 FIGS.update({'ch14-method': ch14_method, 'ch14-noboot': ch14_noboot, 'ch14-psu': ch14_psu, 'ch14-symptoms': ch14_symptoms, 'ch14-raid': ch14_raid})
 
+# ---------------------------------------------------------------- Chapter 15 figures
+def ch15_ladder(L):
+    title = T('Windows repair options: start small, escalate only as needed', 'Reparar o Windows: comece pequeno e avance só se precisar', 'Reparar Windows: empieza por lo pequeño y avanza solo si hace falta')[L]
+    W, H = 800, 470; b = text(W / 2, 28, title, 18, 700)
+    st = [('green', T('Restart; close the app; check for updates', 'Reinicie; feche o app; procure atualizações', 'Reinicia; cierra la app; busca actualizaciones'), T('fixes more than anyone admits', 'resolve mais do que se admite', 'arregla más de lo que se admite')),
+          ('teal', T('Repair or reinstall the application; roll back a driver', 'Repare ou reinstale o app; reverta um driver', 'Repara o reinstala la app; revierte un controlador'), T('targets one component', 'mira um componente', 'apunta a un componente')),
+          ('blue', T('Safe mode, clean boot, SFC and DISM', 'Modo de segurança, inicialização limpa, SFC e DISM', 'Modo seguro, inicio limpio, SFC y DISM'), T('isolate third-party causes, repair system files', 'isola causas de terceiros, repara arquivos do sistema', 'aísla causas de terceros, repara archivos del sistema')),
+          ('violet', T('Uninstall an update; System Restore', 'Desinstale uma atualização; Restauração do Sistema', 'Desinstala una actualización; Restaurar sistema'), T('undo a recent change; files kept', 'desfaz uma mudança recente; arquivos mantidos', 'deshace un cambio reciente; conserva archivos')),
+          ('amber', T('Startup Repair, bootrec / bcdboot (WinRE)', 'Reparo de Inicialização, bootrec / bcdboot (WinRE)', 'Reparación de inicio, bootrec / bcdboot (WinRE)'), T('when Windows will not start', 'quando o Windows não inicia', 'cuando Windows no arranca')),
+          ('rose', T('Reset this PC (keep files or remove everything)', 'Restaurar o PC (manter arquivos ou remover tudo)', 'Restablecer este PC (conservar archivos o quitar todo)'), T('reinstalls Windows; apps must be reinstalled', 'reinstala o Windows; apps precisam ser reinstalados', 'reinstala Windows; hay que reinstalar las apps')),
+          ('slate', T('Reimage from a standard image / Autopilot', 'Reinstalar a imagem padrão / Autopilot', 'Restaurar la imagen estándar / Autopilot'), T('fastest known-good state in organizations', 'estado conhecido mais rápido nas empresas', 'estado conocido más rápido en las empresas'))]
+    for i, (col, h, d) in enumerate(st):
+        y = 50 + i * 58; w = 400 + i * 38; x = (W - w) / 2 + 20
+        b += box(x, y, w, 48, col, 10) + text(W / 2 + 20, y + 21, h[L], 14, 800, C[col][1]) + text(W / 2 + 20, y + 39, d[L], 11.5, 500, INK)
+    b += text(48, 60, T('less', 'menos', 'menos')[L], 12, 700, MUTED) + text(48, 76, T('disruptive', 'invasivo', 'invasivo')[L], 12, 700, MUTED)
+    b += text(48, 438, T('more', 'mais', 'más')[L], 12, 700, MUTED) + text(48, 454, T('disruptive', 'invasivo', 'invasivo')[L], 12, 700, MUTED)
+    b += arrow(48, 86, 48, 420)
+    return svg(W, H, b, title)
+
+def ch15_winre(L):
+    title = T('Windows Recovery Environment (WinRE): what each tool does', 'Ambiente de Recuperação do Windows (WinRE): o que cada ferramenta faz', 'Entorno de recuperación de Windows (WinRE): qué hace cada herramienta')[L]
+    W, H = 800, 420; b = text(W / 2, 28, title, 18, 700)
+    tools = [('blue', T('Startup Repair', 'Reparo de Inicialização', 'Reparación de inicio'), T('fixes boot problems automatically', 'corrige problemas de boot automaticamente', 'corrige automáticamente problemas de arranque')),
+             ('violet', T('Uninstall Updates', 'Desinstalar Atualizações', 'Desinstalar actualizaciones'), T('removes the latest quality or feature update', 'remove a última atualização de qualidade ou de recursos', 'quita la última actualización de calidad o de características')),
+             ('teal', T('System Restore', 'Restauração do Sistema', 'Restaurar sistema'), T('returns system files, drivers and registry to a restore point', 'volta arquivos do sistema, drivers e registro a um ponto', 'devuelve archivos del sistema, controladores y registro a un punto')),
+             ('amber', T('Startup Settings', 'Configurações de Inicialização', 'Configuración de inicio'), T('safe mode, safe mode with networking, low-resolution video, disable driver signature enforcement', 'modo de segurança, com rede, vídeo de baixa resolução, desativar a imposição de assinatura de driver', 'modo seguro, con funciones de red, vídeo de baja resolución, deshabilitar uso obligatorio de controladores firmados')),
+             ('slate', T('Command Prompt', 'Prompt de Comando', 'Símbolo del sistema'), T('bootrec, bcdboot, chkdsk, sfc /offbootdir, diskpart, copy files out', 'bootrec, bcdboot, chkdsk, sfc /offbootdir, diskpart, copiar arquivos', 'bootrec, bcdboot, chkdsk, sfc /offbootdir, diskpart, copiar archivos')),
+             ('green', T('System Image Recovery', 'Recuperação de Imagem do Sistema', 'Recuperación de imagen del sistema'), T('restores a full image backup', 'restaura um backup de imagem completa', 'restaura una copia de imagen completa')),
+             ('rose', T('Reset this PC', 'Restaurar o PC', 'Restablecer este PC'), T('reinstalls Windows (cloud download or local)', 'reinstala o Windows (download na nuvem ou local)', 'reinstala Windows (descarga en la nube o local)')),
+             ('blue', T('UEFI Firmware Settings', 'Configurações de Firmware UEFI', 'Configuración de firmware UEFI'), T('restarts into the firmware setup', 'reinicia na configuração do firmware', 'reinicia en la configuración del firmware'))]
+    for i, (col, h, d) in enumerate(tools):
+        r, c = divmod(i, 2); x = 20 + c * 386; y = 50 + r * 82
+        b += box(x, y, 374, 72, col, 10) + text(x + 16, y + 26, h[L], 14.5, 800, C[col][1], anchor='start') + text(x + 16, y + 48, d[L], 11.5, 500, INK, anchor='start', wrapn=60)
+    b += text(W / 2, 390, T('Reach it: Shift + Restart, Settings → System → Recovery, two failed boots in a row, or boot from install media.', 'Como chegar: Shift + Reiniciar, Configurações → Sistema → Recuperação, duas falhas de boot seguidas, ou boot pela mídia de instalação.', 'Cómo llegar: Mayús + Reiniciar, Configuración → Sistema → Recuperación, dos arranques fallidos seguidos, o arrancar desde el medio de instalación.')[L], 12, 700, MUTED, wrapn=105)
+    return svg(W, H, b, title)
+
+def ch15_slow(L):
+    title = T('"My computer is slow": where to look', '"Meu computador está lento": onde procurar', '"Mi ordenador va lento": dónde mirar')[L]
+    W, H = 800, 380; b = text(W / 2, 28, title, 19, 700)
+    cards = [('blue', 'CPU', T('a process at 100%? updates, antivirus scan, indexing, malware, throttling', 'processo a 100%? atualizações, verificação, indexação, malware, estrangulamento', '¿un proceso al 100 %? actualizaciones, análisis, indexación, malware, limitación')),
+             ('violet', T('Memory', 'Memória', 'Memoria'), T('too many browser tabs and apps; memory leak; too little RAM', 'abas e apps demais; vazamento de memória; pouca RAM', 'demasiadas pestañas y apps; fuga de memoria; poca RAM')),
+             ('amber', T('Disk', 'Disco', 'Disco'), T('100% active time; nearly full; failing drive; HDD instead of SSD', '100% de tempo ativo; quase cheio; disco falhando; HD em vez de SSD', '100 % de tiempo activo; casi lleno; disco que falla; HDD en vez de SSD')),
+             ('teal', T('Network', 'Rede', 'Red'), T('sync clients, backups, updates; slow Wi-Fi; DNS', 'clientes de sincronização, backups, atualizações; Wi-Fi lento; DNS', 'clientes de sincronización, copias, actualizaciones; wifi lenta; DNS')),
+             ('green', T('Startup', 'Inicialização', 'Inicio'), T('too many startup apps and services', 'apps e serviços demais na inicialização', 'demasiadas apps y servicios al inicio')),
+             ('rose', T('Power and heat', 'Energia e calor', 'Energía y calor'), T('battery saver, power mode, overheating', 'economia de bateria, modo de energia, superaquecimento', 'ahorro de batería, modo de energía, sobrecalentamiento'))]
+    for i, (col, h, d) in enumerate(cards):
+        r, c = divmod(i, 3); x = 20 + c * 256; y = 50 + r * 140
+        b += box(x, y, 244, 128, col, 10) + text(x + 122, y + 32, h if isinstance(h, str) else h[L], 16, 800, C[col][1]) + text(x + 122, y + 62, d[L], 12, 500, INK, wrapn=32)
+    b += text(W / 2, 360, T('Tools: Task Manager (Processes, Performance, Startup apps), Resource Monitor, Performance Monitor, Reliability Monitor', 'Ferramentas: Gerenciador de Tarefas (Processos, Desempenho, Apps de inicialização), Monitor de Recursos, Monitor de Desempenho, Monitor de Confiabilidade', 'Herramientas: Administrador de tareas (Procesos, Rendimiento, Aplicaciones de arranque), Monitor de recursos, Monitor de rendimiento, Monitor de confiabilidad')[L], 11.5, 700, MUTED, wrapn=120)
+    return svg(W, H, b, title)
+
+def ch15_mobile(L):
+    title = T('Fixing a misbehaving mobile app, step by step', 'Consertando um app de celular com problema, passo a passo', 'Arreglar una app móvil que falla, paso a paso')[L]
+    W, H = 800, 300; b = text(W / 2, 28, title, 19, 700)
+    st = [('green', T('Force close and reopen', 'Forçar fechamento e reabrir', 'Forzar cierre y reabrir')),
+          ('teal', T('Restart the device', 'Reiniciar o aparelho', 'Reiniciar el dispositivo')),
+          ('blue', T('Update the app and the OS', 'Atualizar app e sistema', 'Actualizar app y sistema')),
+          ('violet', T('Check permissions, storage, network', 'Ver permissões, armazenamento, rede', 'Revisar permisos, almacenamiento, red')),
+          ('amber', T('Clear cache (Android) / offload app (iOS)', 'Limpar cache (Android) / descarregar app (iOS)', 'Borrar caché (Android) / descargar app (iOS)')),
+          ('rose', T('Reinstall the app', 'Reinstalar o app', 'Reinstalar la app')),
+          ('slate', T('Back up, then factory reset (last resort)', 'Backup, depois restaurar de fábrica (último recurso)', 'Copia y luego restablecer de fábrica (último recurso)'))]
+    for i, (col, h) in enumerate(st):
+        x = 14 + i * 112
+        b += box(x, 70, 102, 150, col, 10)
+        b += f"<circle cx='{x + 51}' cy='100' r='16' fill='{C[col][1]}'/>" + text(x + 51, 106, str(i + 1), 15, 800, '#fff')
+        b += text(x + 51, 140, h[L], 12, 700, INK, wrapn=14)
+        if i < 6: b += arrow(x + 102, 145, x + 112, 145)
+    b += text(W / 2, 262, T('Also check: the service itself is down? low storage? date and time correct? VPN or content filter in the way?', 'Veja também: o serviço está fora do ar? pouco armazenamento? data e hora certas? VPN ou filtro de conteúdo atrapalhando?', 'Revisa también: ¿el servicio está caído? ¿poco almacenamiento? ¿fecha y hora correctas? ¿una VPN o un filtro de contenido estorba?')[L], 12.5, 700, MUTED, wrapn=110)
+    return svg(W, H, b, title)
+
+def ch15_compromised(L):
+    title = T('Signs that a browser or phone may be compromised', 'Sinais de que um navegador ou celular pode estar comprometido', 'Señales de que un navegador o un móvil pueden estar comprometidos')[L]
+    W, H = 800, 360; b = text(W / 2, 28, title, 19, 700)
+    left = T('Browser|Home page or search engine changed|Redirects to unexpected sites|Pop-ups and fake virus alerts|Unknown extensions or toolbars|Certificate warnings on known sites|Unexpected proxy settings',
+             'Navegador|Página inicial ou buscador alterados|Redirecionamentos para sites inesperados|Pop-ups e falsos alertas de vírus|Extensões ou barras desconhecidas|Avisos de certificado em sites conhecidos|Configurações de proxy inesperadas',
+             'Navegador|Página de inicio o buscador cambiados|Redirecciones a sitios inesperados|Ventanas emergentes y falsas alertas de virus|Extensiones o barras desconocidas|Avisos de certificado en sitios conocidos|Configuración de proxy inesperada')[L].split('|')
+    right = T('Phone or tablet|High data use, battery drains fast|Unknown apps or profiles installed|Ads appearing outside apps|Texts or calls the user didn\'t make|Account sign-ins from unknown places|Device runs hot when idle',
+              'Celular ou tablet|Uso alto de dados, bateria acaba rápido|Apps ou perfis desconhecidos instalados|Anúncios aparecendo fora dos apps|Mensagens ou ligações que o usuário não fez|Logins na conta de lugares desconhecidos|Aparelho esquenta parado',
+              'Móvil o tableta|Mucho consumo de datos, la batería se agota|Apps o perfiles desconocidos instalados|Anuncios fuera de las apps|Mensajes o llamadas que el usuario no hizo|Inicios de sesión desde lugares desconocidos|El dispositivo se calienta en reposo')[L].split('|')
+    for k, (items, col) in enumerate([(left, 'blue'), (right, 'violet')]):
+        x = 20 + k * 390
+        b += box(x, 50, 370, 290, col, 12) + text(x + 185, 82, items[0], 16, 800, C[col][1])
+        for i, it in enumerate(items[1:]):
+            b += text(x + 22, 120 + i * 38, '• ' + it, 13, 600, INK, anchor='start')
+    return svg(W, H, b, title)
+
+FIGS.update({'ch15-ladder': ch15_ladder, 'ch15-winre': ch15_winre, 'ch15-slow': ch15_slow, 'ch15-mobile': ch15_mobile, 'ch15-compromised': ch15_compromised})
+
 if __name__ == '__main__':
     for L in ('en', 'pt', 'es'):
         os.makedirs(os.path.join(OUT, L), exist_ok=True)
