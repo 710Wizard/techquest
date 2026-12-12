@@ -1030,3 +1030,13 @@ body.dark .sp-tile{background:color-mix(in srgb,var(--c) 14%,var(--card))}
 .cr-unav{margin-top:18px}
 @media (max-width:760px){.cr-hero,.cr-cols{grid-template-columns:1fr}.cr-units{grid-template-columns:1fr}.cr-tabs button{min-width:0;flex:1 1 45%;font-size:.88rem}.cr-bar .btn.small{padding:8px 10px}}
 .cr-player{flex-basis:100%;display:flex;align-items:center;gap:8px}.cr-player input[type=range]{flex:1;accent-color:var(--brand);min-width:80px}.cr-time{font-variant-numeric:tabular-nums;font-size:.85rem;color:var(--muted);white-space:nowrap}
+
+/* App · Books · Lab switcher under the top bar */
+.top .swbar{border-top:1px solid var(--line)}
+.top .swbar .wrap.sw-wrap{height:auto;display:flex;justify-content:center;gap:8px;padding:6px 12px}
+.sw{display:inline-flex;align-items:center;gap:6px;border:1.5px solid color-mix(in srgb,var(--c) 45%,transparent);background:color-mix(in srgb,var(--c) 8%,transparent);color:var(--ink);border-radius:999px;padding:5px 14px;font:inherit;font-size:.9rem;font-weight:800;cursor:pointer;min-height:34px}
+.sw svg{color:var(--c)}
+.sw.on{background:var(--c);border-color:var(--c);color:#fff}.sw.on svg{color:#fff}
+.sw:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+@media (max-width:420px){.sw{padding:5px 10px;font-size:.84rem}.top .swbar .wrap.sw-wrap{gap:6px}}
+@media print{.top .swbar{display:none}}

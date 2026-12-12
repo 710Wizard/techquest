@@ -58,7 +58,18 @@
   function track(h) { if (NAV.length > 1 && NAV[NAV.length - 2] === h) NAV.pop(); else if (NAV[NAV.length - 1] !== h) NAV.push(h); if (NAV.length > 60) NAV.shift(); }
   function parentOf(h) { if (h.startsWith('m-')) { const f = findMod(h.slice(2)); return f ? 's-' + f.s.id : 'home'; } if (h.startsWith('lab-')) return 'lab'; if (h.startsWith('path-')) return 'paths'; if (h.startsWith('play-')) return 'arcade'; if (h.startsWith('tk-')) return 'home'; if (h.startsWith('ch-')) return 'course'; return 'home'; }
   function goBack() { const cur = NAV[NAV.length - 1] || 'home'; if (NAV.length > 1) go(NAV[NAV.length - 2]); else { NAV.length = 0; go(parentOf(cur)); } }
+  // App · Books · Lab switcher: always visible, so you can move between the three parts at any time
+  const SWITCH = [
+    { id: 'app', ic: 'bookOpen', c: '#4F46E5', t: ['App', 'App', 'App'] },
+    { id: 'book', ic: 'book', c: '#B45309', t: ['Books', 'Livros', 'Libros'] },
+    { id: 'lab', ic: 'lab', c: '#0D9488', t: ['Lab', 'Laboratório', 'Laboratorio'] },
+  ];
+  function markSw() {
+    const cur = view.name === 'course' ? 'book' : view.name === 'lab' ? 'lab' : 'app';
+    $top.querySelectorAll('[data-sw]').forEach(b => { const on = b.dataset.sw === cur; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  }
   function updateBack() {
+    markSw();
     const w = $top.querySelector('.wrap'); if (!w) return; const old = w.querySelector('.tb-back'); if (old) old.remove();
     const inner = view.name !== 'home'; $top.classList.toggle('inner', inner); if (!inner) return;
     const b = document.createElement('button'); b.className = 'tb-back'; b.setAttribute('aria-label', t(['Back', 'Voltar', 'Atrás'])); b.title = b.getAttribute('aria-label'); b.innerHTML = '<span aria-hidden="true">‹</span>'; b.onclick = () => { FX.play && FX.play('click'); goBack(); }; w.insertBefore(b, w.firstChild);
@@ -90,10 +101,17 @@
       ${deferredInstall ? `<button class="btn small inst" style="--c:#16A34A">${UIC('download', 16)} ${u('install')}</button>` : ''}
       ${st ? `<span class="xp streak" title="${st} ${u('streak')}">${UIC('flame', 16)} ${st}</span>` : ''}${GAME.playerChip(api)}<span class="xp hide-xs">${UIC('star', 16)} ${S.xp}</span>
       <button class="navbtn snd" aria-label="${u('sound')}" aria-pressed="${S.sound}">${UIC(S.sound ? 'sound' : 'mute')}</button><button class="navbtn mus" aria-label="${t(GAME.G.music)}" aria-pressed="${!!S.music}" title="${t(GAME.G.music)}">${UIC('music')}</button>
-      <div class="langs" role="group" aria-label="Language">${LANGS.map(l => `<button data-l="${l}" class="${S.lang === l ? 'on' : ''}" aria-pressed="${S.lang === l}">${l.toUpperCase()}</button>`).join('')}</div></div>`;
+      <div class="langs" role="group" aria-label="Language">${LANGS.map(l => `<button data-l="${l}" class="${S.lang === l ? 'on' : ''}" aria-pressed="${S.lang === l}">${l.toUpperCase()}</button>`).join('')}</div></div>
+      <nav class="swbar" aria-label="${t(['Switch between App, Books and Lab', 'Alternar entre App, Livros e Laboratório', 'Cambiar entre App, Libros y Laboratorio'])}"><div class="wrap sw-wrap">${SWITCH.map(x => `<button class="sw" data-sw="${x.id}" style="--c:${x.c}">${UIC(x.ic, 16)}<span>${t(x.t)}</span></button>`).join('')}</div></nav>`;
     $top.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { setLang(b.dataset.l); FX.stopSpeech(); renderTop(); render(); GAME.check(api); });
     $top.querySelector('.snd').onclick = () => { S.sound = !S.sound; save(); FX.unlock(); applyPrefs(); renderTop(); if (S.sound) FX.play('ok'); };
     $top.querySelector('.mus').onclick = () => { S.music = !S.music; save(); FX.unlock(); FX.music(S.music); renderTop(); };
+    $top.querySelectorAll('[data-sw]').forEach(b => b.onclick = () => {
+      FX.play && FX.play('click'); const d = b.dataset.sw;
+      // the standalone Lab is its own page on the website; the offline file uses the in-app Lab
+      if (d === 'lab') { if (SITE && /^https?:/.test(location.protocol)) { location.href = 'lab/'; return; } go('lab'); }
+      else if (d === 'book') go('book'); else go('home');
+    });
     updateBack();
     bindGo($top);
     const ib = $top.querySelector('.inst');
