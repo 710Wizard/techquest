@@ -889,3 +889,108 @@ def v2_ch08_l3(L):
 
 
 FIGS.update({'v2-ch08-vlans': v2_ch08_vlans, 'v2-ch08-dot1q': v2_ch08_dot1q, 'v2-ch08-trunk': v2_ch08_trunk, 'v2-ch08-roas': v2_ch08_roas, 'v2-ch08-l3': v2_ch08_l3})
+
+
+# ---------------------------------------------------------------- Volume 2, Chapter 9 figures
+def v2_ch09_loop(L):
+    title = T('Why a layer 2 loop melts the network', 'Por que um loop de camada 2 derruba a rede', 'Por qué un bucle de capa 2 colapsa la red')[L]
+    W, H = 880, 400; b = text(W / 2, 30, title, 19, 700)
+    b += box(120, 150, 160, 60, 'slate', 10) + text(200, 186, 'SW1', 15, 800, INK)
+    b += box(600, 150, 160, 60, 'slate', 10) + text(680, 186, 'SW2', 15, 800, INK)
+    b += _line(280, 165, 600, 165, INK, 3) + _line(280, 195, 600, 195, INK, 3)
+    b += arrow(300, 152, 580, 152) + arrow(580, 208, 300, 208)
+    b += text(440, 140, T('broadcast copy 1 →', 'cópia 1 do broadcast →', 'copia 1 del broadcast →')[L], 12, 800, C['rose'][1])
+    b += text(440, 230, T('← copy 2, then 3, 4, 5…', '← cópia 2, depois 3, 4, 5…', '← copia 2, luego 3, 4, 5…')[L], 12, 800, C['rose'][1])
+    b += _node(200, 80, 'PC A', 'blue', 90, 34, 12) + _line(200, 97, 200, 150, C['blue'][1], 2.2)
+    b += _node(680, 80, 'PC B', 'blue', 90, 34, 12) + _line(680, 97, 680, 150, C['blue'][1], 2.2)
+    items = [(T('Broadcast storm', 'Tempestade de broadcast', 'Tormenta de broadcast'), T('frames loop forever: no TTL at layer 2', 'quadros circulam para sempre: não há TTL na camada 2', 'las tramas giran para siempre: no hay TTL en capa 2')),
+             (T('MAC table instability', 'Instabilidade da tabela MAC', 'Inestabilidad de la tabla MAC'), T('PC A\'s MAC flaps between ports', 'o MAC do PC A alterna entre portas', 'la MAC de la PC A salta entre puertos')),
+             (T('Duplicate frames', 'Quadros duplicados', 'Tramas duplicadas'), T('PC B receives the same frame many times', 'o PC B recebe o mesmo quadro várias vezes', 'la PC B recibe la misma trama muchas veces'))]
+    for i, (h, d) in enumerate(items):
+        x = 60 + i * 260
+        b += box(x, 270, 240, 90, 'rose', 8, 1.5) + text(x + 120, 298, h[L], 13, 800, C['rose'][1]) + text(x + 120, 322, d[L], 11, 600, INK, wrapn=34)
+    return svg(W, H, b, title)
+
+
+def v2_ch09_election(L):
+    title = T('Spanning tree election: root, root ports and the blocked port', 'Eleição do spanning tree: raiz, portas raiz e a porta bloqueada', 'Elección de spanning tree: raíz, puertos raíz y el puerto bloqueado')[L]
+    W, H = 880, 500; b = text(W / 2, 30, title, 19, 700)
+    pos = {'SW1': (440, 110), 'SW2': (200, 360), 'SW3': (680, 360)}
+    info = {'SW1': ('32769', '0019.aaaa.0001', 'amber'), 'SW2': ('32769', '0019.aaaa.0002', 'slate'), 'SW3': ('32769', '0019.aaaa.0003', 'slate')}
+    b += _line(440, 145, 200, 325, INK, 3) + _line(440, 145, 680, 325, INK, 3) + _line(285, 360, 595, 360, INK, 3)
+    for n, (x, y) in pos.items():
+        p, m, col = info[n]
+        b += box(x - 85, y - 35, 170, 70, col, 10) + text(x, y - 10, n + (T(' (root)', ' (raiz)', ' (raíz)')[L] if n == 'SW1' else ''), 14, 800, C[col][1]) + text(x, y + 10, f'{p} · {m}', 10, 700, INK, mono=True)
+    def tag(x, y, s, col):
+        return box(x - 26, y - 13, 52, 24, col, 12, 1.5) + text(x, y + 4, s, 11, 800, C[col][1])
+    b += tag(390, 178, 'DP', 'green') + tag(490, 178, 'DP', 'green')
+    b += tag(250, 300, 'RP', 'blue') + tag(630, 300, 'RP', 'blue')
+    b += tag(320, 340, 'DP', 'green') + tag(560, 340, 'ALT', 'rose')
+    b += text(560, 380, 'X', 22, 900, C['rose'][1])
+    b += text(300, 230, T('cost 4', 'custo 4', 'costo 4')[L], 11, 700, MUTED) + text(580, 230, T('cost 4', 'custo 4', 'costo 4')[L], 11, 700, MUTED) + text(440, 350, T('cost 4', 'custo 4', 'costo 4')[L], 11, 700, MUTED)
+    notes = [T('1. Root: lowest bridge ID → SW1 (same priority, lowest MAC).', '1. Raiz: menor bridge ID → SW1 (mesma prioridade, menor MAC).', '1. Raíz: menor bridge ID → SW1 (misma prioridad, menor MAC).'),
+             T('2. Root ports: SW2 and SW3 each reach the root directly (cost 4).', '2. Portas raiz: SW2 e SW3 chegam direto à raiz (custo 4).', '2. Puertos raíz: SW2 y SW3 llegan directo a la raíz (costo 4).'),
+             T('3. SW2–SW3 link: equal cost 4, so the lower bridge ID (SW2) is designated; SW3 blocks.', '3. Enlace SW2–SW3: custo igual 4, então o menor bridge ID (SW2) é designado; SW3 bloqueia.', '3. Enlace SW2–SW3: costo igual 4, así que el menor bridge ID (SW2) es designado; SW3 bloquea.')]
+    for i, s in enumerate(notes): b += text(60, 430 + i * 22, s[L], 12, 700, INK, anchor='start')
+    return svg(W, H, b, title)
+
+
+def v2_ch09_states(L):
+    title = T('From blocking to forwarding: 802.1D compared with RSTP', 'Do bloqueio ao encaminhamento: 802.1D comparado com o RSTP', 'Del bloqueo al reenvío: 802.1D comparado con RSTP')[L]
+    W, H = 880, 330; b = text(W / 2, 30, title, 19, 700)
+    b += text(40, 92, '802.1D', 14, 800, INK, anchor='start')
+    st = [(T('Blocking', 'Bloqueio', 'Bloqueo'), 'rose', 200, T('up to 20 s (max age)', 'até 20 s (max age)', 'hasta 20 s (max age)')), (T('Listening', 'Escuta', 'Escucha'), 'amber', 150, '15 s'), (T('Learning', 'Aprendizado', 'Aprendizaje'), 'violet', 150, '15 s'), (T('Forwarding', 'Encaminhamento', 'Reenvío'), 'green', 160, '')]
+    x = 140
+    for n, col, w, t in st:
+        b += box(x, 66, w, 44, col, 6) + text(x + w / 2, 93, n[L], 13, 800, C[col][1])
+        if t: b += text(x + w / 2, 130, t if isinstance(t, str) else t[L], 11, 700, MUTED)
+        x += w + 6
+    b += text(W / 2, 156, T('30 to 50 seconds before a port forwards after a change', '30 a 50 segundos até uma porta encaminhar depois de uma mudança', '30 a 50 segundos hasta que un puerto reenvía tras un cambio')[L], 12, 800, C['rose'][1])
+    b += text(40, 212, 'RSTP', 14, 800, INK, anchor='start')
+    st2 = [(T('Discarding', 'Descarte', 'Descarte'), 'rose', 260), (T('Learning', 'Aprendizado', 'Aprendizaje'), 'violet', 180), (T('Forwarding', 'Encaminhamento', 'Reenvío'), 'green', 220)]
+    x = 140
+    for n, col, w in st2:
+        b += box(x, 186, w, 44, col, 6) + text(x + w / 2, 213, n[L], 13, 800, C[col][1]); x += w + 6
+    b += text(W / 2, 262, T('Proposal/agreement handshake on point-to-point links: usually under a second', 'Handshake de proposta/acordo em enlaces ponto a ponto: normalmente menos de um segundo', 'Intercambio de propuesta/acuerdo en enlaces punto a punto: normalmente menos de un segundo')[L], 12, 800, C['green'][1])
+    b += text(W / 2, 300, T('Edge (PortFast) ports go straight to forwarding.', 'Portas de borda (PortFast) vão direto para o encaminhamento.', 'Los puertos de borde (PortFast) pasan directo al reenvío.')[L], 12, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v2_ch09_guards(L):
+    title = T('Where the spanning tree protections go', 'Onde ficam as proteções do spanning tree', 'Dónde van las protecciones de spanning tree')[L]
+    W, H = 880, 440; b = text(W / 2, 30, title, 19, 700)
+    b += box(170, 60, 200, 54, 'amber', 10) + text(270, 92, T('DIST1 (root primary)', 'DIST1 (raiz primária)', 'DIST1 (raíz primaria)')[L], 13, 800, C['amber'][1])
+    b += box(510, 60, 200, 54, 'slate', 10) + text(610, 92, T('DIST2 (root secondary)', 'DIST2 (raiz secundária)', 'DIST2 (raíz secundaria)')[L], 13, 800, INK)
+    b += _line(370, 87, 510, 87, INK, 3)
+    for x in (200, 440, 680):
+        b += box(x - 70, 200, 140, 46, 'slate', 8) + text(x, 228, T('Access', 'Acesso', 'Acceso')[L], 12, 800, INK)
+        b += _line(270, 114, x, 200, LINE, 2.2) + _line(610, 114, x, 200, LINE, 2.2)
+        for dx in (-40, 0, 40):
+            b += _line(x + dx, 246, x + dx, 300, C['blue'][1], 2) + _node(x + dx, 314, 'PC', 'blue', 34, 26, 10)
+    b += box(250, 150, 380, 30, 'violet', 6, 1.2) + text(440, 170, T('Root guard on distribution downlinks', 'Root guard nos enlaces descendentes da distribuição', 'Root guard en los enlaces descendentes de distribución')[L], 12, 800, C['violet'][1])
+    b += box(110, 344, 660, 52, 'green', 8, 1.2) + text(440, 366, T('PortFast + BPDU Guard on every access port', 'PortFast + BPDU Guard em toda porta de acesso', 'PortFast + BPDU Guard en cada puerto de acceso')[L], 13, 800, C['green'][1]) + text(440, 386, T('A BPDU from a user port (a rogue switch) err-disables it.', 'Um BPDU vindo de porta de usuário (switch não autorizado) a coloca em err-disabled.', 'Un BPDU desde un puerto de usuario (switch no autorizado) lo pone en err-disabled.')[L], 11, 600, INK)
+    b += text(W / 2, 424, T('Loop guard (or UDLD) on links between switches protects against one-way links.', 'Loop guard (ou UDLD) nos enlaces entre switches protege contra enlaces unidirecionais.', 'Loop guard (o UDLD) en los enlaces entre switches protege contra enlaces unidireccionales.')[L], 12, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v2_ch09_etherchannel(L):
+    title = T('EtherChannel: several links, one logical link', 'EtherChannel: vários enlaces, um enlace lógico', 'EtherChannel: varios enlaces, un enlace lógico')[L]
+    W, H = 880, 400; b = text(W / 2, 30, title, 19, 700)
+    b += box(90, 130, 170, 120, 'slate', 10) + text(175, 196, 'SW1', 15, 800, INK)
+    b += box(620, 130, 170, 120, 'slate', 10) + text(705, 196, 'SW2', 15, 800, INK)
+    cols = ['blue', 'amber', 'teal', 'violet']
+    for i in range(4):
+        y = 150 + i * 26
+        b += _line(260, y, 620, y, C[cols[i]][1], 3)
+        b += text(252, y + 4, f'Gi1/0/{21 + i}', 10, 700, MUTED, anchor='end', mono=True)
+    b += f"<ellipse cx='440' cy='189' rx='190' ry='62' fill='none' stroke='{C['amber'][1]}' stroke-width='2' stroke-dasharray='7 5'/>"
+    b += text(440, 116, T('Port-channel 1 (LACP): 4 × 1 Gbps', 'Port-channel 1 (LACP): 4 × 1 Gbps', 'Port-channel 1 (LACP): 4 × 1 Gbps')[L], 13, 800, C['amber'][1])
+    pts = [T('Spanning tree sees one link, so no port blocks.', 'O spanning tree vê um só enlace, então nenhuma porta bloqueia.', 'Spanning tree ve un solo enlace, así que ningún puerto se bloquea.'),
+           T('A member fails: traffic moves to the others in milliseconds.', 'Um membro falha: o tráfego passa para os outros em milissegundos.', 'Falla un miembro: el tráfico pasa a los demás en milisegundos.'),
+           T('Each flow is hashed onto one member (for example by source and destination IP).', 'Cada fluxo vai para um membro por hash (por exemplo, IP de origem e destino).', 'Cada flujo va a un miembro por hash (por ejemplo, IP de origen y destino).'),
+           T('So one single transfer never goes faster than one member link.', 'Por isso uma única transferência nunca passa da velocidade de um membro.', 'Por eso una sola transferencia nunca supera la velocidad de un miembro.')]
+    for i, s in enumerate(pts): b += text(90, 290 + i * 24, '• ' + s[L], 12, 700, INK, anchor='start')
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v2-ch09-loop': v2_ch09_loop, 'v2-ch09-election': v2_ch09_election, 'v2-ch09-states': v2_ch09_states, 'v2-ch09-guards': v2_ch09_guards, 'v2-ch09-etherchannel': v2_ch09_etherchannel})
