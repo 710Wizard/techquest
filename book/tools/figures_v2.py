@@ -994,3 +994,106 @@ def v2_ch09_etherchannel(L):
 
 
 FIGS.update({'v2-ch09-loop': v2_ch09_loop, 'v2-ch09-election': v2_ch09_election, 'v2-ch09-states': v2_ch09_states, 'v2-ch09-guards': v2_ch09_guards, 'v2-ch09-etherchannel': v2_ch09_etherchannel})
+
+
+# ---------------------------------------------------------------- Volume 2, Chapter 10 figures
+def v2_ch10_bands(L):
+    title = T('Wi-Fi bands and channels', 'Bandas e canais de Wi-Fi', 'Bandas y canales de Wi-Fi')[L]
+    W, H = 880, 470; b = text(W / 2, 30, title, 19, 700)
+    b += text(40, 70, '2.4 GHz', 15, 800, INK, anchor='start') + text(140, 70, T('about 83 MHz wide: 11–13 channels 5 MHz apart, each ~20 MHz wide', 'cerca de 83 MHz: 11–13 canais a 5 MHz um do outro, cada um com ~20 MHz', 'unos 83 MHz: 11–13 canales separados 5 MHz, cada uno de ~20 MHz')[L], 12, 600, MUTED, anchor='start')
+    x0, step = 80, 52
+    for ch in range(1, 12):
+        cx = x0 + (ch - 1) * step + 100
+        good = ch in (1, 6, 11)
+        col = C['blue'][1] if good else LINE
+        b += f"<path d='M{cx - 100} 180 Q{cx} {90 if good else 110} {cx + 100} 180' fill='{C['blue'][0] if good else 'none'}' fill-opacity='0.55' stroke='{col}' stroke-width='{2.4 if good else 1.2}'/>"
+        b += text(cx, 200, str(ch), 12, 800 if good else 500, C['blue'][1] if good else MUTED)
+    b += text(W / 2, 224, T('Only 1, 6 and 11 don\'t overlap: use just those three.', 'Só 1, 6 e 11 não se sobrepõem: use apenas esses três.', 'Solo 1, 6 y 11 no se solapan: usa solo esos tres.')[L], 13, 800, C['blue'][1])
+    b += text(40, 266, '5 GHz', 15, 800, INK, anchor='start')
+    blocks = [('UNII-1', '36–48', 'teal', 120, ''), ('UNII-2', '52–64', 'amber', 120, 'DFS'), ('UNII-2e', '100–144', 'amber', 260, 'DFS'), ('UNII-3', '149–165', 'teal', 150, '')]
+    x = 120
+    for n, chs, col, w, dfs in blocks:
+        b += box(x, 280, w, 50, col, 6) + text(x + w / 2, 300, n, 12, 800, C[col][1]) + text(x + w / 2, 318, chs + (' · ' + dfs if dfs else ''), 11, 700, INK); x += w + 8
+    b += text(W / 2, 352, T('About 25 non-overlapping 20 MHz channels; DFS channels must move away from radar.', 'Cerca de 25 canais de 20 MHz sem sobreposição; os canais DFS precisam sair quando há radar.', 'Unos 25 canales de 20 MHz sin solapamiento; los canales DFS deben apartarse si hay radar.')[L], 12, 700, MUTED)
+    b += text(40, 394, '6 GHz', 15, 800, INK, anchor='start')
+    b += box(120, 378, 700, 40, 'violet', 6) + text(470, 403, T('Up to 1200 MHz (5.925–7.125 GHz where allowed): 59 × 20 MHz or 7 × 160 MHz channels', 'Até 1200 MHz (5,925–7,125 GHz onde permitido): 59 canais de 20 MHz ou 7 de 160 MHz', 'Hasta 1200 MHz (5,925–7,125 GHz donde se permite): 59 canales de 20 MHz o 7 de 160 MHz')[L], 12, 800, C['violet'][1])
+    b += text(W / 2, 448, T('Wi-Fi 6E and Wi-Fi 7 only; WPA3 required; no legacy devices.', 'Só Wi-Fi 6E e Wi-Fi 7; WPA3 obrigatório; sem dispositivos legados.', 'Solo Wi-Fi 6E y Wi-Fi 7; WPA3 obligatorio; sin dispositivos antiguos.')[L], 12, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v2_ch10_dbm(L):
+    title = T('Power in dBm, and the path to EIRP', 'Potência em dBm e o caminho até o EIRP', 'Potencia en dBm y el camino hasta el EIRP')[L]
+    W, H = 880, 470; b = text(W / 2, 30, title, 19, 700)
+    rows = [('30 dBm', '1 W', ''), ('20 dBm', '100 mW', T('typical AP maximum', 'máximo típico de AP', 'máximo típico de un AP')), ('17 dBm', '50 mW', T('−3 dB = half', '−3 dB = metade', '−3 dB = la mitad')), ('10 dBm', '10 mW', T('−10 dB = one tenth', '−10 dB = um décimo', '−10 dB = una décima')), ('0 dBm', '1 mW', T('the reference', 'a referência', 'la referencia')), ('−67 dBm', '0.0000002 mW', T('good signal for voice', 'sinal bom para voz', 'buena señal para voz')), ('−90 dBm', '0.000000001 mW', T('typical noise floor', 'piso de ruído típico', 'piso de ruido típico'))]
+    for i, (d, m, n) in enumerate(rows):
+        y = 70 + i * 40; col = 'amber' if i < 5 else 'blue'
+        b += box(40, y, 110, 30, col, 5) + text(95, y + 20, d, 13, 800, C[col][1], mono=True) + text(170, y + 20, m, 12, 700, INK, anchor='start', mono=True) + text(320, y + 20, n if isinstance(n, str) else n[L], 11, 600, MUTED, anchor='start')
+    b += text(660, 80, T('EIRP: what actually leaves the antenna', 'EIRP: o que realmente sai da antena', 'EIRP: lo que realmente sale de la antena')[L], 13, 800, INK)
+    chain = [(T('Transmitter', 'Transmissor', 'Transmisor'), '17 dBm', 'slate'), (T('Cable and connectors', 'Cabo e conectores', 'Cable y conectores'), '−2 dB', 'rose'), (T('Antenna gain', 'Ganho da antena', 'Ganancia de antena'), '+6 dBi', 'teal'), ('EIRP', '21 dBm ≈ 126 mW', 'violet')]
+    for i, (n, v, col) in enumerate(chain):
+        y = 104 + i * 78
+        b += box(560, y, 200, 56, col, 8) + text(660, y + 24, n[L] if not isinstance(n, str) else n, 12, 800, C[col][1]) + text(660, y + 44, v, 13, 800, INK, mono=True)
+        if i < 3: b += arrow(660, y + 56, 660, y + 76)
+    b += text(W / 2, 440, T('Rule of 3s and 10s: +3 dB doubles the power, +10 dB multiplies it by 10.', 'Regra dos 3 e dos 10: +3 dB dobra a potência, +10 dB a multiplica por 10.', 'Regla de los 3 y los 10: +3 dB duplica la potencia, +10 dB la multiplica por 10.')[L], 13, 800, C['amber'][1])
+    return svg(W, H, b, title)
+
+
+def v2_ch10_assoc(L):
+    title = T('Joining a WPA2 or WPA3 network', 'Entrando numa rede WPA2 ou WPA3', 'Unirse a una red WPA2 o WPA3')[L]
+    W, H = 880, 520; b = text(W / 2, 30, title, 19, 700)
+    b += box(90, 54, 170, 44, 'blue', 8) + text(175, 82, T('Client', 'Cliente', 'Cliente')[L], 14, 800, C['blue'][1])
+    b += box(620, 54, 170, 44, 'teal', 8) + text(705, 82, 'AP', 14, 800, C['teal'][1])
+    b += _line(175, 98, 175, 480, LINE, 2, True) + _line(705, 98, 705, 480, LINE, 2, True)
+    msgs = [(False, 'Beacon', T('"SSID Office, WPA3, channel 36" (about 10 per second)', '"SSID Office, WPA3, canal 36" (cerca de 10 por segundo)', '"SSID Office, WPA3, canal 36" (unas 10 por segundo)')),
+            (True, 'Probe request', T('active scan: "is Office here?"', 'varredura ativa: "a Office está aqui?"', 'búsqueda activa: "¿está Office aquí?"')),
+            (False, 'Probe response', T('capabilities and security', 'capacidades e segurança', 'capacidades y seguridad')),
+            (True, T('Authentication (open system or SAE)', 'Autenticação (open system ou SAE)', 'Autenticación (open system o SAE)'), ''),
+            (True, 'Association request', T('rates, streams, security chosen', 'taxas, fluxos, segurança escolhida', 'tasas, flujos, seguridad elegida')),
+            (False, 'Association response', T('association ID', 'ID de associação', 'ID de asociación')),
+            (True, T('802.1X/EAP (Enterprise only)', '802.1X/EAP (só Enterprise)', '802.1X/EAP (solo Enterprise)'), T('via the AP to a RADIUS server', 'pelo AP até um servidor RADIUS', 'a través del AP hasta un servidor RADIUS')),
+            (False, T('4-way handshake', 'Handshake de 4 vias', 'Intercambio de 4 vías'), T('encryption keys created', 'chaves de criptografia criadas', 'se crean las claves de cifrado')),
+            (True, T('DHCP, then traffic', 'DHCP e depois tráfego', 'DHCP y luego tráfico'), T('encrypted from here on', 'criptografado daqui em diante', 'cifrado desde aquí'))]
+    for i, (up, n, d) in enumerate(msgs):
+        y = 126 + i * 40
+        b += arrow(181, y, 699, y) if up else arrow(699, y, 181, y)
+        b += text(440, y - 6, n if isinstance(n, str) else n[L], 12, 800, INK)
+        if d: b += text(440, y + 13, d if isinstance(d, str) else d[L], 10, 600, MUTED)
+    b += text(W / 2, 506, T('In WPA3-Personal, the authentication step is SAE, which resists offline password guessing.', 'No WPA3-Personal, a etapa de autenticação é o SAE, que resiste a adivinhação de senha offline.', 'En WPA3-Personal, el paso de autenticación es SAE, que resiste la adivinación de contraseñas fuera de línea.')[L], 12, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v2_ch10_wlc(L):
+    title = T('Lightweight APs, CAPWAP and the wireless controller', 'APs leves, CAPWAP e a controladora wireless', 'AP ligeros, CAPWAP y la controladora inalámbrica')[L]
+    W, H = 880, 470; b = text(W / 2, 30, title, 19, 700)
+    b += box(330, 60, 220, 80, 'violet', 10) + text(440, 90, 'WLC', 16, 800, C['violet'][1]) + text(440, 112, T('WLAN "Staff" → VLAN 10', 'WLAN "Staff" → VLAN 10', 'WLAN "Staff" → VLAN 10')[L], 11, 700, INK) + text(440, 128, T('WLAN "Guest" → VLAN 60', 'WLAN "Guest" → VLAN 60', 'WLAN "Guest" → VLAN 60')[L], 11, 700, INK)
+    b += box(330, 200, 220, 50, 'slate', 10) + text(440, 230, T('Campus network', 'Rede do campus', 'Red del campus')[L], 13, 800, INK)
+    b += _line(440, 140, 440, 200, INK, 2.5)
+    b += box(60, 320, 220, 60, 'teal', 10) + text(170, 344, T('AP in local mode', 'AP em modo local', 'AP en modo local')[L], 13, 800, C['teal'][1]) + text(170, 364, T('headquarters', 'matriz', 'oficina central')[L], 11, 600, INK)
+    b += box(600, 320, 220, 60, 'amber', 10) + text(710, 344, T('AP in FlexConnect mode', 'AP em modo FlexConnect', 'AP en modo FlexConnect')[L], 13, 800, C['amber'][1]) + text(710, 364, T('branch office', 'filial', 'sucursal')[L], 11, 600, INK)
+    b += f"<path d='M170 320 C 170 220, 300 150, 330 110' fill='none' stroke='{C['teal'][1]}' stroke-width='2.4' stroke-dasharray='8 5'/>"
+    b += f"<path d='M710 320 C 710 220, 580 150, 550 110' fill='none' stroke='{C['amber'][1]}' stroke-width='2.4' stroke-dasharray='8 5'/>"
+    b += text(150, 210, T('CAPWAP: control', 'CAPWAP: controle', 'CAPWAP: control')[L], 11, 800, C['teal'][1]) + text(150, 226, T('+ client data tunneled', '+ dados dos clientes no túnel', '+ datos de clientes por el túnel')[L], 11, 700, C['teal'][1])
+    b += text(730, 210, T('CAPWAP: control only', 'CAPWAP: só controle', 'CAPWAP: solo control')[L], 11, 800, C['amber'][1]) + text(730, 226, T('data switched locally', 'dados comutados localmente', 'datos conmutados localmente')[L], 11, 700, C['amber'][1])
+    b += box(600, 400, 220, 30, 'slate', 6, 1.2) + text(710, 420, T('branch switch: VLANs 10 and 60', 'switch da filial: VLANs 10 e 60', 'switch de la sucursal: VLAN 10 y 60')[L], 11, 700, INK)
+    b += _line(710, 380, 710, 400, INK, 2)
+    b += text(W / 2, 458, 'CAPWAP: UDP 5246 (' + T('control, encrypted with DTLS', 'controle, criptografado com DTLS', 'control, cifrado con DTLS')[L] + ') · UDP 5247 (' + T('data', 'dados', 'datos')[L] + ')', 12, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v2_ch10_cells(L):
+    title = T('A 2.4 GHz channel plan: neighbors on different channels', 'Um plano de canais de 2,4 GHz: vizinhos em canais diferentes', 'Un plan de canales de 2,4 GHz: vecinos en canales distintos')[L]
+    W, H = 880, 440; b = text(W / 2, 30, title, 19, 700)
+    cols = {1: 'blue', 6: 'amber', 11: 'teal'}
+    grid = [(0, 0, 1), (1, 0, 6), (2, 0, 11), (3, 0, 1), (0.5, 1, 11), (1.5, 1, 1), (2.5, 1, 6), (3.5, 1, 11), (0, 2, 1), (1, 2, 6), (2, 2, 11), (3, 2, 1)]
+    for gx, gy, ch in grid:
+        cx, cy = 180 + gx * 150, 130 + gy * 95
+        col = cols[ch]
+        b += f"<circle cx='{cx}' cy='{cy}' r='80' fill='{C[col][0]}' fill-opacity='0.45' stroke='{C[col][1]}' stroke-width='1.6'/>"
+    for gx, gy, ch in grid:
+        cx, cy = 180 + gx * 150, 130 + gy * 95
+        b += box(cx - 22, cy - 13, 44, 26, cols[ch], 6, 1.5) + text(cx, cy + 5, str(ch), 13, 800, C[cols[ch]][1])
+    b += text(W / 2, 425, T('Cells overlap about 15–20% for roaming; no two neighbors share a channel.', 'As células se sobrepõem uns 15–20% para o roaming; nenhum par de vizinhos divide um canal.', 'Las celdas se solapan un 15–20% para el roaming; ningún par de vecinos comparte canal.')[L], 13, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v2-ch10-bands': v2_ch10_bands, 'v2-ch10-dbm': v2_ch10_dbm, 'v2-ch10-assoc': v2_ch10_assoc, 'v2-ch10-wlc': v2_ch10_wlc, 'v2-ch10-cells': v2_ch10_cells})
