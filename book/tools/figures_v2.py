@@ -592,3 +592,105 @@ def v2_ch05_vlsm(L):
 
 
 FIGS.update({'v2-ch05-binary': v2_ch05_binary, 'v2-ch05-anatomy': v2_ch05_anatomy, 'v2-ch05-blocks': v2_ch05_blocks, 'v2-ch05-vlsm': v2_ch05_vlsm})
+
+
+# ---------------------------------------------------------------- Volume 2, Chapter 6 figures
+def v2_ch06_notation(L):
+    title = T('Abbreviating an IPv6 address', 'Abreviando um endereço IPv6', 'Abreviar una dirección IPv6')[L]
+    W, H = 880, 380; b = text(W / 2, 30, title, 19, 700)
+    full = ['2001', '0db8', '0000', '0000', '0a00', '0000', '0000', '0042']
+    step1 = ['2001', 'db8', '0', '0', 'a00', '0', '0', '42']
+    def row(y, groups, lab, hl=None):
+        out = text(30, y + 28, lab, 13, 800, INK, anchor='start')
+        for i, g in enumerate(groups):
+            x = 230 + i * 80; col = 'amber' if hl and i in hl else 'blue'
+            out += box(x, y, 70, 42, col, 5, 1.3) + text(x + 35, y + 28, g, 15, 800, C[col][1], mono=True)
+            if i < 7: out += text(x + 75, y + 28, ':', 16, 800, MUTED)
+        return out
+    b += row(60, full, T('Full (8 hextets)', 'Completo (8 hextetos)', 'Completa (8 hextetos)')[L])
+    b += row(140, step1, T('1. Drop leading zeros', '1. Tirar zeros à esquerda', '1. Quitar ceros iniciales')[L], hl={2, 3, 5, 6})
+    b += text(30, 248, T('2. Replace ONE run of zeros with ::', '2. Trocar UMA sequência de zeros por ::', '2. Reemplazar UNA serie de ceros por ::')[L], 13, 800, INK, anchor='start')
+    b += box(230, 222, 600, 46, 'teal', 6) + text(530, 252, '2001:db8::a00:0:0:42', 22, 800, C['teal'][1], mono=True)
+    b += text(W / 2, 310, T('Two equal runs of zeros: replace the first. Never use :: twice.', 'Duas sequências iguais: troque a primeira. Nunca use :: duas vezes.', 'Dos series iguales: reemplaza la primera. Nunca uses :: dos veces.')[L], 13, 700, C['rose'][1])
+    b += text(W / 2, 340, T('Expand: restore 4 digits per hextet, then fill :: with 0000 hextets until there are 8.', 'Expandir: volte a 4 dígitos por hexteto e preencha o :: com hextetos 0000 até chegar a 8.', 'Expandir: vuelve a 4 dígitos por hexteto y rellena :: con hextetos 0000 hasta llegar a 8.')[L], 13, 600, MUTED)
+    return svg(W, H, b, title)
+
+
+def v2_ch06_types(L):
+    title = T('IPv6 address types', 'Tipos de endereço IPv6', 'Tipos de direcciones IPv6')[L]
+    W, H = 880, 470; b = text(W / 2, 30, title, 19, 700)
+    rows = [('2000::/3', T('Global unicast', 'Unicast global', 'Unicast global'), T('starts with 2 or 3 · internet-routable', 'começa com 2 ou 3 · roteável na internet', 'empieza por 2 o 3 · enrutable en internet'), 'blue'),
+            ('fd00::/8', T('Unique local (fc00::/7)', 'Local única (fc00::/7)', 'Local única (fc00::/7)'), T('private, inside the organization', 'privado, dentro da organização', 'privada, dentro de la organización'), 'teal'),
+            ('fe80::/10', 'Link-local', T('every interface · never routed · next hop', 'toda interface · nunca roteado · próximo salto', 'toda interfaz · nunca se enruta · siguiente salto'), 'amber'),
+            ('ff00::/8', 'Multicast', T('ff02::1 all nodes · ff02::2 all routers', 'ff02::1 todos os nós · ff02::2 todos os roteadores', 'ff02::1 todos los nodos · ff02::2 todos los routers'), 'violet'),
+            ('ff02::1:ffXX:XXXX', 'Solicited-node', T('last 24 bits of a unicast address', 'últimos 24 bits de um endereço unicast', 'últimos 24 bits de una dirección unicast'), 'violet'),
+            ('::1/128', 'Loopback', T('the local host', 'o próprio host', 'el propio host'), 'slate'),
+            ('::/128 · ::/0', T('Unspecified · default route', 'Não especificado · rota padrão', 'No especificada · ruta predeterminada'), T('no address yet (DAD) · any destination', 'ainda sem endereço (DAD) · qualquer destino', 'todavía sin dirección (DAD) · cualquier destino'), 'slate'),
+            ('2001:db8::/32', T('Documentation', 'Documentação', 'Documentación'), T('examples only', 'só exemplos', 'solo ejemplos'), 'rose')]
+    for i, (p, n, d, col) in enumerate(rows):
+        y = 52 + i * 50
+        b += box(20, y, 840, 42, col, 6, 1.3) + text(36, y + 27, p, 14, 800, C[col][1], anchor='start', mono=True) + text(300, y + 27, n if isinstance(n, str) else n[L], 14, 800, INK, anchor='start') + text(560, y + 27, d[L], 12, 600, INK, anchor='start')
+    return svg(W, H, b, title)
+
+
+def v2_ch06_eui64(L):
+    title = T('Modified EUI-64 from a MAC address', 'EUI-64 modificado a partir de um MAC', 'EUI-64 modificado a partir de una MAC')[L]
+    W, H = 880, 420; b = text(W / 2, 30, title, 19, 700)
+    mac = ['00', '12', '34', '56', '78', '90']
+    b += text(30, 88, 'MAC', 15, 800, INK, anchor='start')
+    for i, o in enumerate(mac):
+        x = 160 + i * 90 + (40 if i >= 3 else 0)
+        b += box(x, 62, 76, 42, 'slate', 5) + text(x + 38, 90, o, 18, 800, INK, mono=True)
+    b += text(30, 168, T('1. Split, insert FFFE', '1. Dividir, inserir FFFE', '1. Dividir, insertar FFFE')[L], 13, 800, INK, anchor='start')
+    seq = [('00', 'slate'), ('12', 'slate'), ('34', 'slate'), ('FF', 'amber'), ('FE', 'amber'), ('56', 'slate'), ('78', 'slate'), ('90', 'slate')]
+    for i, (o, col) in enumerate(seq):
+        x = 230 + i * 74
+        b += box(x, 142, 64, 42, col, 5) + text(x + 32, 170, o, 17, 800, C[col][1], mono=True)
+    b += text(30, 248, T('2. Flip the 7th bit of byte 1', '2. Inverter o 7º bit do 1º byte', '2. Invertir el 7.º bit del 1.er byte')[L], 13, 800, INK, anchor='start')
+    for i, bt in enumerate('00000000'):
+        x = 290 + i * 40; col = 'rose' if i == 6 else 'slate'
+        b += box(x, 222, 34, 38, col, 4) + text(x + 17, 247, '1' if i == 6 else bt, 16, 800, C[col][1], mono=True)
+    b += text(640, 247, '00 → 02', 17, 800, C['rose'][1], anchor='start', mono=True)
+    b += text(30, 318, T('Interface ID', 'ID de interface', 'ID de interfaz')[L], 14, 800, INK, anchor='start')
+    b += box(230, 292, 600, 46, 'teal', 6) + text(530, 322, '0212:34ff:fe56:7890', 22, 800, C['teal'][1], mono=True)
+    b += text(W / 2, 380, T('Shortcut: second hex digit ± 2 (00→02, 3c→3e, ab→a9). Look for ff:fe in the middle.', 'Atalho: segundo dígito hexa ± 2 (00→02, 3c→3e, ab→a9). Procure ff:fe no meio.', 'Atajo: segundo dígito hexadecimal ± 2 (00→02, 3c→3e, ab→a9). Busca ff:fe en el medio.')[L], 13, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v2_ch06_ndp(L):
+    title = T('Neighbor Discovery messages', 'Mensagens do Neighbor Discovery', 'Mensajes de Neighbor Discovery')[L]
+    W, H = 880, 440; b = text(W / 2, 30, title, 19, 700)
+    cols = [(130, T('Host A', 'Host A', 'Host A'), 'blue'), (440, T('Router', 'Roteador', 'Router'), 'rose'), (750, T('Host B', 'Host B', 'Host B'), 'blue')]
+    for x, n, col in cols:
+        b += box(x - 70, 54, 140, 40, col, 8) + text(x, 80, n[L], 14, 800, C[col][1]) + _line(x, 94, x, 410, LINE, 2, True)
+    msgs = [(130, 440, 120, 'RS → ff02::2', T('"Any routers here?"', '"Há roteadores aqui?"', '"¿Hay routers aquí?"')),
+            (440, 130, 165, 'RA → ff02::1', T('prefix, gateway (fe80::1), M/O/A flags', 'prefixo, gateway (fe80::1), flags M/O/A', 'prefijo, puerta de enlace (fe80::1), flags M/O/A')),
+            (130, 130, 220, 'DAD: NS from ::', T('"Is my new address in use?"', '"Meu novo endereço já está em uso?"', '"¿Mi nueva dirección ya está en uso?"')),
+            (130, 750, 280, 'NS → ff02::1:ffXX:XXXX', T('"Who has B? Send your MAC" (like an ARP request)', '"Quem tem B? Mande seu MAC" (como requisição ARP)', '"¿Quién tiene B? Envía tu MAC" (como solicitud ARP)')),
+            (750, 130, 340, 'NA (unicast)', T('"That\'s me, here\'s my MAC" (like an ARP reply)', '"Sou eu, eis meu MAC" (como resposta ARP)', '"Soy yo, esta es mi MAC" (como respuesta ARP)'))]
+    for x1, x2, y, lab, d in msgs:
+        if x1 == x2:
+            b += f"<path d='M{x1} {y} h60 v24 h-56' fill='none' stroke='{MUTED}' stroke-width='2.2' marker-end='url(#ar)'/>" + text(x1 + 70, y + 8, lab, 12, 800, INK, anchor='start', mono=True) + text(x1 + 70, y + 26, d[L], 11, 600, MUTED, anchor='start')
+        else:
+            b += arrow(x1 + (6 if x2 > x1 else -6), y, x2 - (6 if x2 > x1 else -6), y)
+            mx = (x1 + x2) / 2
+            b += text(mx, y - 8, lab, 12, 800, INK, mono=True) + text(mx, y + 18, d[L], 11, 600, MUTED)
+    return svg(W, H, b, title)
+
+
+def v2_ch06_subnet(L):
+    title = T('Subnetting a /48 into /64s', 'Dividindo um /48 em /64', 'Dividir un /48 en /64')[L]
+    W, H = 880, 380; b = text(W / 2, 30, title, 19, 700)
+    parts = [('2001:0db8:abcd', 330, T('site prefix /48 (from provider)', 'prefixo do site /48 (do provedor)', 'prefijo del sitio /48 (del proveedor)'), 'blue'), ('0010', 110, T('subnet (16 bits)', 'sub-rede (16 bits)', 'subred (16 bits)'), 'amber'), ('0000:0000:0000:0001', 360, T('interface ID (64 bits)', 'ID de interface (64 bits)', 'ID de interfaz (64 bits)'), 'teal')]
+    x = 40
+    for t, w, lab, col in parts:
+        b += box(x, 70, w, 50, col, 5) + text(x + w / 2, 102, t, 16, 800, C[col][1], mono=True) + text(x + w / 2, 142, lab[L], 12, 700, INK); x += w + 10
+    rows = [(':0000::/64', T('first subnet', 'primeira sub-rede', 'primera subred')), (':0010::/64', 'VLAN 10'), (':0020::/64', 'VLAN 20'), (':ffff::/64', T('last of 65,536', 'última de 65.536', 'última de 65 536'))]
+    for i, (s, d) in enumerate(rows):
+        y = 180 + i * 34
+        b += text(260, y, '2001:db8:abcd' + s, 14, 700, INK, anchor='start', mono=True) + text(560, y, d if isinstance(d, str) else d[L], 13, 600, MUTED, anchor='start')
+    b += text(W / 2, 340, T('Nibble boundaries: /52 = 16 blocks · /56 = 256 blocks · /60 = 4,096 blocks of a /48', 'Fronteiras de nibble: /52 = 16 blocos · /56 = 256 blocos · /60 = 4.096 blocos de um /48', 'Límites de nibble: /52 = 16 bloques · /56 = 256 bloques · /60 = 4096 bloques de un /48')[L], 13, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v2-ch06-notation': v2_ch06_notation, 'v2-ch06-types': v2_ch06_types, 'v2-ch06-eui64': v2_ch06_eui64, 'v2-ch06-ndp': v2_ch06_ndp, 'v2-ch06-subnet': v2_ch06_subnet})
