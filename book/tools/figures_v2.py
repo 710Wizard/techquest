@@ -324,3 +324,98 @@ def v2_ch02_counters(L):
 
 FIGS.update({'v2-ch02-pinout': v2_ch02_pinout, 'v2-ch02-fiber': v2_ch02_fiber, 'v2-ch02-connectors': v2_ch02_connectors,
              'v2-ch02-transceivers': v2_ch02_transceivers, 'v2-ch02-structured': v2_ch02_structured, 'v2-ch02-counters': v2_ch02_counters})
+
+
+# ---------------------------------------------------------------- Volume 2, Chapter 3 figures
+def v2_ch03_mac(L):
+    title = T('Anatomy of a MAC address', 'Anatomia de um endereço MAC', 'Anatomía de una dirección MAC')[L]
+    W, H = 860, 400; b = text(W / 2, 30, title, 19, 700)
+    octs = ['3C', '52', '82', '1A', '7F', '09']
+    for i, o in enumerate(octs):
+        x = 70 + i * 122; col = 'blue' if i < 3 else 'teal'
+        b += box(x, 70, 108, 70, col, 8) + text(x + 54, 116, o, 30, 800, C[col][1], mono=True)
+    b += f"<path d='M70 155 h352' stroke='{C['blue'][1]}' stroke-width='3'/>" + text(246, 180, T('OUI: manufacturer (24 bits)', 'OUI: fabricante (24 bits)', 'OUI: fabricante (24 bits)')[L], 14, 800, C['blue'][1])
+    b += f"<path d='M436 155 h352' stroke='{C['teal'][1]}' stroke-width='3'/>" + text(612, 180, T('device part (24 bits)', 'parte do dispositivo (24 bits)', 'parte del dispositivo (24 bits)')[L], 14, 800, C['teal'][1])
+    bits = '00111100'
+    b += text(124, 222, T('first byte 0x3C in binary:', 'primeiro byte 0x3C em binário:', 'primer byte 0x3C en binario:')[L], 13, 700, MUTED)
+    for i, bt in enumerate(bits):
+        x = 70 + i * 40; col = 'rose' if i == 7 else ('amber' if i == 6 else 'slate')
+        b += box(x, 236, 34, 40, col, 4) + text(x + 17, 263, bt, 18, 800, C[col][1], mono=True)
+    b += arrow(377, 282, 377, 312) + arrow(337, 282, 300, 312)
+    b += text(400, 330, T('I/G bit: 0 = unicast, 1 = multicast', 'Bit I/G: 0 = unicast, 1 = multicast', 'Bit I/G: 0 = unicast, 1 = multicast')[L], 13, 800, C['rose'][1], anchor='start')
+    b += text(300, 352, T('U/L bit: 0 = universal (burned in), 1 = locally administered', 'Bit U/L: 0 = universal (de fábrica), 1 = administrado localmente', 'Bit U/L: 0 = universal (de fábrica), 1 = administrada localmente')[L], 13, 800, C['amber'][1], anchor='start')
+    b += box(560, 216, 280, 100, 'slate', 8, 1.2)
+    for i, (k, v) in enumerate([(T('Broadcast', 'Broadcast', 'Broadcast'), 'FF-FF-FF-FF-FF-FF'), (T('IPv4 multicast', 'Multicast IPv4', 'Multicast IPv4'), '01-00-5E-…'), (T('IPv6 multicast', 'Multicast IPv6', 'Multicast IPv6'), '33-33-…')]):
+        b += text(575, 244 + i * 26, k[L], 12, 700, INK, anchor='start') + text(825, 244 + i * 26, v, 12, 600, INK, anchor='end', mono=True)
+    b += text(W / 2, 388, 'Windows 3C-52-82-1A-7F-09 · Linux/macOS 3c:52:82:1a:7f:09 · Cisco 3c52.821a.7f09', 12, 600, MUTED, mono=True)
+    return svg(W, H, b, title)
+
+
+def v2_ch03_learning(L):
+    title = T('How a switch learns, floods and forwards', 'Como um switch aprende, inunda e encaminha', 'Cómo un switch aprende, inunda y reenvía')[L]
+    W, H = 880, 490; b = text(W / 2, 30, title, 19, 700)
+    steps = [(T('1. A sends to B. Table empty: learn A, flood.', '1. A envia para B. Tabela vazia: aprende A, inunda.', '1. A envía a B. Tabla vacía: aprende A, inunda.'), [1, 2, 3], ['A → 1']),
+             (T('2. B replies to A: learn B, forward to port 1 only.', '2. B responde a A: aprende B, encaminha só pela porta 1.', '2. B responde a A: aprende B, reenvía solo por el puerto 1.'), [0], ['A → 1', 'B → 2'])]
+    for k, (cap, outs, table) in enumerate(steps):
+        ox = 20 + k * 440
+        b += f"<rect x='{ox}' y='50' width='420' height='395' rx='12' fill='#f8fafc' stroke='{LINE}'/>"
+        b += text(ox + 210, 76, cap[L], 13, 800, INK, wrapn=48)
+        sx, sy = ox + 210, 230
+        pcs = [(ox + 70, 150, 'A', 1), (ox + 350, 150, 'B', 2), (ox + 70, 320, 'C', 3), (ox + 350, 320, 'D', 4)]
+        src = 0 if k == 0 else 1
+        for i, (x, y, n, p) in enumerate(pcs):
+            active = (i == src) or (i in outs)
+            col = '#2563eb' if i == src else ('#dc2626' if (k == 0 and i in outs) else ('#15803d' if i in outs else LINE))
+            b += f"<line x1='{x}' y1='{y}' x2='{sx}' y2='{sy}' stroke='{col}' stroke-width='{3.5 if active else 2}'{'' if active else ' stroke-dasharray=\"5 5\"'}/>"
+            b += box(x - 26, y - 20, 52, 40, 'blue', 6) + text(x, y + 6, n, 16, 800, C['blue'][1])
+            b += text((x + sx) / 2 + (14 if x > sx else -14), (y + sy) / 2 - 4, f'{p}', 12, 800, MUTED)
+        b += box(sx - 50, sy - 22, 100, 44, 'teal', 8) + text(sx, sy + 6, 'Switch', 14, 800, C['teal'][1])
+        b += box(ox + 120, 360, 180, 26 + 20 * len(table), 'amber', 6, 1.2) + text(ox + 210, 380, T('MAC table', 'Tabela MAC', 'Tabla MAC')[L], 12, 800, C['amber'][1])
+        for j, row in enumerate(table): b += text(ox + 210, 400 + j * 20, row, 13, 700, INK, mono=True)
+    b += text(W / 2, 472, T('Blue: sender · red: flooded (unknown destination) · green: forwarded (known destination)', 'Azul: emissor · vermelho: inundado (destino desconhecido) · verde: encaminhado (destino conhecido)', 'Azul: emisor · rojo: inundado (destino desconocido) · verde: reenviado (destino conocido)')[L], 12, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v2_ch03_domains(L):
+    title = T('Collision domains and broadcast domains', 'Domínios de colisão e de broadcast', 'Dominios de colisión y de broadcast')[L]
+    W, H = 880, 430; b = text(W / 2, 30, title, 19, 700)
+    b += f"<rect x='20' y='60' width='430' height='300' rx='16' fill='none' stroke='{C['violet'][1]}' stroke-width='2.5' stroke-dasharray='8 6'/>"
+    b += f"<rect x='470' y='60' width='390' height='300' rx='16' fill='none' stroke='{C['violet'][1]}' stroke-width='2.5' stroke-dasharray='8 6'/>"
+    b += box(395, 70, 90, 40, 'rose', 8) + text(440, 96, T('Router', 'Roteador', 'Router')[L], 14, 800, C['rose'][1])
+    b += box(180, 150, 100, 40, 'teal', 8) + text(230, 176, 'Switch', 14, 800, C['teal'][1])
+    b += box(620, 150, 90, 40, 'slate', 8) + text(665, 176, 'Hub', 14, 800, C['slate'][1])
+    b += _line(480, 110, 650, 150, INK, 2.5)
+    def badge(x, y, n): return f"<circle cx='{x}' cy='{y}' r='12' fill='{C['amber'][0]}' stroke='{C['amber'][1]}' stroke-width='2'/>" + text(x, y + 5, str(n), 12, 800, C['amber'][1])
+    b += _line(400, 110, 260, 150, C['amber'][1], 4) + badge(330, 130, 1)
+    for i in range(4):
+        x = 60 + i * 110
+        b += _line(230, 190, x, 300, C['amber'][1], 4) + box(x - 24, 300, 48, 32, 'blue', 5) + text(x, 321, 'PC', 12, 800, C['blue'][1])
+        b += badge((230 + x) / 2, 245, i + 2)
+    for i in range(3):
+        x = 560 + i * 105
+        b += _line(665, 190, x, 300, INK, 2) + box(x - 24, 300, 48, 32, 'blue', 5) + text(x, 321, 'PC', 12, 800, C['blue'][1])
+    b += badge(790, 140, 6)
+    b += f"<rect x='510' y='120' width='310' height='225' rx='26' fill='none' stroke='{C['amber'][1]}' stroke-width='2'/>"
+    b += text(W / 2, 390, T('Dashed violet = broadcast domains (2: one per router interface) · amber = collision domains (6)', 'Violeta tracejado = domínios de broadcast (2: um por interface do roteador) · âmbar = domínios de colisão (6)', 'Violeta discontinuo = dominios de broadcast (2: uno por interfaz del router) · ámbar = dominios de colisión (6)')[L], 12, 700, INK)
+    b += text(W / 2, 412, T('Routers and VLANs separate broadcast domains · switch and router ports separate collision domains · hubs separate nothing', 'Roteadores e VLANs separam broadcast · portas de switch e roteador separam colisão · hubs não separam nada', 'Routers y VLAN separan broadcast · puertos de switch y router separan colisión · los hubs no separan nada')[L], 12, 600, MUTED)
+    return svg(W, H, b, title)
+
+
+def v2_ch03_methods(L):
+    title = T('Switching methods: when does forwarding start?', 'Métodos de comutação: quando o encaminhamento começa?', 'Métodos de conmutación: ¿cuándo empieza el reenvío?')[L]
+    W, H = 860, 360; b = text(W / 2, 30, title, 19, 700)
+    segs = [(T('Preamble', 'Preâmbulo', 'Preámbulo'), 70, 'slate'), (T('Dest MAC', 'MAC destino', 'MAC destino'), 80, 'amber'), (T('Src MAC', 'MAC origem', 'MAC origen'), 80, 'amber'), (T('Type', 'Tipo', 'Tipo'), 50, 'amber'), (T('Payload', 'Carga útil', 'Carga útil'), 380, 'violet'), ('FCS', 50, 'rose')]
+    x = 60
+    for n, w, col in segs:
+        b += box(x, 60, w, 44, col, 3, 1.5) + text(x + w / 2, 87, n[L] if not isinstance(n, str) else n, 12, 700, INK); x += w
+    marks = [(210, T('Cut-through: after the destination MAC', 'Cut-through: depois do MAC de destino', 'Cut-through: después de la MAC de destino'), 'amber', 150),
+             (130 + 64 * 4.2 + 60, T('Fragment-free: after the first 64 bytes', 'Fragment-free: depois dos primeiros 64 bytes', 'Fragment-free: después de los primeros 64 bytes'), 'teal', 205),
+             (770, T('Store-and-forward: after the whole frame and FCS check', 'Store-and-forward: depois do quadro inteiro e da checagem do FCS', 'Store-and-forward: después de toda la trama y la comprobación del FCS'), 'blue', 260)]
+    for mx, lab, col, y in marks:
+        b += f"<line x1='{mx}' y1='108' x2='{mx}' y2='{y - 14}' stroke='{C[col][1]}' stroke-width='3'/>"
+        b += box(max(20, min(mx - 200, 440)), y - 14, 400, 34, col, 6) + text(max(20, min(mx - 200, 440)) + 200, y + 8, lab[L], 12, 800, C[col][1])
+    b += text(W / 2, 330, T('Earlier start = lower latency, but corrupted frames get forwarded.', 'Começar antes = menos latência, mas quadros corrompidos são encaminhados.', 'Empezar antes = menos latencia, pero se reenvían tramas dañadas.')[L], 13, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v2-ch03-mac': v2_ch03_mac, 'v2-ch03-learning': v2_ch03_learning, 'v2-ch03-domains': v2_ch03_domains, 'v2-ch03-methods': v2_ch03_methods})
