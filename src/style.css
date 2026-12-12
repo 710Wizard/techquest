@@ -1030,3 +1030,52 @@ body.dark .sp-tile{background:color-mix(in srgb,var(--c) 14%,var(--card))}
 .cr-unav{margin-top:18px}
 @media (max-width:760px){.cr-hero,.cr-cols{grid-template-columns:1fr}.cr-units{grid-template-columns:1fr}.cr-tabs button{min-width:0;flex:1 1 45%;font-size:.88rem}.cr-bar .btn.small{padding:8px 10px}}
 .cr-player{flex-basis:100%;display:flex;align-items:center;gap:8px}.cr-player input[type=range]{flex:1;accent-color:var(--brand);min-width:80px}.cr-time{font-variant-numeric:tabular-nums;font-size:.85rem;color:var(--muted);white-space:nowrap}
+
+/* App · Books · Lab switcher under the top bar */
+/* App · Books · Lab drop-down at the very top; the bar hides while scrolling down */
+.top{transition:transform .25s ease}
+body.tb-hid .top{transform:translateY(-105%)}
+.tsw-row{border-bottom:1px solid var(--line)}
+.tsw-in{max-width:1040px;margin:0 auto;padding:6px 18px;display:flex;align-items:center;gap:12px}
+.tsw{position:relative}
+.tsw-btn{display:inline-flex;align-items:center;gap:8px;border:1.5px solid color-mix(in srgb,var(--c,#4F46E5) 50%,transparent);background:color-mix(in srgb,var(--c,#4F46E5) 10%,var(--card,#fff));color:var(--ink);border-radius:12px;padding:4px 12px 4px 8px;font:inherit;cursor:pointer;min-height:42px}
+.tsw-ic{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--c,#4F46E5);color:#fff}
+.tsw-lbl{display:flex;flex-direction:column;align-items:flex-start;line-height:1.1}.tsw-lbl small{font-size:.7rem;font-weight:700;color:var(--muted)}.tsw-lbl b{font-size:.98rem;font-weight:900}
+.tsw-car{font-size:.9rem;color:var(--muted);transition:transform .2s}.tsw-btn[aria-expanded=true] .tsw-car{transform:rotate(180deg)}
+.tsw-btn:focus-visible,.tsw-it:focus-visible,#tbtab:focus-visible{outline:3px solid var(--c,#4F46E5);outline-offset:2px}
+.tsw-hint{font-size:.85rem;font-weight:700;color:var(--muted)}
+.tsw-menu{position:absolute;top:calc(100% + 6px);left:0;z-index:40;width:min(340px,calc(100vw - 24px));background:var(--card,#fff);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 40px rgba(15,23,42,.22);padding:6px;display:grid;gap:4px}
+.tsw-menu[hidden]{display:none}
+.tsw-it{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:transparent;color:var(--ink);border-radius:10px;padding:9px 10px;font:inherit;cursor:pointer;min-height:52px}
+.tsw-it:hover{background:color-mix(in srgb,var(--c) 9%,transparent)}
+.tsw-iic{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;flex:none;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c)}
+.tsw-tx{display:flex;flex-direction:column;flex:1;line-height:1.25}.tsw-tx b{font-weight:900}.tsw-tx small{color:var(--muted);font-size:.8rem;font-weight:600}
+.tsw-ok{color:var(--c);visibility:hidden}.tsw-it.on{background:color-mix(in srgb,var(--c) 12%,transparent)}.tsw-it.on .tsw-ok{visibility:visible}.tsw-it.on .tsw-iic{background:var(--c);color:#fff}
+#tbtab{position:fixed;top:0;left:50%;z-index:30;transform:translate(-50%,-110%);transition:transform .25s ease;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-top:0;border-radius:0 0 14px 14px;background:var(--card,#fff);color:var(--ink);box-shadow:0 6px 18px rgba(15,23,42,.18);padding:6px 14px;font:inherit;font-size:.82rem;font-weight:800;cursor:pointer;min-height:36px}
+body.tb-hid #tbtab{transform:translate(-50%,0)}
+@media (max-width:520px){.tsw-hint{display:none}.tsw-in{padding:5px 12px}}
+@media (prefers-reduced-motion:reduce){.top,#tbtab,.tsw-car{transition:none}}
+@media print{.tsw-row,#tbtab{display:none}}
+/* folding home sections */
+.hsec{margin-top:6px;border-bottom:1px solid var(--line)}
+.hsec>summary{list-style:none;cursor:pointer;padding:10px 4px;margin-top:10px;border-radius:12px;user-select:none}
+.hsec>summary::-webkit-details-marker{display:none}
+.hsec>summary h2{margin:0}
+.hsec>summary:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.hsec>summary:focus-visible{outline:3px solid var(--brand,#4F46E5);outline-offset:2px}
+.hs-r{display:inline-flex;align-items:center;gap:10px;flex:none}
+.hs-meta{font-weight:800;color:var(--muted);background:color-mix(in srgb,var(--ink) 7%,transparent);border-radius:999px;padding:2px 10px}
+.hs-chev{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.hs-chev::before{content:"";width:8px;height:8px;border-right:2.5px solid var(--ink);border-bottom:2.5px solid var(--ink);transform:translateY(-2px) rotate(45deg);transition:transform .2s}
+.hsec[open] .hs-chev::before{transform:translateY(2px) rotate(-135deg)}
+.hs-body{padding-bottom:14px}.hs-hint{color:var(--muted);margin:0 0 10px;font-size:.92rem}
+@media print{.hsec .hs-body{display:block}}
+details.trail>summary{list-style:none;cursor:pointer;border-radius:12px;padding:6px 4px;align-items:center}
+details.trail>summary::-webkit-details-marker{display:none}
+details.trail>summary:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}
+details.trail>summary:focus-visible{outline:3px solid var(--brand,#4F46E5);outline-offset:2px}
+details.trail[open] .hs-chev::before{transform:translateY(2px) rotate(-135deg)}
+#tbtab span{white-space:nowrap}
+/* sticky bars inside a page (book reader, exam) sit under the top bar, or under the tab while the top bar is hidden */
+.cr-bar,.ex-top{top:var(--tbh,0px);transition:top .25s ease}
+body.tb-hid .cr-bar,body.tb-hid .ex-top{top:38px}

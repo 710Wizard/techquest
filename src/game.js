@@ -83,7 +83,7 @@
     tap: ["Tap anywhere to start", "Toque em qualquer lugar para começar", "Toca en cualquier lugar para empezar"],
     pickWhere: ["Where do you want to go?", "Para onde você quer ir?", "¿Adónde quieres ir?"],
     app: ["TechQuest App", "App TechQuest", "App TechQuest"], appD: ["Lessons, labs, games and practice exams.", "Lições, laboratórios, jogos e simulados.", "Lecciones, laboratorios, juegos y simulacros."],
-    book: ["TechQuest Books", "Livros TechQuest", "Libros TechQuest"], bookD: ["The 7-volume IT book series. Coming soon.", "A série de 7 volumes de TI. Em breve.", "La serie de 7 volúmenes de TI. Próximamente."],
+    book: ["TechQuest Books", "Livros TechQuest", "Libros TechQuest"], bookD: ["The 7-volume IT book series. Volume 1 is ready to read and listen to.", "A série de 7 volumes de TI. O Volume 1 já está pronto para ler e ouvir.", "La serie de 7 volúmenes de TI. El Volumen 1 ya está listo para leer y escuchar."],
     lab: ["TechQuest Lab", "Laboratório TechQuest", "Laboratorio TechQuest"], labD: ["A full test space: code, Linux, Windows, security.", "Um espaço completo de testes: código, Linux, Windows, segurança.", "Un espacio completo de pruebas: código, Linux, Windows, seguridad."],
   };
   function splash(A, onGo, force) {
