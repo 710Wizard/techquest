@@ -80,7 +80,7 @@
     return `<button class="cta" data-go="m-${nx.m.id}"><span class="cta-ic">${UIC('play', 30)}</span><span class="cta-t"><b>${doneN ? A.t(L.cont) : A.t(L.start)}: ${nx.m.icon} ${A.esc(A.t(nx.m.title))}</b><small>${UIC('clock', 14)} ${A.t(L.mins)}</small></span></button>
       ${S.onb && S.onb.style === 'do' ? `<p style="margin:8px 0 0"><button class="btn small ghost" data-go="lab">${A.t(L.doLab)}</button></p>` : ''}
       ${weekDots(A)}
-      <div class="trail"><div class="trail-h"><b>${UIC('path', 18)} ${A.t(L.path)}${S.path && V9.PATHS ? ` · ${A.esc(A.t(V9.PATHS.find(p => p.id === S.path).t))}` : ''}</b><small>${doneN}/${P.length} ${A.t(L.doneX)}</small></div>${trail}${S.path ? '' : `<button class="btn small ghost" data-go="paths" style="justify-self:start">${A.t(L.pwPick)}</button>`}${S.mode === 'explorer' && !S.path ? `<small class="trail-all">${A.t(L.advNote).replace('{n}', ADV.size)}</small>` : ''}<small class="trail-all">${A.t(L.pathAll)}</small></div>`;
+      <details class="trail" data-hs="trail" ${S.hs && 'trail' in S.hs ? (S.hs.trail ? 'open' : '') : ''}><summary class="trail-h"><b>${UIC('path', 18)} ${A.t(L.path)}${S.path && V9.PATHS ? ` · ${A.esc(A.t(V9.PATHS.find(p => p.id === S.path).t))}` : ''}</b><span class="hs-r"><small>${doneN}/${P.length} ${A.t(L.doneX)}</small><span class="hs-chev" aria-hidden="true"></span></span></summary>${trail}${S.path ? '' : `<button class="btn small ghost" data-go="paths" style="justify-self:start">${A.t(L.pwPick)}</button>`}${S.mode === 'explorer' && !S.path ? `<small class="trail-all">${A.t(L.advNote).replace('{n}', ADV.size)}</small>` : ''}<small class="trail-all">${A.t(L.pathAll)}</small></details>`;
   }
 
   function voiceRow(A) {

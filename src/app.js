@@ -58,19 +58,46 @@
   function track(h) { if (NAV.length > 1 && NAV[NAV.length - 2] === h) NAV.pop(); else if (NAV[NAV.length - 1] !== h) NAV.push(h); if (NAV.length > 60) NAV.shift(); }
   function parentOf(h) { if (h.startsWith('m-')) { const f = findMod(h.slice(2)); return f ? 's-' + f.s.id : 'home'; } if (h.startsWith('lab-')) return 'lab'; if (h.startsWith('path-')) return 'paths'; if (h.startsWith('play-')) return 'arcade'; if (h.startsWith('tk-')) return 'home'; if (h.startsWith('ch-')) return 'course'; return 'home'; }
   function goBack() { const cur = NAV[NAV.length - 1] || 'home'; if (NAV.length > 1) go(NAV[NAV.length - 2]); else { NAV.length = 0; go(parentOf(cur)); } }
-  // App · Books · Lab switcher: always visible, so you can move between the three parts at any time
+  // App · Books · Lab switcher: a drop-down at the very top of every screen. The top bar hides while you scroll down
+  // and comes back when you scroll up, or when you tap the small tab that stays at the top edge.
   const SWITCH = [
-    { id: 'app', ic: 'bookOpen', c: '#4F46E5', t: ['App', 'App', 'App'] },
-    { id: 'book', ic: 'book', c: '#B45309', t: ['Books', 'Livros', 'Libros'] },
-    { id: 'lab', ic: 'lab', c: '#0D9488', t: ['Lab', 'Laboratório', 'Laboratorio'] },
+    { id: 'app', ic: 'bookOpen', c: '#4F46E5', t: ['App', 'App', 'App'], d: ['Lessons, games, quizzes and the final quest', 'Lições, jogos, quizzes e a missão final', 'Lecciones, juegos, cuestionarios y la misión final'] },
+    { id: 'book', ic: 'book', c: '#B45309', t: ['Books', 'Livros', 'Libros'], d: ['Read and listen to the 7-volume book series', 'Leia e ouça a série de 7 livros', 'Lee y escucha la serie de 7 libros'] },
+    { id: 'lab', ic: 'lab', c: '#0D9488', t: ['Lab', 'Laboratório', 'Laboratorio'], d: ['Hands-on practice: code, Linux, Windows, security', 'Prática: código, Linux, Windows, segurança', 'Práctica: código, Linux, Windows, seguridad'] },
   ];
-  function markSw() {
-    const cur = view.name === 'course' ? 'book' : view.name === 'lab' ? 'lab' : 'app';
-    $top.querySelectorAll('[data-sw]').forEach(b => { const on = b.dataset.sw === cur; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  const curSw = () => view.name === 'course' || view.name === 'unit' || view.name === 'library' ? 'book' : view.name === 'lab' || view.name === 'labrun' ? 'lab' : 'app';
+  function swMenu(open) {
+    const m = $top.querySelector('.tsw-menu'), b = $top.querySelector('.tsw-btn'); if (!m || !b) return;
+    if (open) document.body.classList.remove('tb-hid');
+    m.hidden = !open; b.setAttribute('aria-expanded', open);
+    if (open) { const f = m.querySelector('.on') || m.querySelector('button'); f && f.focus({ preventScroll: true }); }
   }
+  function markSw() {
+    const cur = curSw(), x = SWITCH.find(z => z.id === cur), b = $top.querySelector('.tsw-btn'); if (!b) return;
+    b.style.setProperty('--c', x.c); b.querySelector('.tsw-ic').innerHTML = UIC(x.ic, 18); b.querySelector('.tsw-cur').textContent = t(x.t);
+    $top.querySelectorAll('[data-sw]').forEach(i => { const on = i.dataset.sw === cur; i.classList.toggle('on', on); if (on) i.setAttribute('aria-current', 'page'); else i.removeAttribute('aria-current'); });
+  }
+  (function autoHide() {
+    let lastY = window.scrollY || 0;
+    window.addEventListener('scroll', () => {
+      const y = window.scrollY || 0, m = $top.querySelector('.tsw-menu');
+      if (m && !m.hidden) { lastY = y; return; }
+      if (y > lastY + 8 && y > 120) document.body.classList.add('tb-hid');
+      else if (y < lastY - 8 || y < 60) document.body.classList.remove('tb-hid');
+      if (Math.abs(y - lastY) > 8) lastY = y;
+    }, { passive: true });
+    $top.addEventListener('focusin', () => document.body.classList.remove('tb-hid'));
+    const setH = () => document.documentElement.style.setProperty('--tbh', $top.offsetHeight + 'px');
+    window.addEventListener('resize', setH); if (window.ResizeObserver) new ResizeObserver(setH).observe($top); setH();
+    const tab = document.createElement('button'); tab.id = 'tbtab'; tab.type = 'button';
+    tab.onclick = () => { FX.play && FX.play('click'); document.body.classList.remove('tb-hid'); swMenu(true); };
+    document.body.appendChild(tab);
+    document.addEventListener('click', e => { if (!e.target.closest('.tsw') && !e.target.closest('#tbtab')) swMenu(false); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') { const m = $top.querySelector('.tsw-menu'); if (m && !m.hidden) { swMenu(false); $top.querySelector('.tsw-btn').focus(); } } });
+  })();
   function updateBack() {
     markSw();
-    const w = $top.querySelector('.wrap'); if (!w) return; const old = w.querySelector('.tb-back'); if (old) old.remove();
+    const w = $top.querySelector('.wrap.tmain'); if (!w) return; const old = w.querySelector('.tb-back'); if (old) old.remove();
     const inner = view.name !== 'home'; $top.classList.toggle('inner', inner); if (!inner) return;
     const b = document.createElement('button'); b.className = 'tb-back'; b.setAttribute('aria-label', t(['Back', 'Voltar', 'Atrás'])); b.title = b.getAttribute('aria-label'); b.innerHTML = '<span aria-hidden="true">‹</span>'; b.onclick = () => { FX.play && FX.play('click'); goBack(); }; w.insertBefore(b, w.firstChild);
   }
@@ -94,20 +121,27 @@
   window.addEventListener('hashchange', route);
 
   // ---------- top bar
+  function swRow() {
+    return `<div class="tsw-row"><div class="tsw-in"><div class="tsw"><button class="tsw-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="tswm"><span class="tsw-ic"></span><span class="tsw-lbl"><small>${t(['You are in', 'Você está em', 'Estás en'])}</small><b class="tsw-cur"></b></span><span class="tsw-car" aria-hidden="true">▾</span></button>
+      <div class="tsw-menu" id="tswm" hidden>${SWITCH.map(x => `<button class="tsw-it" type="button" data-sw="${x.id}" style="--c:${x.c}"><span class="tsw-iic">${UIC(x.ic, 20)}</span><span class="tsw-tx"><b>${t(x.t)}</b><small>${t(x.d)}</small></span><span class="tsw-ok">${UIC('check', 16)}</span></button>`).join('')}</div></div>
+      <span class="tsw-hint">${t(['Switch between App, Books and Lab', 'Alterne entre App, Livros e Laboratório', 'Cambia entre App, Libros y Laboratorio'])}</span></div></div>`;
+  }
   function renderTop() {
     const st = streakNow();
-    $top.innerHTML = `<div class="wrap"><button class="logo" data-go="home" aria-label="TechQuest home">${UIC.logo(32)}<span>TechQuest<small class="beta">Beta 1.2</small></span></button><div class="spacer"></div>
+    $top.innerHTML = `${swRow()}<div class="wrap tmain"><button class="logo" data-go="home" aria-label="TechQuest home">${UIC.logo(32)}<span>TechQuest<small class="beta">Beta 1.2</small></span></button><div class="spacer"></div>
       <button class="navbtn hide-m" data-go="arcade">${UIC('arcade')} <span class="nl">${t(GAME.G.arcade)}</span></button><button class="navbtn hide-m" data-go="trophies">${UIC('trophy')} <span class="nl">${t(GAME.G.trophies)}</span></button><button class="navbtn hide-m" data-go="glossary">${UIC('book')} <span class="nl">${u('glossary')}</span></button><button class="navbtn hide-m" data-go="battle">${UIC('swords')} <span class="nl">${u('battle')}</span></button><button class="navbtn hide-m" data-go="final">${UIC('flag')} <span class="nl">${u('final')}</span></button>
       ${deferredInstall ? `<button class="btn small inst" style="--c:#16A34A">${UIC('download', 16)} ${u('install')}</button>` : ''}
       ${st ? `<span class="xp streak" title="${st} ${u('streak')}">${UIC('flame', 16)} ${st}</span>` : ''}${GAME.playerChip(api)}<span class="xp hide-xs">${UIC('star', 16)} ${S.xp}</span>
       <button class="navbtn snd" aria-label="${u('sound')}" aria-pressed="${S.sound}">${UIC(S.sound ? 'sound' : 'mute')}</button><button class="navbtn mus" aria-label="${t(GAME.G.music)}" aria-pressed="${!!S.music}" title="${t(GAME.G.music)}">${UIC('music')}</button>
-      <div class="langs" role="group" aria-label="Language">${LANGS.map(l => `<button data-l="${l}" class="${S.lang === l ? 'on' : ''}" aria-pressed="${S.lang === l}">${l.toUpperCase()}</button>`).join('')}</div></div>
-      <nav class="swbar" aria-label="${t(['Switch between App, Books and Lab', 'Alternar entre App, Livros e Laboratório', 'Cambiar entre App, Libros y Laboratorio'])}"><div class="wrap sw-wrap">${SWITCH.map(x => `<button class="sw" data-sw="${x.id}" style="--c:${x.c}">${UIC(x.ic, 16)}<span>${t(x.t)}</span></button>`).join('')}</div></nav>`;
+      <div class="langs" role="group" aria-label="Language">${LANGS.map(l => `<button data-l="${l}" class="${S.lang === l ? 'on' : ''}" aria-pressed="${S.lang === l}">${l.toUpperCase()}</button>`).join('')}</div></div>`;
     $top.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { setLang(b.dataset.l); FX.stopSpeech(); renderTop(); render(); GAME.check(api); });
     $top.querySelector('.snd').onclick = () => { S.sound = !S.sound; save(); FX.unlock(); applyPrefs(); renderTop(); if (S.sound) FX.play('ok'); };
     $top.querySelector('.mus').onclick = () => { S.music = !S.music; save(); FX.unlock(); FX.music(S.music); renderTop(); };
+    const tb = $top.querySelector('.tsw-btn'); tb.onclick = e => { e.stopPropagation(); FX.play && FX.play('click'); swMenu($top.querySelector('.tsw-menu').hidden); };
+    const tab = document.getElementById('tbtab'); if (tab) { tab.innerHTML = `${UIC('menu', 16)}<span>${SWITCH.map(x => t(x.t)).join(' · ')}</span>`; tab.setAttribute('aria-label', t(['Show the menu: App, Books, Lab', 'Mostrar o menu: App, Livros, Laboratório', 'Mostrar el menú: App, Libros, Laboratorio'])); }
+    $top.querySelector('.tsw-menu').addEventListener('keydown', e => { if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return; e.preventDefault(); const it = [...$top.querySelectorAll('.tsw-it')], i = it.indexOf(document.activeElement); it[(i + (e.key === 'ArrowDown' ? 1 : it.length - 1)) % it.length].focus(); });
     $top.querySelectorAll('[data-sw]').forEach(b => b.onclick = () => {
-      FX.play && FX.play('click'); const d = b.dataset.sw;
+      FX.play && FX.play('click'); swMenu(false); const d = b.dataset.sw; if (d === curSw()) return;
       // the standalone Lab is its own page on the website; the offline file uses the in-app Lab
       if (d === 'lab') { if (SITE && /^https?:/.test(location.protocol)) { location.href = 'lab/'; return; } go('lab'); }
       else if (d === 'book') go('book'); else go('home');
@@ -139,9 +173,16 @@
         <span class="sc-ic">${UIC.sec(s.id, 22)}</span><span class="sc-main"><small>${u('unit')} ${i + 1}${here ? ` · <b class="sc-now">${u('upNext')}</b>` : ''}</small><b>${esc(t(s.title))}</b><span class="sc-meta">${dn}/${tot} ${u('lessons')} · ${Math.round(mins / 60 * 10) / 10} h</span><span class="sc-bar"><i style="width:${pct}%"></i></span></span><span class="sc-pct">${dn === tot ? UIC('check', 18) : pct + '%'}</span></button>`;
     }).join('');
     const fin = `<button class="seccard final ${curSec === 'final' ? 'here' : ''}" data-go="final" style="--sc:#C9A227"><span class="sc-ic">${UIC('flag', 22)}</span><span class="sc-main"><small>${u('capstone')}</small><b>${u('final')}</b><span class="sc-meta">${S.final.passed ? u('passed') : (S.final.best ? u('best') + ': ' + S.final.best + '%' : '15 ' + u('questionsW'))}</span></span><span class="sc-pct">${S.final.passed ? UIC('check', 18) : ''}</span></button>`;
-    return `<div class="sectitle"><h2>${UIC('path', 22)} ${u('mapT')}</h2><small style="color:var(--muted)">${u('sectionsHint')}</small></div><div class="secgrid">${cards}${fin}</div>`;
+    const secsDone = SECS.filter(s => secDone(s) === s.modules.length).length;
+    return `${hsOpen('path', `${UIC('path', 22)} ${u('mapT')}`, true, `${secsDone}/${SECS.length}`)}<p class="hs-hint">${u('sectionsHint')}</p><div class="secgrid">${cards}${fin}</div>${HS_END}`;
   }
   // ---------- HOME
+  // Home sections fold open and closed; each one remembers how you left it.
+  function hsOpen(id, title, def, meta) {
+    const open = S.hs && id in S.hs ? S.hs[id] : def;
+    return `<details class="hsec" data-hs="${id}" ${open ? 'open' : ''}><summary class="sectitle"><h2>${title}</h2><span class="hs-r">${meta ? `<small class="hs-meta">${meta}</small>` : ''}<span class="hs-chev" aria-hidden="true"></span></span></summary><div class="hs-body">`;
+  }
+  const HS_END = '</div></details>';
   function home() {
     const done = MODS.filter(x => isDone(x.m.id)).length, pct = Math.round(done / MODS.length * 100);
     const nx = nextMod();
@@ -156,7 +197,7 @@
         <div class="stats"><span>${UIC('bookOpen', 16)} ${done} / ${MODS.length} ${u('modulesDone')}</span><span>${UIC('star', 16)} ${S.xp} XP</span>${streakNow() ? `<span>${UIC('flame', 16)} ${streakNow()} ${u('streak')}</span>` : ''}<span>${UIC('flag', 16)} ${u('final')}: ${S.final.passed ? u('passed') : (S.final.best ? S.final.best + '%' : '—')}</span></div>
       </div></section>
       ${worldMap()}
-      <div class="sectitle"><h2>${u('more')}</h2></div>
+      ${hsOpen('more', `${UIC('spark', 22)} ${u('more')}`, false, '16')}
       <div class="grid">
         <button class="scard" style="--sc:#2563EB" data-go="toolkit"><div class="ic">${UIC('briefcase', 26)}</div><h3>${t(V10.T.tk)}</h3><p>${t(V10.T.tkIntro)}</p></button>
         <button class="scard" style="--sc:#B45309" data-go="course"><div class="ic">${UIC('bookOpen', 26)}</div><h3>${t(V11.T.course)}: ${t(V11.T.title)}</h3><p>${t(V11.T.sub)}</p></button>
@@ -174,7 +215,8 @@
         <button class="scard" style="--sc:#0EA5E9" data-go="history"><div class="ic">${UIC('clock', 26)}</div><h3>${t(["Time Machine", "Máquina do Tempo", "Máquina del Tiempo"])}</h3><p>${t(["From ENIAC to ChatGPT: explore tech history and play the Time Challenge.", "Do ENIAC ao ChatGPT: explore a história e jogue o Desafio do Tempo.", "Del ENIAC a ChatGPT: explora la historia y juega el Desafío del Tiempo."])}</p></button>
         <button class="scard" style="--sc:#22B8CF" data-go="glossary"><div class="ic">${UIC('book', 26)}</div><h3>${u('glossary')}</h3><p>${GLOSSARY.length} ${t(["tech words explained simply", "palavras de tecnologia explicadas", "palabras de tecnología explicadas"])}</p></button>
         <button class="scard" style="--sc:#16A34A" data-go="teachers"><div class="ic">${UIC('users', 26)}</div><h3>${u('teachers')}</h3><p>${t(["Lesson plans, worksheets, answer keys and more.", "Planos de aula, atividades, gabaritos e mais.", "Planes de clase, fichas, respuestas y más."])}</p></button>
-      </div>
+      </div>${HS_END}
+      ${hsOpen('settings', `${UIC('gear', 22)} ${t(['Settings, saving and parents', 'Configurações, salvamento e pais', 'Ajustes, guardado y familias'])}`, false)}
       <div class="cols2" style="margin-bottom:16px">
         <div class="panel"><h3>${u('settings')}</h3>
           <div class="field"><label>${u('mode')}</label><div class="seg st-mode"><button data-v="explorer" class="${S.mode === 'explorer' ? 'on' : ''}" aria-pressed="${S.mode === 'explorer'}">${u('explorer')}</button><button data-v="pro" class="${S.mode === 'pro' ? 'on' : ''}" aria-pressed="${S.mode === 'pro'}">${u('pro')}</button></div></div>
@@ -190,10 +232,11 @@
       </div>
       ${V9.backupPanel ? V9.backupPanel(api) : ''}
       ${SITE && !isStandalone() ? `<div class="panel tint" style="margin-bottom:16px;--c:#16A34A"><h3>${u('installT')}</h3><p style="margin:0">${u('installHow')}</p>${deferredInstall ? `<p style="margin-top:10px"><button class="btn small inst2" style="--c:#16A34A">📲 ${u('install')}</button></p>` : ''}</div>` : ''}
-      <div class="panel" style="margin-bottom:20px"><h3>${u('parentsT')}</h3><p>${u('parents')}</p><p style="color:var(--muted);font-size:.9rem">${canSave ? u('savedLocal') : u('noSave')}</p><button class="btn ghost small rst">${u('reset')}</button></div>
-      <p style="text-align:center"><button class="btn small ghost" data-go="start">${UIC('home', 16)} ${t(V10.T.startScr)}</button></p>
+      <div class="panel" style="margin-bottom:20px"><h3>${u('parentsT')}</h3><p>${u('parents')}</p><p style="color:var(--muted);font-size:.9rem">${canSave ? u('savedLocal') : u('noSave')}</p><button class="btn ghost small rst">${u('reset')}</button></div>${HS_END}
+      <p style="text-align:center;margin-top:18px"><button class="btn small ghost" data-go="start">${UIC('home', 16)} ${t(V10.T.startScr)}</button></p>
       <footer>TechQuest Beta v1.2 · EN · PT · ES${SITE ? ` · <a href="privacy.html">${u('privacy')}</a> · <a href="TechQuest-offline.html" __DL_ATTR__>${u('offlineDl')}</a>` : ''}</footer></div>`;
     const $ = s => $app.querySelector(s);
+    $app.querySelectorAll('details[data-hs]').forEach(d => d.addEventListener('toggle', () => { S.hs = S.hs || {}; S.hs[d.dataset.hs] = d.open; save(); }));
     const i2 = $('.inst2'); if (i2) i2.onclick = () => $top.querySelector('.inst') && $top.querySelector('.inst').click();
     const f = $('.namebox');
     f.querySelector('input').oninput = e => { S.name = e.target.value.trim().slice(0, 30); save(); };

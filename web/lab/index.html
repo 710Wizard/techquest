@@ -41,14 +41,33 @@ pre.out{min-height:110px;margin:8px 0 0;white-space:pre-wrap;word-break:break-wo
 footer{color:var(--muted);text-align:center;font-size:.9rem;margin-top:30px}
 @media (max-width:720px){.ws{grid-template-columns:1fr}.files{flex-direction:row;flex-wrap:wrap}}
 :focus-visible{outline:3px solid #93C5FD;outline-offset:2px}
-.swbar{display:flex;justify-content:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);background:rgba(6,10,20,.9);position:sticky;top:61px;z-index:9}
-.swbar .sw{display:inline-flex;align-items:center;gap:6px;border:1.5px solid color-mix(in srgb,var(--c) 55%,transparent);background:color-mix(in srgb,var(--c) 12%,transparent);color:var(--ink);border-radius:999px;padding:5px 14px;font-weight:800;font-size:.9rem;text-decoration:none;min-height:34px}
-.swbar .sw svg{color:var(--c)}.swbar .sw.on{background:var(--c);border-color:var(--c);color:#fff}.swbar .sw.on svg{color:#fff}
+#hdr{position:sticky;top:0;z-index:20;background:rgba(6,10,20,.94);backdrop-filter:blur(8px);transition:transform .25s ease}
+#hdr .top{position:static;background:transparent;backdrop-filter:none}
+body.tb-hid #hdr{transform:translateY(-105%)}
+.tsw-row{border-bottom:1px solid var(--line)}
+.tsw-in{max-width:1180px;margin:0 auto;padding:6px 16px;display:flex;align-items:center;gap:12px}
+.tsw{position:relative}
+.tsw-btn{display:inline-flex;align-items:center;gap:8px;border:1.5px solid color-mix(in srgb,var(--c) 55%,transparent);background:color-mix(in srgb,var(--c) 14%,var(--card));color:var(--ink);border-radius:12px;padding:4px 12px 4px 8px;font:inherit;cursor:pointer;min-height:42px}
+.tsw-ic{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--c);color:#fff}
+.tsw-lbl{display:flex;flex-direction:column;align-items:flex-start;line-height:1.1}.tsw-lbl small{font-size:.7rem;font-weight:700;color:var(--muted)}.tsw-lbl b{font-size:.98rem;font-weight:900}
+.tsw-car{font-size:.9rem;color:var(--muted);transition:transform .2s}.tsw-btn[aria-expanded=true] .tsw-car{transform:rotate(180deg)}
+.tsw-hint{font-size:.85rem;font-weight:700;color:var(--muted)}
+.tsw-menu{position:absolute;top:calc(100% + 6px);left:0;z-index:40;width:min(340px,calc(100vw - 24px));background:var(--card);border:1px solid #334155;border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.5);padding:6px;display:grid;gap:4px}
+.tsw-menu[hidden]{display:none}
+.tsw-it{display:flex;align-items:center;gap:10px;border-radius:10px;padding:9px 10px;color:var(--ink);text-decoration:none;min-height:52px}
+.tsw-it:hover{background:color-mix(in srgb,var(--c) 14%,transparent)}
+.tsw-iic{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;flex:none;background:color-mix(in srgb,var(--c) 22%,transparent);color:var(--c)}
+.tsw-tx{display:flex;flex-direction:column;flex:1;line-height:1.25}.tsw-tx b{font-weight:900}.tsw-tx small{color:var(--muted);font-size:.8rem;font-weight:600}
+.tsw-ok{color:var(--c);font-weight:900;visibility:hidden}.tsw-it.on{background:color-mix(in srgb,var(--c) 16%,transparent)}.tsw-it.on .tsw-ok{visibility:visible}.tsw-it.on .tsw-iic{background:var(--c);color:#fff}
+#tbtab{position:fixed;top:0;left:50%;z-index:30;white-space:nowrap;transform:translate(-50%,-110%);transition:transform .25s ease;display:inline-flex;align-items:center;gap:6px;border:1px solid #334155;border-top:0;border-radius:0 0 14px 14px;background:var(--card);color:var(--ink);box-shadow:0 6px 18px rgba(0,0,0,.45);padding:6px 14px;font:inherit;font-size:.82rem;font-weight:800;cursor:pointer;min-height:36px}
+body.tb-hid #tbtab{transform:translate(-50%,0)}
+@media (max-width:520px){.tsw-hint{display:none}.tsw-in{padding:5px 12px}}
+@media (prefers-reduced-motion:reduce){#hdr,#tbtab,.tsw-car{transition:none}}
 </style>
 </head>
 <body>
-<header class="top"><a class="brand" href="../"><svg width="28" height="28" viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="10" width="52" height="36" rx="8" fill="#2563EB"/><rect x="12" y="16" width="40" height="24" rx="4" fill="#0B1220"/><path d="M20 24l6 4-6 4M30 34h12" stroke="#5EEAD4" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="22" y="50" width="20" height="4" rx="2" fill="#475569"/></svg><span>TechQuest <b>Lab</b></span></a><span class="sp"></span><div class="langs" role="group" aria-label="Language"><button data-l="en">EN</button><button data-l="pt">PT</button><button data-l="es">ES</button></div></header>
-<nav class="swbar" aria-label="App, Books, Lab"><a class="sw" data-sw="app" href="../#home" style="--c:#4F46E5"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 5.5C5 4 8.5 4 12 6c3.5-2 7-2 9.5-.5V19c-2.5-1.5-6-1.5-9.5.5-3.5-2-7-2-9.5-.5z"/><path d="M12 6v13.5"/></svg><span>App</span></a><a class="sw" data-sw="book" href="../#book" style="--c:#B45309"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v16H6.5A1.5 1.5 0 0 0 5 20.5z"/><path d="M5 20.5A1.5 1.5 0 0 0 6.5 22H19"/></svg><span>Books</span></a><a class="sw on" data-sw="lab" href="./" aria-current="page" style="--c:#0D9488"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6"/><path d="M10 3v6.5L4.6 18.2A2 2 0 0 0 6.3 21h11.4a2 2 0 0 0 1.7-2.8L14 9.5V3"/><path d="M7.5 15h9"/></svg><span>Lab</span></a></nav>
+<div id="hdr"><div class="tsw-row"><div class="tsw-in"><div class="tsw"><button class="tsw-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="tswm" style="--c:#0D9488"><span class="tsw-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6"/><path d="M10 3v6.5L4.6 18.2A2 2 0 0 0 6.3 21h11.4a2 2 0 0 0 1.7-2.8L14 9.5V3"/><path d="M7.5 15h9"/></svg></span><span class="tsw-lbl"><small data-sw-in></small><b data-sw-cur></b></span><span class="tsw-car" aria-hidden="true">▾</span></button><div class="tsw-menu" id="tswm" role="menu" hidden><a class="tsw-it" role="menuitem" data-sw="app" href="../#home" style="--c:#4F46E5"><span class="tsw-iic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 5.5C5 4 8.5 4 12 6c3.5-2 7-2 9.5-.5V19c-2.5-1.5-6-1.5-9.5.5-3.5-2-7-2-9.5-.5z"/><path d="M12 6v13.5"/></svg></span><span class="tsw-tx"><b></b><small></small></span><span class="tsw-ok">✓</span></a><a class="tsw-it" role="menuitem" data-sw="book" href="../#book" style="--c:#B45309"><span class="tsw-iic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v16H6.5A1.5 1.5 0 0 0 5 20.5z"/><path d="M5 20.5A1.5 1.5 0 0 0 6.5 22H19"/></svg></span><span class="tsw-tx"><b></b><small></small></span><span class="tsw-ok">✓</span></a><a class="tsw-it on" aria-current="page" role="menuitem" data-sw="lab" href="./" style="--c:#0D9488"><span class="tsw-iic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6"/><path d="M10 3v6.5L4.6 18.2A2 2 0 0 0 6.3 21h11.4a2 2 0 0 0 1.7-2.8L14 9.5V3"/><path d="M7.5 15h9"/></svg></span><span class="tsw-tx"><b></b><small></small></span><span class="tsw-ok">✓</span></a></div></div><span class="tsw-hint" data-sw-hint></span></div></div><header class="top"><a class="brand" href="../"><svg width="28" height="28" viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="10" width="52" height="36" rx="8" fill="#2563EB"/><rect x="12" y="16" width="40" height="24" rx="4" fill="#0B1220"/><path d="M20 24l6 4-6 4M30 34h12" stroke="#5EEAD4" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="22" y="50" width="20" height="4" rx="2" fill="#475569"/></svg><span>TechQuest <b>Lab</b></span></a><span class="sp"></span><div class="langs" role="group" aria-label="Language"><button data-l="en">EN</button><button data-l="pt">PT</button><button data-l="es">ES</button></div></header></div>
+
 <main class="wrap">
   <section class="hero"><h1 data-t="h1"></h1><p data-t="lead"></p></section>
   <nav class="nav" role="tablist"></nav>
@@ -143,8 +162,26 @@ footer{color:var(--muted);text-align:center;font-size:.9rem;margin-top:30px}
   function setLang(l) { lang = l; try { const s = JSON.parse(localStorage.getItem('techquest-v1') || '{}'); s.lang = l; localStorage.setItem('techquest-v1', JSON.stringify(s)); } catch (e) {} document.documentElement.lang = l === 'pt' ? 'pt-BR' : l; draw(); }
   document.querySelectorAll('.langs [data-l]').forEach(b => b.onclick = () => setLang(b.dataset.l));
   try { sessionStorage.setItem('tq-splash', '1'); } catch (e) {}
-  const SWL = { app: ['App', 'App', 'App'], book: ['Books', 'Livros', 'Libros'], lab: ['Lab', 'Laboratório', 'Laboratorio'] };
-  function swLabels() { const k = ['en', 'pt', 'es'].indexOf(lang); document.querySelectorAll('.swbar [data-sw]').forEach(a => { a.querySelector('span').textContent = SWL[a.dataset.sw][k < 0 ? 0 : k]; }); }
+  const SWL = { app: [['App', 'App', 'App'], ['Lessons, games, quizzes and the final quest', 'Lições, jogos, quizzes e a missão final', 'Lecciones, juegos, cuestionarios y la misión final']],
+    book: [['Books', 'Livros', 'Libros'], ['Read and listen to the 7-volume book series', 'Leia e ouça a série de 7 livros', 'Lee y escucha la serie de 7 libros']],
+    lab: [['Lab', 'Laboratório', 'Laboratorio'], ['Hands-on practice: code, Linux, Windows, security', 'Prática: código, Linux, Windows, segurança', 'Práctica: código, Linux, Windows, seguridad']] };
+  const SWX = { in: ['You are in', 'Você está em', 'Estás en'], hint: ['Switch between App, Books and Lab', 'Alterne entre App, Livros e Laboratório', 'Cambia entre App, Libros y Laboratorio'], tab: ['Show the menu: App, Books, Lab', 'Mostrar o menu: App, Livros, Laboratório', 'Mostrar el menú: App, Libros, Laboratorio'] };
+  const $sb = document.querySelector('.tsw-btn'), $sm = document.getElementById('tswm');
+  const $tab = document.createElement('button'); $tab.id = 'tbtab'; $tab.type = 'button'; document.body.appendChild($tab);
+  function swLabels() {
+    const k = Math.max(0, ['en', 'pt', 'es'].indexOf(lang));
+    document.querySelectorAll('.tsw-it').forEach(a => { const x = SWL[a.dataset.sw]; a.querySelector('b').textContent = x[0][k]; a.querySelector('small').textContent = x[1][k]; });
+    document.querySelector('[data-sw-in]').textContent = SWX.in[k]; document.querySelector('[data-sw-cur]').textContent = SWL.lab[0][k]; document.querySelector('[data-sw-hint]').textContent = SWX.hint[k];
+    $tab.innerHTML = '<span aria-hidden="true">☰</span><span>' + ['app', 'book', 'lab'].map(i => SWL[i][0][k]).join(' · ') + '</span>'; $tab.setAttribute('aria-label', SWX.tab[k]);
+  }
+  function swMenu(open) { if (open) document.body.classList.remove('tb-hid'); $sm.hidden = !open; $sb.setAttribute('aria-expanded', open); if (open) { const f = $sm.querySelector('.on') || $sm.querySelector('a'); f && f.focus({ preventScroll: true }); } }
+  $sb.onclick = e => { e.stopPropagation(); swMenu($sm.hidden); };
+  $tab.onclick = () => { document.body.classList.remove('tb-hid'); swMenu(true); };
+  document.addEventListener('click', e => { if (!e.target.closest('.tsw') && e.target.closest('#tbtab') !== $tab) swMenu(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$sm.hidden) { swMenu(false); $sb.focus(); } });
+  $sm.addEventListener('keydown', e => { if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return; e.preventDefault(); const it = [...$sm.querySelectorAll('a')], i = it.indexOf(document.activeElement); it[(i + (e.key === 'ArrowDown' ? 1 : it.length - 1)) % it.length].focus(); });
+  $sm.querySelector('[data-sw="lab"]').onclick = e => { e.preventDefault(); swMenu(false); };
+  (function () { let lastY = window.scrollY || 0; window.addEventListener('scroll', () => { const y = window.scrollY || 0; if (!$sm.hidden) { lastY = y; return; } if (y > lastY + 8 && y > 120) document.body.classList.add('tb-hid'); else if (y < lastY - 8 || y < 60) document.body.classList.remove('tb-hid'); if (Math.abs(y - lastY) > 8) lastY = y; }, { passive: true }); document.getElementById('hdr').addEventListener('focusin', () => document.body.classList.remove('tb-hid')); })();
 
   function cards(list) {
     return `<div class="grid">${list.map(c => {
