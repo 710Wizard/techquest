@@ -1904,6 +1904,9 @@ def ch18_pbq(L):
 
 FIGS.update({'ch18-domains': ch18_domains, 'ch18-path': ch18_path, 'ch18-plan': ch18_plan, 'ch18-star': ch18_star, 'ch18-pbq': ch18_pbq})
 
+# Volume 2 figures live in their own file and share these helpers
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'figures_v2.py'), encoding='utf-8').read())
+
 if __name__ == '__main__':
     for L in ('en', 'pt', 'es'):
         os.makedirs(os.path.join(OUT, L), exist_ok=True)

@@ -57,3 +57,37 @@ Learning objectives · an opening real-world story · deep explanations with fig
 ## Licensing rule for paid editions
 Only original TechQuest text, figures and public-domain/permissively licensed material (with attribution) go into the books.
 Code.org-derived material (CC BY-NC-SA) stays out of anything sold. Microsoft Learn adaptations (CC BY 4.0) need attribution.
+
+## Volume 2 outline: Networking
+Targets CompTIA Network+ N10-009 and Cisco CCNA 200-301 **v2.0** (first test date 3 February 2027; v1.1 can be taken until 2 February 2027).
+
+**Part I. How networks work**
+1. How networks work: models, devices and the life of a packet
+2. The physical layer: copper, fiber, connectors and interface problems
+3. Ethernet and how switches work
+4. Working in Cisco IOS: the CLI, device setup and documentation (CDP/LLDP)
+
+**Part II. Addressing and core services**
+5. IPv4 addressing and subnetting
+6. IPv6 addressing
+7. DHCP, DNS and NTP
+
+**Part III. Switching and wireless**
+8. VLANs, trunks and inter-VLAN routing
+9. Spanning Tree and EtherChannel
+10. Wireless networks
+
+**Part IV. Routing**
+11. Routing tables and static routing
+12. OSPF and dynamic routing (EIGRP and BGP overview)
+13. First-hop redundancy, NAT and QoS
+
+**Part V. Security and modern networks**
+14. Network security: AAA, ACLs and Layer 2 protection
+15. VPNs, WANs, SD-WAN, SASE and cloud networking
+
+**Part VI. Operations**
+16. Network operations: monitoring, SNMP, syslog, documentation and resilience
+17. Automation and AI in network operations (Ansible, APIs, agentic AI)
+18. Network troubleshooting: method, tools and common problems
+19. Exam prep and your networking career
