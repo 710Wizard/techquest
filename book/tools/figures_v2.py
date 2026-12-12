@@ -190,3 +190,137 @@ def v2_ch01_journey(L):
 
 FIGS.update({'v2-ch01-topologies': v2_ch01_topologies, 'v2-ch01-dc': v2_ch01_dc, 'v2-ch01-osi': v2_ch01_osi, 'v2-ch01-encap': v2_ch01_encap,
              'v2-ch01-headers': v2_ch01_headers, 'v2-ch01-ports': v2_ch01_ports, 'v2-ch01-journey': v2_ch01_journey})
+
+
+# ---------------------------------------------------------------- Volume 2, Chapter 2 figures
+def v2_ch02_pinout(L):
+    title = T('T568A and T568B pinouts', 'Pinagens T568A e T568B', 'Asignación de pines T568A y T568B')[L]
+    W, H = 860, 430; b = text(W / 2, 30, title, 19, 700)
+    O, G, Bl, Br = ('#f97316', '#16a34a', '#2563eb', '#92400e')
+    A = [(G, 1), (G, 0), (O, 1), (Bl, 0), (Bl, 1), (O, 0), (Br, 1), (Br, 0)]
+    Bv = [(O, 1), (O, 0), (G, 1), (Bl, 0), (Bl, 1), (G, 0), (Br, 1), (Br, 0)]
+    for k, (name, seq, x0) in enumerate([('T568A', A, 40), ('T568B', Bv, 460)]):
+        b += text(x0 + 180, 70, name, 17, 800)
+        b += f"<rect x='{x0 + 20}' y='90' width='320' height='190' rx='14' fill='#f8fafc' stroke='{LINE}' stroke-width='2'/>"
+        for i, (col, white) in enumerate(seq):
+            x = x0 + 46 + i * 38
+            b += f"<rect x='{x}' y='110' width='22' height='130' rx='4' fill='{'#ffffff' if white else col}' stroke='{col}' stroke-width='3'/>"
+            if white:
+                for yy in range(118, 236, 16): b += f"<rect x='{x}' y='{yy}' width='22' height='6' fill='{col}'/>"
+            b += text(x + 11, 262, str(i + 1), 14, 800)
+        b += text(x0 + 180, 305, T('pins 1–8, clip facing away', 'pinos 1–8, trava para trás', 'pines 1–8, traba hacia atrás')[L], 12, 600, MUTED)
+    rows = [T('Only the orange and green pairs swap between A and B.', 'Só os pares laranja e verde trocam entre A e B.', 'Solo los pares naranja y verde se intercambian entre A y B.'),
+            T('Same standard on both ends = straight-through · A on one end, B on the other = crossover (Auto-MDIX makes it unnecessary)', 'Mesmo padrão nas duas pontas = direto · A numa ponta e B na outra = crossover (o Auto-MDIX dispensa)', 'Mismo estándar en ambos extremos = directo · A en un extremo y B en el otro = cruzado (Auto-MDIX lo hace innecesario)'),
+            T('10/100 Mbps uses pins 1, 2, 3, 6 · 1 Gbps and faster use all four pairs', '10/100 Mbps usa os pinos 1, 2, 3, 6 · 1 Gbps ou mais usa os quatro pares', '10/100 Mbps usa los pines 1, 2, 3, 6 · 1 Gbps o más usa los cuatro pares')]
+    for i, r in enumerate(rows): b += text(W / 2, 345 + i * 26, r[L], 13, 700 if i == 0 else 600, INK if i == 0 else MUTED)
+    return svg(W, H, b, title)
+
+
+def v2_ch02_fiber(L):
+    title = T('Single-mode and multimode fiber', 'Fibra monomodo e multimodo', 'Fibra monomodo y multimodo')[L]
+    W, H = 860, 400; b = text(W / 2, 30, title, 19, 700)
+    for k, (name, core, col, lines, facts) in enumerate([
+        (T('Single-mode', 'Monomodo', 'Monomodo'), 10, 'amber', 1, [T('core ≈ 9 µm · laser', 'núcleo ≈ 9 µm · laser', 'núcleo ≈ 9 µm · láser'), '1310 / 1550 nm', T('kilometers (10, 40, 80 km+)', 'quilômetros (10, 40, 80 km+)', 'kilómetros (10, 40, 80 km+)'), T('jacket usually yellow · OS1/OS2', 'capa geralmente amarela · OS1/OS2', 'cubierta normalmente amarilla · OS1/OS2')]),
+        (T('Multimode', 'Multimodo', 'Multimodo'), 46, 'teal', 3, [T('core 50 µm (62.5 old) · VCSEL', 'núcleo 50 µm (62,5 antigo) · VCSEL', 'núcleo 50 µm (62,5 antiguo) · VCSEL'), '850 nm', T('hundreds of meters', 'centenas de metros', 'cientos de metros'), T('OM3/OM4 aqua · OM5 lime', 'OM3/OM4 aqua · OM5 verde-limão', 'OM3/OM4 aqua · OM5 verde lima')])]):
+        y = 80 + k * 155
+        b += text(30, y + 4, name[L], 16, 800, C[col][1], anchor='start')
+        b += f"<rect x='30' y='{y + 20}' width='470' height='80' rx='40' fill='#e2e8f0' stroke='{LINE}' stroke-width='2'/>"
+        b += f"<rect x='30' y='{y + 60 - core / 2}' width='470' height='{core}' fill='{C[col][0]}' stroke='{C[col][1]}' stroke-width='1.5'/>"
+        if lines == 1:
+            b += f"<line x1='40' y1='{y + 60}' x2='490' y2='{y + 60}' stroke='#dc2626' stroke-width='2.5'/>"
+        else:
+            pts = ' '.join(f"{40 + i * 30},{y + 60 + (core / 2 - 3) * (1 if i % 2 else -1)}" for i in range(16))
+            b += f"<polyline points='{pts}' fill='none' stroke='#dc2626' stroke-width='2'/>"
+            pts2 = ' '.join(f"{40 + i * 50},{y + 60 + (core / 2 - 8) * (1 if i % 2 else -1)}" for i in range(10))
+            b += f"<polyline points='{pts2}' fill='none' stroke='#f97316' stroke-width='2'/>"
+            b += f"<line x1='40' y1='{y + 60}' x2='490' y2='{y + 60}' stroke='#7c3aed' stroke-width='2'/>"
+        b += text(265, y + 120, T('cladding · core · light paths', 'casca · núcleo · caminhos da luz', 'revestimiento · núcleo · trayectorias de la luz')[L], 11, 600, MUTED)
+        for i, f in enumerate(facts): b += text(530, y + 30 + i * 24, '• ' + (f if isinstance(f, str) else f[L]), 13, 600, INK, anchor='start')
+    b += text(W / 2, 385, T('Wider core = many light paths (modes) arriving at different times = shorter distance.', 'Núcleo largo = muitos caminhos (modos) chegando em tempos diferentes = distância menor.', 'Núcleo ancho = muchas trayectorias (modos) que llegan en tiempos distintos = menor distancia.')[L], 13, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v2_ch02_connectors(L):
+    title = T('Copper and fiber connectors', 'Conectores de cobre e fibra', 'Conectores de cobre y fibra')[L]
+    W, H = 860, 380; b = text(W / 2, 30, title, 19, 700)
+    def card(x, name, desc, draw):
+        return box(x, 60, 155, 230, 'slate', 10, 1.5) + draw(x + 77) + text(x + 77, 230, name, 16, 800) + text(x + 77, 252, desc, 11, 600, MUTED, wrapn=22)
+    rj = lambda cx: f"<rect x='{cx - 30}' y='90' width='60' height='70' rx='4' fill='#e0f2fe' stroke='#0369a1' stroke-width='2'/>" + ''.join(f"<rect x='{cx - 24 + i * 6.5}' y='96' width='3.5' height='18' fill='#ca8a04'/>" for i in range(8)) + f"<rect x='{cx - 12}' y='160' width='24' height='26' fill='#0369a1'/>"
+    lc = lambda cx: ''.join(f"<rect x='{cx - 34 + k * 38}' y='95' width='30' height='60' rx='3' fill='#dbeafe' stroke='#1d4ed8' stroke-width='2'/><rect x='{cx - 23 + k * 38}' y='155' width='8' height='22' fill='#e5e7eb' stroke='{LINE}'/>" for k in range(2)) + f"<rect x='{cx - 30}' y='88' width='60' height='10' rx='3' fill='#1d4ed8'/>"
+    sc = lambda cx: f"<rect x='{cx - 28}' y='92' width='56' height='70' rx='4' fill='#dbeafe' stroke='#1d4ed8' stroke-width='2'/><rect x='{cx - 6}' y='162' width='12' height='22' fill='#e5e7eb' stroke='{LINE}'/>"
+    st = lambda cx: f"<circle cx='{cx}' cy='125' r='34' fill='#f1f5f9' stroke='#334155' stroke-width='3'/><circle cx='{cx}' cy='125' r='12' fill='#e5e7eb' stroke='{LINE}'/><rect x='{cx + 30}' y='118' width='12' height='10' fill='#334155'/>"
+    mpo = lambda cx: f"<rect x='{cx - 42}' y='100' width='84' height='50' rx='5' fill='#ccfbf1' stroke='#0f766e' stroke-width='2'/>" + ''.join(f"<circle cx='{cx - 33 + i * 6}' cy='125' r='2.3' fill='#0f766e'/>" for i in range(12))
+    items = [('RJ45', T('8P8C copper Ethernet', 'Ethernet de cobre 8P8C', 'Ethernet de cobre 8P8C'), rj), ('LC', T('small duplex; SFP standard', 'pequeno, duplex; padrão do SFP', 'pequeño, dúplex; estándar del SFP'), lc), ('SC', T('square push-pull', 'quadrado, push-pull', 'cuadrado, push-pull'), sc), ('ST', T('round bayonet; legacy', 'redondo, baioneta; legado', 'redondo, bayoneta; heredado'), st), ('MPO/MTP', T('12 or more fibers; 40/100G', '12 ou mais fibras; 40/100G', '12 o más fibras; 40/100G'), mpo)]
+    for i, (n, d, f) in enumerate(items): b += card(25 + i * 165, n, d[L], f)
+    b += box(150, 310, 260, 44, 'blue', 8) + text(280, 338, T('UPC: flat polish · blue body', 'UPC: polimento plano · corpo azul', 'UPC: pulido plano · cuerpo azul')[L], 13, 800, C['blue'][1])
+    b += box(450, 310, 260, 44, 'green', 8) + text(580, 338, T('APC: 8° angle · green body', 'APC: ângulo de 8° · corpo verde', 'APC: ángulo de 8° · cuerpo verde')[L], 13, 800, C['green'][1])
+    b += text(W / 2, 374, T('Never mate APC with UPC.', 'Nunca conecte APC com UPC.', 'Nunca conectes APC con UPC.')[L], 12, 800, C['rose'][1])
+    return svg(W, H, b, title)
+
+
+def v2_ch02_transceivers(L):
+    title = T('Transceiver form factors and speeds', 'Formatos e velocidades de transceptores', 'Formatos y velocidades de transceptores')[L]
+    W, H = 860, 400; b = text(W / 2, 30, title, 19, 700)
+    rows = [('SFP', '1 Gbps', T('fiber or copper (1000BASE-T)', 'fibra ou cobre (1000BASE-T)', 'fibra o cobre (1000BASE-T)'), 'slate', 1),
+            ('SFP+', '10 Gbps', T('same size as SFP; usually accepts 1G', 'mesmo tamanho do SFP; costuma aceitar 1G', 'mismo tamaño que SFP; suele aceptar 1G'), 'blue', 2),
+            ('SFP28', '25 Gbps', T('server and uplinks', 'servidores e uplinks', 'servidores y enlaces ascendentes'), 'teal', 3),
+            ('QSFP+', '40 Gbps', T('4 × 10G lanes; breakout', '4 vias de 10G; breakout', '4 carriles de 10G; breakout'), 'violet', 4),
+            ('QSFP28', '100 Gbps', T('4 × 25G lanes; breakout', '4 vias de 25G; breakout', '4 carriles de 25G; breakout'), 'amber', 5),
+            ('QSFP-DD / OSFP', '400 Gbps+', T('spines, providers', 'spines, provedores', 'spines, proveedores'), 'rose', 6)]
+    for i, (n, sp, d, col, w) in enumerate(rows):
+        y = 56 + i * 44
+        b += box(30, y, 170, 36, col, 6) + text(115, y + 24, n, 14, 800, C[col][1])
+        b += f"<rect x='215' y='{y + 8}' width='{w * 40}' height='20' rx='4' fill='{C[col][1]}' opacity='.75'/>" + text(225 + w * 40, y + 24, sp, 14, 800, INK, anchor='start')
+        b += text(570, y + 24, d[L], 12, 600, MUTED, anchor='start')
+    b += box(30, 330, 390, 50, 'slate', 8, 1.2) + text(225, 352, T('DAC: twinax copper, plugs built in, ≈ 5–7 m', 'DAC: cobre twinax, plugues embutidos, ≈ 5–7 m', 'DAC: cobre twinax, conectores integrados, ≈ 5–7 m')[L], 12, 700, INK) + text(225, 370, T('cheapest, for servers in the same rack', 'mais barato, para servidores no mesmo rack', 'el más barato, para servidores en el mismo rack')[L], 11, 600, MUTED)
+    b += box(440, 330, 390, 50, 'slate', 8, 1.2) + text(635, 352, T('AOC: fiber, transceivers built in, ≈ 100 m', 'AOC: fibra, transceptores embutidos, ≈ 100 m', 'AOC: fibra, transceptores integrados, ≈ 100 m')[L], 12, 700, INK) + text(635, 370, T('lighter and longer than DAC', 'mais leve e mais longo que o DAC', 'más ligero y largo que el DAC')[L], 11, 600, MUTED)
+    return svg(W, H, b, title)
+
+
+def v2_ch02_structured(L):
+    title = T('Structured cabling in a building', 'Cabeamento estruturado num prédio', 'Cableado estructurado en un edificio')[L]
+    W, H = 860, 470; b = text(W / 2, 30, title, 19, 700)
+    floors = [(70, T('Floor 3', 'Andar 3', 'Piso 3')), (190, T('Floor 2', 'Andar 2', 'Piso 2')), (310, T('Floor 1', 'Andar 1', 'Piso 1'))]
+    b += f"<rect x='20' y='55' width='820' height='370' rx='8' fill='#f8fafc' stroke='{LINE}' stroke-width='2'/>"
+    for y, name in floors:
+        b += f"<line x1='20' y1='{y + 115}' x2='840' y2='{y + 115}' stroke='{LINE}'/>" + text(40, y + 20, name[L], 13, 800, MUTED, anchor='start')
+        idf = 'MDF' if y == 310 else 'IDF'
+        col = 'rose' if idf == 'MDF' else 'violet'
+        b += box(330, y + 20, 110, 70, col, 8) + text(385, y + 50, idf, 15, 800, C[col][1]) + text(385, y + 72, T('patch panel + switch', 'patch panel + switch', 'panel de parcheo + switch')[L], 10, 600, INK, wrapn=16)
+        b += _line(440, y + 55, 750, y + 55, '#2563eb', 2)
+        for k in range(3):
+            x = 560 + k * 95
+            b += box(x - 22, y + 40, 44, 30, 'blue', 4) + text(x, y + 59, T('jack', 'tomada', 'toma')[L], 10, 700, C['blue'][1])
+        if y != 310: b += _line(385, y + 90, 385, y + 140 if y == 190 else y + 140, '#d97706', 4)
+    b += _line(385, 285, 385, 330, '#d97706', 4)
+    b += box(100, 330, 140, 60, 'amber', 8) + text(170, 356, 'Demarc', 14, 800, C['amber'][1]) + text(170, 376, T('provider ONT / CPE', 'ONT / CPE do provedor', 'ONT / CPE del proveedor')[L], 10, 600, INK)
+    b += arrow(240, 360, 328, 360)
+    b += text(560, 445 - 10, '', 1)
+    leg = [('#d97706', T('backbone (vertical): usually fiber', 'backbone (vertical): normalmente fibra', 'troncal (vertical): normalmente fibra')), ('#2563eb', T('horizontal: Cat 6/6a, ≤ 90 m to the work area', 'horizontal: Cat 6/6a, ≤ 90 m até a área de trabalho', 'horizontal: Cat 6/6a, ≤ 90 m hasta el área de trabajo'))]
+    for i, (c, t) in enumerate(leg):
+        b += f"<line x1='120' y1='{445 + i * 0}' x2='120' y2='445' stroke='{c}'/>"
+    b += f"<line x1='60' y1='448' x2='100' y2='448' stroke='#d97706' stroke-width='4'/>" + text(108, 453, leg[0][1][L], 12, 600, INK, anchor='start')
+    b += f"<line x1='460' y1='448' x2='500' y2='448' stroke='#2563eb' stroke-width='3'/>" + text(508, 453, leg[1][1][L], 12, 600, INK, anchor='start')
+    return svg(W, H, b, title)
+
+
+def v2_ch02_counters(L):
+    title = T('Reading interface counters', 'Lendo os contadores da interface', 'Leer los contadores de la interfaz')[L]
+    W, H = 860, 460; b = text(W / 2, 30, title, 19, 700)
+    rows = [('CRC / FCS', T('bad checksum on received frames', 'quadros recebidos com checksum errado', 'tramas recibidas con checksum erróneo'), T('cable, connector, EMI, dirty fiber, duplex mismatch (full side)', 'cabo, conector, EMI, fibra suja, duplex incompatível (lado full)', 'cable, conector, EMI, fibra sucia, dúplex discordante (lado full)'), 'rose'),
+            ('Runts', T('frames < 64 bytes', 'quadros < 64 bytes', 'tramas < 64 bytes'), T('duplex mismatch, collisions, bad NIC', 'duplex incompatível, colisões, placa ruim', 'dúplex discordante, colisiones, NIC defectuosa'), 'rose'),
+            ('Giants', T('frames > 1518 bytes (1522 tagged)', 'quadros > 1518 bytes (1522 com tag)', 'tramas > 1518 bytes (1522 con etiqueta)'), T('MTU / jumbo-frame mismatch', 'MTU / jumbo frame diferente', 'MTU / tramas jumbo distintas'), 'amber'),
+            ('Late collisions', T('collisions after 64 bytes', 'colisões depois de 64 bytes', 'colisiones después de 64 bytes'), T('duplex mismatch (half side), cable too long', 'duplex incompatível (lado half), cabo longo demais', 'dúplex discordante (lado half), cable demasiado largo'), 'rose'),
+            ('Output drops', T('outgoing queue full', 'fila de saída cheia', 'cola de salida llena'), T('congestion, not a cable fault', 'congestionamento, não defeito de cabo', 'congestión, no falla de cable'), 'blue'),
+            ('Resets / flaps', T('link going down and up', 'link caindo e voltando', 'enlace que cae y vuelve'), T('loose cable, failing optic, far-end power', 'cabo solto, transceptor falhando, energia na outra ponta', 'cable flojo, transceptor fallando, energía en el otro extremo'), 'violet'),
+            ('err-disabled', T('port shut by the switch', 'porta desligada pelo switch', 'puerto apagado por el switch'), T('port security, BPDU guard, loop, flapping', 'port security, BPDU guard, laço, flapping', 'port security, BPDU guard, bucle, flapping'), 'amber')]
+    b += text(30, 64, T('Counter', 'Contador', 'Contador')[L], 13, 800, MUTED, anchor='start') + text(210, 64, T('Means', 'Significa', 'Significa')[L], 13, 800, MUTED, anchor='start') + text(500, 64, T('Usual cause', 'Causa comum', 'Causa habitual')[L], 13, 800, MUTED, anchor='start')
+    for i, (n, m, c, col) in enumerate(rows):
+        y = 76 + i * 48
+        b += box(20, y, 820, 40, col, 6, 1.4) + text(32, y + 26, n, 14, 800, C[col][1], anchor='start') + text(210, y + 26, m[L], 12, 600, INK, anchor='start') + text(500, y + 26, c[L], 12, 600, INK, anchor='start')
+    b += text(W / 2, 430, T('Clear the counters, wait, and check whether they are still rising.', 'Zere os contadores, espere e veja se continuam subindo.', 'Pon los contadores a cero, espera y comprueba si siguen subiendo.')[L], 13, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v2-ch02-pinout': v2_ch02_pinout, 'v2-ch02-fiber': v2_ch02_fiber, 'v2-ch02-connectors': v2_ch02_connectors,
+             'v2-ch02-transceivers': v2_ch02_transceivers, 'v2-ch02-structured': v2_ch02_structured, 'v2-ch02-counters': v2_ch02_counters})
