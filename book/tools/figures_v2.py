@@ -419,3 +419,97 @@ def v2_ch03_methods(L):
 
 
 FIGS.update({'v2-ch03-mac': v2_ch03_mac, 'v2-ch03-learning': v2_ch03_learning, 'v2-ch03-domains': v2_ch03_domains, 'v2-ch03-methods': v2_ch03_methods})
+
+
+# ---------------------------------------------------------------- Volume 2, Chapter 4 figures
+def v2_ch04_modes(L):
+    title = T('IOS command modes', 'Modos de comando do IOS', 'Modos de comando de IOS')[L]
+    W, H = 860, 470; b = text(W / 2, 30, title, 19, 700)
+    nodes = [(430, 80, T('User EXEC', 'EXEC usuário', 'EXEC de usuario'), 'Switch>', 'slate'),
+             (430, 180, T('Privileged EXEC', 'EXEC privilegiado', 'EXEC privilegiado'), 'Switch#', 'blue'),
+             (430, 280, T('Global configuration', 'Configuração global', 'Configuración global'), 'Switch(config)#', 'teal')]
+    for x, y, n, p, col in nodes:
+        b += box(x - 150, y - 30, 300, 60, col, 10) + text(x, y - 5, n[L], 15, 800, C[col][1]) + text(x, y + 18, p, 13, 700, INK, mono=True)
+    b += arrow(390, 112, 390, 148) + text(380, 135, 'enable', 12, 700, MUTED, anchor='end', mono=True)
+    b += arrow(470, 148, 470, 112) + text(480, 135, 'disable', 12, 700, MUTED, anchor='start', mono=True)
+    b += arrow(390, 212, 390, 248) + text(380, 235, 'configure terminal', 12, 700, MUTED, anchor='end', mono=True)
+    b += arrow(470, 248, 470, 212) + text(480, 235, T('exit / end / Ctrl+Z', 'exit / end / Ctrl+Z', 'exit / end / Ctrl+Z')[L], 12, 700, MUTED, anchor='start', mono=True)
+    subs = [(130, T('Interface', 'Interface', 'Interfaz'), '(config-if)#', 'interface gi1/0/1'), (330, T('Line', 'Linha', 'Línea'), '(config-line)#', 'line vty 0 15'),
+            (530, T('Router', 'Roteador', 'Router'), '(config-router)#', 'router ospf 1'), (730, 'VLAN', '(config-vlan)#', 'vlan 10')]
+    for x, n, p, c in subs:
+        b += _line(430, 310, x, 370, LINE, 2) + box(x - 90, 370, 180, 64, 'amber', 8) + text(x, 394, n if isinstance(n, str) else n[L], 14, 800, C['amber'][1]) + text(x, 416, p, 12, 700, INK, mono=True)
+        b += text(x, 452, c, 11, 600, MUTED, mono=True)
+    return svg(W, H, b, title)
+
+
+def v2_ch04_memory(L):
+    title = T('Device memory and the boot sequence', 'Memória do dispositivo e sequência de boot', 'Memoria del dispositivo y secuencia de arranque')[L]
+    W, H = 860, 420; b = text(W / 2, 30, title, 19, 700)
+    mems = [('ROM', T('bootstrap · POST · ROMMON', 'bootstrap · POST · ROMMON', 'bootstrap · POST · ROMMON'), 'slate', True),
+            ('Flash', T('IOS image files', 'imagens do IOS', 'imágenes de IOS'), 'blue', True),
+            ('NVRAM', T('startup-config', 'startup-config', 'startup-config'), 'teal', True),
+            ('RAM', T('running IOS · running-config · tables', 'IOS em execução · running-config · tabelas', 'IOS en ejecución · running-config · tablas'), 'rose', False)]
+    for i, (n, d, col, keep) in enumerate(mems):
+        x = 30 + i * 207
+        b += box(x, 60, 190, 110, col, 10) + text(x + 95, 92, n, 18, 800, C[col][1]) + text(x + 95, 118, d[L], 12, 600, INK, wrapn=24)
+        b += text(x + 95, 160, (T('kept when powered off', 'mantida sem energia', 'se conserva sin energía') if keep else T('lost when powered off', 'perdida sem energia', 'se pierde sin energía'))[L], 11, 700, C['green'][1] if keep else C['rose'][1])
+    steps = [T('1 POST checks hardware', '1 POST testa o hardware', '1 POST prueba el hardware'), T('2 Bootstrap loads from ROM', '2 Bootstrap carrega da ROM', '2 Bootstrap se carga desde ROM'),
+             T('3 IOS loaded from flash (boot system or first image; none → ROMMON)', '3 IOS carregado da flash (boot system ou primeira imagem; nenhuma → ROMMON)', '3 IOS se carga desde flash (boot system o primera imagen; ninguna → ROMMON)'),
+             T('4 startup-config (NVRAM) copied to RAM as running-config', '4 startup-config (NVRAM) copiada para a RAM como running-config', '4 startup-config (NVRAM) se copia a RAM como running-config')]
+    for i, s in enumerate(steps):
+        y = 200 + i * 44
+        b += box(60, y, 740, 36, 'slate', 6, 1.2) + text(76, y + 23, s[L], 13, 700, INK, anchor='start')
+    b += text(W / 2, 392, T('copy running-config startup-config saves RAM → NVRAM · register 0x2102 normal, 0x2142 ignore startup-config', 'copy running-config startup-config salva RAM → NVRAM · registro 0x2102 normal, 0x2142 ignora a startup-config', 'copy running-config startup-config guarda RAM → NVRAM · registro 0x2102 normal, 0x2142 ignora la startup-config')[L], 12, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v2_ch04_cdp(L):
+    title = T('Discovering neighbors with CDP and LLDP', 'Descobrindo vizinhos com CDP e LLDP', 'Descubrir vecinos con CDP y LLDP')[L]
+    W, H = 860, 420; b = text(W / 2, 30, title, 19, 700)
+    b += box(60, 80, 200, 70, 'teal', 10) + text(160, 110, 'BR1-ACC-SW01', 14, 800, C['teal'][1]) + text(160, 132, 'Gi1/0/48', 12, 600, INK, mono=True)
+    b += box(600, 80, 200, 70, 'violet', 10) + text(700, 110, 'BR1-DIST-SW01', 14, 800, C['violet'][1]) + text(700, 132, 'Gi1/0/1', 12, 600, INK, mono=True)
+    b += _line(260, 115, 600, 115, INK, 3)
+    b += arrow(300, 100, 560, 100, True) + arrow(560, 130, 300, 130, True)
+    b += text(430, 92, T('advertisements (layer 2 multicast)', 'anúncios (multicast de camada 2)', 'anuncios (multicast de capa 2)')[L], 12, 700, MUTED)
+    info = [T('Device ID (hostname)', 'Device ID (nome)', 'Device ID (nombre)'), T('Local and remote port', 'Porta local e remota', 'Puerto local y remoto'), T('Platform / model', 'Plataforma / modelo', 'Plataforma / modelo'), T('Capabilities (router, switch, phone)', 'Capacidades (roteador, switch, telefone)', 'Capacidades (router, switch, teléfono)'), T('Management IP address (detail)', 'Endereço IP de gerência (detail)', 'Dirección IP de administración (detail)'), T('Software version (detail)', 'Versão do software (detail)', 'Versión de software (detail)')]
+    b += box(60, 180, 360, 42 + 26 * len(info), 'slate', 8, 1.2) + text(240, 204, T('What a neighbor learns', 'O que o vizinho aprende', 'Lo que aprende el vecino')[L], 13, 800, INK)
+    for i, s in enumerate(info): b += text(80, 232 + i * 26, '• ' + s[L], 12, 600, INK, anchor='start')
+    rows = [('', 'CDP', 'LLDP'), (T('Standard', 'Padrão', 'Estándar'), 'Cisco', 'IEEE 802.1AB'), (T('Default on Cisco', 'Padrão na Cisco', 'Predeterminado en Cisco'), T('on', 'ligado', 'activado'), T('off (lldp run)', 'desligado (lldp run)', 'desactivado (lldp run)')), (T('Timers', 'Temporizadores', 'Temporizadores'), '60 s / 180 s', '30 s / 120 s')]
+    for i, (a, c, l) in enumerate(rows):
+        y = 190 + i * 40; g = lambda v: v if isinstance(v, str) else v[L]
+        col = 'blue' if i == 0 else 'slate'
+        b += box(450, y, 350, 34, col, 4, 1) + text(460, y + 22, g(a), 12, 800, INK, anchor='start') + text(640, y + 22, g(c), 12, 700, INK) + text(740, y + 22, g(l), 12, 700, INK)
+    b += text(625, 370, T('Disable on untrusted ports (internet edge, guest, partners).', 'Desative em portas não confiáveis (borda da internet, visitantes, parceiros).', 'Desactívalos en puertos no confiables (borde de internet, invitados, socios).')[L], 12, 700, C['rose'][1], wrapn=48)
+    return svg(W, H, b, title)
+
+
+def v2_ch04_docs(L):
+    title = T('Physical, logical and rack documentation', 'Documentação física, lógica e de rack', 'Documentación física, lógica y de rack')[L]
+    W, H = 880, 440; b = text(W / 2, 30, title, 19, 700)
+    heads = [(20, T('Physical (cabling)', 'Física (cabeamento)', 'Física (cableado)')), (310, T('Logical layer 3', 'Lógica camada 3', 'Lógica capa 3')), (600, T('Rack elevation', 'Elevação do rack', 'Elevación del rack'))]
+    for x, h in heads:
+        b += f"<rect x='{x}' y='50' width='270' height='340' rx='12' fill='#f8fafc' stroke='{LINE}'/>" + text(x + 135, 76, h[L], 14, 800)
+    # physical
+    b += box(60, 100, 190, 40, 'violet', 6) + text(155, 125, 'DIST-SW01 Gi1/0/1', 11, 700, C['violet'][1], mono=True)
+    b += _line(155, 140, 155, 200, '#d97706', 4) + text(165, 175, T('fiber F03, 120 m', 'fibra F03, 120 m', 'fibra F03, 120 m')[L], 11, 600, MUTED, anchor='start')
+    b += box(60, 200, 190, 40, 'teal', 6) + text(155, 225, 'ACC-SW01 Gi1/0/48', 11, 700, C['teal'][1], mono=True)
+    b += _line(155, 240, 155, 300, '#2563eb', 3) + text(165, 275, T('panel A-17 → jack 2-117', 'painel A-17 → tomada 2-117', 'panel A-17 → toma 2-117')[L], 11, 600, MUTED, anchor='start')
+    b += box(95, 300, 120, 36, 'blue', 6) + text(155, 323, 'PC 2-117', 12, 700, C['blue'][1])
+    # logical
+    b += box(370, 100, 150, 44, 'rose', 6) + text(445, 127, T('Router / L3', 'Roteador / L3', 'Router / L3')[L], 12, 800, C['rose'][1])
+    b += _line(445, 144, 445, 190, LINE, 2) + _line(330, 190 - 12, 330, 190 + 2 * 62 + 22, LINE, 2) + _line(330, 178, 445, 178, LINE, 2)
+    for i, (sub, v) in enumerate([('10.20.10.0/24', 'VLAN 10'), ('10.20.20.0/24', 'VLAN 20'), ('10.20.99.0/24', 'VLAN 99')]):
+        y = 190 + i * 62
+        b += _line(330, y + 22, 345, y + 22, LINE, 2) + box(345, y, 200, 44, 'teal', 6) + text(445, y + 19, sub, 12, 800, C['teal'][1], mono=True) + text(445, y + 36, v + ' · .1 gateway', 10, 600, INK)
+    # rack
+    units = [('Patch panel A', 'slate'), ('Patch panel B', 'slate'), ('ACC-SW01', 'teal'), ('ACC-SW02', 'teal'), ('', None), ('DIST-SW01', 'violet'), ('', None), ('UPS 2U', 'amber')]
+    for i, (n, col) in enumerate(units):
+        y = 96 + i * 34
+        b += text(625, y + 22, str(42 - i), 10, 600, MUTED, anchor='end')
+        if col: b += box(632, y, 220, 30, col, 3, 1.2) + text(742, y + 20, n, 11, 700, C[col][1])
+        else: b += f"<rect x='632' y='{y}' width='220' height='30' fill='#e2e8f0' stroke='{LINE}'/>" + text(742, y + 20, T('blanking panel', 'painel cego', 'panel ciego')[L], 10, 600, MUTED)
+    b += text(W / 2, 420, T('Plus: IPAM, asset inventory, naming conventions, baselines and golden configurations.', 'Além disso: IPAM, inventário, convenções de nomes, baselines e configurações-padrão.', 'Además: IPAM, inventario, convenciones de nombres, líneas base y configuraciones de referencia.')[L], 13, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v2-ch04-modes': v2_ch04_modes, 'v2-ch04-memory': v2_ch04_memory, 'v2-ch04-cdp': v2_ch04_cdp, 'v2-ch04-docs': v2_ch04_docs})
