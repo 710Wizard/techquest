@@ -694,3 +694,106 @@ def v2_ch06_subnet(L):
 
 
 FIGS.update({'v2-ch06-notation': v2_ch06_notation, 'v2-ch06-types': v2_ch06_types, 'v2-ch06-eui64': v2_ch06_eui64, 'v2-ch06-ndp': v2_ch06_ndp, 'v2-ch06-subnet': v2_ch06_subnet})
+
+
+# ---------------------------------------------------------------- Volume 2, Chapter 7 figures
+def v2_ch07_dora(L):
+    title = T('DHCP: Discover, Offer, Request, Acknowledge', 'DHCP: Discover, Offer, Request, Acknowledge', 'DHCP: Discover, Offer, Request, Acknowledge')[L]
+    W, H = 880, 470; b = text(W / 2, 30, title, 19, 700)
+    b += box(90, 54, 180, 48, 'blue', 8) + text(180, 76, T('Client', 'Cliente', 'Cliente')[L], 14, 800, C['blue'][1]) + text(180, 94, 'UDP 68', 11, 700, INK, mono=True)
+    b += box(610, 54, 180, 48, 'teal', 8) + text(700, 76, T('DHCP server', 'Servidor DHCP', 'Servidor DHCP')[L], 14, 800, C['teal'][1]) + text(700, 94, 'UDP 67', 11, 700, INK, mono=True)
+    b += _line(180, 102, 180, 400, LINE, 2, True) + _line(700, 102, 700, 400, LINE, 2, True)
+    msgs = [(True, 'DISCOVER', '0.0.0.0 → 255.255.255.255', T('"I need an address" (broadcast)', '"Preciso de um endereço" (broadcast)', '"Necesito una dirección" (broadcast)')),
+            (False, 'OFFER', '→ 192.168.10.57', T('"You can have .57, mask, gateway, DNS, 8 days"', '"Pode usar o .57, máscara, gateway, DNS, 8 dias"', '"Puedes usar la .57, máscara, puerta de enlace, DNS, 8 días"')),
+            (True, 'REQUEST', '0.0.0.0 → 255.255.255.255', T('"I accept the offer from this server" (broadcast)', '"Aceito a oferta deste servidor" (broadcast)', '"Acepto la oferta de este servidor" (broadcast)')),
+            (False, 'ACK', '→ 192.168.10.57', T('"Confirmed: the lease starts now"', '"Confirmado: a concessão começa agora"', '"Confirmado: la concesión empieza ahora"'))]
+    for i, (up, name, _addr, d) in enumerate(msgs):
+        y = 150 + i * 66
+        b += arrow(186, y, 694, y) if up else arrow(694, y, 186, y)
+        b += text(440, y - 10, name, 14, 800, INK) + text(440, y + 20, d[L], 11, 600, MUTED)
+        b += text(30, y + 4, f'{i + 1}', 18, 800, C['amber'][1], anchor='start')
+    b += text(W / 2, 430, T('Offer and ACK may be broadcast or unicast, depending on the client\'s broadcast flag.', 'O Offer e o ACK podem ser broadcast ou unicast, conforme o flag de broadcast do cliente.', 'El Offer y el ACK pueden ser broadcast o unicast, según el flag de broadcast del cliente.')[L], 12, 700, MUTED)
+    b += text(W / 2, 452, T('Remember DORA, and the ports: server 67, client 68.', 'Lembre DORA e as portas: servidor 67, cliente 68.', 'Recuerda DORA y los puertos: servidor 67, cliente 68.')[L], 12, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v2_ch07_relay(L):
+    title = T('DHCP relay: ip helper-address', 'Relay DHCP: ip helper-address', 'Relay DHCP: ip helper-address')[L]
+    W, H = 880, 380; b = text(W / 2, 30, title, 19, 700)
+    b += _node(100, 150, T('PC', 'PC', 'PC')[L], 'blue', 90, 44, 14)
+    b += box(330, 118, 220, 64, 'rose', 8) + text(440, 144, T('Router (relay agent)', 'Roteador (agente relay)', 'Router (agente relay)')[L], 13, 800, C['rose'][1]) + text(440, 166, 'Gi0/0/1 10.1.20.1', 11, 700, INK, mono=True)
+    b += _node(780, 150, T('DHCP server', 'Servidor DHCP', 'Servidor DHCP')[L], 'teal', 150, 44, 13)
+    b += text(780, 192, '10.1.99.10', 12, 700, INK, mono=True)
+    b += arrow(148, 140, 326, 140) + text(237, 128, T('broadcast', 'broadcast', 'broadcast')[L], 11, 700, MUTED)
+    b += arrow(554, 140, 702, 140) + text(628, 128, T('unicast', 'unicast', 'unicast')[L], 11, 700, MUTED)
+    b += arrow(702, 162, 554, 162, True) + arrow(326, 162, 148, 162, True)
+    b += text(237, 186, T('VLAN 20: 10.1.20.0/24', 'VLAN 20: 10.1.20.0/24', 'VLAN 20: 10.1.20.0/24')[L], 11, 600, MUTED)
+    b += box(150, 230, 580, 110, 'slate', 8, 1.2)
+    b += text(170, 258, 'interface gigabitethernet0/0/1', 13, 700, INK, anchor='start', mono=True)
+    b += text(190, 280, 'ip address 10.1.20.1 255.255.255.0', 13, 700, INK, anchor='start', mono=True)
+    b += text(190, 302, 'ip helper-address 10.1.99.10', 13, 800, C['rose'][1], anchor='start', mono=True)
+    b += text(170, 328, T('The relay fills in giaddr = 10.1.20.1, so the server picks the 10.1.20.0/24 scope.', 'O relay preenche giaddr = 10.1.20.1, e o servidor escolhe o escopo 10.1.20.0/24.', 'El relay completa giaddr = 10.1.20.1 y el servidor elige el ámbito 10.1.20.0/24.')[L], 12, 600, MUTED, anchor='start')
+    return svg(W, H, b, title)
+
+
+def v2_ch07_lease(L):
+    title = T('A DHCP lease and its timers', 'Uma concessão DHCP e seus temporizadores', 'Una concesión DHCP y sus temporizadores')[L]
+    W, H = 880, 300; b = text(W / 2, 30, title, 19, 700)
+    x0, x1 = 60, 820; y = 120
+    seg = [(0, .5, 'green', T('Bound: use the address', 'Vinculado: usa o endereço', 'Vinculado: usa la dirección')),
+           (.5, .875, 'amber', T('Renewing: unicast REQUEST to the same server', 'Renovando: REQUEST unicast ao mesmo servidor', 'Renovando: REQUEST unicast al mismo servidor')),
+           (.875, 1, 'rose', T('Rebinding: broadcast', 'Revinculando: broadcast', 'Revinculando: broadcast'))]
+    for a, z, col, lab in seg:
+        xa, xz = x0 + (x1 - x0) * a, x0 + (x1 - x0) * z
+        b += box(xa, y, xz - xa, 40, col, 4)
+        b += text((xa + xz) / 2, y + 66, lab[L], 12, 700, C[col][1], wrapn=26 if z - a < .2 else 40)
+    for f, lab in [(0, T('lease start', 'início', 'inicio')), (.5, 'T1 = 50%'), (.875, 'T2 = 87.5%'), (1, T('expiry', 'expira', 'vence'))]:
+        xx = x0 + (x1 - x0) * f
+        b += _line(xx, y - 14, xx, y + 40, INK, 2) + text(xx, y - 22, lab if isinstance(lab, str) else lab[L], 12, 800, INK)
+    b += text(W / 2, 250, T('Example: 8-day lease → renew after 4 days, rebind after 7 days. At expiry with no answer, the client stops using the address.', 'Exemplo: concessão de 8 dias → renova após 4 dias, revincula após 7 dias. Ao expirar sem resposta, o cliente deixa de usar o endereço.', 'Ejemplo: concesión de 8 días → renueva a los 4 días, revincula a los 7. Si vence sin respuesta, el cliente deja de usar la dirección.')[L], 12, 600, MUTED, wrapn=110)
+    return svg(W, H, b, title)
+
+
+def v2_ch07_dns(L):
+    title = T('Resolving www.example.com', 'Resolvendo www.example.com', 'Resolver www.example.com')[L]
+    W, H = 880, 440; b = text(W / 2, 30, title, 19, 700)
+    b += _node(100, 250, T('Client', 'Cliente', 'Cliente')[L], 'blue', 120, 48, 14)
+    b += box(290, 70, 170, 320, 'violet', 10) + text(375, 220, T('Recursive', 'Resolvedor', 'Resolutor')[L], 14, 800, C['violet'][1]) + text(375, 240, T('resolver', 'recursivo', 'recursivo')[L], 14, 800, C['violet'][1]) + text(375, 266, T('(caches answers)', '(guarda em cache)', '(guarda en caché)')[L], 11, 600, INK)
+    servers = [(120, T('Root server (.)', 'Servidor raiz (.)', 'Servidor raíz (.)'), T('"Ask the .com servers"', '"Pergunte aos servidores .com"', '"Pregunta a los servidores .com"')),
+               (230, T('.com TLD server', 'Servidor TLD .com', 'Servidor TLD .com'), T('"Ask example.com\'s name servers"', '"Pergunte aos servidores de example.com"', '"Pregunta a los servidores de example.com"')),
+               (340, T('Authoritative for example.com', 'Autoritativo de example.com', 'Autoritativo de example.com'), T('"www = 203.0.113.80, TTL 3600"', '"www = 203.0.113.80, TTL 3600"', '"www = 203.0.113.80, TTL 3600"'))]
+    for i, (y, n, d) in enumerate(servers):
+        b += box(600, y - 36, 250, 72, 'teal', 8) + text(725, y - 10, n[L], 12, 800, C['teal'][1]) + text(725, y + 14, d[L], 10, 600, INK, wrapn=40)
+        b += arrow(464, y - 12, 596, y - 12) + arrow(596, y + 12, 464, y + 12, True)
+        b += text(530, y - 20, str(2 * i + 2), 12, 800, C['amber'][1]) + text(530, y + 30, str(2 * i + 3), 12, 800, C['amber'][1])
+    b += arrow(162, 238, 286, 238) + arrow(286, 262, 162, 262, True)
+    b += text(224, 228, '1', 12, 800, C['amber'][1]) + text(224, 282, '8', 12, 800, C['amber'][1])
+    b += text(224, 310, T('recursive query', 'consulta recursiva', 'consulta recursiva')[L], 11, 700, MUTED)
+    b += text(530, 410, T('iterative queries', 'consultas iterativas', 'consultas iterativas')[L], 11, 700, MUTED)
+    b += text(W / 2, 432, T('Next time, the resolver answers from its cache until the TTL runs out.', 'Na próxima vez, o resolvedor responde do cache até o TTL acabar.', 'La próxima vez, el resolutor responde desde su caché hasta que vence el TTL.')[L], 12, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v2_ch07_ntp(L):
+    title = T('NTP strata', 'Estratos do NTP', 'Estratos de NTP')[L]
+    W, H = 880, 400; b = text(W / 2, 30, title, 19, 700)
+    rows = [(0, 'amber', [T('GPS / atomic clock', 'GPS / relógio atômico', 'GPS / reloj atómico')], T('reference clock, not on the network', 'relógio de referência, fora da rede', 'reloj de referencia, fuera de la red')),
+            (1, 'rose', [T('Stratum 1 server', 'Servidor estrato 1', 'Servidor estrato 1')], T('directly attached to stratum 0', 'ligado diretamente ao estrato 0', 'conectado directamente al estrato 0')),
+            (2, 'violet', [T('Core router', 'Roteador de núcleo', 'Router de núcleo'), T('Domain controller', 'Controlador de domínio', 'Controlador de dominio')], T('your internal time sources', 'suas fontes internas de hora', 'tus fuentes internas de hora')),
+            (3, 'blue', [T('Switches', 'Switches', 'Switches'), T('Servers', 'Servidores', 'Servidores'), T('PCs', 'PCs', 'PC')], T('clients of stratum 2', 'clientes do estrato 2', 'clientes del estrato 2'))]
+    for i, (s, col, nodes, d) in enumerate(rows):
+        y = 80 + i * 80; n = len(nodes)
+        b += text(40, y + 6, f'{T("Stratum", "Estrato", "Estrato")[L]} {s}', 13, 800, INK, anchor='start')
+        xs = [400 + (j - (n - 1) / 2) * 160 for j in range(n)]
+        for x, nd in zip(xs, nodes):
+            b += _node(x, y, nd[L], col, 150, 40, 12)
+        if i:
+            px = [400 + (j - (len(rows[i - 1][2]) - 1) / 2) * 160 for j in range(len(rows[i - 1][2]))]
+            for x in xs:
+                p = min(px, key=lambda q: abs(q - x)); b += arrow(p, y - 60, x, y - 22)
+        b += text(650, y + 5, d[L], 12, 600, MUTED, anchor='start', wrapn=30)
+    b += text(W / 2, 390, T('Stratum = hops from the reference clock (16 = unsynchronized).', 'Estrato = saltos desde o relógio de referência (16 = não sincronizado).', 'Estrato = saltos desde el reloj de referencia (16 = no sincronizado).')[L], 12, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v2-ch07-dora': v2_ch07_dora, 'v2-ch07-relay': v2_ch07_relay, 'v2-ch07-lease': v2_ch07_lease, 'v2-ch07-dns': v2_ch07_dns, 'v2-ch07-ntp': v2_ch07_ntp})
