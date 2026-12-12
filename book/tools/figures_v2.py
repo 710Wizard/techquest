@@ -797,3 +797,95 @@ def v2_ch07_ntp(L):
 
 
 FIGS.update({'v2-ch07-dora': v2_ch07_dora, 'v2-ch07-relay': v2_ch07_relay, 'v2-ch07-lease': v2_ch07_lease, 'v2-ch07-dns': v2_ch07_dns, 'v2-ch07-ntp': v2_ch07_ntp})
+
+
+# ---------------------------------------------------------------- Volume 2, Chapter 8 figures
+def v2_ch08_vlans(L):
+    title = T('One switch, three VLANs, three broadcast domains', 'Um switch, três VLANs, três domínios de broadcast', 'Un switch, tres VLAN, tres dominios de broadcast')[L]
+    W, H = 880, 430; b = text(W / 2, 30, title, 19, 700)
+    b += box(140, 190, 600, 60, 'slate', 10) + text(440, 226, T('Switch', 'Switch', 'Switch')[L], 15, 800, INK)
+    vl = [('blue', 'VLAN 10', T('Staff', 'Funcionários', 'Personal'), [180, 250, 320]), ('amber', 'VLAN 20', T('Guests', 'Visitantes', 'Invitados'), [400, 470]), ('teal', 'VLAN 30', T('Printers', 'Impressoras', 'Impresoras'), [560, 630, 700])]
+    for col, v, n, xs in vl:
+        for x in xs:
+            b += _line(x, 190, x, 120, C[col][1], 2.4) + _node(x, 100, 'PC' if col != 'teal' else T('Printer', 'Impr.', 'Impr.')[L], col, 54, 34, 11) + box(x - 9, 184, 18, 12, col, 2, 1.5)
+        x0, x1 = xs[0] - 36, xs[-1] + 36
+        b += f"<rect x='{x0}' y='62' width='{x1 - x0}' height='68' rx='10' fill='none' stroke='{C[col][1]}' stroke-width='1.8' stroke-dasharray='6 5'/>"
+        b += text((x0 + x1) / 2, 284, v, 14, 800, C[col][1]) + text((x0 + x1) / 2, 304, n[L], 12, 700, INK)
+    b += text(W / 2, 352, T('A broadcast from a VLAN 10 PC reaches only VLAN 10 ports.', 'Um broadcast de um PC da VLAN 10 só chega às portas da VLAN 10.', 'Un broadcast de una PC de la VLAN 10 solo llega a los puertos de la VLAN 10.')[L], 13, 700, MUTED)
+    b += text(W / 2, 376, T('Traffic between VLANs must go through a router or a layer 3 switch.', 'O tráfego entre VLANs precisa passar por um roteador ou switch de camada 3.', 'El tráfico entre VLAN debe pasar por un router o un switch de capa 3.')[L], 13, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v2_ch08_dot1q(L):
+    title = T('The 802.1Q tag inside an Ethernet frame', 'A etiqueta 802.1Q dentro de um quadro Ethernet', 'La etiqueta 802.1Q dentro de una trama Ethernet')[L]
+    W, H = 880, 340; b = text(W / 2, 30, title, 19, 700)
+    parts = [(T('Destination MAC', 'MAC de destino', 'MAC de destino'), 6, 'slate', 120), (T('Source MAC', 'MAC de origem', 'MAC de origen'), 6, 'slate', 120), ('802.1Q', 4, 'amber', 110), ('Type', 2, 'slate', 70), (T('Data', 'Dados', 'Datos'), '46–1500', 'blue', 240), ('FCS', 4, 'rose', 70)]
+    x = 50
+    for n, by, col, w in parts:
+        b += box(x, 70, w, 54, col, 4) + text(x + w / 2, 96, n if isinstance(n, str) else n[L], 13, 800, C[col][1]) + text(x + w / 2, 114, f'{by} B', 11, 600, INK); x += w + 4
+    tx = 50 + 120 + 4 + 120 + 4
+    b += _line(tx, 124, 160, 190, C['amber'][1], 1.5, True) + _line(tx + 110, 124, 740, 190, C['amber'][1], 1.5, True)
+    fields = [('TPID 0x8100', '16 bits', T('"this frame is tagged"', '"este quadro tem etiqueta"', '"esta trama tiene etiqueta"'), 220), ('PCP', '3 bits', T('priority (CoS 0–7)', 'prioridade (CoS 0–7)', 'prioridad (CoS 0–7)'), 130), ('DEI', '1 bit', T('drop eligible', 'pode descartar', 'descartable'), 90), ('VLAN ID', '12 bits', T('1–4094', '1–4094', '1–4094'), 140)]
+    x = 160
+    for n, bits, d, w in fields:
+        b += box(x, 190, w, 54, 'amber', 4, 1.5) + text(x + w / 2, 214, n, 13, 800, C['amber'][1]) + text(x + w / 2, 232, bits, 11, 600, INK) + text(x + w / 2, 266, d[L], 11, 600, MUTED); x += w + 4
+    b += text(W / 2, 310, T('The switch inserts the tag on a trunk and recalculates the FCS. Access ports send untagged frames.', 'O switch insere a etiqueta no tronco e recalcula o FCS. Portas de acesso enviam quadros sem etiqueta.', 'El switch inserta la etiqueta en el troncal y recalcula el FCS. Los puertos de acceso envían tramas sin etiqueta.')[L], 12, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v2_ch08_trunk(L):
+    title = T('A trunk carries many VLANs over one link', 'Um tronco leva várias VLANs num só enlace', 'Un troncal lleva varias VLAN por un solo enlace')[L]
+    W, H = 880, 400; b = text(W / 2, 30, title, 19, 700)
+    for x, n in [(170, 'SW1'), (710, 'SW2')]:
+        b += box(x - 100, 170, 200, 56, 'slate', 10) + text(x, 204, n, 15, 800, INK)
+        for i, col in enumerate(['blue', 'amber', 'teal']):
+            px = x - 60 + i * 60
+            b += _line(px, 170, px, 118, C[col][1], 2.4) + _node(px, 100, 'PC', col, 46, 32, 11)
+    for i, (col, v) in enumerate([('blue', 'VLAN 10'), ('amber', 'VLAN 20'), ('teal', 'VLAN 30')]):
+        y = 186 + i * 12
+        b += _line(270, y, 610, y, C[col][1], 3.2)
+    b += text(440, 166, T('Trunk (802.1Q): allowed VLANs 10, 20, 30', 'Tronco (802.1Q): VLANs permitidas 10, 20, 30', 'Troncal (802.1Q): VLAN permitidas 10, 20, 30')[L], 12, 800, INK)
+    b += text(440, 236, 'Gi1/0/24  ⟷  Gi1/0/24', 11, 700, MUTED, mono=True)
+    b += box(150, 280, 580, 90, 'amber', 8, 1.2)
+    b += text(440, 306, T('Native VLAN (default 1): frames cross the trunk untagged.', 'VLAN nativa (padrão 1): os quadros cruzam o tronco sem etiqueta.', 'VLAN nativa (por defecto 1): las tramas cruzan el troncal sin etiqueta.')[L], 12, 800, C['amber'][1])
+    b += text(440, 330, T('It must match on both ends. Best practice: an unused VLAN (for example 999).', 'Precisa ser igual nas duas pontas. Boa prática: uma VLAN sem uso (por exemplo, 999).', 'Debe coincidir en ambos extremos. Buena práctica: una VLAN sin uso (por ejemplo, 999).')[L], 12, 600, INK)
+    b += text(440, 352, T('All other VLANs are tagged with their VLAN ID.', 'Todas as outras VLANs levam etiqueta com seu ID.', 'Todas las demás VLAN llevan etiqueta con su ID.')[L], 12, 600, INK)
+    return svg(W, H, b, title)
+
+
+def v2_ch08_roas(L):
+    title = T('Router-on-a-stick: subinterfaces on one trunk', 'Router-on-a-stick: subinterfaces num só tronco', 'Router-on-a-stick: subinterfaces en un solo troncal')[L]
+    W, H = 880, 430; b = text(W / 2, 30, title, 19, 700)
+    b += box(300, 60, 280, 104, 'rose', 10) + text(440, 84, 'R1  Gi0/0/0', 14, 800, C['rose'][1])
+    subs = [('.10', '10.1.10.1/24', 'blue'), ('.20', '10.1.20.1/24', 'amber'), ('.30', '10.1.30.1/24', 'teal')]
+    for i, (s, ip, col) in enumerate(subs):
+        b += box(316 + i * 88, 98, 80, 52, col, 6, 1.5) + text(356 + i * 88, 118, s, 13, 800, C[col][1], mono=True) + text(356 + i * 88, 138, ip.split('/')[0].replace('10.1.', '…'), 10, 700, INK, mono=True)
+    b += _line(440, 164, 440, 236, INK, 3) + text(452, 206, T('trunk (802.1Q)', 'tronco (802.1Q)', 'troncal (802.1Q)')[L], 12, 700, MUTED, anchor='start')
+    b += box(240, 236, 400, 54, 'slate', 10) + text(440, 268, 'SW1', 15, 800, INK)
+    for i, (col, v) in enumerate([('blue', 'VLAN 10'), ('amber', 'VLAN 20'), ('teal', 'VLAN 30')]):
+        x = 300 + i * 140
+        b += _line(x, 290, x, 330, C[col][1], 2.4) + _node(x, 350, 'PC', col, 54, 34, 12) + text(x, 390, v, 12, 800, C[col][1])
+    b += box(650, 60, 210, 120, 'slate', 8, 1.2)
+    lines = ['interface g0/0/0.10', ' encapsulation dot1q 10', ' ip address 10.1.10.1', '   255.255.255.0']
+    for i, s in enumerate(lines): b += text(664, 86 + i * 22, s, 11, 700, INK, anchor='start', mono=True)
+    b += text(W / 2, 420, T('Each subinterface is the default gateway for its VLAN; all routed traffic shares the one link.', 'Cada subinterface é o gateway padrão da sua VLAN; todo o tráfego roteado divide o mesmo enlace.', 'Cada subinterfaz es la puerta de enlace de su VLAN; todo el tráfico enrutado comparte el mismo enlace.')[L], 12, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v2_ch08_l3(L):
+    title = T('Inter-VLAN routing on a layer 3 switch', 'Roteamento entre VLANs num switch de camada 3', 'Enrutamiento entre VLAN en un switch de capa 3')[L]
+    W, H = 880, 440; b = text(W / 2, 30, title, 19, 700)
+    b += _node(440, 80, T('Firewall / internet', 'Firewall / internet', 'Firewall / internet')[L], 'rose', 200, 40, 13)
+    b += _line(440, 100, 440, 150, INK, 3) + text(452, 128, T('routed port: no switchport, 10.1.255.1/30', 'porta roteada: no switchport, 10.1.255.1/30', 'puerto enrutado: no switchport, 10.1.255.1/30')[L], 11, 700, MUTED, anchor='start')
+    b += box(170, 150, 540, 120, 'violet', 12) + text(440, 174, T('Core switch (ip routing)', 'Switch de núcleo (ip routing)', 'Switch de núcleo (ip routing)')[L], 14, 800, C['violet'][1])
+    for i, (col, v, ip) in enumerate([('blue', 'SVI Vlan10', '10.1.10.1'), ('amber', 'SVI Vlan20', '10.1.20.1'), ('teal', 'SVI Vlan30', '10.1.30.1')]):
+        x = 260 + i * 180
+        b += box(x - 75, 190, 150, 56, col, 6, 1.5) + text(x, 212, v, 12, 800, C[col][1]) + text(x, 232, ip, 11, 700, INK, mono=True)
+    for i, (col, v) in enumerate([('blue', 'VLAN 10'), ('amber', 'VLAN 20'), ('teal', 'VLAN 30')]):
+        x = 260 + i * 180
+        b += _line(x, 270, x, 320, C[col][1], 2.4) + _node(x, 340, T('access switch', 'switch de acesso', 'switch de acceso')[L], 'slate', 130, 34, 11) + text(x, 380, v, 12, 800, C[col][1])
+    b += text(W / 2, 420, T('Routing happens in hardware inside the switch: fast, with no single trunk to a router as a bottleneck.', 'O roteamento acontece em hardware dentro do switch: rápido, sem um tronco único até um roteador como gargalo.', 'El enrutamiento ocurre en hardware dentro del switch: rápido, sin un único troncal hacia un router como cuello de botella.')[L], 12, 700, MUTED, wrapn=110)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v2-ch08-vlans': v2_ch08_vlans, 'v2-ch08-dot1q': v2_ch08_dot1q, 'v2-ch08-trunk': v2_ch08_trunk, 'v2-ch08-roas': v2_ch08_roas, 'v2-ch08-l3': v2_ch08_l3})
