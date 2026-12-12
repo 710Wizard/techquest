@@ -513,3 +513,82 @@ def v2_ch04_docs(L):
 
 
 FIGS.update({'v2-ch04-modes': v2_ch04_modes, 'v2-ch04-memory': v2_ch04_memory, 'v2-ch04-cdp': v2_ch04_cdp, 'v2-ch04-docs': v2_ch04_docs})
+
+
+# ---------------------------------------------------------------- Volume 2, Chapter 5 figures
+def v2_ch05_binary(L):
+    title = T('Binary place values in an octet', 'Valores posicionais binários num octeto', 'Valores posicionales binarios en un octeto')[L]
+    W, H = 860, 400; b = text(W / 2, 30, title, 19, 700)
+    vals = [128, 64, 32, 16, 8, 4, 2, 1]
+    for row, (dec, bits) in enumerate([(77, '01001101'), (200, '11001000')]):
+        y = 70 + row * 130
+        b += text(40, y + 64, str(dec), 26, 800, C['blue'][1], anchor='start')
+        for i, v in enumerate(vals):
+            x = 140 + i * 82; on = bits[i] == '1'; col = 'teal' if on else 'slate'
+            b += text(x + 36, y + 16, str(v), 13, 700, MUTED)
+            b += box(x, y + 26, 72, 54, col, 6) + text(x + 36, y + 62, bits[i], 24, 800, C[col][1], mono=True)
+        parts = ' + '.join(str(v) for v, bt in zip(vals, bits) if bt == '1')
+        b += text(140, y + 106, f"{parts} = {dec}", 15, 700, INK, anchor='start')
+    b += text(W / 2, 345, T('Mask octet values (bits on from the left):', 'Valores de octeto de máscara (bits ligados da esquerda):', 'Valores de octeto de máscara (bits activados desde la izquierda):')[L], 14, 800, INK)
+    b += text(W / 2, 375, '0 · 128 · 192 · 224 · 240 · 248 · 252 · 254 · 255', 18, 800, C['violet'][1], mono=True)
+    return svg(W, H, b, title)
+
+
+def v2_ch05_anatomy(L):
+    title = T('Network and host portions: 172.16.45.200/20', 'Partes de rede e de host: 172.16.45.200/20', 'Partes de red y de host: 172.16.45.200/20')[L]
+    W, H = 880, 440; b = text(W / 2, 30, title, 19, 700)
+    rows = [(T('Address', 'Endereço', 'Dirección'), '10101100.00010000.0010', '1101.11001000', '172.16.45.200'),
+            (T('Mask /20', 'Máscara /20', 'Máscara /20'), '11111111.11111111.1111', '0000.00000000', '255.255.240.0'),
+            (T('Network (host bits 0)', 'Rede (bits de host 0)', 'Red (bits de host en 0)'), '10101100.00010000.0010', '0000.00000000', '172.16.32.0'),
+            (T('Broadcast (host bits 1)', 'Broadcast (bits de host 1)', 'Broadcast (bits de host en 1)'), '10101100.00010000.0010', '1111.11111111', '172.16.47.255')]
+    b += box(250, 52, 300, 26, 'blue', 4) + text(400, 70, T('network portion: 20 bits', 'parte de rede: 20 bits', 'parte de red: 20 bits')[L], 12, 800, C['blue'][1])
+    b += box(550, 52, 160, 26, 'amber', 4) + text(630, 70, T('host: 12 bits', 'host: 12 bits', 'host: 12 bits')[L], 12, 800, C['amber'][1])
+    for i, (lab, net, host, dec) in enumerate(rows):
+        y = 100 + i * 64
+        b += text(30, y + 26, lab[L], 13, 800, INK, anchor='start')
+        b += box(250, y, 300, 40, 'blue', 4, 1.2) + text(400, y + 26, net, 14, 700, INK, mono=True)
+        b += box(550, y, 160, 40, 'amber', 4, 1.2) + text(630, y + 26, host, 14, 700, INK, mono=True)
+        b += text(730, y + 26, dec, 14, 800, C['teal'][1], anchor='start', mono=True)
+    b += text(W / 2, 380, T('Usable: 172.16.32.1 – 172.16.47.254 · hosts = 2^12 − 2 = 4,094', 'Utilizáveis: 172.16.32.1 – 172.16.47.254 · hosts = 2^12 − 2 = 4.094', 'Utilizables: 172.16.32.1 – 172.16.47.254 · hosts = 2^12 − 2 = 4094')[L], 15, 800, INK)
+    b += text(W / 2, 410, T('Block-size check: 256 − 240 = 16; 45 falls in 32–47', 'Conferência pelo bloco: 256 − 240 = 16; 45 cai em 32–47', 'Comprobación por bloque: 256 − 240 = 16; 45 cae en 32–47')[L], 13, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v2_ch05_blocks(L):
+    title = T('Prefix, mask and block size', 'Prefixo, máscara e tamanho do bloco', 'Prefijo, máscara y tamaño de bloque')[L]
+    W, H = 880, 430; b = text(W / 2, 30, title, 19, 700)
+    masks = [128, 192, 224, 240, 248, 252, 254, 255]
+    hdr = [(T('Mask value', 'Valor da máscara', 'Valor de máscara')), (T('Block size', 'Tamanho do bloco', 'Tamaño de bloque')), (T('2nd octet', '2º octeto', '2.º octeto')), (T('3rd octet', '3º octeto', '3.er octeto')), (T('4th octet (hosts)', '4º octeto (hosts)', '4.º octeto (hosts)'))]
+    for r, h in enumerate(hdr):
+        b += text(30, 82 + r * 62, h[L], 13, 800, INK, anchor='start')
+    for i, m in enumerate(masks):
+        x = 200 + i * 83
+        cols = [(str(m), 'violet'), (str(256 - m), 'teal'), (f'/{9 + i}', 'slate'), (f'/{17 + i}', 'slate'), (f'/{25 + i} · {max(256 - m - 2, 0) if 25 + i < 31 else (2 if 25 + i == 31 else 1)}', 'blue')]
+        for r, (t, col) in enumerate(cols):
+            y = 60 + r * 62
+            b += box(x, y, 76, 40, col, 5, 1.2) + text(x + 38, y + 26, t, 12 if r == 4 else 14, 800, C[col][1])
+    b += text(W / 2, 395, T('Network = the multiple of the block size at or below the address; broadcast = next network − 1', 'Rede = múltiplo do bloco igual ou abaixo do endereço; broadcast = próxima rede − 1', 'Red = múltiplo del bloque igual o inferior a la dirección; broadcast = siguiente red − 1')[L], 13, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v2_ch05_vlsm(L):
+    title = T('A VLSM plan for 192.168.50.0/24', 'Um plano VLSM para 192.168.50.0/24', 'Un plan VLSM para 192.168.50.0/24')[L]
+    W, H = 880, 330; b = text(W / 2, 30, title, 19, 700)
+    segs = [(0, 128, T('Sales /25', 'Vendas /25', 'Ventas /25'), '.0', 'blue'), (128, 64, T('Engineering /26', 'Engenharia /26', 'Ingeniería /26'), '.128', 'teal'), (192, 32, T('Office /27', 'Escritório /27', 'Oficina /27'), '.192', 'violet'),
+            (224, 16, 'Lab /28', '.224', 'amber'), (240, 4, '/30', '.240', 'rose'), (244, 4, '/30', '.244', 'rose'), (248, 8, T('spare /29', 'livre /29', 'libre /29'), '.248', 'slate')]
+    x0, scale = 30, 820 / 256
+    for start, size, lab, s, col in segs:
+        x = x0 + start * scale; w = size * scale
+        b += box(x, 70, w, 80, col, 3, 1.5)
+        if w > 60: b += text(x + w / 2, 115, lab if isinstance(lab, str) else lab[L], 13, 800, C[col][1])
+        b += text(x + 2, 168, s, 11, 700, MUTED, anchor='start', mono=True) if size >= 16 or start == 240 else ''
+    b += text(x0 + 242 * scale, 60, T('links', 'enlaces', 'enlaces')[L], 11, 700, C['rose'][1])
+    rows = [(T('Sales', 'Vendas', 'Ventas'), '100', '/25', '.1 – .126'), (T('Engineering', 'Engenharia', 'Ingeniería'), '50', '/26', '.129 – .190'), (T('Office', 'Escritório', 'Oficina'), '25', '/27', '.193 – .222'), ('Lab', '12', '/28', '.225 – .238'), (T('Links', 'Enlaces', 'Enlaces'), '2 + 2', '/30', '.241–.242 · .245–.246')]
+    for i, (n, h, p, r) in enumerate(rows):
+        y = 200 + i * 24
+        b += text(60, y, n if isinstance(n, str) else n[L], 13, 700, INK, anchor='start') + text(260, y, h, 13, 600, INK) + text(360, y, p, 13, 700, C['teal'][1]) + text(470, y, r, 13, 600, INK, anchor='start', mono=True)
+    b += text(700, 250, T('Largest first;', 'Maiores primeiro;', 'Los mayores primero;')[L], 13, 800, INK) + text(700, 272, T('each on a multiple', 'cada um num múltiplo', 'cada uno en un múltiplo')[L], 13, 600, MUTED) + text(700, 292, T('of its own size', 'do próprio tamanho', 'de su propio tamaño')[L], 13, 600, MUTED)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v2-ch05-binary': v2_ch05_binary, 'v2-ch05-anatomy': v2_ch05_anatomy, 'v2-ch05-blocks': v2_ch05_blocks, 'v2-ch05-vlsm': v2_ch05_vlsm})
