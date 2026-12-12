@@ -25,6 +25,17 @@ def chapters(vol, lang):
     files = [os.path.join(ROOT, vol, lang, c['file']) for c in meta['chapters'] if os.path.exists(os.path.join(ROOT, vol, lang, c['file']))]
     return meta, files
 
+SUMMARY_RE = re.compile(r'^## (Chapter summary|Resumo do capítulo|Resumen del capítulo)\s*$', re.M)
+
+def with_practice(md, f):
+    """Merge practice/<chNN>.md (extra labs and scenarios) just before the chapter summary."""
+    pf = os.path.join(os.path.dirname(f), 'practice', os.path.basename(f))
+    if not os.path.exists(pf): return md
+    # wrapped in a .practice div: shown in the book and the app, but not narrated (keeps the recorded chapter audio valid)
+    extra = '::: {.practice}\n' + open(pf).read().strip() + '\n:::\n\n'
+    m = SUMMARY_RE.search(md)
+    return md[:m.start()] + extra + md[m.start():] if m else md + '\n\n' + extra
+
 def appendix_of(meta, f):
     for c in meta['chapters']:
         if c['file'] == os.path.basename(f): return c.get('appendix')
@@ -55,7 +66,7 @@ def build(vol, lang):
     chaps = []
     i = 0
     for f in files:
-        md = open(f).read(); ap = appendix_of(meta, f)
+        md = with_practice(open(f).read(), f); ap = appendix_of(meta, f)
         if not ap: i += 1
         n = ap or i
         body = pandoc(md, 'html5', ['--section-divs'])
@@ -80,7 +91,7 @@ def build(vol, lang):
     tmp = os.path.join(BUILD, f'epub-{lang}'); os.makedirs(tmp, exist_ok=True)
     mds = []
     for f in files:
-        md = open(f).read().replace('](fig/', f'](' + os.path.join(BUILD, 'fig', lang) + '/')
+        md = with_practice(open(f).read(), f).replace('](fig/', f'](' + os.path.join(BUILD, 'fig', lang) + '/')
         for k in LABELS[lang]:
             md = md.replace(f'::: {{.{k}}}\n', f'::: {{.box .{k}}}\n**{LABELS[lang][k]}**\n\n') if k in ('objectives', 'field', 'exam', 'try', 'oops', 'terms', 'answers', 'app') else md
         mds.append(md)

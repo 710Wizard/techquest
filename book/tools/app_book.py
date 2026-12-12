@@ -70,7 +70,7 @@ def tag_speech(body):
         is_boxh = name == 'div' and 'box-h' in (el.get('class') or [])
         if name not in SPEAK and not is_boxh:
             continue
-        if el.find_parent('svg') or el.find_parent('pre'):
+        if el.find_parent('svg') or el.find_parent('pre') or el.find_parent(class_='practice'):
             continue
         if name == 'li' and el.find('p'):
             continue
