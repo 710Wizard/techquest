@@ -810,3 +810,109 @@ def v3_ch08_sase(L):
 
 
 FIGS.update({'v3-ch08-zones': v3_ch08_zones, 'v3-ch08-modes': v3_ch08_modes, 'v3-ch08-nac': v3_ch08_nac, 'v3-ch08-firewalls': v3_ch08_firewalls, 'v3-ch08-sase': v3_ch08_sase})
+
+
+# ---------------------------------------------------------------- Volume 3, Chapter 9 figures
+def v3_ch09_classes(L):
+    title = T('Data classification: label it, then handle it by the label', 'Classificação de dados: rotule e trate conforme o rótulo', 'Clasificación de datos: etiqueta y trata según la etiqueta')[L]
+    W, H = 880, 470; b = text(W / 2, 30, title, 19, 700)
+    lv = [(T('Restricted', 'Restrito', 'Restringido'), T('trade secrets, keys, merger plans', 'segredos comerciais, chaves, planos de fusão', 'secretos comerciales, claves, planes de fusión'), T('named people only · encrypted · every access logged', 'só pessoas nomeadas · criptografado · todo acesso registrado', 'solo personas designadas · cifrado · todo acceso registrado'), 'rose'),
+          (T('Confidential', 'Confidencial', 'Confidencial'), T('customer records, contracts, salaries', 'cadastros de clientes, contratos, salários', 'datos de clientes, contratos, salarios'), T('need-to-know · encrypted · DLP · no personal accounts', 'necessidade de saber · criptografado · DLP · sem contas pessoais', 'necesidad de saber · cifrado · DLP · sin cuentas personales'), 'amber'),
+          (T('Sensitive / private', 'Sensível / privado', 'Sensible / privado'), T('personal data, health details, IDs', 'dados pessoais, dados de saúde, documentos', 'datos personales, datos de salud, documentos'), T('privacy law applies · minimise · mask in tests', 'lei de privacidade se aplica · minimize · mascare em testes', 'se aplica la ley de privacidad · minimiza · enmascara en pruebas'), 'violet'),
+          (T('Internal', 'Interno', 'Interno'), T('policies, org charts, project notes', 'políticas, organogramas, notas de projeto', 'políticas, organigramas, notas de proyecto'), T('staff only · normal access controls', 'só funcionários · controles de acesso normais', 'solo personal · controles de acceso normales'), 'blue'),
+          (T('Public', 'Público', 'Público'), T('website, press releases, brochures', 'site, comunicados, folhetos', 'sitio web, comunicados, folletos'), T('approved for release · protect integrity', 'aprovado para divulgação · proteja a integridade', 'aprobado para su difusión · protege la integridad'), 'green')]
+    b += text(130, 64, T('Label', 'Rótulo', 'Etiqueta')[L], 11, 800, MUTED) + text(390, 64, T('Examples', 'Exemplos', 'Ejemplos')[L], 11, 800, MUTED) + text(690, 64, T('Handling', 'Tratamento', 'Tratamiento')[L], 11, 800, MUTED)
+    for i, (n, ex, hd, c) in enumerate(lv):
+        y = 76 + i * 62
+        b += box(20, y, 220, 52, c, 8) + text(130, y + 32, n[L], 14, 800, C[c][1])
+        b += box(250, y, 280, 52, 'slate', 8) + text(390, y + 31, ex[L], 11, 700, INK)
+        b += box(540, y, 320, 52, 'slate', 8) + text(700, y + 31, hd[L], 10, 700, INK)
+    b += arrow(8, 400, 8, 82) + text(14, 420, T('more harm if disclosed', 'mais dano se divulgado', 'más daño si se divulga')[L], 10, 700, MUTED, 'start')
+    b += box(250, 400, 610, 52, 'teal', 8) + text(555, 422, T('Critical: a separate tag for data the business cannot run without (availability).', 'Crítico: um rótulo à parte para dados sem os quais o negócio não funciona (disponibilidade).', 'Crítico: una etiqueta aparte para datos sin los que el negocio no funciona (disponibilidad).')[L], 11, 800, C['teal'][1])
+    b += text(555, 441, T('Governments use Unclassified, Confidential, Secret and Top Secret.', 'Governos usam Não classificado, Confidencial, Secreto e Ultrassecreto.', 'Los gobiernos usan Sin clasificar, Confidencial, Secreto y Alto secreto.')[L], 10, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v3_ch09_states(L):
+    title = T('The three states of data and how to protect each', 'Os três estados dos dados e como proteger cada um', 'Los tres estados de los datos y cómo proteger cada uno')[L]
+    W, H = 880, 420; b = text(W / 2, 30, title, 19, 700)
+    cols = [(T('At rest', 'Em repouso', 'En reposo'), T('stored on disks, databases, backups, phones, cloud storage', 'armazenados em discos, bancos de dados, backups, celulares, nuvem', 'almacenados en discos, bases de datos, copias, móviles, nube'), [T('full-disk encryption', 'criptografia de disco inteiro', 'cifrado de disco completo'), T('database, file and field encryption', 'criptografia de banco, arquivo e campo', 'cifrado de base de datos, archivo y campo'), T('permissions and access logs', 'permissões e registros de acesso', 'permisos y registros de acceso'), T('encrypted, offline backups', 'backups criptografados e offline', 'copias cifradas y fuera de línea')], 'blue'),
+            (T('In transit', 'Em trânsito', 'En tránsito'), T('moving across networks: web, email, APIs, replication', 'circulando pelas redes: web, e-mail, APIs, replicação', 'moviéndose por las redes: web, correo, API, replicación'), [T('TLS (HTTPS, secure email)', 'TLS (HTTPS, e-mail seguro)', 'TLS (HTTPS, correo seguro)'), T('IPsec and VPNs', 'IPsec e VPNs', 'IPsec y VPN'), T('SSH and SFTP instead of FTP', 'SSH e SFTP em vez de FTP', 'SSH y SFTP en lugar de FTP'), T('certificate validation', 'validação de certificados', 'validación de certificados')], 'teal'),
+            (T('In use', 'Em uso', 'En uso'), T('being processed in memory by an application or a person', 'sendo processados na memória por uma aplicação ou pessoa', 'procesándose en memoria por una aplicación o una persona'), [T('least privilege and masking on screen', 'menor privilégio e mascaramento na tela', 'mínimo privilegio y enmascaramiento en pantalla'), T('secure enclaves, confidential computing', 'enclaves seguros, computação confidencial', 'enclaves seguros, computación confidencial'), T('memory protection, patched systems', 'proteção de memória, sistemas atualizados', 'protección de memoria, sistemas parcheados'), T('screen locks, privacy filters', 'bloqueio de tela, filtros de privacidade', 'bloqueo de pantalla, filtros de privacidad')], 'violet')]
+    for i, (n, d, ps, c) in enumerate(cols):
+        x = 20 + i * 285
+        b += box(x, 52, 270, 60, c, 10) + text(x + 135, 88, n[L], 16, 800, C[c][1])
+        b += text(x + 135, 136, d[L], 11, 700, MUTED, wrapn=40)
+        for j, p in enumerate(ps):
+            y = 180 + j * 50
+            b += box(x, y, 270, 40, 'slate', 8) + text(x + 135, y + 25, p[L], 11, 800, INK)
+    b += text(W / 2, 396, T('Data moves between states all day: protect it in every one, not only where it is easiest.', 'Os dados mudam de estado o dia todo: proteja-os em todos, não só onde é mais fácil.', 'Los datos cambian de estado todo el día: protégelos en todos, no solo donde es más fácil.')[L], 12, 700, INK)
+    return svg(W, H, b, title)
+
+
+def v3_ch09_methods(L):
+    title = T('One card number, five ways to protect it', 'Um número de cartão, cinco formas de protegê-lo', 'Un número de tarjeta, cinco formas de protegerlo')[L]
+    W, H = 880, 460; b = text(W / 2, 30, title, 19, 700)
+    b += box(250, 46, 380, 40, 'slate', 8) + text(440, 72, T('Original (a test card number): ', 'Original (número de teste): ', 'Original (número de prueba): ')[L] + '4111 1111 1111 1111', 12, 800, INK)
+    rows = [(T('Encryption', 'Criptografia', 'Cifrado'), 'blue', 'U2FsdGVkX1+q8Lm…3vZ', T('reversible with the key: protect the key', 'reversível com a chave: proteja a chave', 'reversible con la clave: protege la clave')),
+            (T('Hashing', 'Hash', 'Hash'), 'violet', '9bbef194…befe8f6e', T('one-way: verify, never recover; salt passwords', 'mão única: verifica, nunca recupera; use salt em senhas', 'de un solo sentido: verifica, nunca recupera; usa sal en contraseñas')),
+            (T('Masking', 'Mascaramento', 'Enmascaramiento'), 'amber', '**** **** **** 1111', T('hides part for display or test copies', 'oculta parte para exibição ou cópias de teste', 'oculta una parte para mostrarla o en copias de prueba')),
+            (T('Tokenization', 'Tokenização', 'Tokenización'), 'teal', 'tok_7Q2xP9rK4mW1', T('random stand-in; real value only in the token vault', 'substituto aleatório; valor real só no cofre de tokens', 'sustituto aleatorio; valor real solo en la bóveda de tokens')),
+            (T('Obfuscation', 'Ofuscação', 'Ofuscación'), 'rose', 'NDExMTExMTExMTEx…', T('makes data hard to read (e.g. encoding); not real protection alone', 'dificulta a leitura (ex.: codificação); sozinha não protege de verdade', 'dificulta la lectura (p. ej., codificación); por sí sola no protege'))]
+    for i, (n, c, out, note) in enumerate(rows):
+        y = 104 + i * 62
+        b += box(20, y, 190, 52, c, 8) + text(115, y + 32, n[L], 14, 800, C[c][1])
+        b += box(220, y, 260, 52, 'slate', 8) + text(350, y + 32, out, 12, 700, INK, mono=True)
+        b += text(670, y + 32, note[L], 11, 700, MUTED)
+    b += box(20, 416, 840, 34, 'green', 8) + text(440, 438, T('Tokenization and truncation take card numbers out of most systems, shrinking PCI DSS scope.', 'Tokenização e truncamento tiram os números de cartão da maioria dos sistemas e reduzem o escopo do PCI DSS.', 'La tokenización y el truncamiento sacan los números de tarjeta de la mayoría de los sistemas y reducen el alcance de PCI DSS.')[L], 11, 800, C['green'][1])
+    return svg(W, H, b, title)
+
+
+def v3_ch09_dlp(L):
+    title = T('Data loss prevention: where it looks and what it does', 'Prevenção contra perda de dados: onde olha e o que faz', 'Prevención de pérdida de datos: dónde mira y qué hace')[L]
+    W, H = 880, 430; b = text(W / 2, 30, title, 19, 700)
+    where = [(T('Endpoint', 'Endpoint', 'Endpoint'), T('USB, print, copy-paste, uploads', 'USB, impressão, copiar e colar, uploads', 'USB, impresión, copiar y pegar, subidas'), 'blue'),
+             (T('Network', 'Rede', 'Red'), T('web, email and file transfers leaving', 'web, e-mail e transferências saindo', 'web, correo y transferencias salientes'), 'teal'),
+             (T('Cloud (CASB)', 'Nuvem (CASB)', 'Nube (CASB)'), T('SaaS sharing, storage, AI tools', 'compartilhamento SaaS, armazenamento, IA', 'uso compartido SaaS, almacenamiento, IA'), 'violet'),
+             (T('Storage scans', 'Varredura de armazenamento', 'Análisis de almacenamiento'), T('find data at rest where it should not be', 'acha dados em repouso fora do lugar', 'encuentra datos en reposo fuera de lugar'), 'amber')]
+    b += text(W / 2, 62, T('Where DLP watches', 'Onde o DLP observa', 'Dónde vigila el DLP')[L], 12, 800, MUTED)
+    for i, (n, d, c) in enumerate(where):
+        x = 20 + i * 215
+        b += box(x, 74, 200, 74, c, 10) + text(x + 100, 102, n[L], 13, 800, C[c][1]) + text(x + 100, 126, d[L], 10, 700, INK, wrapn=30)
+    b += text(W / 2, 182, T('How it recognises sensitive data', 'Como reconhece dados sensíveis', 'Cómo reconoce los datos sensibles')[L], 12, 800, MUTED)
+    how = [T('patterns (card, ID numbers)', 'padrões (cartão, documentos)', 'patrones (tarjeta, documentos)'), T('exact data match', 'correspondência exata', 'coincidencia exacta'), T('document fingerprints', 'impressões de documentos', 'huellas de documentos'), T('classification labels', 'rótulos de classificação', 'etiquetas de clasificación')]
+    for i, h in enumerate(how):
+        x = 20 + i * 215
+        b += box(x, 194, 200, 44, 'slate', 8) + text(x + 100, 221, h[L], 11, 800, INK)
+    b += text(W / 2, 272, T('What it can do', 'O que pode fazer', 'Qué puede hacer')[L], 12, 800, MUTED)
+    acts = [(T('log', 'registrar', 'registrar'), 'slate'), (T('warn the user', 'avisar o usuário', 'avisar al usuario'), 'amber'), (T('block', 'bloquear', 'bloquear'), 'rose'), (T('encrypt', 'criptografar', 'cifrar'), 'blue'), (T('quarantine', 'quarentena', 'cuarentena'), 'violet')]
+    for i, (a, c) in enumerate(acts):
+        x = 20 + i * 172
+        b += box(x, 284, 160, 40, c, 8) + text(x + 80, 309, a[L], 12, 800, C[c][1] if c != 'slate' else INK)
+    b += text(W / 2, 362, T('Start in monitor mode, tune false positives, then block the riskiest flows.', 'Comece em modo de monitoramento, ajuste os falsos positivos e depois bloqueie os fluxos mais arriscados.', 'Empieza en modo de monitorización, ajusta los falsos positivos y luego bloquea los flujos más arriesgados.')[L], 12, 700, INK)
+    b += text(W / 2, 388, T('DLP depends on knowing what your data is: classification comes first.', 'O DLP depende de saber quais são os seus dados: a classificação vem primeiro.', 'El DLP depende de saber qué datos tienes: la clasificación va primero.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v3_ch09_sovereignty(L):
+    title = T('Data sovereignty: which laws apply, and where data may live', 'Soberania de dados: quais leis valem e onde os dados podem ficar', 'Soberanía de los datos: qué leyes se aplican y dónde pueden estar')[L]
+    W, H = 880, 420; b = text(W / 2, 30, title, 19, 700)
+    pl = [(T('Where the people are', 'Onde estão as pessoas', 'Dónde están las personas'), T('privacy laws follow the data subject (e.g. GDPR, LGPD)', 'leis de privacidade seguem o titular (ex.: GDPR, LGPD)', 'las leyes de privacidad siguen al titular (p. ej., RGPD, LGPD)'), 'blue'),
+          (T('Where the data is stored', 'Onde os dados ficam', 'Dónde se almacenan'), T('local law can demand access or require local storage', 'a lei local pode exigir acesso ou armazenamento local', 'la ley local puede exigir acceso o almacenamiento local'), 'amber'),
+          (T('Where the company is', 'Onde fica a empresa', 'Dónde está la empresa'), T('home-country law and contracts also apply', 'a lei do país da empresa e os contratos também valem', 'también se aplican la ley del país de la empresa y los contratos'), 'violet')]
+    for i, (n, d, c) in enumerate(pl):
+        x = 20 + i * 285
+        b += box(x, 56, 270, 96, c, 12) + text(x + 135, 86, n[L], 13, 800, C[c][1]) + text(x + 135, 112, d[L], 11, 700, INK, wrapn=38)
+    b += text(W / 2, 186, T('Controls', 'Controles', 'Controles')[L], 13, 800, MUTED)
+    ctl = [(T('Pin cloud regions', 'Fixe as regiões da nuvem', 'Fija las regiones de la nube'), T('store and back up only in approved regions', 'armazene e faça backup só em regiões aprovadas', 'almacena y copia solo en regiones aprobadas')),
+           (T('Geographic restrictions', 'Restrições geográficas', 'Restricciones geográficas'), T('block or challenge logins from unexpected countries', 'bloqueie ou desafie logins de países inesperados', 'bloquea o desafía accesos desde países inesperados')),
+           (T('Hold your own keys', 'Guarde suas próprias chaves', 'Guarda tus propias claves'), T('encrypt with keys kept in your jurisdiction', 'criptografe com chaves mantidas na sua jurisdição', 'cifra con claves guardadas en tu jurisdicción')),
+           (T('Transfer safeguards', 'Salvaguardas de transferência', 'Salvaguardas de transferencia'), T('contract clauses and assessments before data crosses borders', 'cláusulas contratuais e avaliações antes de cruzar fronteiras', 'cláusulas contractuales y evaluaciones antes de cruzar fronteras'))]
+    for i, (n, d) in enumerate(ctl):
+        x = 20 + (i % 2) * 430; y = 200 + (i // 2) * 84
+        b += box(x, y, 410, 72, 'slate', 10) + text(x + 205, y + 30, n[L], 13, 800, INK) + text(x + 205, y + 52, d[L], 11, 700, MUTED)
+    b += text(W / 2, 396, T('Geolocation of devices and users helps enforce these rules, but VPNs and proxies can hide true location.', 'A geolocalização de dispositivos e usuários ajuda a aplicar essas regras, mas VPNs e proxies podem esconder a localização real.', 'La geolocalización de dispositivos y usuarios ayuda a aplicar estas reglas, pero las VPN y los proxies pueden ocultar la ubicación real.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v3-ch09-classes': v3_ch09_classes, 'v3-ch09-states': v3_ch09_states, 'v3-ch09-methods': v3_ch09_methods, 'v3-ch09-dlp': v3_ch09_dlp, 'v3-ch09-sovereignty': v3_ch09_sovereignty})
