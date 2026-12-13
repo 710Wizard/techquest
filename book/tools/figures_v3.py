@@ -1942,3 +1942,122 @@ def v3_ch18_awareness(L):
 
 
 FIGS.update({'v3-ch18-compliance': v3_ch18_compliance, 'v3-ch18-privacy': v3_ch18_privacy, 'v3-ch18-audits': v3_ch18_audits, 'v3-ch18-pentest': v3_ch18_pentest, 'v3-ch18-awareness': v3_ch18_awareness})
+
+
+def v3_ch19_domains(L):
+    title = T('Security+ SY0-801: domains, weight and where they are in this book', 'Security+ SY0-801: domínios, peso e onde estão neste livro', 'Security+ SY0-801: dominios, peso y dónde están en este libro')[L]
+    W, H = 880, 430; b = text(W / 2, 30, title, 19, 700)
+    ds = [(T('1. General Security Concepts', '1. Conceitos gerais de segurança', '1. Conceptos generales de seguridad'), 16, T('Ch. 1–2, 15', 'Cap. 1–2, 15', 'Cap. 1–2, 15'), 'blue'),
+          (T('2. Threats, Vulnerabilities, and Attacks', '2. Ameaças, vulnerabilidades e ataques', '2. Amenazas, vulnerabilidades y ataques'), 24, T('Ch. 3–6', 'Cap. 3–6', 'Cap. 3–6'), 'rose'),
+          (T('3. Security Architecture', '3. Arquitetura de segurança', '3. Arquitectura de seguridad'), 19, T('Ch. 7–10', 'Cap. 7–10', 'Cap. 7–10'), 'violet'),
+          (T('4. Security Operations', '4. Operações de segurança', '4. Operaciones de seguridad'), 27, T('Ch. 11–16', 'Cap. 11–16', 'Cap. 11–16'), 'teal'),
+          (T('5. Security Program Management and Oversight', '5. Gestão e supervisão do programa de segurança', '5. Gestión y supervisión del programa de seguridad'), 14, T('Ch. 17–18', 'Cap. 17–18', 'Cap. 17–18'), 'amber')]
+    for i, (n, p, ch, c) in enumerate(ds):
+        y = 56 + i * 62
+        b += text(20, y + 16, n[L], 12, 800, INK, 'start')
+        b += box(20, y + 26, p * 20, 26, c, 6) + text(20 + p * 20 + 12, y + 44, f'{p}%', 13, 800, C[c][1], 'start')
+        b += text(20 + p * 20 + 62, y + 44, T(f'≈ {round(p * 0.9)} of 90', f'≈ {round(p * 0.9)} de 90', f'≈ {round(p * 0.9)} de 90')[L], 11, 700, MUTED, 'start')
+        b += text(860, y + 44, ch[L], 11, 800, INK, 'end')
+    b += box(20, 370, 840, 48, 'slate', 10)
+    b += text(440, 392, T('Up to 90 questions · 90 minutes · pass at 750 on a 100–900 scale · multiple choice and performance-based', 'Até 90 questões · 90 minutos · aprovação com 750 numa escala de 100 a 900 · múltipla escolha e práticas', 'Hasta 90 preguntas · 90 minutos · aprobado con 750 en una escala de 100 a 900 · opción múltiple y prácticas')[L], 11, 800, INK)
+    b += text(440, 410, T('question counts are estimates: CompTIA publishes weights, not counts', 'número de questões estimado: a CompTIA publica pesos, não quantidades', 'número de preguntas estimado: CompTIA publica pesos, no cantidades')[L], 10, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v3_ch19_plan(L):
+    title = T('A ten-week study plan', 'Um plano de estudos de dez semanas', 'Un plan de estudio de diez semanas')[L]
+    W, H = 880, 430; b = text(W / 2, 30, title, 19, 700)
+    wk = [(T('Weeks 1–2', 'Semanas 1–2', 'Semanas 1–2'), T('Domain 1 and a diagnostic test', 'Domínio 1 e um teste diagnóstico', 'Dominio 1 y un test de diagnóstico'), 'blue'),
+          (T('Weeks 3–4', 'Semanas 3–4', 'Semanas 3–4'), T('Domain 2: threats and attacks', 'Domínio 2: ameaças e ataques', 'Dominio 2: amenazas y ataques'), 'rose'),
+          (T('Weeks 5–6', 'Semanas 5–6', 'Semanas 5–6'), T('Domain 3: architecture', 'Domínio 3: arquitetura', 'Dominio 3: arquitectura'), 'violet'),
+          (T('Weeks 7–8', 'Semanas 7–8', 'Semanas 7–8'), T('Domain 4: operations, labs, PBQs', 'Domínio 4: operações, labs, PBQs', 'Dominio 4: operaciones, labs, PBQ'), 'teal'),
+          (T('Week 9', 'Semana 9', 'Semana 9'), T('Domain 5 and weak areas', 'Domínio 5 e pontos fracos', 'Dominio 5 y puntos débiles'), 'amber'),
+          (T('Week 10', 'Semana 10', 'Semana 10'), T('full timed exams, review, rest', 'simulados com tempo, revisão, descanso', 'simulacros con tiempo, repaso, descanso'), 'green')]
+    for i, (n, d, c) in enumerate(wk):
+        x = 20 + i * 143
+        b += box(x, 56, 132, 110, c, 10) + text(x + 66, 84, n[L], 12, 800, C[c][1]) + text(x + 66, 116, d[L], 10, 700, INK, wrapn=18)
+    b += _line(20, 186, 860, 186, LINE, 2)
+    b += text(W / 2, 214, T('Every week', 'Toda semana', 'Cada semana')[L], 13, 800, MUTED)
+    ev = [(T('Spaced repetition', 'Repetição espaçada', 'Repaso espaciado'), T('10–15 min of flashcards daily; review what you miss sooner', '10–15 min de flashcards por dia; revise antes o que errar', '10–15 min de tarjetas al día; repasa antes lo que falles'), 'blue'),
+          (T('Hands-on labs', 'Laboratórios práticos', 'Laboratorios prácticos'), T('two or three labs from the practice sections', 'dois ou três labs das seções práticas', 'dos o tres labs de las secciones prácticas'), 'teal'),
+          (T('Practice questions', 'Questões de prática', 'Preguntas de práctica'), T('read every explanation, right and wrong', 'leia cada explicação, certa e errada', 'lee cada explicación, correcta e incorrecta'), 'violet'),
+          (T('Explain it aloud', 'Explique em voz alta', 'Explícalo en voz alta'), T('teach one topic to someone, or to yourself', 'ensine um tema a alguém, ou a si mesmo', 'enseña un tema a alguien, o a ti mismo'), 'amber')]
+    for i, (n, d, c) in enumerate(ev):
+        x = 20 + i * 215
+        b += box(x, 228, 200, 104, c, 10) + text(x + 100, 256, n[L], 13, 800, C[c][1]) + text(x + 100, 290, d[L], 10, 700, INK, wrapn=28)
+    b += box(20, 350, 840, 64, 'slate', 10)
+    b += text(440, 376, T('Book the exam once practice scores are consistently above about 85% on questions you have not seen before.', 'Agende a prova quando acertar, com constância, mais de cerca de 85% em questões inéditas para você.', 'Reserva el examen cuando aciertes de forma constante más del 85 % en preguntas que no hayas visto.')[L], 11, 800, INK)
+    b += text(440, 398, T('Short on time? Keep the order, shrink each block, and never skip the labs.', 'Pouco tempo? Mantenha a ordem, encurte cada bloco e não pule os labs.', '¿Poco tiempo? Mantén el orden, acorta cada bloque y no te saltes los labs.')[L], 10, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v3_ch19_pbq(L):
+    title = T('Handling performance-based questions', 'Como lidar com questões práticas (PBQs)', 'Cómo afrontar las preguntas prácticas (PBQ)')[L]
+    W, H = 880, 420; b = text(W / 2, 30, title, 19, 700)
+    st = [(T('Flag and skip', 'Marque e pule', 'Marca y salta'), T('if a PBQ looks long, answer the multiple choice first', 'se a PBQ parecer longa, faça antes a múltipla escolha', 'si la PBQ parece larga, haz antes la opción múltiple'), 'slate'),
+          (T('Read the whole task', 'Leia a tarefa toda', 'Lee toda la tarea'), T('what is the goal? note every requirement', 'qual é o objetivo? anote cada requisito', '¿cuál es el objetivo? anota cada requisito'), 'blue'),
+          (T('Check every tab', 'Veja todas as abas', 'Mira todas las pestañas'), T('logs, diagrams and drop-downs hide details', 'logs, diagramas e listas escondem detalhes', 'registros, diagramas y listas esconden detalles'), 'teal'),
+          (T('Answer what you can', 'Responda o que puder', 'Responde lo que puedas'), T('partial credit may apply: never leave it blank', 'pode haver crédito parcial: nunca deixe em branco', 'puede haber crédito parcial: nunca la dejes en blanco'), 'amber'),
+          (T('Verify and move on', 'Confira e siga', 'Comprueba y sigue'), T('re-read the goal, then watch the clock', 'releia o objetivo e cuide do tempo', 'relee el objetivo y vigila el reloj'), 'green')]
+    for i, (n, d, c) in enumerate(st):
+        x = 20 + i * 172
+        b += box(x, 56, 160, 120, c, 10) + text(x + 80, 86, n[L], 13, 800, C[c][1] if c != 'slate' else INK, wrapn=20) + text(x + 80, 128, d[L], 10, 700, INK, wrapn=22)
+        if i: b += arrow(x - 12, 116, x - 2, 116)
+    b += text(W / 2, 208, T('Typical PBQ tasks and the chapters that practise them', 'Tarefas típicas de PBQ e os capítulos que as praticam', 'Tareas típicas de PBQ y los capítulos que las practican')[L], 13, 800, MUTED)
+    tk = [(T('Order firewall rules', 'Ordenar regras de firewall', 'Ordenar reglas de firewall'), T('Ch. 8, 15', 'Cap. 8, 15', 'Cap. 8, 15')), (T('Match attacks to evidence', 'Associar ataques a evidências', 'Asociar ataques y evidencias'), T('Ch. 3–4, 13', 'Cap. 3–4, 13', 'Cap. 3–4, 13')),
+          (T('Pick controls for a diagram', 'Escolher controles num diagrama', 'Elegir controles en un diagrama'), T('Ch. 7–9', 'Cap. 7–9', 'Cap. 7–9')), (T('Order incident steps', 'Ordenar passos do incidente', 'Ordenar pasos del incidente'), T('Ch. 16', 'Cap. 16', 'Cap. 16')),
+          (T('Configure access and MFA', 'Configurar acesso e MFA', 'Configurar acceso y MFA'), T('Ch. 14', 'Cap. 14', 'Cap. 14')), (T('Read a log, find the attacker', 'Ler um log e achar o atacante', 'Leer un registro y hallar al atacante'), T('Ch. 13, 16', 'Cap. 13, 16', 'Cap. 13, 16')),
+          (T('Choose certificates and keys', 'Escolher certificados e chaves', 'Elegir certificados y claves'), T('Ch. 2', 'Cap. 2', 'Cap. 2')), (T('Calculate SLE and ALE', 'Calcular SLE e ALE', 'Calcular SLE y ALE'), T('Ch. 17', 'Cap. 17', 'Cap. 17'))]
+    for i, (n, ch) in enumerate(tk):
+        x = 20 + (i % 4) * 215; y = 222 + (i // 4) * 92
+        nl = len(wrap(n[L], 26).split('\n'))
+        b += box(x, y, 200, 80, 'slate', 10) + text(x + 100, y + (24 if nl > 1 else 32), n[L], 12, 800, INK, wrapn=26) + text(x + 100, y + (66 if nl > 1 else 60), ch[L], 11, 800, C['blue'][1])
+    return svg(W, H, b, title)
+
+
+def v3_ch19_careers(L):
+    title = T('Security career paths', 'Trilhas de carreira em segurança', 'Trayectorias profesionales en seguridad')[L]
+    W, H = 880, 460; b = text(W / 2, 30, title, 19, 700)
+    b += box(20, 190, 170, 84, 'slate', 10) + text(105, 222, T('Starting points', 'Pontos de partida', 'Puntos de partida')[L], 13, 800, INK) + text(105, 248, T('help desk, sysadmin, network, developer', 'suporte, sysadmin, redes, desenvolvimento', 'soporte, sysadmin, redes, desarrollo')[L], 10, 700, MUTED, wrapn=22)
+    rl = [(T('SOC analyst', 'Analista de SOC', 'Analista de SOC'), T('triage alerts, investigate, escalate', 'triar alertas, investigar, escalar', 'clasificar alertas, investigar, escalar'), 'blue', 56),
+          (T('Incident responder', 'Resposta a incidentes', 'Respuesta a incidentes'), T('contain, investigate, forensics', 'conter, investigar, forense', 'contener, investigar, forense'), 'rose', 56),
+          (T('Security engineer', 'Engenheiro de segurança', 'Ingeniero de seguridad'), T('build and run security tools', 'construir e operar ferramentas', 'construir y operar herramientas'), 'teal', 156),
+          (T('Cloud security', 'Segurança em nuvem', 'Seguridad en la nube'), T('IAM, guard rails, posture', 'IAM, guardrails, postura', 'IAM, barreras, postura'), 'violet', 156),
+          (T('GRC analyst', 'Analista de GRC', 'Analista de GRC'), T('risk, policy, audits, vendors', 'riscos, políticas, auditorias', 'riesgos, políticas, auditorías'), 'amber', 256),
+          (T('Penetration tester', 'Pentester', 'Pentester'), T('authorized attacks, reports', 'ataques autorizados, relatórios', 'ataques autorizados, informes'), 'rose', 256),
+          (T('Threat hunter', 'Caçador de ameaças', 'Cazador de amenazas'), T('hypotheses, detections', 'hipóteses, detecções', 'hipótesis, detecciones'), 'blue', 356)]
+    pos = [(240, 56), (450, 56), (240, 156), (450, 156), (240, 256), (450, 256), (240, 356)]
+    for (n, d, c, _), (x, y) in zip(rl, pos):
+        b += box(x, y, 190, 80, c, 10) + text(x + 95, y + 32, n[L], 13, 800, C[c][1]) + text(x + 95, y + 56, d[L], 10, 700, INK, wrapn=26)
+    for (x, y) in pos[::2]:
+        b += f"<path d='M 190 232 C 214 232, 214 {y + 40}, {x - 4} {y + 40}' fill='none' stroke='{MUTED}' stroke-width='1.8' marker-end='url(#ar)'/>"
+    for (x, y) in pos[1::2]:
+        b += arrow(x - 20, y + 40, x - 3, y + 40)
+    b += box(680, 56, 180, 380, 'green', 10) + text(770, 86, T('Security architect', 'Arquiteto de segurança', 'Arquitecto de seguridad')[L], 13, 800, C['green'][1], wrapn=20)
+    b += text(770, 150, T('designs security across the whole organization; usually after years in several of these roles', 'projeta a segurança da organização inteira; em geral após anos em várias destas funções', 'diseña la seguridad de toda la organización; normalmente tras años en varios de estos roles')[L], 10, 700, INK, wrapn=24)
+    b += text(770, 300, T('then: security manager, CISO', 'depois: gestor de segurança, CISO', 'después: responsable de seguridad, CISO')[L], 10, 800, MUTED, wrapn=22)
+    b += arrow(645, 230, 676, 230)
+    return svg(W, H, b, title)
+
+
+def v3_ch19_certs(L):
+    title = T('Where to go after Security+', 'Para onde ir depois da Security+', 'Adónde ir después de Security+')[L]
+    W, H = 880, 420; b = text(W / 2, 30, title, 19, 700)
+    b += box(340, 52, 200, 56, 'blue', 10) + text(440, 86, 'Security+', 16, 800, C['blue'][1])
+    pa = [(T('Defense and SOC', 'Defesa e SOC', 'Defensa y SOC'), T('CySA+ · vendor SIEM/EDR courses · Blue Team labs', 'CySA+ · cursos de SIEM/EDR · labs de blue team', 'CySA+ · cursos de SIEM/EDR · labs de blue team'), 'teal'),
+          (T('Offensive', 'Ofensiva', 'Ofensiva'), T('PenTest+ · hands-on offensive certifications', 'PenTest+ · certificações ofensivas práticas', 'PenTest+ · certificaciones ofensivas prácticas'), 'rose'),
+          (T('Cloud', 'Nuvem', 'Nube'), T('Volume 4 · provider security certs · CCSP later', 'Volume 4 · certificações dos provedores · CCSP depois', 'Volumen 4 · certificaciones de proveedores · CCSP después'), 'violet'),
+          (T('Governance and audit', 'Governança e auditoria', 'Gobierno y auditoría'), T('ISO/IEC 27001 courses · CISA · CISM later', 'cursos ISO/IEC 27001 · CISA · CISM depois', 'cursos ISO/IEC 27001 · CISA · CISM después'), 'amber'),
+          (T('Advanced and leadership', 'Avançado e liderança', 'Avanzado y liderazgo'), T('SecurityX · CISSP (needs years of experience)', 'SecurityX · CISSP (exige anos de experiência)', 'SecurityX · CISSP (requiere años de experiencia)'), 'green')]
+    for i, (n, d, c) in enumerate(pa):
+        x = 20 + i * 172
+        b += box(x, 160, 160, 130, c, 10) + text(x + 80, 190, n[L], 13, 800, C[c][1], wrapn=20) + text(x + 80, 236, d[L], 10, 700, INK, wrapn=22)
+        b += f"<path d='M 440 110 C 440 134, {x + 80} 130, {x + 80} 156' fill='none' stroke='{MUTED}' stroke-width='1.8' marker-end='url(#ar)'/>"
+    b += box(20, 310, 840, 96, 'slate', 10)
+    b += text(440, 338, T('Choose by the job you want, not by the longest list of letters.', 'Escolha pela vaga que você quer, não pela maior sopa de letrinhas.', 'Elige por el trabajo que quieres, no por la lista de siglas más larga.')[L], 12, 800, INK)
+    b += text(440, 364, T('Check each body\'s current requirements, prices and renewal rules before you commit:', 'Confira os requisitos, preços e regras de renovação atuais de cada entidade antes de decidir:', 'Comprueba los requisitos, precios y normas de renovación actuales de cada entidad antes de decidir:')[L], 10, 700, MUTED)
+    b += text(440, 384, T('certifications are renamed, retired and updated every few years.', 'certificações são renomeadas, aposentadas e atualizadas a cada poucos anos.', 'las certificaciones se renombran, retiran y actualizan cada pocos años.')[L], 10, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v3-ch19-domains': v3_ch19_domains, 'v3-ch19-plan': v3_ch19_plan, 'v3-ch19-pbq': v3_ch19_pbq, 'v3-ch19-careers': v3_ch19_careers, 'v3-ch19-certs': v3_ch19_certs})
