@@ -282,3 +282,104 @@ def v3_ch03_chain(L):
 
 
 FIGS.update({'v3-ch03-actors': v3_ch03_actors, 'v3-ch03-vectors': v3_ch03_vectors, 'v3-ch03-social': v3_ch03_social, 'v3-ch03-phish': v3_ch03_phish, 'v3-ch03-chain': v3_ch03_chain})
+
+
+def v3_ch04_malware(L):
+    title = T('Malware types at a glance', 'Tipos de malware num relance', 'Tipos de malware de un vistazo')[L]
+    W, H = 880, 460; b = text(W / 2, 30, title, 19, 700)
+    m = [(T('Virus', 'Vírus', 'Virus'), T('attaches to files; spreads when they run', 'anexa-se a arquivos; espalha-se quando rodam', 'se adjunta a archivos; se propaga al ejecutarlos'), 'rose'),
+         (T('Worm', 'Worm', 'Gusano'), T('spreads by itself over the network', 'espalha-se sozinho pela rede', 'se propaga solo por la red'), 'rose'),
+         (T('Trojan', 'Cavalo de Troia', 'Troyano'), T('looks useful, hides a payload', 'parece útil, esconde uma carga', 'parece útil, oculta una carga'), 'amber'),
+         ('RAT', T('remote control of the victim', 'controle remoto da vítima', 'control remoto de la víctima'), 'amber'),
+         ('Ransomware', T('encrypts and/or steals for extortion', 'cifra e/ou rouba para extorquir', 'cifra y/o roba para extorsionar'), 'rose'),
+         (T('Spyware', 'Spyware', 'Spyware'), T('watches activity, steals data', 'vigia a atividade, rouba dados', 'vigila la actividad, roba datos'), 'violet'),
+         (T('Infostealer', 'Infostealer', 'Infostealer'), T('grabs saved passwords, cookies, tokens', 'pega senhas, cookies e tokens salvos', 'roba contraseñas, cookies y tokens'), 'violet'),
+         (T('Keylogger', 'Keylogger', 'Keylogger'), T('records keystrokes', 'registra o que é digitado', 'registra las pulsaciones'), 'violet'),
+         ('Rootkit', T('hides deep in the OS or firmware', 'esconde-se no SO ou firmware', 'se oculta en el SO o el firmware'), 'slate'),
+         (T('Logic bomb', 'Bomba lógica', 'Bomba lógica'), T('triggers on a date or event', 'dispara numa data ou evento', 'se activa en una fecha o evento'), 'slate'),
+         (T('Bloatware', 'Bloatware', 'Bloatware'), T('unwanted preinstalled software', 'software pré-instalado indesejado', 'software preinstalado no deseado'), 'teal'),
+         (T('Fileless', 'Sem arquivo', 'Sin archivos'), T('runs in memory with built-in tools', 'roda na memória com ferramentas do sistema', 'se ejecuta en memoria con herramientas del sistema'), 'blue')]
+    for i, (n, d, c) in enumerate(m):
+        col, row = i % 4, i // 4
+        x, y = 20 + col * 212, 60 + row * 118
+        b += box(x, y, 200, 102, c, 10) + text(x + 100, y + 36, n if isinstance(n, str) else n[L], 15, 800, C[c][1] if c != 'slate' else INK) + text(x + 100, y + 68, d[L], 11, 700, MUTED, wrapn=26)
+    b += text(W / 2, 430, T('Classify by how it spreads (virus, worm, trojan) and by what it does (ransomware, spyware, RAT, rootkit). Many samples are both.', 'Classifique pelo modo de propagação (vírus, worm, cavalo de Troia) e pelo que faz (ransomware, spyware, RAT, rootkit). Muitas amostras são as duas coisas.', 'Clasifica por cómo se propaga (virus, gusano, troyano) y por lo que hace (ransomware, spyware, RAT, rootkit). Muchas muestras son ambas cosas.')[L], 11, 700, MUTED, wrapn=130)
+    return svg(W, H, b, title)
+
+
+def v3_ch04_ransom(L):
+    title = T('A modern ransomware intrusion', 'Uma intrusão de ransomware moderna', 'Una intrusión de ransomware moderna')[L]
+    W, H = 880, 400; b = text(W / 2, 30, title, 19, 700)
+    st = [(T('Day 0', 'Dia 0', 'Día 0'), T('Initial access', 'Acesso inicial', 'Acceso inicial'), T('stolen VPN login, phishing, exposed flaw', 'login de VPN roubado, phishing, falha exposta', 'credencial VPN robada, phishing, fallo expuesto'), 'rose'),
+          (T('Days 1–5', 'Dias 1–5', 'Días 1–5'), T('Discover and spread', 'Descobrir e espalhar', 'Descubrir y extenderse'), T('PowerShell, PsExec, remote tools', 'PowerShell, PsExec, ferramentas remotas', 'PowerShell, PsExec, herramientas remotas'), 'amber'),
+          (T('Days 3–10', 'Dias 3–10', 'Días 3–10'), T('Steal data', 'Roubar dados', 'Robar datos'), T('compress and upload to cloud storage', 'compactar e enviar para a nuvem', 'comprimir y subir a la nube'), 'violet'),
+          (T('Day X', 'Dia X', 'Día X'), T('Destroy backups, encrypt', 'Destruir backups, cifrar', 'Destruir copias, cifrar'), T('often at night or on a weekend', 'muitas vezes à noite ou no fim de semana', 'a menudo de noche o en fin de semana'), 'rose'),
+          (T('After', 'Depois', 'Después'), T('Extort', 'Extorquir', 'Extorsionar'), T('ransom note, leak site, contact customers', 'bilhete de resgate, site de vazamento, contato com clientes', 'nota de rescate, sitio de filtraciones, contacto con clientes'), 'slate')]
+    b += _line(100, 130, 780, 130, LINE, 3)
+    for i, (d, n, s, c) in enumerate(st):
+        x = 100 + i * 170
+        b += f"<circle cx='{x}' cy='130' r='10' fill='{C[c][1]}'/>" + text(x, 106, d[L], 12, 800, MUTED)
+        bx = x - 80
+        b += box(bx, 156, 160, 120, c, 10) + text(bx + 80, 186, n[L], 12, 800, C[c][1] if c != 'slate' else INK, wrapn=18) + text(bx + 80, 232, s[L], 10, 700, MUTED, wrapn=22)
+    b += box(20, 300, 840, 70, 'green', 10) + text(440, 326, T('Detect early: most of these steps happen days before the ransom note', 'Detecte cedo: a maioria destas etapas acontece dias antes do bilhete de resgate', 'Detecta pronto: la mayoría de estos pasos ocurren días antes de la nota de rescate')[L], 13, 800, C['green'][1])
+    b += text(440, 350, T('Offline/immutable backups protect against encryption, not against leaked data.', 'Backups offline/imutáveis protegem da cifragem, não do vazamento de dados.', 'Las copias offline/inmutables protegen del cifrado, no de la filtración de datos.')[L], 11, 700, INK)
+    return svg(W, H, b, title)
+
+
+def v3_ch04_attacks(L):
+    title = T('Attack categories', 'Categorias de ataque', 'Categorías de ataque')[L]
+    W, H = 880, 440; b = text(W / 2, 30, title, 19, 700)
+    cols = [(T('Physical', 'Físicos', 'Físicos'), 'amber', [T('Brute-force entry', 'Arrombamento', 'Entrada por la fuerza'), T('RFID / badge cloning', 'Clonagem de RFID / crachá', 'Clonación de RFID / tarjeta'), T('Environmental (power, HVAC)', 'Ambiental (energia, climatização)', 'Ambiental (energía, climatización)'), T('Malicious USB, chargers', 'USB e carregadores maliciosos', 'USB y cargadores maliciosos')]),
+            (T('Network', 'Rede', 'Red'), 'blue', [T('DDoS: amplified, reflected', 'DDoS: amplificado, refletido', 'DDoS: amplificado, reflejado'), T('DNS: poisoning, hijacking', 'DNS: envenenamento, sequestro', 'DNS: envenenamiento, secuestro'), T('Wireless: evil twin, deauth', 'Sem fio: evil twin, desautenticação', 'Inalámbrico: evil twin, desautenticación'), T('On-path, credential replay', 'On-path, replay de credenciais', 'On-path, reutilización de credenciales'), T('Malicious code', 'Código malicioso', 'Código malicioso')]),
+            (T('Application', 'Aplicação', 'Aplicación'), 'violet', [T('Injection (SQL, command)', 'Injeção (SQL, comando)', 'Inyección (SQL, comando)'), T('Buffer overflow', 'Estouro de buffer', 'Desbordamiento de búfer'), T('Replay, forgery (CSRF, SSRF)', 'Replay, falsificação (CSRF, SSRF)', 'Repetición, falsificación (CSRF, SSRF)'), T('Privilege escalation', 'Escalada de privilégios', 'Escalada de privilegios'), T('Directory traversal', 'Travessia de diretório', 'Recorrido de directorios')]),
+            (T('Credentials and crypto', 'Credenciais e cripto', 'Credenciales y cripto'), 'rose', [T('Password spraying', 'Password spraying', 'Password spraying'), T('Brute force, dictionary', 'Força bruta, dicionário', 'Fuerza bruta, diccionario'), T('Credential stuffing', 'Credential stuffing', 'Credential stuffing'), T('Downgrade', 'Downgrade', 'Degradación (downgrade)'), T('Collision, birthday', 'Colisão, aniversário', 'Colisión, cumpleaños')])]
+    for i, (h, c, items) in enumerate(cols):
+        x = 20 + i * 212
+        b += box(x, 56, 200, 46, c, 10) + text(x + 100, 85, h[L], 14, 800, C[c][1])
+        for j, it in enumerate(items):
+            y = 114 + j * 58
+            b += box(x, y, 200, 48, 'slate', 8) + text(x + 100, y + 29, it[L], 11, 800, INK, wrapn=26)
+    b += text(W / 2, 424, T('Chapter 5 explains the vulnerabilities behind application attacks; Chapter 8 the network defenses.', 'O Capítulo 5 explica as vulnerabilidades por trás dos ataques a aplicações; o Capítulo 8, as defesas de rede.', 'El Capítulo 5 explica las vulnerabilidades detrás de los ataques a aplicaciones; el Capítulo 8, las defensas de red.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v3_ch04_spray(L):
+    title = T('Brute force versus password spraying', 'Força bruta versus password spraying', 'Fuerza bruta frente a password spraying')[L]
+    W, H = 880, 400; b = text(W / 2, 30, title, 19, 700)
+    for k, (x, h, c) in enumerate([(30, T('Brute force: many passwords, one account', 'Força bruta: muitas senhas, uma conta', 'Fuerza bruta: muchas contraseñas, una cuenta'), 'amber'), (460, T('Spraying: one password, many accounts', 'Spraying: uma senha, muitas contas', 'Spraying: una contraseña, muchas cuentas'), 'rose')]):
+        b += f"<rect x='{x}' y='56' width='390' height='290' rx='12' fill='#f8fafc' stroke='{LINE}'/>" + text(x + 195, 82, h[L], 13, 800, C[c][1])
+        b += box(x + 20, 180, 90, 44, 'slate', 8) + text(x + 65, 207, T('Attacker', 'Atacante', 'Atacante')[L], 11, 800, INK)
+        for j in range(5):
+            y = 104 + j * 46
+            if k == 0:
+                pw = ['123456', 'Password1', 'Summer2026', 'Welcome!', 'Qwerty99'][j]
+                b += arrow(x + 112, 202, x + 230, y + 18) + box(x + 232, y, 140, 36, c, 6) + text(x + 302, y + 23, pw, 11, 800, C[c][1], mono=True)
+            else:
+                b += arrow(x + 112, 202, x + 230, y + 18) + box(x + 232, y, 140, 36, c, 6) + text(x + 302, y + 23, ['ana', 'bruno', 'carla', 'diego', 'eva'][j] + ': Winter2026!', 10, 800, C[c][1], mono=True)
+        note = T('Trips account lockout quickly', 'Dispara o bloqueio de conta rápido', 'Activa enseguida el bloqueo de cuenta') if k == 0 else T('Stays under lockout limits; look for one source, many accounts', 'Fica abaixo do limite de bloqueio; procure uma origem, muitas contas', 'Se queda bajo el límite de bloqueo; busca un origen y muchas cuentas')
+        b += text(x + 195, 336, note[L], 11, 800, INK)
+    b += text(W / 2, 384, T('Defenses: MFA (ideally phishing-resistant), banned-password lists, smart lockout, and alerting on failed logins across accounts.', 'Defesas: MFA (de preferência resistente a phishing), listas de senhas proibidas, bloqueio inteligente e alertas de falhas de login entre contas.', 'Defensas: MFA (mejor resistente al phishing), listas de contraseñas prohibidas, bloqueo inteligente y alertas de fallos de inicio de sesión entre cuentas.')[L], 11, 700, MUTED, wrapn=130)
+    return svg(W, H, b, title)
+
+
+def v3_ch04_ioc(L):
+    title = T('Indicators of malicious activity', 'Indicadores de atividade maliciosa', 'Indicadores de actividad maliciosa')[L]
+    W, H = 880, 420; b = text(W / 2, 30, title, 19, 700)
+    ind = [(T('Account lockouts', 'Bloqueios de conta', 'Bloqueos de cuenta'), T('guessing or spraying', 'tentativas ou spraying', 'intentos o spraying')),
+           (T('Concurrent session use', 'Sessões simultâneas', 'Sesiones simultáneas'), T('one user, two places at once', 'um usuário em dois lugares', 'un usuario en dos sitios a la vez')),
+           (T('Impossible travel', 'Viagem impossível', 'Viaje imposible'), T('logins too far apart, too fast', 'logins distantes demais, rápido demais', 'inicios demasiado lejanos y rápidos')),
+           (T('Blocked content', 'Conteúdo bloqueado', 'Contenido bloqueado'), T('filters stopping repeated attempts', 'filtros barrando tentativas repetidas', 'filtros que frenan intentos repetidos')),
+           (T('Resource consumption', 'Consumo de recursos', 'Consumo de recursos'), T('CPU, disk, bandwidth spikes', 'picos de CPU, disco, banda', 'picos de CPU, disco, ancho de banda')),
+           (T('Resource inaccessibility', 'Recursos inacessíveis', 'Recursos inaccesibles'), T('files encrypted, services down', 'arquivos cifrados, serviços fora', 'archivos cifrados, servicios caídos')),
+           (T('Out-of-cycle logging', 'Logs fora do ciclo', 'Registros fuera de ciclo'), T('activity at odd times', 'atividade em horários estranhos', 'actividad a horas extrañas')),
+           (T('Missing logs', 'Logs ausentes', 'Registros ausentes'), T('gaps, cleared event logs', 'lacunas, logs apagados', 'huecos, registros borrados')),
+           (T('Published / documented', 'Publicado / documentado', 'Publicado / documentado'), T('your data on a leak site; a vendor alert', 'seus dados num site de vazamento; alerta de fornecedor', 'tus datos en un sitio de filtraciones; aviso de proveedor'))]
+    for i, (n, d) in enumerate(ind):
+        col, row = i % 3, i // 3
+        x, y = 20 + col * 284, 60 + row * 104
+        b += box(x, y, 272, 88, 'rose' if i in (5, 7, 8) else 'amber', 10) + text(x + 136, y + 34, n[L], 13, 800, C['rose' if i in (5, 7, 8) else 'amber'][1]) + text(x + 136, y + 62, d[L], 11, 700, MUTED, wrapn=36)
+    b += text(W / 2, 400, T('One indicator is a question, not a verdict: correlate it with others before you act.', 'Um indicador é uma pergunta, não um veredito: correlacione com outros antes de agir.', 'Un indicador es una pregunta, no un veredicto: correlaciónalo con otros antes de actuar.')[L], 12, 800, INK)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v3-ch04-malware': v3_ch04_malware, 'v3-ch04-ransom': v3_ch04_ransom, 'v3-ch04-attacks': v3_ch04_attacks, 'v3-ch04-spray': v3_ch04_spray, 'v3-ch04-ioc': v3_ch04_ioc})
