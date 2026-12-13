@@ -1,5 +1,6 @@
 """Make narration with Kokoro (open-source TTS, Apache-2.0) through kokoro-onnx. Runs in GitHub Actions.
 Usage: python3 tools/tts/gen.py book/en/05      -> out/web/book/vol1/en/audio/ch05.mp3 + ch05.json (timings)
+       python3 tools/tts/gen.py book/vol2/en/05 -> out/web/book/vol2/en/audio/ch05.mp3 + ch05.json
        python3 tools/tts/gen.py vid/pt/0/160    -> out/web/audio/vid/pt/<hash>.mp3 for 160 missing lines
 Needs: kokoro-v1.0.onnx and voices-v1.0.bin in tools/tts/models, espeak-ng, ffmpeg."""
 import hashlib, json, os, re, subprocess, sys, tempfile, time
@@ -57,8 +58,8 @@ def to_mp3(audio, path, kbps=48):
         subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', w.name, '-ac', '1', '-ar', '24000', '-codec:a', 'libmp3lame', '-b:a', f'{kbps}k', path], check=True)
 
 
-def book(lang, n):
-    sp = os.path.join(ROOT, 'web', 'book', VOL, lang, 'speech', f'ch{n}.json')
+def book(lang, n, vol=VOL):
+    sp = os.path.join(ROOT, 'web', 'book', vol, lang, 'speech', f'ch{n}.json')
     raw = open(sp, 'rb').read(); segs = json.loads(raw)
     t0 = time.time(); pieces, marks, pos = [], [], 0.0
     for i, s in enumerate(segs):
@@ -69,11 +70,11 @@ def book(lang, n):
         if i % 25 == 0:
             print(f'  {lang} ch{n}: {i}/{len(segs)} segments, {pos/60:.1f} min audio, {time.time()-t0:.0f}s', flush=True)
     audio = np.concatenate(pieces)
-    od = os.path.join(OUT, 'web', 'book', VOL, lang, 'audio')
+    od = os.path.join(OUT, 'web', 'book', vol, lang, 'audio')
     to_mp3(audio, os.path.join(od, f'ch{n}.mp3'), 48)
     json.dump({'src': hashlib.sha1(raw).hexdigest()[:12], 'dur': round(len(audio) / SR, 2), 'voice': VOICE[lang][0], 'm': marks},
               open(os.path.join(od, f'ch{n}.json'), 'w'), separators=(',', ':'))
-    print(f'{lang} ch{n}: {len(audio)/SR/60:.1f} min in {time.time()-t0:.0f}s (x{(len(audio)/SR)/(time.time()-t0):.1f} real time)')
+    print(f'{vol} {lang} ch{n}: {len(audio)/SR/60:.1f} min in {time.time()-t0:.0f}s (x{(len(audio)/SR)/(time.time()-t0):.1f} real time)')
 
 
 def vid(lang, start, count):
@@ -88,6 +89,9 @@ def vid(lang, start, count):
 if __name__ == '__main__':
     kind, lang, *rest = sys.argv[1].split('/')
     if kind == 'book':
-        book(lang, rest[0])
+        if lang.startswith('vol'):                    # book/vol2/en/05
+            book(rest[0], rest[1], lang)
+        else:                                          # book/en/05 (Volume 1)
+            book(lang, rest[0])
     else:
         vid(lang, int(rest[0]), int(rest[1]))
