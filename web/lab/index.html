@@ -163,9 +163,9 @@ body.tb-hid #tbtab{transform:translate(-50%,0)}
   document.querySelectorAll('.langs [data-l]').forEach(b => b.onclick = () => setLang(b.dataset.l));
   try { sessionStorage.setItem('tq-splash', '1'); } catch (e) {}
   const SWL = { app: [['App', 'App', 'App'], ['Lessons, games, quizzes and the final quest', 'Lições, jogos, quizzes e a missão final', 'Lecciones, juegos, cuestionarios y la misión final']],
-    book: [['Books', 'Livros', 'Libros'], ['Read and listen to the 7-volume book series', 'Leia e ouça a série de 7 livros', 'Lee y escucha la serie de 7 libros']],
+    book: [['Library', 'Biblioteca', 'Biblioteca'], ['Read and listen to the 7-volume book series', 'Leia e ouça a série de 7 livros', 'Lee y escucha la serie de 7 libros']],
     lab: [['Lab', 'Laboratório', 'Laboratorio'], ['Hands-on practice: code, Linux, Windows, security', 'Prática: código, Linux, Windows, segurança', 'Práctica: código, Linux, Windows, seguridad']] };
-  const SWX = { in: ['You are in', 'Você está em', 'Estás en'], hint: ['Switch between App, Books and Lab', 'Alterne entre App, Livros e Laboratório', 'Cambia entre App, Libros y Laboratorio'], tab: ['Show the menu: App, Books, Lab', 'Mostrar o menu: App, Livros, Laboratório', 'Mostrar el menú: App, Libros, Laboratorio'] };
+  const SWX = { in: ['You are in', 'Você está em', 'Estás en'], hint: ['Switch between App, Library and Lab', 'Alterne entre App, Biblioteca e Laboratório', 'Cambia entre App, Biblioteca y Laboratorio'], tab: ['Show the menu: App, Library, Lab', 'Mostrar o menu: App, Biblioteca, Laboratório', 'Mostrar el menú: App, Biblioteca, Laboratorio'] };
   const $sb = document.querySelector('.tsw-btn'), $sm = document.getElementById('tswm');
   const $tab = document.createElement('button'); $tab.id = 'tbtab'; $tab.type = 'button'; document.body.appendChild($tab);
   function swLabels() {

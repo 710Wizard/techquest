@@ -58,11 +58,11 @@
   function track(h) { if (NAV.length > 1 && NAV[NAV.length - 2] === h) NAV.pop(); else if (NAV[NAV.length - 1] !== h) NAV.push(h); if (NAV.length > 60) NAV.shift(); }
   function parentOf(h) { if (h.startsWith('m-')) { const f = findMod(h.slice(2)); return f ? 's-' + f.s.id : 'home'; } if (h.startsWith('lab-')) return 'lab'; if (h.startsWith('path-')) return 'paths'; if (h.startsWith('play-')) return 'arcade'; if (h.startsWith('tk-')) return 'home'; if (h.startsWith('ch-')) return 'course'; return 'home'; }
   function goBack() { const cur = NAV[NAV.length - 1] || 'home'; if (NAV.length > 1) go(NAV[NAV.length - 2]); else { NAV.length = 0; go(parentOf(cur)); } }
-  // App · Books · Lab switcher: a drop-down at the very top of every screen. The top bar hides while you scroll down
+  // App · Library · Lab switcher: a drop-down at the very top of every screen. The top bar hides while you scroll down
   // and comes back when you scroll up, or when you tap the small tab that stays at the top edge.
   const SWITCH = [
     { id: 'app', ic: 'bookOpen', c: '#4F46E5', t: ['App', 'App', 'App'], d: ['Lessons, games, quizzes and the final quest', 'Lições, jogos, quizzes e a missão final', 'Lecciones, juegos, cuestionarios y la misión final'] },
-    { id: 'book', ic: 'book', c: '#B45309', t: ['Books', 'Livros', 'Libros'], d: ['Read and listen to the 7-volume book series', 'Leia e ouça a série de 7 livros', 'Lee y escucha la serie de 7 libros'] },
+    { id: 'book', ic: 'book', c: '#B45309', t: ['Library', 'Biblioteca', 'Biblioteca'], d: ['Read and listen to the 7-volume book series', 'Leia e ouça a série de 7 livros', 'Lee y escucha la serie de 7 libros'] },
     { id: 'lab', ic: 'lab', c: '#0D9488', t: ['Lab', 'Laboratório', 'Laboratorio'], d: ['Hands-on practice: code, Linux, Windows, security', 'Prática: código, Linux, Windows, segurança', 'Práctica: código, Linux, Windows, seguridad'] },
   ];
   const curSw = () => view.name === 'course' || view.name === 'unit' || view.name === 'library' ? 'book' : view.name === 'lab' || view.name === 'labrun' ? 'lab' : 'app';
@@ -124,7 +124,7 @@
   function swRow() {
     return `<div class="tsw-row"><div class="tsw-in"><div class="tsw"><button class="tsw-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="tswm"><span class="tsw-ic"></span><span class="tsw-lbl"><small>${t(['You are in', 'Você está em', 'Estás en'])}</small><b class="tsw-cur"></b></span><span class="tsw-car" aria-hidden="true">▾</span></button>
       <div class="tsw-menu" id="tswm" hidden>${SWITCH.map(x => `<button class="tsw-it" type="button" data-sw="${x.id}" style="--c:${x.c}"><span class="tsw-iic">${UIC(x.ic, 20)}</span><span class="tsw-tx"><b>${t(x.t)}</b><small>${t(x.d)}</small></span><span class="tsw-ok">${UIC('check', 16)}</span></button>`).join('')}</div></div>
-      <span class="tsw-hint">${t(['Switch between App, Books and Lab', 'Alterne entre App, Livros e Laboratório', 'Cambia entre App, Libros y Laboratorio'])}</span></div></div>`;
+      <span class="tsw-hint">${t(['Switch between App, Library and Lab', 'Alterne entre App, Biblioteca e Laboratório', 'Cambia entre App, Biblioteca y Laboratorio'])}</span></div></div>`;
   }
   function renderTop() {
     const st = streakNow();
@@ -138,7 +138,7 @@
     $top.querySelector('.snd').onclick = () => { S.sound = !S.sound; save(); FX.unlock(); applyPrefs(); renderTop(); if (S.sound) FX.play('ok'); };
     $top.querySelector('.mus').onclick = () => { S.music = !S.music; save(); FX.unlock(); FX.music(S.music); renderTop(); };
     const tb = $top.querySelector('.tsw-btn'); tb.onclick = e => { e.stopPropagation(); FX.play && FX.play('click'); swMenu($top.querySelector('.tsw-menu').hidden); };
-    const tab = document.getElementById('tbtab'); if (tab) { tab.innerHTML = `${UIC('menu', 16)}<span>${SWITCH.map(x => t(x.t)).join(' · ')}</span>`; tab.setAttribute('aria-label', t(['Show the menu: App, Books, Lab', 'Mostrar o menu: App, Livros, Laboratório', 'Mostrar el menú: App, Libros, Laboratorio'])); }
+    const tab = document.getElementById('tbtab'); if (tab) { tab.innerHTML = `${UIC('menu', 16)}<span>${SWITCH.map(x => t(x.t)).join(' · ')}</span>`; tab.setAttribute('aria-label', t(['Show the menu: App, Library, Lab', 'Mostrar o menu: App, Biblioteca, Laboratório', 'Mostrar el menú: App, Biblioteca, Laboratorio'])); }
     $top.querySelector('.tsw-menu').addEventListener('keydown', e => { if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return; e.preventDefault(); const it = [...$top.querySelectorAll('.tsw-it')], i = it.indexOf(document.activeElement); it[(i + (e.key === 'ArrowDown' ? 1 : it.length - 1)) % it.length].focus(); });
     $top.querySelectorAll('[data-sw]').forEach(b => b.onclick = () => {
       FX.play && FX.play('click'); swMenu(false); const d = b.dataset.sw; if (d === curSw()) return;
