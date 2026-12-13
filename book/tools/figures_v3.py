@@ -1030,3 +1030,117 @@ def v3_ch10_power(L):
 
 
 FIGS.update({'v3-ch10-sites': v3_ch10_sites, 'v3-ch10-rpo': v3_ch10_rpo, 'v3-ch10-backups': v3_ch10_backups, 'v3-ch10-ha': v3_ch10_ha, 'v3-ch10-power': v3_ch10_power})
+
+
+# ---------------------------------------------------------------- Volume 3, Chapter 11 figures
+def v3_ch11_baseline(L):
+    title = T('The secure baseline life cycle', 'O ciclo de vida da linha de base segura', 'El ciclo de vida de la configuración base segura')[L]
+    W, H = 880, 380; b = text(W / 2, 30, title, 19, 700)
+    st = [(T('Establish', 'Estabelecer', 'Establecer'), 'blue', [T('start from CIS Benchmarks, STIGs or vendor guides', 'parta de CIS Benchmarks, STIGs ou guias do fabricante', 'parte de CIS Benchmarks, STIG o guías del fabricante'), T('adjust for your needs; document exceptions', 'ajuste às suas necessidades; documente exceções', 'ajusta a tus necesidades; documenta excepciones'), T('test before rollout', 'teste antes de implantar', 'prueba antes de desplegar')]),
+          (T('Deploy', 'Implantar', 'Desplegar'), 'teal', [T('golden images and templates', 'imagens-padrão e templates', 'imágenes maestras y plantillas'), T('group policy, MDM, configuration management, IaC', 'GPO, MDM, gestão de configuração, IaC', 'GPO, MDM, gestión de configuración, IaC'), T('roll out in waves', 'implante em ondas', 'despliega por fases')]),
+          (T('Maintain', 'Manter', 'Mantener'), 'violet', [T('scan for drift and fix it', 'procure desvios e corrija', 'detecta desviaciones y corrígelas'), T('update for new versions and threats', 'atualize para novas versões e ameaças', 'actualiza ante nuevas versiones y amenazas'), T('review exceptions regularly', 'revise as exceções regularmente', 'revisa las excepciones con regularidad')])]
+    for i, (n, c, items) in enumerate(st):
+        x = 20 + i * 290
+        b += box(x, 56, 260, 50, c, 10) + text(x + 130, 88, n[L], 16, 800, C[c][1])
+        for j, it in enumerate(items):
+            y = 122 + j * 56
+            nl = len(wrap(it[L], 40).split('\n')); b += box(x, y, 260, 46, 'slate', 8) + text(x + 130, y + (21 if nl > 1 else 27), it[L], 10, 700, INK, wrapn=40)
+        if i: b += arrow(x - 26, 81, x - 4, 81)
+    b += f"<path d='M 750 292 C 750 322, 130 322, 130 292' fill='none' stroke='{MUTED}' stroke-width='2.2' stroke-dasharray='6 5' marker-end='url(#ar)'/>"
+    b += text(W / 2, 340, T('Repeat: a baseline is never finished', 'Repita: uma linha de base nunca está pronta', 'Repite: una configuración base nunca está terminada')[L], 12, 800, MUTED)
+    b += text(W / 2, 366, T('Remove what is not needed · change defaults · patch · log · least privilege', 'Remova o que não é necessário · troque padrões · corrija · registre · menor privilégio', 'Quita lo innecesario · cambia los valores por defecto · parchea · registra · mínimo privilegio')[L], 11, 700, INK)
+    return svg(W, H, b, title)
+
+
+def v3_ch11_targets(L):
+    title = T('Hardening targets and key actions', 'Alvos de hardening e ações principais', 'Objetivos de bastionado y acciones clave')[L]
+    W, H = 880, 420; b = text(W / 2, 30, title, 19, 700)
+    tg = [(T('Mobile devices', 'Dispositivos móveis', 'Dispositivos móviles'), T('MDM, encryption, screen lock, app control', 'MDM, criptografia, bloqueio, controle de apps', 'MDM, cifrado, bloqueo, control de apps'), 'blue'),
+          (T('Workstations', 'Estações de trabalho', 'Estaciones de trabajo'), T('EDR, no local admin, patches, disk encryption', 'EDR, sem admin local, patches, criptografia', 'EDR, sin admin local, parches, cifrado'), 'blue'),
+          (T('Switches', 'Switches', 'Switches'), T('SSH not Telnet, unused ports off, 802.1X', 'SSH e não Telnet, portas sem uso desligadas, 802.1X', 'SSH y no Telnet, puertos sin uso apagados, 802.1X'), 'teal'),
+          (T('Routers', 'Roteadores', 'Routers'), T('management off the internet, ACLs, firmware updates', 'gerência fora da internet, ACLs, firmware', 'gestión fuera de internet, ACL, firmware'), 'teal'),
+          (T('Cloud infrastructure', 'Infraestrutura de nuvem', 'Infraestructura en la nube'), T('MFA, least-privilege IAM, logging, posture checks', 'MFA, IAM de menor privilégio, logs, postura', 'MFA, IAM de mínimo privilegio, registros, postura'), 'violet'),
+          (T('Servers', 'Servidores', 'Servidores'), T('minimal install, services off, hardened remote access', 'instalação mínima, serviços desligados, acesso remoto seguro', 'instalación mínima, servicios apagados, acceso remoto seguro'), 'violet'),
+          ('ICS / SCADA', T('segmentation, vendor-approved patches, monitoring', 'segmentação, patches aprovados, monitoramento', 'segmentación, parches aprobados, monitorización'), 'rose'),
+          (T('Embedded systems', 'Sistemas embarcados', 'Sistemas embebidos'), T('firmware updates, change defaults, isolate', 'firmware, troque padrões, isole', 'firmware, cambia valores por defecto, aísla'), 'rose'),
+          ('RTOS', T('vendor hardening guide, limited interfaces, segment', 'guia do fabricante, interfaces mínimas, segmente', 'guía del fabricante, interfaces mínimas, segmenta'), 'amber'),
+          (T('IoT devices', 'Dispositivos IoT', 'Dispositivos IoT'), T('inventory, unique passwords, separate network', 'inventário, senhas únicas, rede separada', 'inventario, contraseñas únicas, red separada'), 'amber')]
+    for i, (n, d, c) in enumerate(tg):
+        x = 20 + (i % 5) * 172; y = 56 + (i // 5) * 160
+        b += box(x, y, 160, 144, c, 10) + text(x + 80, y + 34, n[L] if isinstance(n, dict) else n, 13, 800, C[c][1], wrapn=18) + text(x + 80, y + 82, d[L], 10, 700, INK, wrapn=24)
+    b += text(W / 2, 400, T('Same principles everywhere; the tools and limits differ by device.', 'Os mesmos princípios em toda parte; as ferramentas e os limites mudam conforme o dispositivo.', 'Los mismos principios en todas partes; las herramientas y los límites cambian según el dispositivo.')[L], 12, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v3_ch11_wireless(L):
+    title = T('Securing wireless: plan the coverage, then lock it down', 'Segurança sem fio: planeje a cobertura e depois proteja', 'Seguridad inalámbrica: planifica la cobertura y después protégela')[L]
+    W, H = 880, 420; b = text(W / 2, 30, title, 19, 700)
+    b += box(20, 52, 400, 340, 'slate', 12) + text(220, 76, T('Site survey heat map', 'Mapa de calor da vistoria', 'Mapa de calor del estudio')[L], 13, 800, INK)
+    b += f"<rect x='40' y='92' width='360' height='240' fill='white' stroke='{INK}' stroke-width='2'/>"
+    b += _line(200, 92, 200, 220, INK, 2) + _line(40, 220, 160, 220, INK, 2) + _line(260, 220, 400, 220, INK, 2)
+    b += "<clipPath id='fp11'><rect x='40' y='92' width='360' height='240'/></clipPath><g clip-path='url(#fp11)'>"
+    for cx, cy in [(110, 150), (320, 150), (220, 280)]:
+        for r, col, op in [(90, '#fde68a', .55), (60, '#86efac', .6), (30, '#22c55e', .7)]:
+            b += f"<circle cx='{cx}' cy='{cy}' r='{r}' fill='{col}' opacity='{op}'/>"
+    b += "</g>"
+    for cx, cy in [(110, 150), (320, 150), (220, 280)]:
+        b += f"<circle cx='{cx}' cy='{cy}' r='6' fill='{INK}'/>"
+    b += f"<rect x='40' y='92' width='360' height='240' fill='none' stroke='{INK}' stroke-width='2'/>"
+    b += text(220, 352, T('strong · usable · weak signal (dots = access points)', 'forte · utilizável · sinal fraco (pontos = APs)', 'fuerte · utilizable · señal débil (puntos = AP)')[L], 10, 700, MUTED)
+    b += text(220, 374, T('find dead spots, overlap and signal leaking outside', 'encontre áreas sem sinal, sobreposição e vazamento para fora', 'encuentra zonas sin señal, solapamientos y fugas al exterior')[L], 10, 700, MUTED)
+    rows = [(T('WPA3-Personal (SAE)', 'WPA3-Personal (SAE)', 'WPA3-Personal (SAE)'), T('resists offline password guessing', 'resiste a adivinhação de senha offline', 'resiste la adivinación de contraseñas offline'), 'green'),
+            (T('WPA3-Enterprise + 802.1X', 'WPA3-Enterprise + 802.1X', 'WPA3-Enterprise + 802.1X'), T('each user logs in via RADIUS (AAA)', 'cada usuário entra via RADIUS (AAA)', 'cada usuario se autentica vía RADIUS (AAA)'), 'green'),
+            (T('Strong encryption', 'Criptografia forte', 'Cifrado fuerte'), T('AES (CCMP/GCMP); management frame protection', 'AES (CCMP/GCMP); proteção de quadros de gerência', 'AES (CCMP/GCMP); protección de tramas de gestión'), 'blue'),
+            (T('EAP method', 'Método EAP', 'Método EAP'), T('EAP-TLS with certificates is strongest', 'EAP-TLS com certificados é o mais forte', 'EAP-TLS con certificados es el más fuerte'), 'blue'),
+            (T('Turn off', 'Desative', 'Desactiva'), T('WEP, WPA/TKIP, WPS, open admin pages', 'WEP, WPA/TKIP, WPS, páginas de admin abertas', 'WEP, WPA/TKIP, WPS, páginas de administración abiertas'), 'rose')]
+    for i, (n, d, c) in enumerate(rows):
+        y = 52 + i * 68
+        b += box(440, y, 420, 58, c, 10) + text(650, y + 24, n[L], 13, 800, C[c][1]) + text(650, y + 44, d[L], 10, 700, INK)
+    return svg(W, H, b, title)
+
+
+def v3_ch11_mobile(L):
+    title = T('Mobile deployment models', 'Modelos de implantação móvel', 'Modelos de despliegue móvil')[L]
+    W, H = 880, 420; b = text(W / 2, 30, title, 19, 700)
+    hdr = [T('Who owns it', 'De quem é', 'De quién es'), T('Personal use', 'Uso pessoal', 'Uso personal'), T('Company control', 'Controle da empresa', 'Control de la empresa')]
+    for j, h in enumerate(hdr):
+        b += text(390 + j * 190, 66, h[L], 11, 800, MUTED)
+    rows = [(T('Corporate-owned (COBO)', 'Corporativo (COBO)', 'Corporativo (COBO)'), T('company', 'empresa', 'empresa'), T('none', 'nenhum', 'ninguno'), T('full', 'total', 'total'), 'blue'),
+            ('COPE', T('company', 'empresa', 'empresa'), T('allowed', 'permitido', 'permitido'), T('high', 'alto', 'alto'), 'teal'),
+            ('CYOD', T('company (user picks model)', 'empresa (usuário escolhe)', 'empresa (el usuario elige)'), T('allowed', 'permitido', 'permitido'), T('high', 'alto', 'alto'), 'violet'),
+            ('BYOD', T('employee', 'funcionário', 'empleado'), T('mostly personal', 'principalmente pessoal', 'sobre todo personal'), T('work profile only', 'só o perfil de trabalho', 'solo el perfil de trabajo'), 'amber')]
+    for i, (n, o, p, ctl, c) in enumerate(rows):
+        y = 78 + i * 58
+        b += box(20, y, 260, 48, c, 8) + text(150, y + 30, n[L] if isinstance(n, dict) else n, 13, 800, C[c][1])
+        for j, v in enumerate([o, p, ctl]):
+            b += box(300 + j * 190, y, 180, 48, 'slate', 8) + text(390 + j * 190, y + 29, v[L], 11, 700, INK)
+    b += box(20, 320, 840, 82, 'green', 10) + text(440, 344, T('MDM / UEM enforces policy on all of them', 'O MDM / UEM aplica a política em todos', 'El MDM / UEM aplica la política en todos')[L], 13, 800, C['green'][1])
+    b += text(440, 368, T('enrolment · passcode and encryption · app allow lists · VPN and Wi-Fi profiles · remote lock and wipe', 'registro · senha e criptografia · lista de apps permitidos · perfis de VPN e Wi-Fi · bloqueio e limpeza remotos', 'registro · código y cifrado · lista de apps permitidas · perfiles de VPN y wifi · bloqueo y borrado remotos')[L], 11, 700, INK)
+    b += text(440, 390, T('On BYOD, containerisation separates work data so only the work profile can be wiped.', 'No BYOD, a conteinerização separa os dados de trabalho para que só o perfil de trabalho seja apagado.', 'En BYOD, la contenerización separa los datos de trabajo para que solo se borre el perfil de trabajo.')[L], 10, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v3_ch11_assets(L):
+    title = T('The asset life cycle', 'O ciclo de vida dos ativos', 'El ciclo de vida de los activos')[L]
+    W, H = 880, 440; b = text(W / 2, 30, title, 19, 700)
+    st = [(T('Acquire', 'Adquirir', 'Adquirir'), T('approved vendors, security requirements, support period', 'fornecedores aprovados, requisitos de segurança, prazo de suporte', 'proveedores aprobados, requisitos de seguridad, periodo de soporte'), 'blue'),
+          (T('Assign', 'Atribuir', 'Asignar'), T('owner, classification, asset tag, record in inventory', 'dono, classificação, etiqueta, registro no inventário', 'propietario, clasificación, etiqueta, registro en el inventario'), 'teal'),
+          (T('Track', 'Rastrear', 'Rastrear'), T('inventory, discovery scans (enumeration), compare and fix gaps', 'inventário, varreduras de descoberta (enumeração), compare e corrija', 'inventario, escaneos de descubrimiento (enumeración), compara y corrige'), 'violet'),
+          (T('Dispose', 'Descartar', 'Retirar'), T('retain data as required, sanitize or destroy, certify', 'retenha dados conforme exigido, sanitize ou destrua, certifique', 'conserva los datos exigidos, sanea o destruye, certifica'), 'rose')]
+    for i, (n, d, c) in enumerate(st):
+        x = 20 + i * 215
+        b += box(x, 56, 200, 50, c, 10) + text(x + 100, 88, n[L], 15, 800, C[c][1]) + text(x + 100, 130, d[L], 10, 700, INK, wrapn=30)
+        if i: b += arrow(x - 14, 81, x - 2, 81)
+    b += text(W / 2, 206, T('Sanitization methods (NIST SP 800-88)', 'Métodos de sanitização (NIST SP 800-88)', 'Métodos de saneamiento (NIST SP 800-88)')[L], 13, 800, MUTED)
+    m = [(T('Clear', 'Limpar (clear)', 'Limpiar (clear)'), T('overwrite with standard commands; protects against simple recovery tools; may miss hidden areas of flash', 'sobrescreve com comandos padrão; protege contra ferramentas simples; pode não alcançar áreas ocultas da memória flash', 'sobrescribe con comandos estándar; protege frente a herramientas simples; puede no llegar a zonas ocultas de la memoria flash'), 'amber'),
+         (T('Purge', 'Expurgar (purge)', 'Purgar (purge)'), T('built-in secure erase or cryptographic erase (destroy the key); defeats lab recovery; media can be reused', 'apagamento seguro do dispositivo ou apagamento criptográfico (destruir a chave); resiste a laboratório; a mídia pode ser reutilizada', 'borrado seguro integrado o borrado criptográfico (destruir la clave); resiste a un laboratorio; el soporte se puede reutilizar'), 'violet'),
+         (T('Destroy', 'Destruir', 'Destruir'), T('shred, disintegrate, pulverize or incinerate; media cannot be reused', 'triturar, desintegrar, pulverizar ou incinerar; a mídia não pode ser reutilizada', 'triturar, desintegrar, pulverizar o incinerar; el soporte no se puede reutilizar'), 'rose')]
+    for i, (n, d, c) in enumerate(m):
+        x = 20 + i * 290
+        b += box(x, 220, 270, 130, c, 10) + text(x + 135, 248, n[L], 14, 800, C[c][1]) + text(x + 135, 276, d[L], 10, 700, INK, wrapn=40)
+    b += box(20, 366, 840, 56, 'green', 10) + text(440, 390, T('Certificate of sanitization or destruction: what, when, how, by whom, verified.', 'Certificado de sanitização ou destruição: o quê, quando, como, por quem, verificado.', 'Certificado de saneamiento o destrucción: qué, cuándo, cómo, quién, verificado.')[L], 12, 800, C['green'][1])
+    b += text(440, 410, T('Degaussing works only on magnetic media, not on SSDs or flash.', 'A desmagnetização só funciona em mídia magnética, não em SSDs ou flash.', 'La desmagnetización solo funciona en soportes magnéticos, no en SSD ni flash.')[L], 10, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v3-ch11-baseline': v3_ch11_baseline, 'v3-ch11-targets': v3_ch11_targets, 'v3-ch11-wireless': v3_ch11_wireless, 'v3-ch11-mobile': v3_ch11_mobile, 'v3-ch11-assets': v3_ch11_assets})
