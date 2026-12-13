@@ -1730,3 +1730,120 @@ def v2_ch16_change(L):
 
 
 FIGS.update({'v2-ch16-snmp': v2_ch16_snmp, 'v2-ch16-syslog': v2_ch16_syslog, 'v2-ch16-flow': v2_ch16_flow, 'v2-ch16-nines': v2_ch16_nines, 'v2-ch16-change': v2_ch16_change})
+
+
+# ---------- Chapter 17: Automation, programmability and AI ----------
+def v2_ch17_planes(L):
+    title = T('Traditional and controller-based networking', 'Redes tradicionais e baseadas em controlador', 'Redes tradicionales y basadas en controlador')[L]
+    W, H = 880, 440; b = text(W / 2, 30, title, 19, 700)
+    b += text(210, 66, T('Traditional: every device decides alone', 'Tradicional: cada equipamento decide sozinho', 'Tradicional: cada equipo decide solo')[L], 12, 800, INK)
+    for i in range(3):
+        x = 40 + i * 120
+        b += box(x, 84, 100, 150, 'slate', 8)
+        b += box(x + 8, 92, 84, 38, 'violet', 6) + text(x + 50, 116, T('Mgmt', 'Gerência', 'Gestión')[L], 10, 800, C['violet'][1])
+        b += box(x + 8, 136, 84, 38, 'amber', 6) + text(x + 50, 160, T('Control', 'Controle', 'Control')[L], 10, 800, C['amber'][1])
+        b += box(x + 8, 180, 84, 38, 'green', 6) + text(x + 50, 204, T('Data', 'Dados', 'Datos')[L], 10, 800, C['green'][1])
+    b += text(210, 258, T('configured one by one (CLI/SSH)', 'configurados um a um (CLI/SSH)', 'configurados uno a uno (CLI/SSH)')[L], 11, 700, MUTED)
+    b += text(660, 66, T('Controller-based (SDN)', 'Baseada em controlador (SDN)', 'Basada en controlador (SDN)')[L], 12, 800, INK)
+    b += box(540, 80, 240, 36, 'blue', 8) + text(660, 103, T('Apps, scripts, GUI', 'Apps, scripts, GUI', 'Apps, scripts, GUI')[L], 11, 800, C['blue'][1])
+    b += arrow(660, 116, 660, 140) + text(752, 133, T('northbound API (REST)', 'API northbound (REST)', 'API northbound (REST)')[L], 10, 700, MUTED)
+    b += box(540, 142, 240, 50, 'violet', 10) + text(660, 164, T('Controller', 'Controlador', 'Controlador')[L], 13, 800, C['violet'][1]) + text(660, 182, T('management + central control', 'gerência + controle central', 'gestión + control central')[L], 10, 700, INK)
+    for i in range(3):
+        x = 520 + i * 100
+        b += arrow(660, 192, x + 40, 240) + box(x, 242, 80, 44, 'green', 8) + text(x + 40, 268, T('Data', 'Dados', 'Datos')[L], 11, 800, C['green'][1])
+    b += text(770, 222, T('southbound', 'southbound', 'southbound')[L], 10, 700, MUTED)
+    b += text(660, 308, 'NETCONF · RESTCONF · gNMI · SSH · OpenFlow', 10, 700, MUTED, mono=True)
+    pl = [('violet', T('Management plane', 'Plano de gerência', 'Plano de gestión'), T('how we configure and monitor (SSH, SNMP, APIs)', 'como configuramos e monitoramos (SSH, SNMP, APIs)', 'cómo configuramos y supervisamos (SSH, SNMP, API)')),
+          ('amber', T('Control plane', 'Plano de controle', 'Plano de control'), T('decides where traffic goes (OSPF, STP, ARP)', 'decide para onde o tráfego vai (OSPF, STP, ARP)', 'decide adónde va el tráfico (OSPF, STP, ARP)')),
+          ('green', T('Data plane', 'Plano de dados', 'Plano de datos'), T('forwards each packet or frame (tables, ACLs)', 'encaminha cada pacote ou quadro (tabelas, ACLs)', 'reenvía cada paquete o trama (tablas, ACL)'))]
+    for i, (c, n, d) in enumerate(pl):
+        y = 336 + i * 32
+        b += box(40, y, 180, 26, c, 6) + text(130, y + 18, n[L], 11, 800, C[c][1]) + text(236, y + 18, d[L], 11, 700, INK, anchor='start')
+    return svg(W, H, b, title)
+
+
+def v2_ch17_rest(L):
+    title = T('REST APIs: HTTP verbs, CRUD and status codes', 'APIs REST: verbos HTTP, CRUD e códigos de status', 'API REST: verbos HTTP, CRUD y códigos de estado')[L]
+    W, H = 880, 440; b = text(W / 2, 30, title, 18, 700)
+    b += box(40, 60, 380, 90, 'blue', 10) + text(230, 82, T('Request', 'Requisição', 'Solicitud')[L], 13, 800, C['blue'][1])
+    b += text(60, 106, 'GET https://ctrl.example.com/api/v1/devices', 10, 700, INK, anchor='start', mono=True) + text(60, 124, 'Accept: application/json', 10, 700, MUTED, anchor='start', mono=True) + text(60, 140, 'X-Auth-Token: eyJh...', 10, 700, MUTED, anchor='start', mono=True)
+    b += box(460, 60, 380, 90, 'green', 10) + text(650, 82, T('Response', 'Resposta', 'Respuesta')[L], 13, 800, C['green'][1])
+    b += text(480, 106, 'HTTP/1.1 200 OK', 10, 700, INK, anchor='start', mono=True) + text(480, 124, 'Content-Type: application/json', 10, 700, MUTED, anchor='start', mono=True) + text(480, 140, '[{"hostname": "SW1", ...}]', 10, 700, MUTED, anchor='start', mono=True)
+    b += arrow(420, 95, 458, 95) + arrow(458, 118, 420, 118)
+    rows = [('Create', 'POST', 'amber'), ('Read', 'GET', 'blue'), ('Update', 'PUT / PATCH', 'violet'), ('Delete', 'DELETE', 'rose')]
+    b += text(160, 184, 'CRUD', 12, 800, MUTED) + text(320, 184, 'HTTP', 12, 800, MUTED)
+    for i, (c, h, col) in enumerate(rows):
+        y = 196 + i * 46
+        b += box(90, y, 140, 36, col, 8) + text(160, y + 23, c, 13, 800, C[col][1]) + arrow(232, y + 18, 258, y + 18) + box(260, y, 140, 36, col, 8) + text(330, y + 23, h, 12, 800, INK, mono=True)
+    codes = [('200', 'OK'), ('201', 'Created'), ('204', 'No Content'), ('400', 'Bad Request'), ('401', 'Unauthorized'), ('403', 'Forbidden'), ('404', 'Not Found'), ('500', 'Internal Server Error')]
+    b += text(650, 184, T('Status codes', 'Códigos de status', 'Códigos de estado')[L], 12, 800, MUTED)
+    for i, (n, d) in enumerate(codes):
+        y = 200 + i * 26
+        col = C['green'][1] if n[0] == '2' else (C['amber'][1] if n[0] == '4' else C['rose'][1])
+        b += text(520, y + 14, n, 13, 800, col, anchor='start', mono=True) + text(570, y + 14, d, 12, 700, INK, anchor='start')
+    b += text(650, 420, T('2xx success · 4xx client error · 5xx server error', '2xx sucesso · 4xx erro do cliente · 5xx erro do servidor', '2xx éxito · 4xx error del cliente · 5xx error del servidor')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v2_ch17_formats(L):
+    title = T('The same data in JSON, YAML and XML', 'Os mesmos dados em JSON, YAML e XML', 'Los mismos datos en JSON, YAML y XML')[L]
+    W, H = 880, 400; b = text(W / 2, 30, title, 19, 700)
+    js = ['{', '  "hostname": "SW1",', '  "vlans": [10, 20],', '  "mgmt": {', '    "ip": "10.0.0.11",', '    "enabled": true', '  }', '}']
+    ya = ['hostname: SW1', 'vlans:', '  - 10', '  - 20', 'mgmt:', '  ip: 10.0.0.11', '  enabled: true']
+    xm = ['<device>', '  <hostname>SW1</hostname>', '  <vlan>10</vlan>', '  <vlan>20</vlan>', '  <mgmt>', '    <ip>10.0.0.11</ip>', '    <enabled>true</enabled>', '  </mgmt>', '</device>']
+    for j, (n, c, lines, note) in enumerate([('JSON', 'amber', js, T('braces, brackets, quoted keys', 'chaves, colchetes, chaves entre aspas', 'llaves, corchetes, claves entre comillas')),
+                                             ('YAML', 'teal', ya, T('indentation, dashes for lists', 'indentação, hífens para listas', 'sangría, guiones para listas')),
+                                             ('XML', 'violet', xm, T('opening and closing tags', 'tags de abertura e fechamento', 'etiquetas de apertura y cierre'))]):
+        x = 30 + j * 280
+        b += box(x, 56, 260, 280, c, 10) + text(x + 130, 80, n, 14, 800, C[c][1])
+        for k, ln in enumerate(lines):
+            b += f"<text x='{x + 16}' y='{108 + k * 22}' font-family='DejaVu Sans Mono, monospace' font-size='12' font-weight='700' fill='{INK}' xml:space='preserve'>{ln.replace('<', '&lt;').replace('>', '&gt;')}</text>"
+        b += text(x + 130, 358, note[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v2_ch17_models(L):
+    title = T('Model-driven programmability', 'Programabilidade orientada a modelos', 'Programabilidad basada en modelos')[L]
+    W, H = 880, 420; b = text(W / 2, 30, title, 19, 700)
+    b += box(40, 60, 800, 50, 'blue', 10) + text(440, 82, T('Automation: Python, Ansible, controllers, telemetry collectors', 'Automação: Python, Ansible, controladores, coletores de telemetria', 'Automatización: Python, Ansible, controladores, colectores de telemetría')[L], 13, 800, C['blue'][1]) + text(440, 100, T('read and change data in a structured way', 'leem e alteram dados de forma estruturada', 'leen y cambian datos de forma estructurada')[L], 10, 700, INK)
+    protos = [('NETCONF', 'amber', 'SSH · TCP 830', 'XML', T('get-config, edit-config, commit; candidate datastore', 'get-config, edit-config, commit; datastore candidate', 'get-config, edit-config, commit; datastore candidate')),
+              ('RESTCONF', 'green', 'HTTPS · TCP 443', 'JSON / XML', T('REST verbs on YANG paths', 'verbos REST em caminhos YANG', 'verbos REST sobre rutas YANG')),
+              ('gNMI', 'violet', 'gRPC · HTTP/2', 'Protobuf / JSON', T('get, set, subscribe (streaming telemetry)', 'get, set, subscribe (telemetria por streaming)', 'get, set, subscribe (telemetría en streaming)'))]
+    for i, (n, c, t, enc, d) in enumerate(protos):
+        x = 40 + i * 275
+        b += box(x, 140, 250, 130, c, 10) + text(x + 125, 166, n, 14, 800, C[c][1]) + text(x + 125, 190, t, 11, 700, INK, mono=True) + text(x + 125, 210, enc, 11, 700, MUTED) + text(x + 125, 240, d[L], 10, 700, INK, wrapn=34)
+        b += arrow(x + 125, 112, x + 125, 138)
+    b += box(40, 300, 800, 50, 'teal', 10) + text(440, 322, T('YANG data models', 'Modelos de dados YANG', 'Modelos de datos YANG')[L], 13, 800, C['teal'][1]) + text(440, 340, T('define the structure: interfaces, VLANs, routing... (IETF, OpenConfig, vendor models)', 'definem a estrutura: interfaces, VLANs, roteamento... (IETF, OpenConfig, modelos do fabricante)', 'definen la estructura: interfaces, VLAN, enrutamiento... (IETF, OpenConfig, modelos del fabricante)')[L], 10, 700, INK)
+    for i in range(3):
+        b += arrow(165 + i * 275, 272, 165 + i * 275, 298)
+    b += text(440, 390, T('Network device: configuration and operational state', 'Equipamento de rede: configuração e estado operacional', 'Equipo de red: configuración y estado operativo')[L], 12, 800, MUTED)
+    return svg(W, H, b, title)
+
+
+def v2_ch17_tools(L):
+    title = T('Configuration management tools', 'Ferramentas de gerência de configuração', 'Herramientas de gestión de la configuración')[L]
+    W, H = 880, 420; b = text(W / 2, 30, title, 19, 700)
+    b += box(30, 60, 400, 220, 'amber', 12) + text(230, 86, T('Ansible: agentless push', 'Ansible: push sem agente', 'Ansible: push sin agente')[L], 14, 800, C['amber'][1])
+    b += box(60, 104, 140, 60, 'blue', 8) + text(130, 128, T('Control node', 'Nó de controle', 'Nodo de control')[L], 11, 800, C['blue'][1]) + text(130, 148, 'playbook.yml', 10, 700, INK, mono=True)
+    for i in range(3):
+        y = 100 + i * 34
+        b += arrow(202, 134, 300, y + 12) + box(302, y, 108, 26, 'slate', 6) + text(356, y + 17, f'SW{i + 1}', 10, 800, INK)
+    b += text(256, 98, 'SSH / API', 10, 700, MUTED)
+    b += text(230, 210, T('inventory + playbooks (YAML) + modules', 'inventário + playbooks (YAML) + módulos', 'inventario + playbooks (YAML) + módulos')[L], 11, 700, INK)
+    b += text(230, 232, T('nothing to install on the switches', 'nada para instalar nos switches', 'nada que instalar en los switches')[L], 11, 700, MUTED)
+    b += text(230, 254, T('procedural tasks, idempotent modules', 'tarefas procedurais, módulos idempotentes', 'tareas procedimentales, módulos idempotentes')[L], 11, 700, MUTED)
+    b += box(450, 60, 400, 220, 'violet', 12) + text(650, 86, T('Puppet / Chef: agent pull', 'Puppet / Chef: pull com agente', 'Puppet / Chef: pull con agente')[L], 14, 800, C['violet'][1])
+    b += box(480, 110, 140, 50, 'blue', 8) + text(550, 132, T('Server', 'Servidor', 'Servidor')[L], 11, 800, C['blue'][1]) + text(550, 150, T('desired state', 'estado desejado', 'estado deseado')[L], 10, 700, INK)
+    for i in range(3):
+        y = 100 + i * 34
+        b += arrow(720, y + 12, 622, 134) + box(722, y, 108, 26, 'slate', 6) + text(776, y + 17, T('agent', 'agente', 'agente')[L], 10, 800, INK)
+    b += text(650, 210, T('agents check in and pull their config', 'os agentes consultam e puxam a config', 'los agentes consultan y descargan su config')[L], 11, 700, INK)
+    b += text(650, 232, T('declarative manifests / recipes', 'manifestos / receitas declarativos', 'manifiestos / recetas declarativos')[L], 11, 700, MUTED)
+    b += text(650, 254, T('suits servers more than network devices', 'serve mais a servidores que a equipamentos de rede', 'encaja más con servidores que con equipos de red')[L], 11, 700, MUTED)
+    b += box(30, 300, 820, 90, 'teal', 12) + text(440, 326, T('Terraform: declarative infrastructure as code', 'Terraform: infraestrutura como código declarativa', 'Terraform: infraestructura como código declarativa')[L], 14, 800, C['teal'][1])
+    b += text(440, 350, T('describe the end state → plan shows the difference → apply makes it so', 'descreva o estado final → o plan mostra a diferença → o apply o realiza', 'describe el estado final → plan muestra la diferencia → apply lo aplica')[L], 11, 700, INK)
+    b += text(440, 372, T('keeps a state file; strong for cloud networks, firewalls and controllers', 'guarda um arquivo de estado; forte em redes de nuvem, firewalls e controladores', 'guarda un archivo de estado; fuerte en redes en la nube, firewalls y controladores')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v2-ch17-planes': v2_ch17_planes, 'v2-ch17-rest': v2_ch17_rest, 'v2-ch17-formats': v2_ch17_formats, 'v2-ch17-models': v2_ch17_models, 'v2-ch17-tools': v2_ch17_tools})
