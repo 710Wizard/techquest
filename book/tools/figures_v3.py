@@ -680,3 +680,133 @@ def v3_ch07_purdue(L):
 
 
 FIGS.update({'v3-ch07-shared': v3_ch07_shared, 'v3-ch07-models': v3_ch07_models, 'v3-ch07-compute': v3_ch07_compute, 'v3-ch07-iac': v3_ch07_iac, 'v3-ch07-purdue': v3_ch07_purdue})
+
+
+# ---------------------------------------------------------------- Volume 3, Chapter 8 figures
+def v3_ch08_zones(L):
+    title = T('Security zones and device placement', 'Zonas de segurança e posicionamento de dispositivos', 'Zonas de seguridad y ubicación de dispositivos')[L]
+    W, H = 880, 490; b = text(W / 2, 30, title, 19, 700)
+    b += box(360, 48, 160, 40, 'slate', 20) + text(440, 73, 'Internet', 13, 800, INK)
+    b += arrow(440, 90, 440, 110)
+    b += box(290, 112, 300, 44, 'rose', 8) + text(440, 139, T('Edge firewall + WAF', 'Firewall de borda + WAF', 'Firewall perimetral + WAF')[L], 12, 800, C['rose'][1])
+    b += arrow(440, 158, 440, 176)
+    b += box(110, 178, 660, 94, 'amber', 12) + text(440, 198, T('Screened subnet (DMZ): public-facing services', 'Sub-rede filtrada (DMZ): serviços públicos', 'Subred filtrada (DMZ): servicios públicos')[L], 12, 800, C['amber'][1])
+    inner = [T('Reverse proxy + load balancer', 'Proxy reverso + balanceador', 'Proxy inverso + balanceador'), T('Web and mail servers', 'Servidores web e de e-mail', 'Servidores web y de correo'), T('Remote access gateway', 'Gateway de acesso remoto', 'Pasarela de acceso remoto')]
+    for i, s in enumerate(inner):
+        x = 128 + i * 212
+        b += box(x, 210, 200, 46, 'slate', 8) + text(x + 100, 238, s[L], 11, 800, INK)
+    b += arrow(440, 274, 440, 292)
+    b += box(290, 294, 300, 44, 'rose', 8) + text(440, 321, T('Internal firewall (segmentation)', 'Firewall interno (segmentação)', 'Firewall interno (segmentación)')[L], 12, 800, C['rose'][1])
+    b += box(640, 294, 220, 44, 'teal', 8) + text(750, 314, T('IDS sensor on a tap', 'Sensor IDS num tap', 'Sensor IDS en un tap')[L], 11, 800, C['teal'][1]) + text(750, 330, T('gets a copy of traffic', 'recebe uma cópia do tráfego', 'recibe una copia del tráfico')[L], 10, 700, MUTED)
+    b += _line(592, 316, 638, 316, C['teal'][1], 2, True)
+    b += box(20, 294, 220, 44, 'slate', 8) + text(130, 314, 'SIEM', 11, 800, INK) + text(130, 330, T('logs from every boundary', 'registros de cada fronteira', 'registros de cada frontera')[L], 10, 700, MUTED)
+    b += _line(242, 316, 288, 316, LINE, 2, True)
+    zones = [(T('User LAN', 'LAN de usuários', 'LAN de usuarios'), T('802.1X / NAC · forward proxy', '802.1X / NAC · proxy de encaminhamento', '802.1X / NAC · proxy de reenvío'), 'blue'),
+             (T('Server zone', 'Zona de servidores', 'Zona de servidores'), T('least-privilege rules · IPS', 'regras de menor privilégio · IPS', 'reglas de mínimo privilegio · IPS'), 'violet'),
+             (T('Management zone', 'Zona de gerenciamento', 'Zona de gestión'), T('reached only through a jump server', 'acessada só por um jump server', 'accesible solo por un jump server'), 'green')]
+    for i, (n, d, c) in enumerate(zones):
+        x = 30 + i * 280
+        b += arrow(440, 340, x + 125, 370)
+        b += box(x, 372, 250, 70, c, 10) + text(x + 125, 400, n[L], 13, 800, C[c][1]) + text(x + 125, 424, d[L], 10, 700, INK)
+    b += text(W / 2, 474, T('Place controls at zone boundaries: each boundary is a choke point to filter, inspect and log.', 'Coloque os controles nas fronteiras das zonas: cada fronteira é um ponto de controle para filtrar, inspecionar e registrar.', 'Coloca los controles en las fronteras de las zonas: cada frontera es un punto de control para filtrar, inspeccionar y registrar.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v3_ch08_modes(L):
+    title = T('Failure modes and how devices connect', 'Modos de falha e formas de conexão', 'Modos de fallo y formas de conexión')[L]
+    W, H = 880, 400; b = text(W / 2, 30, title, 19, 700)
+    fm = [(T('Fail-open', 'Fail-open (falha aberta)', 'Fail-open (fallo abierto)'), T('Device fails: traffic keeps flowing, uninspected', 'O dispositivo falha: o tráfego continua, sem inspeção', 'El dispositivo falla: el tráfico sigue, sin inspección'), T('keeps availability, loses protection', 'mantém a disponibilidade, perde a proteção', 'mantiene la disponibilidad, pierde la protección'), T('e.g. a non-critical web content filter', 'ex.: um filtro de conteúdo web não crítico', 'p. ej., un filtro de contenido web no crítico'), 'amber'),
+          (T('Fail-closed', 'Fail-closed (falha fechada)', 'Fail-closed (fallo cerrado)'), T('Device fails: traffic is blocked', 'O dispositivo falha: o tráfego é bloqueado', 'El dispositivo falla: el tráfico se bloquea'), T('keeps protection, loses availability', 'mantém a proteção, perde a disponibilidade', 'mantiene la protección, pierde la disponibilidad'), T('e.g. the firewall in front of payment systems', 'ex.: o firewall diante dos sistemas de pagamento', 'p. ej., el firewall delante de los sistemas de pago'), 'rose')]
+    for i, (n, a, k, e, c) in enumerate(fm):
+        x = 20 + i * 430
+        b += box(x, 52, 410, 140, c, 12) + text(x + 205, 80, n[L], 15, 800, C[c][1])
+        b += text(x + 205, 108, a[L], 12, 700, INK) + text(x + 205, 136, k[L], 12, 800, C[c][1]) + text(x + 205, 166, e[L], 11, 700, MUTED)
+    # inline vs tap
+    b += box(20, 212, 410, 170, 'blue', 12) + text(225, 238, T('Inline (active)', 'Em linha (ativo)', 'En línea (activo)')[L], 15, 800, C['blue'][1])
+    for j, s in enumerate([T('Network', 'Rede', 'Red'), 'IPS', T('Servers', 'Servidores', 'Servidores')]):
+        x = 45 + j * 130
+        b += box(x, 256, 100, 40, 'slate' if j != 1 else 'blue', 8) + text(x + 50, 281, s[L] if isinstance(s, dict) else s, 12, 800, INK)
+        if j: b += arrow(x - 28, 276, x - 2, 276)
+    b += text(225, 330, T('All traffic passes through the device, so it can block attacks, but it adds latency and a point of failure.', 'Todo o tráfego passa pelo dispositivo: ele pode bloquear ataques, mas acrescenta latência e um ponto de falha.', 'Todo el tráfico pasa por el dispositivo: puede bloquear ataques, pero añade latencia y un punto de fallo.')[L], 11, 700, INK, wrapn=56)
+    b += box(450, 212, 410, 170, 'teal', 12) + text(655, 238, T('Tap or SPAN port (passive)', 'Tap ou porta SPAN (passivo)', 'Tap o puerto SPAN (pasivo)')[L], 15, 800, C['teal'][1])
+    b += box(475, 256, 100, 40, 'slate', 8) + text(525, 281, T('Network', 'Rede', 'Red')[L], 12, 800, INK)
+    b += box(735, 256, 100, 40, 'slate', 8) + text(785, 281, T('Servers', 'Servidores', 'Servidores')[L], 12, 800, INK)
+    b += arrow(577, 276, 733, 276) + _line(655, 278, 655, 300, C['teal'][1], 2, True)
+    b += box(615, 300, 80, 30, 'teal', 8) + text(655, 320, 'IDS', 12, 800, C['teal'][1])
+    b += text(655, 356, T('The device gets a copy of traffic. It can only detect and alert, and its failure does not stop the network.', 'O dispositivo recebe uma cópia do tráfego. Só detecta e alerta, e sua falha não para a rede.', 'El dispositivo recibe una copia del tráfico. Solo detecta y alerta, y su fallo no detiene la red.')[L], 11, 700, INK, wrapn=56)
+    return svg(W, H, b, title)
+
+
+def v3_ch08_nac(L):
+    title = T('802.1X port-based authentication and NAC', 'Autenticação por porta 802.1X e NAC', 'Autenticación por puerto 802.1X y NAC')[L]
+    W, H = 880, 440; b = text(W / 2, 30, title, 19, 700)
+    roles = [(T('Supplicant', 'Suplicante', 'Suplicante'), T('laptop or phone', 'notebook ou celular', 'portátil o móvil'), 'blue'),
+             (T('Authenticator', 'Autenticador', 'Autenticador'), T('switch port or Wi-Fi AP', 'porta do switch ou AP Wi-Fi', 'puerto del switch o AP wifi'), 'amber'),
+             (T('Authentication server', 'Servidor de autenticação', 'Servidor de autenticación'), T('RADIUS + directory', 'RADIUS + diretório', 'RADIUS + directorio'), 'violet')]
+    for i, (n, d, c) in enumerate(roles):
+        x = 30 + i * 290
+        b += box(x, 56, 240, 70, c, 10) + text(x + 120, 84, n[L], 13, 800, C[c][1]) + text(x + 120, 108, d[L], 11, 700, MUTED)
+    b += arrow(272, 91, 318, 91) + text(295, 146, T('EAP over LAN', 'EAP sobre LAN', 'EAP sobre LAN')[L], 10, 700, MUTED)
+    b += arrow(562, 91, 608, 91) + text(585, 146, T('EAP inside RADIUS', 'EAP dentro do RADIUS', 'EAP dentro de RADIUS')[L], 10, 700, MUTED)
+    b += text(W / 2, 176, T('Until the server says yes, the port passes only authentication traffic.', 'Até o servidor dizer sim, a porta só deixa passar o tráfego de autenticação.', 'Hasta que el servidor dice que sí, el puerto solo deja pasar el tráfico de autenticación.')[L], 12, 700, INK)
+    b += box(30, 196, 820, 44, 'slate', 10) + text(440, 223, T('NAC adds a posture check: patched? encryption on? endpoint protection running? managed device?', 'O NAC acrescenta uma verificação de postura: com patches? criptografia ativa? proteção de endpoint rodando? dispositivo gerenciado?', 'El NAC añade una comprobación de postura: ¿parches? ¿cifrado activo? ¿protección de endpoint en marcha? ¿dispositivo gestionado?')[L], 12, 800, INK)
+    res = [(T('Compliant', 'Em conformidade', 'Conforme'), T('corporate VLAN, full access', 'VLAN corporativa, acesso total', 'VLAN corporativa, acceso completo'), 'green'),
+           (T('Non-compliant', 'Fora de conformidade', 'No conforme'), T('remediation VLAN: updates only', 'VLAN de correção: só atualizações', 'VLAN de corrección: solo actualizaciones'), 'amber'),
+           (T('Unknown or guest', 'Desconhecido ou convidado', 'Desconocido o invitado'), T('guest network: internet only', 'rede de convidados: só internet', 'red de invitados: solo internet'), 'rose')]
+    for i, (n, d, c) in enumerate(res):
+        x = 30 + i * 280
+        b += arrow(440, 242, x + 130, 278)
+        b += box(x, 280, 260, 70, c, 10) + text(x + 130, 308, n[L], 13, 800, C[c][1]) + text(x + 130, 332, d[L], 11, 700, INK)
+    b += text(W / 2, 384, T('Agent-based NAC checks with software on the device; agentless NAC scans or reads directory and MDM data.', 'O NAC com agente verifica com um software no dispositivo; o NAC sem agente faz varreduras ou lê dados do diretório e do MDM.', 'El NAC con agente comprueba con un software en el dispositivo; el NAC sin agente escanea o lee datos del directorio y del MDM.')[L], 11, 700, MUTED)
+    b += text(W / 2, 410, T('Port security (MAC limits) is simpler but weaker: MAC addresses are easy to spoof.', 'A segurança de porta (limite de MAC) é mais simples, porém mais fraca: endereços MAC são fáceis de falsificar.', 'La seguridad de puerto (límite de MAC) es más simple pero más débil: las direcciones MAC son fáciles de falsificar.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v3_ch08_firewalls(L):
+    title = T('What each firewall type can see', 'O que cada tipo de firewall consegue ver', 'Qué puede ver cada tipo de firewall')[L]
+    W, H = 880, 390; b = text(W / 2, 30, title, 19, 700)
+    cols = [(T('Layer 4 firewall', 'Firewall de camada 4', 'Firewall de capa 4'), 'slate', T('IP addresses, ports, protocol, connection state', 'Endereços IP, portas, protocolo, estado da conexão', 'Direcciones IP, puertos, protocolo, estado de la conexión'), T('allow TCP 443 to 203.0.113.10', 'permitir TCP 443 para 203.0.113.10', 'permitir TCP 443 hacia 203.0.113.10'), T('fast; blind to what is inside the traffic', 'rápido; não vê o conteúdo do tráfego', 'rápido; no ve el contenido del tráfico')),
+            (T('NGFW (layer 7)', 'NGFW (camada 7)', 'NGFW (capa 7)'), 'blue', T('Applications, users, content, threats, decrypted TLS', 'Aplicações, usuários, conteúdo, ameaças, TLS decifrado', 'Aplicaciones, usuarios, contenido, amenazas, TLS descifrado'), T('allow the CRM app for the sales group', 'permitir o app de CRM para o grupo de vendas', 'permitir la app de CRM al grupo de ventas'), T('application awareness, IPS, URL filtering', 'reconhece aplicações, IPS, filtro de URL', 'reconoce aplicaciones, IPS, filtrado de URL')),
+            ('WAF', 'amber', T('HTTP requests to one web application', 'Requisições HTTP a uma aplicação web', 'Peticiones HTTP a una aplicación web'), T('block SQL injection in a login form', 'bloquear injeção de SQL num formulário de login', 'bloquear inyección SQL en un formulario de acceso'), T('protects web apps; not a network firewall', 'protege apps web; não é firewall de rede', 'protege apps web; no es un firewall de red')),
+            ('UTM', 'violet', T('Many functions in one box: firewall, IPS, VPN, filtering, antimalware', 'Muitas funções numa caixa: firewall, IPS, VPN, filtro, antimalware', 'Muchas funciones en una caja: firewall, IPS, VPN, filtrado, antimalware'), T('one appliance for a small office', 'um único appliance para um escritório pequeno', 'un solo equipo para una oficina pequeña'), T('simple and cheap; one point of failure, can slow down', 'simples e barato; ponto único de falha, pode ficar lento', 'simple y barato; punto único de fallo, puede ralentizarse'))]
+    for i, (n, c, sees, ex, note) in enumerate(cols):
+        x = 20 + i * 215
+        b += box(x, 52, 200, 52, c, 10) + text(x + 100, 84, n[L] if isinstance(n, dict) else n, 13, 800, C[c][1])
+        b += text(x + 100, 128, T('Sees', 'Vê', 'Ve')[L], 10, 800, MUTED) + text(x + 100, 148, sees[L], 11, 700, INK, wrapn=26)
+        b += text(x + 100, 216, T('Example rule', 'Regra de exemplo', 'Regla de ejemplo')[L], 10, 800, MUTED) + text(x + 100, 236, ex[L], 11, 700, C[c][1], wrapn=26)
+        b += text(x + 100, 290, note[L], 11, 700, MUTED, wrapn=26)
+    b += box(20, 344, 840, 34, 'green', 8) + text(440, 366, T('Rules are read top to bottom; end with an implicit deny; review rules regularly and remove unused ones.', 'As regras são lidas de cima para baixo; termine com um bloqueio implícito; revise e remova regras sem uso.', 'Las reglas se leen de arriba abajo; termina con una denegación implícita; revísalas y elimina las que no se usan.')[L], 11, 800, C['green'][1])
+    return svg(W, H, b, title)
+
+
+def v3_ch08_sase(L):
+    title = T('From VPN to ZTNA and SASE', 'Da VPN ao ZTNA e ao SASE', 'De la VPN a ZTNA y SASE')[L]
+    W, H = 880, 450; b = text(W / 2, 30, title, 19, 700)
+    b += box(20, 52, 410, 270, 'slate', 12) + text(225, 78, T('Traditional remote access VPN', 'VPN tradicional de acesso remoto', 'VPN tradicional de acceso remoto')[L], 14, 800, INK)
+    b += box(45, 100, 110, 40, 'blue', 8) + text(100, 125, T('Remote user', 'Usuário remoto', 'Usuario remoto')[L], 11, 800, C['blue'][1])
+    b += box(250, 100, 150, 40, 'rose', 8) + text(325, 125, T('VPN concentrator', 'Concentrador VPN', 'Concentrador VPN')[L], 11, 800, C['rose'][1])
+    b += arrow(157, 120, 248, 120) + text(203, 112, T('tunnel', 'túnel', 'túnel')[L], 10, 700, MUTED)
+    b += box(60, 170, 330, 60, 'slate', 8) + text(225, 196, T('Whole internal network', 'Toda a rede interna', 'Toda la red interna')[L], 12, 800, INK) + text(225, 216, T('servers · file shares · admin consoles', 'servidores · compartilhamentos · consoles', 'servidores · recursos compartidos · consolas')[L], 10, 700, MUTED)
+    b += arrow(325, 142, 325, 168)
+    b += text(225, 260, T('Once connected, the user is on the network.', 'Uma vez conectado, o usuário está na rede.', 'Una vez conectado, el usuario está en la red.')[L], 11, 700, INK)
+    b += text(225, 284, T('Internet-facing appliance: a favourite target.', 'Appliance exposto à internet: alvo preferido.', 'Equipo expuesto a internet: objetivo favorito.')[L], 11, 800, C['rose'][1])
+    b += text(225, 304, T('Branch traffic is often backhauled to HQ.', 'O tráfego das filiais costuma voltar à matriz.', 'El tráfico de las sucursales suele volver a la sede.')[L], 11, 700, MUTED)
+    b += box(450, 52, 410, 270, 'teal', 12) + text(655, 78, T('Zero trust access (ZTNA) through SASE', 'Acesso zero trust (ZTNA) via SASE', 'Acceso de confianza cero (ZTNA) mediante SASE')[L], 14, 800, C['teal'][1])
+    b += box(468, 100, 134, 40, 'blue', 8) + text(535, 125, T('User + device', 'Usuário + dispositivo', 'Usuario + dispositivo')[L], 11, 800, C['blue'][1])
+    b += box(620, 96, 220, 112, 'violet', 10) + text(730, 118, T('Cloud edge (SSE)', 'Borda na nuvem (SSE)', 'Borde en la nube (SSE)')[L], 12, 800, C['violet'][1])
+    for j, s in enumerate(['ZTNA · SWG', 'CASB · FWaaS', T('identity + posture checks', 'identidade + postura', 'identidad + postura')]):
+        b += text(730, 142 + j * 20, s[L] if isinstance(s, dict) else s, 11, 700, INK)
+    b += arrow(603, 120, 618, 120)
+    apps = [T('App A only', 'Só o app A', 'Solo la app A'), T('SaaS', 'SaaS', 'SaaS'), T('Internet', 'Internet', 'Internet')]
+    for j, a in enumerate(apps):
+        x = 475 + j * 125
+        b += arrow(730, 210, x + 50, 236) + box(x, 238, 100, 34, 'green', 8) + text(x + 50, 260, a[L], 11, 800, C['green'][1])
+    b += text(655, 296, T('Access to one app at a time, checked on every request.', 'Acesso a um app por vez, verificado a cada pedido.', 'Acceso a una app cada vez, comprobado en cada petición.')[L], 11, 700, INK)
+    b += box(20, 340, 840, 92, 'amber', 12)
+    b += text(440, 366, T('SASE = SD-WAN + SSE, delivered from the cloud', 'SASE = SD-WAN + SSE, entregue pela nuvem', 'SASE = SD-WAN + SSE, prestado desde la nube')[L], 14, 800, C['amber'][1])
+    b += text(440, 392, T('SSE bundles ZTNA, a secure web gateway (SWG), a cloud access security broker (CASB) and firewall as a service.', 'O SSE reúne ZTNA, gateway web seguro (SWG), agente de segurança de acesso à nuvem (CASB) e firewall como serviço.', 'SSE reúne ZTNA, pasarela web segura (SWG), agente de seguridad de acceso a la nube (CASB) y firewall como servicio.')[L], 11, 700, INK)
+    b += text(440, 414, T('Policy follows the user, wherever they work.', 'A política acompanha o usuário, onde quer que ele trabalhe.', 'La política acompaña al usuario, trabaje donde trabaje.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v3-ch08-zones': v3_ch08_zones, 'v3-ch08-modes': v3_ch08_modes, 'v3-ch08-nac': v3_ch08_nac, 'v3-ch08-firewalls': v3_ch08_firewalls, 'v3-ch08-sase': v3_ch08_sase})
