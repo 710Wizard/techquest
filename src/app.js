@@ -56,7 +56,7 @@
   // in-app back button (the phone's own back button may close the app inside some viewers, so the top bar has its own)
   const NAV = [];
   function track(h) { if (NAV.length > 1 && NAV[NAV.length - 2] === h) NAV.pop(); else if (NAV[NAV.length - 1] !== h) NAV.push(h); if (NAV.length > 60) NAV.shift(); }
-  function parentOf(h) { if (h.startsWith('v2ch-')) return 'vol2'; if (h.startsWith('m-')) { const f = findMod(h.slice(2)); return f ? 's-' + f.s.id : 'home'; } if (h.startsWith('lab-')) return 'lab'; if (h.startsWith('path-')) return 'paths'; if (h.startsWith('play-')) return 'arcade'; if (h.startsWith('tk-')) return 'home'; if (h.startsWith('ch-')) return 'course'; return 'home'; }
+  function parentOf(h) { if (h.startsWith('v2ch-')) return 'vol2'; if (h.startsWith('v3ch-')) return 'vol3'; if (h.startsWith('m-')) { const f = findMod(h.slice(2)); return f ? 's-' + f.s.id : 'home'; } if (h.startsWith('lab-')) return 'lab'; if (h.startsWith('path-')) return 'paths'; if (h.startsWith('play-')) return 'arcade'; if (h.startsWith('tk-')) return 'home'; if (h.startsWith('ch-')) return 'course'; return 'home'; }
   function goBack() { const cur = NAV[NAV.length - 1] || 'home'; if (NAV.length > 1) go(NAV[NAV.length - 2]); else { NAV.length = 0; go(parentOf(cur)); } }
   // App · Library · Lab switcher: a drop-down at the very top of every screen. The top bar hides while you scroll down
   // and comes back when you scroll up, or when you tap the small tab that stays at the top edge.
@@ -111,6 +111,8 @@
     else if (/^ch-\d+(-(rev|quiz|prac))?$/.test(h)) { const mm = h.split('-'); view = { name: 'unit', n: +mm[1], tab: mm[2] || 'read' }; }
     else if (h === 'vol2') view = { name: 'course', vol: 'vol2' };
     else if (/^v2ch-\d+(-(rev|quiz|prac))?$/.test(h)) { const mm = h.split('-'); view = { name: 'unit', vol: 'vol2', n: +mm[1], tab: mm[2] || 'read' }; }
+    else if (h === 'vol3') view = { name: 'course', vol: 'vol3' };
+    else if (/^v3ch-\d+(-(rev|quiz|prac))?$/.test(h)) { const mm = h.split('-'); view = { name: 'unit', vol: 'vol3', n: +mm[1], tab: mm[2] || 'read' }; }
     else if (h === 'start') { view = { name: 'home' }; setTimeout(() => GAME.splash(api, () => { applyPrefs(); renderTop(); if (location.hash === '#start') go('home'); else render(); }, true), 0); }
     else if (h.startsWith('tk-')) view = { name: 'toolkit', tab: h.slice(3) };
     else if (h.startsWith('path-')) view = { name: 'path', id: h.slice(5) };

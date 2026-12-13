@@ -139,10 +139,55 @@
     `Network Troubleshooting Methodology and Tools|Metodologia e ferramentas de solução de problemas de rede|Metodología y herramientas de solución de problemas de red`,
     `Exam Preparation and Networking Careers|Preparação para as provas e carreiras em redes|Preparación para los exámenes y carreras en redes`,
   ];
+  // ---------- Volume 3: Security (Security+ SY0-801) ----------
+  const SP = ['sec:1', 'sec:2', 'sec:3', 'sec:4', 'sec:5'];
+  const UNITS3 = [
+    { mods: ['sec6', 'sec9'], labs: ['desk'], doms: ['sec:1'], kw: /cia|confidential|integrity|availab|control|zero trust|aaa|physical|honey|change|repudiat/i },
+    { mods: ['sec11'], labs: ['crypto'], doms: ['sec:1'], kw: /crypt|cipher|aes|rsa|hash|salt|signature|certificate|pki|tls|key|tpm|hsm/i },
+    { mods: ['sec17', 'sec15'], labs: ['desk'], doms: ['sec:2'], kw: /threat|actor|phish|social|vector|pretext|vishing|smishing|impersonat|bec/i },
+    { mods: ['sec8'], labs: ['sandbox', 'logs'], doms: ['sec:2'], kw: /malware|ransom|trojan|worm|rootkit|keylog|indicator|ioc|attack/i },
+    { mods: ['sec14', 'sec18'], labs: ['linux'], doms: ['sec:2'], kw: /vulnerab|injection|xss|overflow|zero-day|supply chain|misconfig|cve/i },
+    { mods: ['sec17', 'ai6'], labs: ['code'], doms: ['sec:2'], kw: /\bai\b|prompt|model|llm|deepfake|poison|agent/i },
+    { mods: ['sec18'], labs: ['sandbox'], doms: ['sec:3'], kw: /cloud|hybrid|on-prem|virtual|container|iot|ots?\b|ics|scada|serverless|architecture/i },
+    { mods: ['fw1', 'sec6'], labs: ['net'], doms: ['sec:3'], kw: /firewall|ids|ips|vpn|nac|segment|proxy|waf|zone|802\.1x/i },
+    { mods: ['sec11', 'sec18'], labs: ['crypto'], doms: ['sec:3'], kw: /data|classif|dlp|sovereign|mask|token|encrypt|at rest|in transit/i },
+    { mods: [], labs: ['drive'], doms: ['sec:3'], kw: /resilien|backup|recover|redundan|rto|rpo|failover|site|power|ups/i },
+    { mods: ['sec10'], labs: ['linux'], doms: ['sec:4'], kw: /harden|baseline|secure config|asset|inventory|mobile|mdm|wireless|disposal/i },
+    { mods: ['sec14'], labs: ['linux'], doms: ['sec:4'], kw: /scan|cvss|patch|vulnerab|penetration|bug bounty|remediat/i },
+    { mods: ['sec13'], labs: ['logs'], doms: ['sec:4'], kw: /log|siem|alert|monitor|edr|xdr|netflow|tune|false positive/i },
+    { mods: ['sec12', 'sec6'], labs: ['entra'], doms: ['sec:4'], kw: /identity|access|mfa|sso|federat|saml|oauth|password|privileg|pam|rbac/i },
+    { mods: ['ai6'], labs: ['code'], doms: ['sec:4', 'sec:1'], kw: /automat|orchestrat|soar|script|change|playbook|runbook/i },
+    { mods: ['sec7'], labs: ['logs'], doms: ['sec:4'], kw: /incident|forensic|evidence|chain of custody|contain|eradicat|lessons/i },
+    { mods: ['sec16'], labs: ['itsm'], doms: ['sec:5'], kw: /governance|policy|risk|vendor|third-party|register|appetite|sla|contract/i },
+    { mods: ['sec16', 'sec15', 'sec7'], labs: ['desk'], doms: ['sec:5'], kw: /complian|privacy|gdpr|lgpd|audit|assessment|awareness|training|phishing simulation/i },
+    { mods: [], labs: ['desk'], doms: SP, kw: /./ },
+  ];
+  const TITLES3 = [
+    `Security Fundamentals|Fundamentos de segurança|Fundamentos de seguridad`,
+    `Cryptography and PKI|Criptografia e PKI|Criptografía y PKI`,
+    `Threat Actors, Threat Vectors and Social Engineering|Agentes de ameaça, vetores de ameaça e engenharia social|Actores de amenazas, vectores de amenaza e ingeniería social`,
+    `Malware and Indicators of Malicious Activity|Malware e indicadores de atividade maliciosa|Malware e indicadores de actividad maliciosa`,
+    `Vulnerabilities: Applications, Systems, Web, Cloud and the Supply Chain|Vulnerabilidades: aplicações, sistemas, web, nuvem e cadeia de suprimentos|Vulnerabilidades: aplicaciones, sistemas, web, nube y cadena de suministro`,
+    `AI Security Risks|Riscos de segurança da IA|Riesgos de seguridad de la IA`,
+    `Architecture Models: Cloud, Hybrid, On-Premises, IoT and OT|Modelos de arquitetura: nuvem, híbrido, local, IoT e OT|Modelos de arquitectura: nube, híbrido, local, IoT y OT`,
+    `Securing Enterprise Infrastructure|Protegendo a infraestrutura corporativa|Proteger la infraestructura empresarial`,
+    `Data Protection|Proteção de dados|Protección de datos`,
+    `Resilience and Recovery|Resiliência e recuperação|Resiliencia y recuperación`,
+    `Hardening Computing Resources and Asset Management|Hardening de recursos computacionais e gestão de ativos|Bastionado de recursos informáticos y gestión de activos`,
+    `Vulnerability Management|Gestão de vulnerabilidades|Gestión de vulnerabilidades`,
+    `Security Monitoring, Logging and Alerting|Monitoramento, registro e alertas de segurança|Monitorización, registro y alertas de seguridad`,
+    `Identity and Access Management|Gestão de identidades e acessos|Gestión de identidades y accesos`,
+    `Automation, Orchestration and Change Management|Automação, orquestração e gestão de mudanças|Automatización, orquestación y gestión de cambios`,
+    `Incident Response and Investigations|Resposta a incidentes e investigações|Respuesta a incidentes e investigaciones`,
+    `Governance, Risk Management and Third-Party Risk|Governança, gestão de riscos e riscos de terceiros|Gobernanza, gestión de riesgos y riesgos de terceros`,
+    `Compliance, Privacy, Audits and Security Awareness|Conformidade, privacidade, auditorias e conscientização|Cumplimiento, privacidad, auditorías y concienciación`,
+    `Exam Preparation and Security Careers|Preparação para a prova e carreiras em segurança|Preparación para el examen y carreras en seguridad`,
+  ];
   // Volumes the reader can open: id, route of its home page, chapter route prefix, label
   const VOLLIST = [
     { v: 'vol1', home: 'course', pfx: 'ch-', l: TL(`Volume 1 · IT Foundations and Support|Volume 1 · Fundamentos e Suporte de TI|Volumen 1 · Fundamentos y Soporte de TI`), units: UNITS1, titles: TITLES1 },
     { v: 'vol2', home: 'vol2', pfx: 'v2ch-', l: TL(`Volume 2 · Networking|Volume 2 · Redes|Volumen 2 · Redes`), units: UNITS2, titles: TITLES2 },
+    { v: 'vol3', home: 'vol3', pfx: 'v3ch-', l: TL(`Volume 3 · Security|Volume 3 · Segurança|Volumen 3 · Seguridad`), units: UNITS3, titles: TITLES3 },
   ];
   let UNITS = UNITS1, TITLES = TITLES1;
   const IDXV = {};
