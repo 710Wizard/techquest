@@ -916,3 +916,117 @@ def v3_ch09_sovereignty(L):
 
 
 FIGS.update({'v3-ch09-classes': v3_ch09_classes, 'v3-ch09-states': v3_ch09_states, 'v3-ch09-methods': v3_ch09_methods, 'v3-ch09-dlp': v3_ch09_dlp, 'v3-ch09-sovereignty': v3_ch09_sovereignty})
+
+
+# ---------------------------------------------------------------- Volume 3, Chapter 10 figures
+def v3_ch10_sites(L):
+    title = T('Recovery sites: cost versus speed', 'Sites de recuperação: custo versus velocidade', 'Sitios de recuperación: coste frente a velocidad')[L]
+    W, H = 880, 440; b = text(W / 2, 30, title, 19, 700)
+    s = [(T('Hot site', 'Site quente', 'Sitio caliente'), 'rose', T('fully equipped, data replicated, running', 'totalmente equipado, dados replicados, em operação', 'totalmente equipado, datos replicados, en marcha'), T('minutes to hours', 'minutos a horas', 'minutos a horas'), '$$$'),
+         (T('Warm site', 'Site morno', 'Sitio templado'), 'amber', T('hardware and network ready; data restored from recent backups', 'hardware e rede prontos; dados restaurados de backups recentes', 'hardware y red listos; datos restaurados de copias recientes'), T('hours to days', 'horas a dias', 'horas a días'), '$$'),
+         (T('Cold site', 'Site frio', 'Sitio frío'), 'blue', T('space, power and connectivity only; bring equipment', 'só espaço, energia e conectividade; leve os equipamentos', 'solo espacio, energía y conectividad; lleva el equipo'), T('days to weeks', 'dias a semanas', 'días a semanas'), '$')]
+    b += text(130, 66, T('Site', 'Site', 'Sitio')[L], 11, 800, MUTED) + text(420, 66, T('What is ready', 'O que está pronto', 'Qué está listo')[L], 11, 800, MUTED) + text(690, 66, T('Time to recover', 'Tempo para recuperar', 'Tiempo de recuperación')[L], 11, 800, MUTED) + text(820, 66, T('Cost', 'Custo', 'Coste')[L], 11, 800, MUTED)
+    for i, (n, c, d, t, cost) in enumerate(s):
+        y = 78 + i * 70
+        b += box(20, y, 220, 58, c, 10) + text(130, y + 35, n[L], 15, 800, C[c][1])
+        b += box(250, y, 340, 58, 'slate', 10) + text(420, y + 34, d[L], 11, 700, INK, wrapn=52)
+        b += box(600, y, 180, 58, 'slate', 10) + text(690, y + 35, t[L], 12, 800, INK)
+        b += text(822, y + 37, cost, 16, 800, C[c][1])
+    b += box(20, 300, 840, 54, 'violet', 10) + text(440, 322, T('Cloud recovery: pilot light (minimal copy running) and warm standby (scaled-down copy) sit between warm and hot.', 'Recuperação na nuvem: pilot light (cópia mínima em execução) e warm standby (cópia reduzida) ficam entre o morno e o quente.', 'Recuperación en la nube: pilot light (copia mínima en marcha) y warm standby (copia reducida) están entre el templado y el caliente.')[L], 11, 800, C['violet'][1])
+    b += text(440, 342, T('Pay only for the standby you use, then scale up during a disaster.', 'Pague só pela reserva que usa e aumente a escala durante um desastre.', 'Paga solo por la reserva que usas y amplía la escala durante un desastre.')[L], 10, 700, MUTED)
+    b += box(20, 368, 840, 54, 'green', 10) + text(440, 390, T('Geographic dispersion: far enough apart that one flood, fire, power cut or regional outage cannot hit both.', 'Dispersão geográfica: longe o bastante para que uma enchente, incêndio, falta de energia ou falha regional não atinja os dois.', 'Dispersión geográfica: lo bastante lejos para que una inundación, incendio, apagón o caída regional no afecte a ambos.')[L], 11, 800, C['green'][1])
+    b += text(440, 410, T('Not so far that latency, laws or staff travel make it unusable.', 'Mas não tão longe que latência, leis ou deslocamento da equipe o tornem inútil.', 'Pero no tan lejos que la latencia, las leyes o los desplazamientos lo hagan inútil.')[L], 10, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v3_ch10_rpo(L):
+    title = T('RPO and RTO on a timeline', 'RPO e RTO numa linha do tempo', 'RPO y RTO en una línea de tiempo')[L]
+    W, H = 880, 360; b = text(W / 2, 30, title, 19, 700)
+    b += _line(40, 170, 840, 170, INK, 3)
+    pts = [(150, T('Last good backup', 'Último backup bom', 'Última copia buena'), 'blue'), (420, T('Disaster strikes', 'O desastre acontece', 'Ocurre el desastre'), 'rose'), (720, T('Service restored', 'Serviço restaurado', 'Servicio restaurado'), 'green')]
+    for x, n, c in pts:
+        b += f"<circle cx='{x}' cy='170' r='10' fill='{C[c][1]}'/>" + text(x, 140, n[L], 12, 800, C[c][1])
+    b += box(150, 196, 270, 54, 'amber', 8) + text(285, 218, T('RPO: data you can afford to lose', 'RPO: dados que você aceita perder', 'RPO: datos que puedes permitirte perder')[L], 11, 800, C['amber'][1]) + text(285, 238, T('sets backup and replication frequency', 'define a frequência de backup e replicação', 'fija la frecuencia de copias y replicación')[L], 10, 700, MUTED)
+    b += box(420, 196, 300, 54, 'violet', 8) + text(570, 218, T('RTO: downtime you can afford', 'RTO: tempo parado que você aceita', 'RTO: inactividad que puedes permitirte')[L], 11, 800, C['violet'][1]) + text(570, 238, T('sets site type, automation and staffing', 'define o tipo de site, automação e equipe', 'fija el tipo de sitio, la automatización y el personal')[L], 10, 700, MUTED)
+    b += box(20, 276, 410, 66, 'slate', 10) + text(225, 300, T('MTBF: mean time between failures', 'MTBF: tempo médio entre falhas', 'MTBF: tiempo medio entre fallos')[L], 12, 800, INK) + text(225, 324, T('how reliable a component is (higher is better)', 'o quão confiável é um componente (maior é melhor)', 'lo fiable que es un componente (más es mejor)')[L], 10, 700, MUTED)
+    b += box(450, 276, 410, 66, 'slate', 10) + text(655, 300, T('MTTR: mean time to repair', 'MTTR: tempo médio de reparo', 'MTTR: tiempo medio de reparación')[L], 12, 800, INK) + text(655, 324, T('how fast you recover (must fit inside the RTO)', 'a rapidez da recuperação (deve caber no RTO)', 'lo rápido que te recuperas (debe caber en el RTO)')[L], 10, 700, MUTED)
+    b += text(W / 2, 80, T('Shorter RPO and RTO cost more: set them per system, with the business.', 'RPO e RTO menores custam mais: defina-os por sistema, com o negócio.', 'Un RPO y un RTO menores cuestan más: fíjalos por sistema, con el negocio.')[L], 12, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v3_ch10_backups(L):
+    title = T('Backup types and the 3-2-1-1-0 rule', 'Tipos de backup e a regra 3-2-1-1-0', 'Tipos de copia y la regla 3-2-1-1-0')[L]
+    W, H = 880, 470; b = text(W / 2, 30, title, 19, 700)
+    days = T('Sun Mon Tue Wed', 'Dom Seg Ter Qua', 'Dom Lun Mar Mié')[L].split()
+    rows = [(T('Full every day', 'Completo todo dia', 'Completa cada día'), ['F', 'F', 'F', 'F'], T('restore: 1 set · slow, large backups', 'restaurar: 1 conjunto · backups lentos e grandes', 'restaurar: 1 conjunto · copias lentas y grandes')),
+            (T('Full + incremental', 'Completo + incremental', 'Completa + incremental'), ['F', 'I', 'I', 'I'], T('restore: full + every incremental · fastest backups', 'restaurar: completo + cada incremental · backups mais rápidos', 'restaurar: completa + cada incremental · copias más rápidas')),
+            (T('Full + differential', 'Completo + diferencial', 'Completa + diferencial'), ['F', 'D', 'D', 'D'], T('restore: full + last differential · grows each day', 'restaurar: completo + último diferencial · cresce a cada dia', 'restaurar: completa + última diferencial · crece cada día'))]
+    for j, d in enumerate(days):
+        b += text(250 + j * 70, 64, d, 11, 800, MUTED)
+    for i, (n, cells, note) in enumerate(rows):
+        y = 76 + i * 66
+        b += text(110, y + 32, n[L], 12, 800, INK)
+        for j, cc in enumerate(cells):
+            col = {'F': 'blue', 'I': 'teal', 'D': 'amber'}[cc]
+            w = 44 if cc == 'F' else (24 if cc == 'I' else 24 + j * 10)
+            b += box(250 + j * 70 - w / 2, y + 10, w, 34, col, 6) + text(250 + j * 70, y + 32, cc, 12, 800, C[col][1])
+        b += text(510, y + 32, note[L], 10, 700, MUTED, 'start')
+    b += text(440, 290, T('F = full · I = changes since the last backup · D = changes since the last full', 'F = completo · I = mudanças desde o último backup · D = mudanças desde o último completo', 'F = completa · I = cambios desde la última copia · D = cambios desde la última completa')[L], 11, 700, MUTED)
+    rule = [('3', T('copies of the data', 'cópias dos dados', 'copias de los datos')), ('2', T('different media or platforms', 'mídias ou plataformas diferentes', 'soportes o plataformas distintos')), ('1', T('copy offsite', 'cópia fora do local', 'copia fuera de las instalaciones')), ('1', T('copy immutable or offline', 'cópia imutável ou offline', 'copia inmutable o fuera de línea')), ('0', T('errors in restore tests', 'erros nos testes de restauração', 'errores en las pruebas de restauración'))]
+    for i, (n, d) in enumerate(rule):
+        x = 20 + i * 172
+        b += box(x, 312, 160, 110, 'green', 10) + text(x + 80, 360, n, 34, 800, C['green'][1]) + text(x + 80, 394, d[L], 11, 800, INK, wrapn=22)
+    b += text(W / 2, 452, T('Snapshots are fast but usually live on the same system: they are not a backup on their own.', 'Snapshots são rápidos, mas costumam ficar no mesmo sistema: sozinhos, não são backup.', 'Las instantáneas son rápidas, pero suelen estar en el mismo sistema: por sí solas no son una copia de seguridad.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v3_ch10_ha(L):
+    title = T('High availability: load balancing, clustering and dispersion', 'Alta disponibilidade: balanceamento, cluster e dispersão', 'Alta disponibilidad: balanceo, clúster y dispersión')[L]
+    W, H = 880, 420; b = text(W / 2, 30, title, 19, 700)
+    b += box(20, 52, 410, 250, 'blue', 12) + text(225, 78, T('Load balancing', 'Balanceamento de carga', 'Balanceo de carga')[L], 14, 800, C['blue'][1])
+    b += box(150, 96, 150, 36, 'slate', 8) + text(225, 119, T('load balancer', 'balanceador', 'balanceador')[L], 11, 800, INK)
+    for j in range(3):
+        x = 50 + j * 120
+        b += arrow(225, 134, x + 50, 170) + box(x, 172, 100, 36, 'slate', 8) + text(x + 50, 195, T('web', 'web', 'web')[L] + f' {j + 1}', 11, 800, INK)
+    b += text(225, 238, T('Identical servers share the requests;', 'Servidores idênticos dividem os pedidos;', 'Servidores idénticos se reparten las peticiones;')[L], 11, 700, INK)
+    b += text(225, 258, T('health checks skip a failed one.', 'verificações de saúde pulam o que falhar.', 'las comprobaciones de estado saltan el que falla.')[L], 11, 700, INK)
+    b += text(225, 282, T('Best for stateless web and app tiers.', 'Ideal para camadas web e de aplicação sem estado.', 'Ideal para capas web y de aplicación sin estado.')[L], 10, 700, MUTED)
+    b += box(450, 52, 410, 250, 'violet', 12) + text(655, 78, T('Clustering', 'Cluster', 'Clúster')[L], 14, 800, C['violet'][1])
+    b += box(480, 110, 150, 44, 'green', 8) + text(555, 137, T('node A (active)', 'nó A (ativo)', 'nodo A (activo)')[L], 11, 800, C['green'][1])
+    b += box(680, 110, 150, 44, 'slate', 8) + text(755, 137, T('node B (passive)', 'nó B (passivo)', 'nodo B (pasivo)')[L], 11, 800, INK)
+    b += _line(632, 132, 678, 132, C['violet'][1], 2, True) + text(655, 104, T('heartbeat', 'heartbeat', 'latido')[L], 10, 700, MUTED)
+    b += box(580, 180, 150, 36, 'slate', 8) + text(655, 203, T('shared storage', 'armazenamento compartilhado', 'almacenamiento compartido')[L], 10, 800, INK)
+    b += _line(555, 156, 620, 180, LINE, 2) + _line(755, 156, 690, 180, LINE, 2)
+    b += text(655, 244, T('Nodes act as one system; if A fails,', 'Os nós agem como um só sistema; se A falhar,', 'Los nodos actúan como un solo sistema; si A falla,')[L], 11, 700, INK)
+    b += text(655, 264, T('B takes over (failover). Active/active also exists.', 'B assume (failover). Também existe ativo/ativo.', 'B toma el relevo (failover). También existe activo/activo.')[L], 11, 700, INK)
+    b += text(655, 284, T('Typical for databases and stateful services.', 'Típico de bancos de dados e serviços com estado.', 'Típico de bases de datos y servicios con estado.')[L], 10, 700, MUTED)
+    lv = [(T('Multiple servers', 'Vários servidores', 'Varios servidores'), T('survives a server failure', 'sobrevive à falha de um servidor', 'sobrevive al fallo de un servidor')), (T('Multiple zones', 'Várias zonas', 'Varias zonas'), T('survives a data centre failure', 'sobrevive à falha de um data center', 'sobrevive al fallo de un centro de datos')), (T('Multiple regions', 'Várias regiões', 'Varias regiones'), T('survives a regional disaster', 'sobrevive a um desastre regional', 'sobrevive a un desastre regional')), (T('Multiple providers', 'Vários provedores', 'Varios proveedores'), T('survives a provider-wide outage', 'sobrevive a uma falha do provedor', 'sobrevive a una caída del proveedor'))]
+    for i, (n, d) in enumerate(lv):
+        x = 20 + i * 215
+        b += box(x, 320, 200, 70, 'teal', 10) + text(x + 100, 346, n[L], 12, 800, C['teal'][1]) + text(x + 100, 370, d[L], 10, 700, INK)
+        if i: b += arrow(x - 14, 355, x - 2, 355)
+    b += text(W / 2, 410, T('Each step out adds resilience, cost and complexity.', 'Cada passo acrescenta resiliência, custo e complexidade.', 'Cada paso añade resiliencia, coste y complejidad.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v3_ch10_power(L):
+    title = T('Keeping the power on', 'Mantendo a energia ligada', 'Mantener la energía')[L]
+    W, H = 880, 340; b = text(W / 2, 30, title, 19, 700)
+    ch = [(T('Utility power', 'Rede elétrica', 'Red eléctrica'), T('primary feed; two feeds where possible', 'alimentação principal; duas, se possível', 'alimentación principal; dos si es posible'), 'slate'),
+          (T('Generator', 'Gerador', 'Generador'), T('starts in seconds; runs hours or days on fuel', 'parte em segundos; roda horas ou dias com combustível', 'arranca en segundos; funciona horas o días con combustible'), 'amber'),
+          (T('UPS', 'UPS', 'SAI (UPS)'), T('batteries bridge the gap: seconds to minutes; cleans the power', 'baterias cobrem o intervalo: segundos a minutos; estabiliza a energia', 'las baterías cubren el hueco: segundos a minutos; limpia la energía'), 'green'),
+          ('PDU', T('distributes power to racks; can be monitored and switched remotely', 'distribui energia aos racks; pode ser monitorada e ligada remotamente', 'distribuye la energía a los racks; se puede vigilar y conmutar a distancia'), 'blue'),
+          (T('Servers', 'Servidores', 'Servidores'), T('dual power supplies on separate circuits', 'fontes duplas em circuitos separados', 'fuentes dobles en circuitos separados'), 'violet')]
+    for i, (n, d, c) in enumerate(ch):
+        x = 20 + i * 172
+        b += box(x, 60, 156, 56, c, 10) + text(x + 78, 94, n[L] if isinstance(n, dict) else n, 13, 800, C[c][1] if c != 'slate' else INK)
+        b += text(x + 78, 142, d[L], 10, 700, INK, wrapn=24)
+        if i: b += arrow(x - 14, 88, x - 2, 88)
+    b += box(20, 230, 840, 84, 'slate', 10)
+    b += text(440, 256, T('The UPS keeps systems running until the generator takes the load; the generator keeps them running until utility power returns.', 'O UPS mantém os sistemas até o gerador assumir a carga; o gerador os mantém até a energia da rede voltar.', 'El SAI mantiene los sistemas hasta que el generador asume la carga; el generador los mantiene hasta que vuelve la red.')[L], 11, 800, INK)
+    b += text(440, 280, T('Test generators under load, keep fuel contracts, and let systems shut down cleanly if both fail.', 'Teste os geradores com carga, mantenha contratos de combustível e deixe os sistemas desligarem de forma limpa se ambos falharem.', 'Prueba los generadores con carga, mantén contratos de combustible y deja que los sistemas se apaguen bien si ambos fallan.')[L], 11, 700, MUTED)
+    b += text(440, 300, T('Surge protection and power conditioning guard against spikes, sags and brownouts.', 'Proteção contra surtos e condicionamento de energia protegem contra picos, quedas e subtensões.', 'La protección contra sobretensiones y el acondicionamiento protegen frente a picos, caídas y bajadas de tensión.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v3-ch10-sites': v3_ch10_sites, 'v3-ch10-rpo': v3_ch10_rpo, 'v3-ch10-backups': v3_ch10_backups, 'v3-ch10-ha': v3_ch10_ha, 'v3-ch10-power': v3_ch10_power})
