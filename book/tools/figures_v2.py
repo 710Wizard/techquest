@@ -1963,3 +1963,112 @@ def v2_ch18_tools(L):
 
 
 FIGS.update({'v2-ch18-method': v2_ch18_method, 'v2-ch18-osi': v2_ch18_osi, 'v2-ch18-tree': v2_ch18_tree, 'v2-ch18-trace': v2_ch18_trace, 'v2-ch18-tools': v2_ch18_tools})
+
+
+# ---------- Chapter 19: Exam preparation and careers ----------
+def v2_ch19_netplus(L):
+    title = T('Network+ N10-009: domain weights', 'Network+ N10-009: peso dos domínios', 'Network+ N10-009: peso de los dominios')[L]
+    W, H = 880, 400; b = text(W / 2, 30, title, 19, 700)
+    d = [(T('Networking concepts', 'Conceitos de redes', 'Conceptos de redes'), 23, 'blue', 'Ch 1, 2, 5, 6, 7, 15'),
+         (T('Network implementation', 'Implementação de redes', 'Implementación de redes'), 20, 'violet', 'Ch 3, 8, 9, 10, 11, 12, 13'),
+         (T('Network operations', 'Operação de redes', 'Operación de redes'), 19, 'teal', 'Ch 7, 16, 17'),
+         (T('Network security', 'Segurança de redes', 'Seguridad de redes'), 14, 'rose', 'Ch 14, 15'),
+         (T('Network troubleshooting', 'Solução de problemas', 'Solución de problemas'), 24, 'amber', T('Ch 2, 18 (+ every chapter)', 'Cap. 2, 18 (+ todos os capítulos)', 'Cap. 2, 18 (+ todos los capítulos)'))]
+    for i, (n, p, c, ch) in enumerate(d):
+        y = 64 + i * 58
+        b += text(40, y + 26, n[L], 13, 800, INK, anchor='start')
+        b += box(270, y + 6, p * 15, 32, c, 6) + text(280 + p * 15, y + 28, f'{p}%', 14, 800, C[c][1], anchor='start')
+        b += text(840, y + 28, ch if isinstance(ch, str) else ch[L], 10, 700, MUTED, anchor='end')
+    b += text(W / 2, 372, T('Up to 90 questions (multiple choice and performance-based) · 90 minutes · pass at 720 on a 100–900 scale', 'Até 90 questões (múltipla escolha e baseadas em desempenho) · 90 minutos · aprovação com 720 numa escala de 100 a 900', 'Hasta 90 preguntas (opción múltiple y basadas en rendimiento) · 90 minutos · aprobado con 720 en una escala de 100 a 900')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v2_ch19_ccna(L):
+    title = T('CCNA 200-301: v1.1 and v2.0 domains', 'CCNA 200-301: domínios da v1.1 e da v2.0', 'CCNA 200-301: dominios de la v1.1 y la v2.0')[L]
+    W, H = 880, 440; b = text(W / 2, 30, title, 19, 700)
+    b += text(220, 64, T('v1.1 · until 2 Feb 2027', 'v1.1 · até 2 fev 2027', 'v1.1 · hasta el 2 feb 2027')[L], 13, 800, C['slate'][1] if False else INK)
+    b += text(660, 64, T('v2.0 · from 3 Feb 2027', 'v2.0 · a partir de 3 fev 2027', 'v2.0 · desde el 3 feb 2027')[L], 13, 800, INK)
+    v1 = [(T('Network fundamentals', 'Fundamentos de redes', 'Fundamentos de redes'), 20), (T('Network access', 'Acesso à rede', 'Acceso a la red'), 20), (T('IP connectivity', 'Conectividade IP', 'Conectividad IP'), 25),
+          (T('IP services', 'Serviços IP', 'Servicios IP'), 10), (T('Security fundamentals', 'Fundamentos de segurança', 'Fundamentos de seguridad'), 15), (T('Automation and programmability', 'Automação e programabilidade', 'Automatización y programabilidad'), 10)]
+    v2 = [(T('Infrastructure and connectivity', 'Infraestrutura e conectividade', 'Infraestructura y conectividad'), 25, 'blue'), (T('Switching and network access', 'Comutação e acesso à rede', 'Conmutación y acceso a la red'), 25, 'violet'),
+          (T('IP routing', 'Roteamento IP', 'Enrutamiento IP'), 20, 'amber'), (T('Network services and security', 'Serviços e segurança de rede', 'Servicios y seguridad de red'), 20, 'rose'), (T('AI, operations and management', 'IA, operação e gerência', 'IA, operación y gestión'), 10, 'teal')]
+    ys1 = []
+    for i, (n, p) in enumerate(v1):
+        y = 80 + i * 52; ys1.append(y + 20)
+        b += box(40, y, 360, 40, 'slate', 8) + text(56, y + 25, n[L], 12, 800, INK, anchor='start') + text(388, y + 25, f'{p}%', 13, 800, INK, anchor='end')
+    ys2 = []
+    for i, (n, p, c) in enumerate(v2):
+        y = 86 + i * 62; ys2.append(y + 22)
+        b += box(480, y, 360, 44, c, 8) + text(496, y + 27, n[L], 12, 800, C[c][1], anchor='start') + text(828, y + 27, f'{p}%', 13, 800, C[c][1], anchor='end')
+    for a, z in [(0, 0), (1, 1), (2, 2), (3, 3), (4, 3), (5, 4)]:
+        b += f"<line x1='400' y1='{ys1[a]}' x2='480' y2='{ys2[z]}' stroke='{LINE}' stroke-width='2'/>"
+    b += text(W / 2, 410, T('Both: 120 minutes, same exam number. Services and security merge; AI and day-to-day operations get their own domain.', 'Ambas: 120 minutos, mesmo número de prova. Serviços e segurança se unem; IA e operação ganham domínio próprio.', 'Ambas: 120 minutos, mismo número de examen. Servicios y seguridad se unen; IA y operación tienen dominio propio.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v2_ch19_plan(L):
+    title = T('A 12-week study plan with this book', 'Um plano de estudo de 12 semanas com este livro', 'Un plan de estudio de 12 semanas con este libro')[L]
+    W, H = 880, 400; b = text(W / 2, 30, title, 19, 700)
+    ph = [(1, 3, 'blue', T('Foundations', 'Fundamentos', 'Fundamentos'), 'Ch 1–6'), (4, 6, 'violet', T('Switching, services, wireless', 'Comutação, serviços, sem fio', 'Conmutación, servicios, inalámbrico'), 'Ch 7–10'),
+          (7, 8, 'amber', T('Routing and redundancy', 'Roteamento e redundância', 'Enrutamiento y redundancia'), 'Ch 11–13'), (9, 10, 'rose', T('Security, WAN, ops, automation', 'Segurança, WAN, operação, automação', 'Seguridad, WAN, operación, automatización'), 'Ch 14–17'),
+          (11, 12, 'green', T('Troubleshooting, review, practice exams', 'Diagnóstico, revisão, simulados', 'Diagnóstico, repaso, simulacros'), 'Ch 18–19')]
+    x0, wk = 40, 66.6
+    for i in range(12):
+        b += text(x0 + i * wk + wk / 2, 70, f'{i + 1}', 12, 800, MUTED)
+    b += text(x0, 52, T('Week', 'Semana', 'Semana')[L], 11, 800, MUTED, anchor='start')
+    for i, (s, e, c, n, ch) in enumerate(ph):
+        y = 86 + i * 44
+        b += box(x0 + (s - 1) * wk + 2, y, (e - s + 1) * wk - 4, 36, c, 8) + text(x0 + (s - 1) * wk + 12, y + 23, ch, 11, 800, C[c][1], anchor='start')
+        b += text(x0 + e * wk + 8, y + 23, n[L], 11, 700, INK, anchor='start') if e < 10 else text(x0 + (s - 1) * wk - 8, y + 23, n[L], 11, 700, INK, anchor='end')
+    daily = [T('Every week: read and listen to 1–2 chapters', 'Toda semana: leia e ouça 1–2 capítulos', 'Cada semana: lee y escucha 1–2 capítulos'),
+             T('do the labs · review questions · app quizzes', 'faça os labs · questões de revisão · quizzes do app', 'haz los laboratorios · preguntas de repaso · cuestionarios de la app'),
+             T('15 minutes a day: subnetting and flashcards', '15 minutos por dia: sub-redes e flashcards', '15 minutos al día: subredes y tarjetas')]
+    for i, d in enumerate(daily):
+        b += text(W / 2, 328 + i * 22, d[L], 12, 800 if i == 0 else 700, INK if i == 0 else MUTED)
+    return svg(W, H, b, title)
+
+
+def v2_ch19_career(L):
+    title = T('Networking career paths', 'Caminhos de carreira em redes', 'Trayectorias profesionales en redes')[L]
+    W, H = 880, 440; b = text(W / 2, 30, title, 19, 700)
+    steps = [(T('Help desk / IT support', 'Suporte técnico / help desk', 'Soporte técnico / mesa de ayuda'), 'A+ · CCST', 'slate'),
+             (T('NOC technician / network technician', 'Técnico de NOC / técnico de redes', 'Técnico de NOC / técnico de redes'), 'Network+ · CCNA', 'blue'),
+             (T('Network administrator', 'Administrador de redes', 'Administrador de redes'), 'CCNA', 'violet'),
+             (T('Network engineer', 'Engenheiro de redes', 'Ingeniero de redes'), 'CCNP', 'amber'),
+             (T('Senior engineer / architect', 'Engenheiro sênior / arquiteto', 'Ingeniero sénior / arquitecto'), 'CCIE · CCDE', 'green')]
+    for i, (n, cert, c) in enumerate(steps):
+        x = 40 + i * 50; y = 360 - i * 64
+        b += box(x, y, 300, 48, c, 10) + text(x + 16, y + 22, n[L], 12, 800, C[c][1] if c != 'slate' else INK, anchor='start') + text(x + 16, y + 39, cert, 10, 700, MUTED, anchor='start')
+    sp = [(T('Security', 'Segurança', 'Seguridad'), 'Security+ · CCNP Security', 'rose'), (T('Cloud networking', 'Redes na nuvem', 'Redes en la nube'), T('AWS / Azure / GCP networking', 'redes AWS / Azure / GCP', 'redes AWS / Azure / GCP'), 'teal'),
+          (T('Wireless', 'Sem fio', 'Inalámbrico'), 'CWNA · CCNP Enterprise', 'green'), (T('Automation / NetDevOps', 'Automação / NetDevOps', 'Automatización / NetDevOps'), 'CCNA → DevNet / CCNP Automation', 'violet')]
+    b += text(700, 78, T('Specializations', 'Especializações', 'Especializaciones')[L], 13, 800, INK)
+    for i, (n, cert, c) in enumerate(sp):
+        y = 92 + i * 62
+        s = cert if isinstance(cert, str) else cert[L]
+        b += box(560, y, 290, 50, c, 10) + text(576, y + 22, n[L], 12, 800, C[c][1], anchor='start') + text(576, y + 40, s, 10, 700, MUTED, anchor='start')
+    b += text(700, 360, T('Experience + portfolio + certifications', 'Experiência + portfólio + certificações', 'Experiencia + portafolio + certificaciones')[L], 11, 800, MUTED)
+    return svg(W, H, b, title)
+
+
+def v2_ch19_lab(L):
+    title = T('A practical home and virtual lab', 'Um laboratório prático em casa e virtual', 'Un laboratorio práctico en casa y virtual')[L]
+    W, H = 880, 420; b = text(W / 2, 30, title, 19, 700)
+    b += box(40, 60, 380, 300, 'blue', 12) + text(230, 86, T('Laptop or small server', 'Notebook ou servidor pequeno', 'Portátil o servidor pequeño')[L], 13, 800, C['blue'][1])
+    sw = [('Packet Tracer', T('free, CCNA-level labs', 'gratuito, labs nível CCNA', 'gratuito, laboratorios de nivel CCNA')), ('CML / GNS3 / EVE-NG', T('real router and switch images', 'imagens reais de roteadores e switches', 'imágenes reales de routers y switches')),
+          ('Linux VMs', T('DNS, DHCP, syslog, Ansible, Wireshark', 'DNS, DHCP, syslog, Ansible, Wireshark', 'DNS, DHCP, syslog, Ansible, Wireshark')), (T('Free cloud tier', 'Camada gratuita de nuvem', 'Nivel gratuito de nube')[L], T('VPCs, VPNs, security groups', 'VPCs, VPNs, grupos de segurança', 'VPC, VPN, grupos de seguridad'))]
+    for i, (n, d) in enumerate(sw):
+        y = 104 + i * 62
+        b += box(60, y, 340, 50, 'slate', 8) + text(76, y + 22, n, 12, 800, INK, anchor='start') + text(76, y + 40, d[L], 10, 700, MUTED, anchor='start')
+    b += box(460, 60, 380, 300, 'amber', 12) + text(650, 86, T('Optional hardware', 'Hardware opcional', 'Hardware opcional')[L], 13, 800, C['amber'][1])
+    hw = [(T('2–3 used managed switches', '2–3 switches gerenciáveis usados', '2–3 switches gestionables usados'), T('VLANs, trunks, STP, EtherChannel', 'VLANs, troncos, STP, EtherChannel', 'VLAN, troncales, STP, EtherChannel')),
+          (T('1–2 used routers', '1–2 roteadores usados', '1–2 routers usados'), T('OSPF, NAT, ACLs, VPNs', 'OSPF, NAT, ACLs, VPNs', 'OSPF, NAT, ACL, VPN')),
+          (T('A Wi-Fi access point', 'Um access point Wi-Fi', 'Un punto de acceso Wi-Fi'), T('SSIDs, VLANs, WPA3', 'SSIDs, VLANs, WPA3', 'SSID, VLAN, WPA3')),
+          (T('Console cable + patch cords', 'Cabo de console + patch cords', 'Cable de consola + latiguillos'), T('USB console, crimper, tester', 'console USB, alicate, testador', 'consola USB, crimpadora, probador'))]
+    for i, (n, d) in enumerate(hw):
+        y = 104 + i * 62
+        b += box(480, y, 340, 50, 'slate', 8) + text(496, y + 22, n[L], 12, 800, INK, anchor='start') + text(496, y + 40, d[L], 10, 700, MUTED, anchor='start')
+    b += text(W / 2, 392, T('Use only private and documentation addresses, and keep the lab isolated from your home or office network.', 'Use só endereços privados e de documentação, e mantenha o laboratório isolado da rede de casa ou do escritório.', 'Usa solo direcciones privadas y de documentación, y mantén el laboratorio aislado de la red de casa o de la oficina.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v2-ch19-netplus': v2_ch19_netplus, 'v2-ch19-ccna': v2_ch19_ccna, 'v2-ch19-plan': v2_ch19_plan, 'v2-ch19-career': v2_ch19_career, 'v2-ch19-lab': v2_ch19_lab})
