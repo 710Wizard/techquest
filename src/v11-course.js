@@ -5,7 +5,7 @@
    Chapters are loaded from book/vol1/<lang>/chNN.json (made by book/tools/app_book.py). */
 (function () {
   const TL = window.TQ_L;
-  const VOL = 'vol1';
+  let VOL = 'vol1';
   const T = {
     course: TL(`Course|Curso|Curso`),
     title: TL(`IT Support Specialist|Especialista em Suporte de TI|Especialista en Soporte de TI`),
@@ -70,7 +70,7 @@
   };
 
   // Unit map: app lessons, labs and question-bank filters for each chapter of Volume 1
-  const UNITS = [
+  const UNITS1 = [
     { mods: ['hw1', 'hw2', 'st1'], labs: ['code'], doms: ['tp:1', 'tp:2', 'c1:3'], kw: /cpu|processor|ram|memory|binary|bit|byte|input|output|storage|motherboard|firmware|computer/i },
     { mods: ['hw2', 'hw10', 'hw4'], labs: ['drive', 'rma'], doms: ['c1:3', 'c1:5'], kw: /motherboard|cpu|processor|ram|ddr|dimm|memory|bios|uefi|socket|chipset|pcie|xmp|ecc|tpm|cache/i },
     { mods: ['st2', 'st5', 'hw12', 'st3'], labs: ['drive'], doms: ['c1:3', 'c1:5'], kw: /ssd|hdd|nvme|sata|m\.2|raid|drive|disk|partition|storage|smart|backup|gpt|mbr/i },
@@ -90,20 +90,80 @@
     { mods: ['itam1', 'sup4', 'srv9', 'sec9'], labs: ['rma', 'itsm'], doms: ['c2:4'], kw: /asset|licens|eula|disposal|recycl|safety|esd|msds|sds|environment|privacy|pii|backup|policy|ups/i },
     { mods: ['job4', 'job5', 'job6'], labs: ['desk'], doms: ['c1:1', 'c1:2', 'c1:3', 'c1:4', 'c1:5', 'c2:1', 'c2:2', 'c2:3', 'c2:4'], kw: /./ },
   ];
-  const TITLES = [
+  const TITLES1 = [
     `How a computer works|Como um computador funciona|Cómo funciona un ordenador`, `Motherboards, processors and memory|Placas-mãe, processadores e memória|Placas base, procesadores y memoria`, `Storage|Armazenamento|Almacenamiento`, `Power, cooling and building a PC|Energia, refrigeração e montagem de PC|Energía, refrigeración y montaje de PC`, `Displays, peripherals and ports|Monitores, periféricos e portas|Pantallas, periféricos y puertos`, `Laptops and mobile devices|Notebooks e dispositivos móveis|Portátiles y dispositivos móviles`, `Printers and multifunction devices|Impressoras e multifuncionais|Impresoras y multifunción`, `Windows 11|Windows 11|Windows 11`, `Command line and PowerShell|Linha de comando e PowerShell|Línea de comandos y PowerShell`, `macOS and Linux|macOS e Linux|macOS y Linux`, `Virtualization and cloud basics|Virtualização e noções de nuvem|Virtualización y nociones de nube`, `Networking essentials|Fundamentos de redes|Fundamentos de redes`, `Endpoint security|Segurança de dispositivos|Seguridad de dispositivos`, `Troubleshooting method and hardware|Método de diagnóstico e hardware|Método de diagnóstico y hardware`, `Software, OS and mobile troubleshooting|Diagnóstico de software, SO e celulares|Diagnóstico de software, SO y móviles`, `The service desk|A central de serviços|La mesa de servicio`, `Assets, licensing, safety and environment|Ativos, licenças, segurança e meio ambiente|Activos, licencias, seguridad y medio ambiente`, `Your career and the A+ exams|Sua carreira e as provas A+|Tu carrera y los exámenes A+`].map(TL);
   const SCHED = [[1, 2], [3], [4, 5], [6, 7], [8], [9], [10, 11], [12], [13], [14, 15], [16, 17], [18]];
   const PASSMARK = { c1: 675, c2: 700 };
+
+  // ---------- Volume 2: Networking (Network+ N10-009 and CCNA) ----------
+  const NP = ['n:1', 'n:2', 'n:3', 'n:4', 'n:5'], CC = ['ccna:1', 'ccna:2', 'ccna:3', 'ccna:4', 'ccna:5', 'ccna:6'];
+  const UNITS2 = [
+    { mods: ['net8', 'net1'], labs: ['net'], doms: ['n:1', 'ccna:1'], kw: /osi|model|packet|encapsul|layer|switch|router|topolog/i },
+    { mods: ['net7'], labs: ['ntool'], doms: ['n:1', 'n:5', 'ccna:1'], kw: /cable|fiber|fibre|copper|utp|connector|rj-?45|sfp|transceiver|duplex|crc|poe/i },
+    { mods: ['net1', 'net9'], labs: ['net'], doms: ['n:2', 'ccna:2'], kw: /ethernet|mac|switch|frame|flood|arp|cam/i },
+    { mods: [], labs: ['ios'], doms: ['ccna:1', 'ccna:4'], kw: /ios|cli|enable|running|startup|show |config|console|ssh/i },
+    { mods: ['net2', 'net6'], labs: ['net'], doms: ['n:1', 'ccna:1'], kw: /ipv4|subnet|mask|cidr|private|broadcast|\/\d\d/i },
+    { mods: ['net2', 'net21', 'net11'], labs: ['net'], doms: ['n:1', 'ccna:1'], kw: /ipv6|eui|slaac|link-local|::/i },
+    { mods: ['srv1'], labs: ['net'], doms: ['n:3', 'ccna:4'], kw: /dhcp|dns|ntp|record|lease|relay/i },
+    { mods: ['net18', 'net9'], labs: ['ios'], doms: ['n:2', 'ccna:2'], kw: /vlan|trunk|802\.1q|native|svi|inter-vlan/i },
+    { mods: ['net9'], labs: ['ios'], doms: ['n:2', 'ccna:2'], kw: /spanning|stp|rstp|root|portfast|bpdu|etherchannel|lacp/i },
+    { mods: ['net13', 'net4'], labs: ['soho'], doms: ['n:2', 'ccna:2'], kw: /wi-?fi|wireless|802\.11|wpa|ssid|channel|wlc|antenna/i },
+    { mods: ['net10'], labs: ['ios'], doms: ['n:2', 'ccna:3'], kw: /route|routing|static|default|gateway|longest|administrative/i },
+    { mods: ['net19', 'net10'], labs: ['ios'], doms: ['ccna:3', 'n:2'], kw: /ospf|eigrp|bgp|dynamic|link-state|area|cost|neighbor/i },
+    { mods: ['fw1'], labs: ['soho'], doms: ['ccna:3', 'ccna:4', 'n:2'], kw: /hsrp|vrrp|fhrp|nat|pat|qos|dscp|redundan/i },
+    { mods: ['fw1'], labs: ['ios', 'crypto'], doms: ['ccna:5', 'n:4'], kw: /acl|access list|aaa|radius|tacacs|port security|snooping|802\.1x|ssh|arp/i },
+    { mods: ['net21', 'net3', 'net12'], labs: ['sandbox'], doms: ['n:1', 'n:4', 'ccna:5'], kw: /vpn|ipsec|wan|sd-wan|mpls|sase|tunnel|gre/i },
+    { mods: ['net14', 'net20'], labs: ['logs'], doms: ['n:3', 'ccna:4'], kw: /snmp|syslog|netflow|monitor|baseline|cdp|lldp|availab/i },
+    { mods: ['ai6', 'ai5'], labs: ['code'], doms: ['ccna:6'], kw: /automat|api|rest|json|ansible|controller|sdn|yang|python|terraform/i },
+    { mods: ['net16', 'hd1'], labs: ['ntool', 'net'], doms: ['n:5', 'ccna:1'], kw: /troubleshoot|ping|traceroute|tracert|nslookup|tool|symptom/i },
+    { mods: [], labs: ['desk'], doms: NP.concat(CC), kw: /./ },
+  ];
+  const TITLES2 = [
+    `How Networks Work: Models, Devices and the Life of a Packet|Como as redes funcionam: modelos, dispositivos e a vida de um pacote|Cómo funcionan las redes: modelos, dispositivos y la vida de un paquete`,
+    `The Physical Layer: Copper, Fiber, Connectors and Interface Problems|A camada física: cobre, fibra, conectores e problemas de interface|La capa física: cobre, fibra, conectores y problemas de interfaz`,
+    `Ethernet and How Switches Work|Ethernet e como os switches funcionam|Ethernet y cómo funcionan los switches`,
+    `Working in Cisco IOS: the CLI, Device Setup and Documentation|Trabalhando no Cisco IOS: a CLI, a configuração de dispositivos e a documentação|Trabajar en Cisco IOS: la CLI, la configuración de dispositivos y la documentación`,
+    `IPv4 Addressing and Subnetting|Endereçamento IPv4 e sub-redes|Direccionamiento IPv4 y subredes`,
+    `IPv6 Addressing|Endereçamento IPv6|Direccionamiento IPv6`,
+    `DHCP, DNS and NTP|DHCP, DNS e NTP|DHCP, DNS y NTP`,
+    `VLANs, Trunks and Inter-VLAN Routing|VLANs, troncos e roteamento entre VLANs|VLAN, troncales y enrutamiento entre VLAN`,
+    `Spanning Tree and EtherChannel|Spanning Tree e EtherChannel|Spanning Tree y EtherChannel`,
+    `Wireless Networks|Redes sem fio|Redes inalámbricas`,
+    `Routing Tables and Static Routing|Tabelas de roteamento e roteamento estático|Tablas de enrutamiento y enrutamiento estático`,
+    `OSPF and Dynamic Routing|OSPF e roteamento dinâmico|OSPF y enrutamiento dinámico`,
+    `First-Hop Redundancy, NAT and QoS|Redundância de primeiro salto, NAT e QoS|Redundancia de primer salto, NAT y QoS`,
+    `Network Security: AAA, ACLs and Layer 2 Protections|Segurança de redes: AAA, ACLs e proteções de camada 2|Seguridad de redes: AAA, ACL y protecciones de capa 2`,
+    `VPNs, WAN, SD-WAN, SASE and Cloud Connectivity|VPNs, WAN, SD-WAN, SASE e conectividade com a nuvem|VPN, WAN, SD-WAN, SASE y conectividad con la nube`,
+    `Network Operations and Monitoring|Operação e monitoramento de redes|Operación y supervisión de redes`,
+    `Network Automation, Programmability and AI|Automação, programabilidade e IA em redes|Automatización, programabilidad e IA en redes`,
+    `Network Troubleshooting Methodology and Tools|Metodologia e ferramentas de solução de problemas de rede|Metodología y herramientas de solución de problemas de red`,
+    `Exam Preparation and Networking Careers|Preparação para as provas e carreiras em redes|Preparación para los exámenes y carreras en redes`,
+  ];
+  // Volumes the reader can open: id, route of its home page, chapter route prefix, label
+  const VOLLIST = [
+    { v: 'vol1', home: 'course', pfx: 'ch-', l: TL(`Volume 1 · IT Foundations and Support|Volume 1 · Fundamentos e Suporte de TI|Volumen 1 · Fundamentos y Soporte de TI`), units: UNITS1, titles: TITLES1 },
+    { v: 'vol2', home: 'vol2', pfx: 'v2ch-', l: TL(`Volume 2 · Networking|Volume 2 · Redes|Volumen 2 · Redes`), units: UNITS2, titles: TITLES2 },
+  ];
+  let UNITS = UNITS1, TITLES = TITLES1;
+  const IDXV = {};
+  const VC = () => VOLLIST.find(x => x.v === VOL) || VOLLIST[0];
+  const PFX = () => VC().pfx, HOMEGO = () => VC().home;
+  function useVol(v) { VOL = VOLLIST.some(x => x.v === v) ? v : 'vol1'; UNITS = VC().units; TITLES = VC().titles; IDX = IDXV[VOL] = IDXV[VOL] || {}; }
+  function volSel(A) {
+    return `<label class="cr-vol">${UIC('book', 16)}<span class="sr">${A.t(TL('Volume|Volume|Volumen'))}</span><select class="cr-volsel">${VOLLIST.map(x => `<option value="${x.home}" ${x.v === VOL ? 'selected' : ''}>${A.esc(A.t(x.l))}</option>`).join('')}</select></label>`;
+  }
+  function bindVol($app, A) { const s = $app.querySelector('.cr-volsel'); if (s) s.onchange = () => { stopListen(); A.go(s.value); }; }
+
 
   // ---------- state ----------
   const st = A => { const S = A.S; S.course = S.course || {}; S.course[VOL] = S.course[VOL] || {}; return S.course[VOL]; };
   const us = (A, n) => { const c = st(A); c[n] = c[n] || { read: 0, rv: {}, q: 0 }; return c[n]; };
   const revPct = (u, total) => total ? Math.round(Object.values(u.rv || {}).filter(v => v === 1).length / total * 100) : 0;
   const revSeen = (u, total) => total ? Object.keys(u.rv || {}).length >= total : false;
-  let IDX = {}; // lang -> index.json
+  let IDX = {}; // lang -> index.json (of the open volume)
   const chap = (lang, n) => (IDX[lang] && IDX[lang].chapters.find(c => c.n === n)) || null;
   const avail = (A, n) => !!(chap(A.S.lang, n) || chap('en', n));
-  function unitDone(A, n) { const u = us(A, n); const c = chap(A.S.lang, n) || chap('en', n); if (!c) return false; return u.read >= 90 && revSeen(u, c.rq) && revPct(u, c.rq) >= 70 && u.q >= 70; }
+  function unitDone(A, n) { const u = us(A, n); const c = chap(A.S.lang, n) || chap('en', n); if (!c) return false; return u.read >= 90 && revSeen(u, c.rq) && revPct(u, c.rq) >= 70 && (u.q >= 70 || !pool(n).length); }
   function unitState(A, n) { const u = us(A, n); if (unitDone(A, n)) return 'done'; return (u.read > 2 || Object.keys(u.rv || {}).length || u.q) ? 'inprog' : 'todo'; }
   const labOk = (A, id) => !!(A.S.lab && A.S.lab[id]);
   function bestExam(A, c) { return (A.S.exams || []).filter(e => e.c === c && e.n >= 20).reduce((m, e) => Math.max(m, e.s), 0); }
@@ -132,10 +192,10 @@
   const unitPct = (A, n) => { const u = us(A, n); const c = chap(A.S.lang, n) || chap('en', n); if (!c) return 0; return Math.round((Math.min(100, u.read) + (revSeen(u, c.rq) ? revPct(u, c.rq) : 0) + Math.min(100, u.q || 0)) / 3); };
 
   // ---------- course home (syllabus) ----------
-  function home($app, A) {
-    const t = A.t;
+  function home($app, A, vol) {
+    useVol(vol); const t = A.t;
     $app.innerHTML = `<div class="wrap cr"><p class="muted">${t(T.loading)}</p></div>`;
-    loadIndex(A.S.lang).then(() => drawHome($app, A));
+    loadIndex(A.S.lang).then(() => (VOL === 'vol1' ? drawHome : drawHome2)($app, A));
   }
   function drawHome($app, A) {
     const t = A.t, esc = A.esc, lang = A.S.lang;
@@ -148,20 +208,20 @@
     const ex = c => { const b = bestExam(A, c); return b ? `${t(T.best)} <b>${b}</b> / ${PASSMARK[c]}` : t(T.notYet); };
     $app.innerHTML = `<div class="wrap cr">
       <div class="crumb"><button data-go="home">${UIC('home', 16)} ${A.u('home')}</button> › <span>${t(T.course)}</span></div>
-      <div class="cr-hero"><div class="cr-hero-t"><span class="cr-kicker">${t(T.course)}</span><h1>${t(T.title)}</h1><p class="cr-sub">${t(T.sub)}</p><p>${t(T.intro)}</p>
-        <div class="cr-stats"><span><b>18</b> ${t(T.units)}</span><span><b>${Math.round(mins / 60)}</b> ${t(T.hours)}</span><span><b>${labs.length}</b> ${t(T.labs)}</span><span><b>2</b> ${t(T.exams)}</span></div></div>
-        <div class="cr-prog"><h3>${t(T.yourProg)}</h3><div class="cr-big">${ring(Math.round(done / 18 * 100), 92)}<div><b>${done}/18</b><small>${t(T.unitsDone)}</small></div></div>
-          <p>${t(T.grade)}: <b>${g.total}%</b></p><button class="btn cr-cont" data-go="ch-${nextN}">${done || Object.keys(st(A)).length ? t(T.contNext) + ': ' + t(T.unit) + ' ' + nextN : t(T.start)} →</button></div></div>
+      <div class="cr-hero"><div class="cr-hero-t">${volSel(A)}<span class="cr-kicker">${t(T.course)}</span><h1>${t(T.title)}</h1><p class="cr-sub">${t(T.sub)}</p><p>${t(T.intro)}</p>
+        <div class="cr-stats"><span><b>${UNITS.length}</b> ${t(T.units)}</span><span><b>${Math.round(mins / 60)}</b> ${t(T.hours)}</span><span><b>${labs.length}</b> ${t(T.labs)}</span><span><b>2</b> ${t(T.exams)}</span></div></div>
+        <div class="cr-prog"><h3>${t(T.yourProg)}</h3><div class="cr-big">${ring(Math.round(done / UNITS.length * 100), 92)}<div><b>${done}/${UNITS.length}</b><small>${t(T.unitsDone)}</small></div></div>
+          <p>${t(T.grade)}: <b>${g.total}%</b></p><button class="btn cr-cont" data-go="${PFX()}${nextN}">${done || Object.keys(st(A)).length ? t(T.contNext) + ': ' + t(T.unit) + ' ' + nextN : t(T.start)} →</button></div></div>
       ${offline ? `<div class="fb bad">${t(T.offline)}</div>` : ''}
       <h2>${t(T.unitsH)}</h2>
       <div class="cr-units">${UNITS.map((u, i) => { const n = i + 1; const c = chap(lang, n) || chap('en', n); const s = unitState(A, n); return ready[i]
-        ? `<button class="cr-unit ${s}" data-go="ch-${n}"><span class="cr-n">${n}</span><span class="cr-ut"><b>${esc(c ? c.title : t(TITLES[i]))}</b><small>${c ? c.min + ' ' + t(T.min) + ' · ' : ''}${c ? c.rq : 30} ${t(T.tabRev).toLowerCase()} · ${u.labs.length} ${t(T.labs)}</small></span><span class="cr-st ${s}">${s === 'done' ? UIC('check', 16) + ' ' + t(T.done) : s === 'inprog' ? ring(unitPct(A, n), 26) : ''}</span></button>`
+        ? `<button class="cr-unit ${s}" data-go="${PFX()}${n}"><span class="cr-n">${n}</span><span class="cr-ut"><b>${esc(c ? c.title : t(TITLES[i]))}</b><small>${c ? c.min + ' ' + t(T.min) + ' · ' : ''}${c ? c.rq : 30} ${t(T.tabRev).toLowerCase()} · ${u.labs.length} ${t(T.labs)}</small></span><span class="cr-st ${s}">${s === 'done' ? UIC('check', 16) + ' ' + t(T.done) : s === 'inprog' ? ring(unitPct(A, n), 26) : ''}</span></button>`
         : `<div class="cr-unit locked"><span class="cr-n">${n}</span><span class="cr-ut"><b>${esc(t(TITLES[i]))}</b><small>${t(T.writing)}</small></span><span class="cr-st">✎</span></div>`; }).join('')}</div>
       <div class="cr-cols">
         <div class="panel"><h3>${t(T.outcomesH)}</h3><ul class="cr-list">${T.outcomes.map(o => `<li>${t(o)}</li>`).join('')}</ul></div>
         <div class="panel"><h3>${t(T.howH)}</h3><ol class="cr-list">${T.how.map(o => `<li>${t(o)}</li>`).join('')}</ol></div>
       </div>
-      <div class="panel"><h3>${t(T.schedH)}</h3><p class="muted">${t(T.schedP)}</p><div class="cr-weeks">${SCHED.map((w, i) => `<div class="cr-week"><b>${t(T.week)} ${i + 1}</b><span>${w.map(n => `<button class="linkbtn" data-go="ch-${n}">${n}. ${esc(t(TITLES[n - 1]))}</button>`).join('<br>')}</span></div>`).join('')}<div class="cr-week"><b>${t(T.week)} 13</b><span>${t(T.finalWeek)}</span></div></div></div>
+      <div class="panel"><h3>${t(T.schedH)}</h3><p class="muted">${t(T.schedP)}</p><div class="cr-weeks">${SCHED.map((w, i) => `<div class="cr-week"><b>${t(T.week)} ${i + 1}</b><span>${w.map(n => `<button class="linkbtn" data-go="${PFX()}${n}">${n}. ${esc(t(TITLES[n - 1]))}</button>`).join('<br>')}</span></div>`).join('')}<div class="cr-week"><b>${t(T.week)} 13</b><span>${t(T.finalWeek)}</span></div></div></div>
       <div class="cr-cols">
         <div class="panel"><h3>${t(T.gradingH)}</h3><table class="cr-tbl"><tbody>
           <tr><td>${t(T.gRead)}</td><td>10%</td><td>${g.rd}%</td></tr><tr><td>${t(T.gRev)}</td><td>20%</td><td>${g.rv}%</td></tr><tr><td>${t(T.gQuiz)}</td><td>30%</td><td>${g.qz}%</td></tr><tr><td>${t(T.gLab)}</td><td>15%</td><td>${g.lb}%</td></tr><tr><td>${t(T.gExam)}</td><td>25%</td><td>${g.ex}%</td></tr>
@@ -172,7 +232,34 @@
         ${UNITS.map((un, i) => { const n = i + 1; const u = us(A, n); const c = chap(lang, n) || chap('en', n); const s = unitState(A, n); return `<tr><td>${n}. ${esc(t(TITLES[i]))}</td><td>${c ? Math.min(100, u.read) + '%' : '–'}</td><td>${c && Object.keys(u.rv || {}).length ? revPct(u, c.rq) + '%' : '–'}</td><td>${u.q ? u.q + '%' : '–'}</td><td>${un.labs.filter(id => labOk(A, id)).length}/${un.labs.length}</td><td>${c ? t(T[s]) : t(T.writing)}</td></tr>`; }).join('')}</tbody></table></div></div>
       <div class="panel"><h3>${t(T.libraryH)}</h3><p>${t(T.libraryP)}</p><button class="btn ghost" data-go="library">${t(T.libraryH)} →</button></div>
     </div>`;
-    A.bindGo($app);
+    A.bindGo($app); bindVol($app, A);
+  }
+
+
+  // ---------- Volume 2+ home (table of contents and progress) ----------
+  function drawHome2($app, A) {
+    const t = A.t, esc = A.esc, lang = A.S.lang;
+    const ix = IDX[lang] || IDX.en; const ready = UNITS.map((_, i) => !!ix && avail(A, i + 1));
+    const nReady = ready.filter(Boolean).length;
+    const mins = UNITS.reduce((s, _, i) => { const c = chap(lang, i + 1) || chap('en', i + 1); return s + (c ? c.min : 0); }, 0);
+    const done = UNITS.filter((_, i) => unitDone(A, i + 1)).length;
+    const nextN = (UNITS.findIndex((_, i) => ready[i] && !unitDone(A, i + 1)) + 1) || 1;
+    const qn = UNITS.reduce((s, _, i) => s + ((chap(lang, i + 1) || chap('en', i + 1) || { rq: 0 }).rq), 0);
+    $app.innerHTML = `<div class="wrap cr">
+      <div class="crumb"><button data-go="home">${UIC('home', 16)} ${A.u('home')}</button> › <button data-go="library">${t(T.libraryH)}</button> › <span>${esc(t(VC().l))}</span></div>
+      <div class="cr-hero"><div class="cr-hero-t">${volSel(A)}<span class="cr-kicker">${t(T.libraryH)}</span><h1>${esc(ix ? ix.title : t(VC().l))}</h1><p class="cr-sub">${esc(ix ? ix.sub : '')}</p>
+        <p>${t(TL(`Every chapter opens here to read or listen to, with its figures, review questions with model answers, a practice quiz and matching labs.|Cada capítulo abre aqui para ler ou ouvir, com figuras, questões de revisão com respostas modelo, um quiz de prática e laboratórios relacionados.|Cada capítulo se abre aquí para leer o escuchar, con sus figuras, preguntas de repaso con respuestas modelo, un cuestionario de práctica y laboratorios relacionados.`))}</p>
+        <div class="cr-stats"><span><b>${nReady}/${UNITS.length}</b> ${t(TL('chapters ready|capítulos prontos|capítulos listos'))}</span><span><b>${Math.round(mins / 60)}</b> ${t(T.hours)}</span><span><b>${qn}</b> ${t(T.tabRev).toLowerCase()}</span></div></div>
+        <div class="cr-prog"><h3>${t(T.yourProg)}</h3><div class="cr-big">${ring(Math.round(done / UNITS.length * 100), 92)}<div><b>${done}/${UNITS.length}</b><small>${t(T.unitsDone)}</small></div></div>
+          <button class="btn cr-cont" data-go="${PFX()}${nextN}">${done || Object.keys(st(A)).length ? t(T.contNext) + ': ' + t(T.unit) + ' ' + nextN : t(T.start)} →</button></div></div>
+      ${!ix ? `<div class="fb bad">${t(T.offline)}</div>` : ''}
+      <h2>${t(TL('Chapters|Capítulos|Capítulos'))}</h2>
+      <div class="cr-units">${UNITS.map((u, i) => { const n = i + 1; const c = chap(lang, n) || chap('en', n); const s = unitState(A, n); return ready[i]
+        ? `<button class="cr-unit ${s}" data-go="${PFX()}${n}"><span class="cr-n">${n}</span><span class="cr-ut"><b>${esc(c.title)}</b><small>${c.min} ${t(T.min)} · ${c.rq} ${t(T.tabRev).toLowerCase()}</small></span><span class="cr-st ${s}">${s === 'done' ? UIC('check', 16) + ' ' + t(T.done) : s === 'inprog' ? ring(unitPct(A, n), 30) : '→'}</span></button>`
+        : `<div class="cr-unit locked"><span class="cr-n">${n}</span><span class="cr-ut"><b>${esc(t(TITLES[i]))}</b><small>${t(T.writing)}</small></span><span class="cr-st">✎</span></div>`; }).join('')}</div>
+      <div class="panel"><h3>${t(T.libraryH)}</h3><p>${t(TL('Switch volumes with the menu at the top of this page or of any chapter.|Troque de volume pelo menu no alto desta página ou de qualquer capítulo.|Cambia de volumen con el menú en la parte superior de esta página o de cualquier capítulo.'))}</p><button class="btn ghost" data-go="library">${t(T.libraryH)} →</button></div>
+    </div>`;
+    A.bindGo($app); bindVol($app, A);
   }
 
   // ---------- unit page ----------
@@ -180,10 +267,10 @@
   function stopListen() { if (reading) { reading.stop(); reading = null; } }
   window.addEventListener('hashchange', () => stopListen());
 
-  function unit($app, A, n, tab) {
-    stopListen();
+  function unit($app, A, n, tab, vol) {
+    stopListen(); useVol(vol);
     const t = A.t; tab = tab || 'read';
-    if (!UNITS[n - 1]) { A.go('course'); return; }
+    if (!UNITS[n - 1]) { A.go(HOMEGO()); return; }
     $app.innerHTML = `<div class="wrap cr"><p class="muted">${t(T.loading)}</p></div>`;
     loadIndex(A.S.lang).then(() => {
       const lang = A.S.lang; const useLang = chap(lang, n) ? lang : (chap('en', n) ? 'en' : null);
@@ -194,10 +281,10 @@
 
   function drawUnit($app, A, n, tab, d, useLang, failed) {
     const t = A.t, esc = A.esc; const u = us(A, n); const un = UNITS[n - 1];
-    const head = `<div class="crumb"><button data-go="home">${UIC('home', 16)} ${A.u('home')}</button> › <button data-go="course">${t(T.course)}</button> › <span>${t(T.unit)} ${n}</span></div>`;
+    const head = `<div class="crumb"><button data-go="home">${UIC('home', 16)} ${A.u('home')}</button> › <button data-go="${HOMEGO()}">${VOL === 'vol1' ? t(T.course) : esc(t(VC().l))}</button> › <span>${t(T.unit)} ${n}</span></div>${volSel(A)}`;
     if (!d) {
-      $app.innerHTML = `<div class="wrap cr">${head}<h1><span class="cr-n big">${n}</span> ${esc(t(TITLES[n - 1]))}</h1><div class="panel">${failed ? t(T.offline) : t(T.soon)}</div>${pracHtml(A, n)}<p class="row">${n > 1 ? `<button class="btn ghost" data-go="ch-${n - 1}">← ${t(T.prevUnit)}</button>` : ''}<button class="btn ghost" data-go="course">${t(T.course)}</button></p></div>`;
-      A.bindGo($app); return;
+      $app.innerHTML = `<div class="wrap cr">${head}<h1><span class="cr-n big">${n}</span> ${esc(t(TITLES[n - 1]))}</h1><div class="panel">${failed ? t(T.offline) : t(T.soon)}</div>${pracHtml(A, n)}<p class="row">${n > 1 ? `<button class="btn ghost" data-go="${PFX()}${n - 1}">← ${t(T.prevUnit)}</button>` : ''}<button class="btn ghost" data-go="course">${t(T.course)}</button></p></div>`;
+      A.bindGo($app); bindVol($app, A); return;
     }
     const c = chap(useLang, n);
     const tabs = [['read', T.tabRead], ['rev', T.tabRev], ['quiz', T.tabQuiz], ['prac', T.tabPrac]];
@@ -208,14 +295,14 @@
       <div class="steps cr-tabs" role="tablist">${tabs.map(([k, l]) => `<button role="tab" data-tab="${k}" class="${tab === k ? 'on' : ''} ${ok[k] ? 'ok' : ''}" aria-selected="${tab === k}">${t(l)}${k === 'rev' ? ` (${d.rq.length})` : ''}${ok[k] ? ' ✓' : ''}</button>`).join('')}</div>
       <div class="cr-check"><b>${t(T.checklist)}:</b> <span class="${ok.read ? 'ok' : ''}">${ok.read ? '✓' : '○'} ${t(T.ckRead)}</span> <span class="${ok.rev ? 'ok' : ''}">${ok.rev ? '✓' : '○'} ${t(T.ckRev)}</span> <span class="${ok.quiz ? 'ok' : ''}">${ok.quiz ? '✓' : '○'} ${t(T.ckQuiz)}</span></div>
       <div id="cr-stage"></div>
-      <div class="row cr-unav">${n > 1 ? `<button class="btn ghost" data-go="ch-${n - 1}">← ${t(T.prevUnit)}</button>` : ''}<span class="spacer"></span>${n < 18 ? `<button class="btn ghost" data-go="ch-${n + 1}">${t(T.nextUnit)} →</button>` : ''}</div></div>`;
-    $app.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { stopListen(); history.replaceState(null, '', '#ch-' + n + (b.dataset.tab === 'read' ? '' : '-' + b.dataset.tab)); drawUnit($app, A, n, b.dataset.tab, d, useLang); window.scrollTo({ top: 0 }); });
+      <div class="row cr-unav">${n > 1 ? `<button class="btn ghost" data-go="${PFX()}${n - 1}">← ${t(T.prevUnit)}</button>` : ''}<span class="spacer"></span>${n < UNITS.length ? `<button class="btn ghost" data-go="${PFX()}${n + 1}">${t(T.nextUnit)} →</button>` : ''}</div></div>`;
+    $app.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { stopListen(); history.replaceState(null, '', '#' + PFX() + n + (b.dataset.tab === 'read' ? '' : '-' + b.dataset.tab)); drawUnit($app, A, n, b.dataset.tab, d, useLang); window.scrollTo({ top: 0 }); });
     const stage = $app.querySelector('#cr-stage');
     if (tab === 'read') readTab(stage, A, n, d, useLang);
     else if (tab === 'rev') revTab(stage, A, n, d, useLang);
     else if (tab === 'quiz') quizTab(stage, A, n);
     else stage.innerHTML = pracHtml(A, n);
-    A.bindGo($app);
+    A.bindGo($app); bindVol($app, A);
   }
 
   function markDoneMaybe(A, n) {
@@ -296,7 +383,7 @@
       el.onerror = () => { if (reading && reading.file) { reading = null; marks = null; setBtn(false); listen(firstVisible()); } };
       const pr = el.play(); if (pr && pr.catch) pr.catch(() => { setBtn(false); reading = null; });
       setBtn(true);
-      try { if ('mediaSession' in navigator) { navigator.mediaSession.metadata = new MediaMetadata({ title: d.title, artist: 'TechQuest', album: t(T.title) }); navigator.mediaSession.setActionHandler('play', () => el.play()); navigator.mediaSession.setActionHandler('pause', () => el.pause()); navigator.mediaSession.setActionHandler('seekbackward', () => { el.currentTime -= 15; }); navigator.mediaSession.setActionHandler('seekforward', () => { el.currentTime += 15; }); } } catch (e) {}
+      try { if ('mediaSession' in navigator) { navigator.mediaSession.metadata = new MediaMetadata({ title: d.title, artist: 'TechQuest', album: VOL === 'vol1' ? t(T.title) : t(VC().l) }); navigator.mediaSession.setActionHandler('play', () => el.play()); navigator.mediaSession.setActionHandler('pause', () => el.pause()); navigator.mediaSession.setActionHandler('seekbackward', () => { el.currentTime -= 15; }); navigator.mediaSession.setActionHandler('seekforward', () => { el.currentTime += 15; }); } } catch (e) {}
       reading = { file: true, stop: () => { el.pause(); A.save(); unhl(); setBtn(false); }, at: () => { const m = markAt(el.currentTime); return m ? m[0] : 0; } };
     }
 
@@ -382,9 +469,9 @@
 
   // ---------- lesson → chapter link ----------
   function lessonLink(modId, t) {
-    const i = UNITS.findIndex(u => u.mods.includes(modId)); if (i < 0) return '';
-    return `<button class="cr-lesson-link" data-go="ch-${i + 1}">${UIC('book', 18)}<span><b>${t(T.fullCh)}</b><small>${t(T.unit)} ${i + 1}: ${t(TITLES[i])}</small></span><span>→</span></button>`;
+    const i = UNITS1.findIndex(u => u.mods.includes(modId)); if (i < 0) return '';
+    return `<button class="cr-lesson-link" data-go="ch-${i + 1}">${UIC('book', 18)}<span><b>${t(T.fullCh)}</b><small>${t(T.unit)} ${i + 1}: ${t(TITLES1[i])}</small></span><span>→</span></button>`;
   }
 
-  window.V11 = { T, UNITS, home, unit, lessonLink, grade, unitDone, _idx: () => IDX };
+  window.V11 = { T, UNITS: UNITS1, VOLLIST, home, unit, lessonLink, grade, unitDone, _idx: () => IDX };
 })();

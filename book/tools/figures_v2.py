@@ -1847,3 +1847,119 @@ def v2_ch17_tools(L):
 
 
 FIGS.update({'v2-ch17-planes': v2_ch17_planes, 'v2-ch17-rest': v2_ch17_rest, 'v2-ch17-formats': v2_ch17_formats, 'v2-ch17-models': v2_ch17_models, 'v2-ch17-tools': v2_ch17_tools})
+
+
+# ---------- Chapter 18: Troubleshooting ----------
+def v2_ch18_method(L):
+    title = T('A seven-step troubleshooting method', 'Um método de solução de problemas em sete passos', 'Un método de solución de problemas en siete pasos')[L]
+    W, H = 880, 440; b = text(W / 2, 30, title, 19, 700)
+    import math
+    st = [(T('Identify the problem', 'Identificar o problema', 'Identificar el problema'), T('ask, observe, reproduce, what changed?', 'pergunte, observe, reproduza, o que mudou?', 'pregunta, observa, reproduce, ¿qué cambió?'), 'blue'),
+          (T('Form a theory', 'Formular uma teoria', 'Formular una teoría'), T('obvious first; pick an OSI approach', 'o óbvio primeiro; escolha uma abordagem OSI', 'lo obvio primero; elige un enfoque OSI'), 'violet'),
+          (T('Test the theory', 'Testar a teoria', 'Probar la teoría'), T('confirmed → plan; not → new theory', 'confirmada → plano; não → nova teoria', 'confirmada → plan; no → nueva teoría'), 'amber'),
+          (T('Plan the fix', 'Planejar a correção', 'Planificar la solución'), T('effects, risks, rollback, approval', 'efeitos, riscos, volta atrás, aprovação', 'efectos, riesgos, vuelta atrás, aprobación'), 'teal'),
+          (T('Implement or escalate', 'Implementar ou escalar', 'Implantar o escalar'), T('make the change, or hand over with notes', 'faça a mudança, ou passe adiante com notas', 'haz el cambio, o escálalo con notas'), 'green'),
+          (T('Verify and prevent', 'Verificar e prevenir', 'Verificar y prevenir'), T('user confirms; stop it happening again', 'o usuário confirma; evite que se repita', 'el usuario confirma; evita que se repita'), 'rose'),
+          (T('Document', 'Documentar', 'Documentar'), T('cause, fix, outcome, lessons', 'causa, correção, resultado, lições', 'causa, solución, resultado, lecciones'), 'slate')]
+    cx, cy, R = 440, 238, 150
+    pts = []
+    for i in range(7):
+        a = -math.pi / 2 + i * 2 * math.pi / 7
+        pts.append((cx + R * 1.75 * math.cos(a), cy + R * math.sin(a)))
+    for i, ((n, d, c), (x, y)) in enumerate(zip(st, pts)):
+        b += box(x - 105, y - 30, 210, 60, c, 10) + text(x, y - 7, f'{i + 1}  ' + n[L], 12, 800, C[c][1] if c != 'slate' else INK) + text(x, y + 14, d[L], 9, 700, INK)
+    b += text(cx, cy - 8, T('Not fixed?', 'Não resolveu?', '¿No se resolvió?')[L], 12, 800, MUTED) + text(cx, cy + 12, T('back to step 2', 'volte ao passo 2', 'vuelve al paso 2')[L], 12, 800, MUTED)
+    return svg(W, H, b, title)
+
+
+def v2_ch18_osi(L):
+    title = T('Ways to work through the OSI layers', 'Formas de percorrer as camadas OSI', 'Formas de recorrer las capas OSI')[L]
+    W, H = 880, 420; b = text(W / 2, 30, title, 19, 700)
+    layers = ['7 ' + T('Application', 'Aplicação', 'Aplicación')[L], '6 ' + T('Presentation', 'Apresentação', 'Presentación')[L], '5 ' + T('Session', 'Sessão', 'Sesión')[L], '4 ' + T('Transport', 'Transporte', 'Transporte')[L], '3 ' + T('Network', 'Rede', 'Red')[L], '2 ' + T('Data link', 'Enlace', 'Enlace de datos')[L], '1 ' + T('Physical', 'Física', 'Física')[L]]
+    for i, l in enumerate(layers):
+        y = 56 + i * 36
+        b += box(40, y, 170, 30, 'slate', 6) + text(125, y + 20, l, 11, 800, INK)
+    ap = [(270, T('Top-down', 'De cima para baixo', 'De arriba abajo'), T('start at the app; good when lower layers look fine', 'comece pela aplicação; bom quando as camadas baixas parecem bem', 'empieza por la aplicación; útil si las capas bajas parecen bien'), 'blue', 'down'),
+          (420, T('Bottom-up', 'De baixo para cima', 'De abajo arriba'), T('cables and lights first; good for "nothing works"', 'cabos e luzes primeiro; bom para "nada funciona"', 'cables y luces primero; útil para "nada funciona"'), 'green', 'up'),
+          (570, T('Divide and conquer', 'Dividir para conquistar', 'Divide y vencerás'), T('start in the middle (ping, layer 3) and go up or down', 'comece no meio (ping, camada 3) e suba ou desça', 'empieza en medio (ping, capa 3) y sube o baja'), 'amber', 'mid'),
+          (720, T('Follow the path', 'Seguir o caminho', 'Seguir el camino'), T('trace the traffic hop by hop from source to destination', 'siga o tráfego salto a salto da origem ao destino', 'sigue el tráfico salto a salto del origen al destino'), 'violet', 'path')]
+    for x, n, d, c, kind in ap:
+        b += text(x, 58, n[L], 12, 800, C[c][1])
+        top, bot = 74, 300
+        if kind == 'down':
+            b += arrow(x, top, x, bot)
+        elif kind == 'up':
+            b += arrow(x, bot, x, top)
+        elif kind == 'mid':
+            mid = 56 + 4 * 36 + 15
+            b += f"<circle cx='{x}' cy='{mid}' r='7' fill='{C[c][1]}'/>" + arrow(x, mid - 10, x, top) + arrow(x, mid + 10, x, bot)
+        else:
+            for k in range(4):
+                yy = 90 + k * 55
+                b += _node(x, yy, ['PC', 'SW', 'R1', 'SRV'][k], c, 56, 26, 10)
+                if k < 3:
+                    b += arrow(x, yy + 14, x, yy + 40)
+        b += text(x, 330, d[L], 10, 700, INK, wrapn=24)
+    return svg(W, H, b, title)
+
+
+def v2_ch18_tree(L):
+    title = T('"I can\'t reach the website": a quick decision path', '"Não consigo acessar o site": um caminho rápido de decisão', '"No puedo entrar en la web": un camino rápido de decisión')[L]
+    W, H = 880, 460; b = text(W / 2, 30, title, 17, 700)
+    q = [(T('Link up? IP address valid (not 169.254)?', 'Enlace ativo? IP válido (não 169.254)?', '¿Enlace activo? ¿IP válida (no 169.254)?'), T('Cable, Wi-Fi, DHCP', 'Cabo, Wi-Fi, DHCP', 'Cable, Wi-Fi, DHCP')),
+         (T('Ping the default gateway?', 'Ping no gateway padrão?', '¿Ping a la puerta de enlace?'), T('Local LAN: VLAN, port, gateway setting', 'LAN local: VLAN, porta, gateway configurado', 'LAN local: VLAN, puerto, puerta de enlace')),
+         (T('Ping an internet IP (203.0.113.10)?', 'Ping num IP da internet (203.0.113.10)?', '¿Ping a una IP de internet (203.0.113.10)?'), T('Routing, NAT, firewall, ISP: traceroute', 'Roteamento, NAT, firewall, ISP: traceroute', 'Enrutamiento, NAT, firewall, ISP: traceroute')),
+         (T('Does the name resolve? (nslookup)', 'O nome resolve? (nslookup)', '¿Se resuelve el nombre? (nslookup)'), T('DNS: server, record, cache', 'DNS: servidor, registro, cache', 'DNS: servidor, registro, caché')),
+         (T('Does the page load? (curl, browser)', 'A página carrega? (curl, navegador)', '¿Carga la página? (curl, navegador)'), T('Proxy, TLS certificate, web filter, the site itself', 'Proxy, certificado TLS, filtro web, o próprio site', 'Proxy, certificado TLS, filtro web, el propio sitio'))]
+    for i, (qq, fail) in enumerate(q):
+        y = 60 + i * 74
+        b += box(60, y, 360, 46, 'blue', 10) + text(240, y + 28, qq[L], 12, 800, C['blue'][1])
+        b += arrow(422, y + 23, 498, y + 23) + text(460, y + 14, T('no', 'não', 'no')[L], 11, 800, C['rose'][1])
+        b += box(500, y, 330, 46, 'rose', 10) + text(665, y + 28, fail[L], 11, 700, INK)
+        if i < 4:
+            b += arrow(240, y + 48, 240, y + 72) + text(258, y + 64, T('yes', 'sim', 'sí')[L], 11, 800, C['green'][1], anchor='start')
+    b += text(240, 446, T('All yes? The problem is with the application or the user\'s account.', 'Tudo sim? O problema está na aplicação ou na conta do usuário.', '¿Todo sí? El problema está en la aplicación o en la cuenta del usuario.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v2_ch18_trace(L):
+    title = T('How traceroute works: TTL counts down', 'Como o traceroute funciona: o TTL diminui', 'Cómo funciona traceroute: el TTL baja')[L]
+    W, H = 880, 400; b = text(W / 2, 30, title, 19, 700)
+    nodes = [(80, 'PC'), (260, 'R1'), (440, 'R2'), (620, 'R3'), (800, T('Server', 'Servidor', 'Servidor')[L])]
+    for x, n in nodes:
+        b += _node(x, 80, n, 'blue' if n == 'PC' else ('violet' if x == 800 else 'green'), 80, 34, 11)
+    b += text(260, 112, '10.1.1.1', 9, 700, MUTED, mono=True) + text(440, 112, '198.51.100.1', 9, 700, MUTED, mono=True) + text(620, 112, '192.0.2.9', 9, 700, MUTED, mono=True) + text(800, 112, '203.0.113.10', 9, 700, MUTED, mono=True)
+    for x1, x2 in zip([80, 260, 440, 620], [260, 440, 620, 800]):
+        b += _line(x1 + 40, 80, x2 - 40, 80, INK, 2)
+    rows = [(1, 260, T('R1: TTL hits 0 → "time exceeded"', 'R1: TTL chega a 0 → "time exceeded"', 'R1: el TTL llega a 0 → "time exceeded"')),
+            (2, 440, T('R2: TTL hits 0 → "time exceeded"', 'R2: TTL chega a 0 → "time exceeded"', 'R2: el TTL llega a 0 → "time exceeded"')),
+            (3, 620, T('R3: TTL hits 0 → "time exceeded"', 'R3: TTL chega a 0 → "time exceeded"', 'R3: el TTL llega a 0 → "time exceeded"')),
+            (4, 800, T('Server replies: destination reached', 'O servidor responde: destino alcançado', 'El servidor responde: destino alcanzado'))]
+    for i, (ttl, xe, d) in enumerate(rows):
+        y = 150 + i * 50
+        b += text(40, y + 5, f'TTL={ttl}', 12, 800, C['amber'][1], anchor='start', mono=True)
+        b += arrow(120, y, xe - 8, y) + f"<line x1='{xe - 10}' y1='{y + 12}' x2='130' y2='{y + 12}' stroke='{C['rose'][1]}' stroke-width='1.6' stroke-dasharray='5 4'/>"
+        b += text(xe + 10 if xe < 800 else xe - 10, y + 5, d[L] if xe < 620 else '', 10, 700, INK, anchor='start')
+    b += text(440, 362, T('Each reply shows one hop and its round-trip time. "* * *" means a hop didn\'t answer, which isn\'t always a fault.', 'Cada resposta mostra um salto e o tempo de ida e volta. "* * *" significa que um salto não respondeu, o que nem sempre é falha.', 'Cada respuesta muestra un salto y su tiempo de ida y vuelta. "* * *" significa que un salto no respondió, lo que no siempre es una avería.')[L], 11, 700, MUTED)
+    b += text(440, 384, T('Windows tracert uses ICMP; Linux/macOS traceroute uses UDP by default.', 'O tracert do Windows usa ICMP; o traceroute do Linux/macOS usa UDP por padrão.', 'tracert de Windows usa ICMP; traceroute de Linux/macOS usa UDP por defecto.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v2_ch18_tools(L):
+    title = T('Troubleshooting tools by layer', 'Ferramentas de diagnóstico por camada', 'Herramientas de diagnóstico por capa')[L]
+    W, H = 880, 420; b = text(W / 2, 30, title, 19, 700)
+    rows = [('7', T('Application', 'Aplicação', 'Aplicación'), 'curl · nslookup / dig · browser dev tools · logs', 'blue'),
+            ('4', T('Transport', 'Transporte', 'Transporte'), 'netstat / ss · Test-NetConnection · nmap · iperf', 'violet'),
+            ('3', T('Network', 'Rede', 'Red'), 'ping · traceroute / tracert · mtr / pathping · ip route · show ip route', 'amber'),
+            ('2', T('Data link', 'Enlace', 'Enlace de datos'), 'arp -a · show mac address-table · show vlan · show interfaces', 'teal'),
+            ('1', T('Physical', 'Física', 'Física'), T('cable tester · certifier · TDR / OTDR · light meter · toner · Wi-Fi / spectrum analyzer', 'testador de cabos · certificador · TDR / OTDR · medidor óptico · toner · analisador Wi-Fi / espectro', 'probador de cables · certificador · TDR / OTDR · medidor óptico · tonificador · analizador Wi-Fi / espectro'), 'green')]
+    for i, (n, l, tl, c) in enumerate(rows):
+        y = 60 + i * 64
+        s = tl if isinstance(tl, str) else tl[L]
+        b += box(40, y, 160, 50, c, 10) + text(120, y + 22, n, 15, 800, C[c][1]) + text(120, y + 40, l[L], 11, 800, INK)
+        b += box(215, y, 625, 50, 'slate', 10) + text(527, y + 31, s, 11, 700, INK, mono=isinstance(tl, str))
+    b += text(440, 400, T('Packet capture (Wireshark, tcpdump) sees every layer from 2 to 7.', 'A captura de pacotes (Wireshark, tcpdump) vê todas as camadas de 2 a 7.', 'La captura de paquetes (Wireshark, tcpdump) ve todas las capas de la 2 a la 7.')[L], 12, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v2-ch18-method': v2_ch18_method, 'v2-ch18-osi': v2_ch18_osi, 'v2-ch18-tree': v2_ch18_tree, 'v2-ch18-trace': v2_ch18_trace, 'v2-ch18-tools': v2_ch18_tools})

@@ -1079,3 +1079,11 @@ details.trail[open] .hs-chev::before{transform:translateY(2px) rotate(-135deg)}
 /* sticky bars inside a page (book reader, exam) sit under the top bar, or under the tab while the top bar is hidden */
 .cr-bar,.ex-top{top:var(--tbh,0px);transition:top .25s ease}
 body.tb-hid .cr-bar,body.tb-hid .ex-top{top:38px}
+
+/* Volume switcher (reader) and clickable Library volumes */
+.cr-vol{display:inline-flex;align-items:center;gap:6px;margin:4px 0 10px;padding:4px 10px;border:1px solid var(--line,#cbd5e1);border-radius:999px;background:var(--card,#fff);font-weight:700;font-size:.9rem;max-width:100%}
+.cr-vol select{border:0;background:transparent;font:inherit;color:inherit;padding:4px 2px;max-width:min(78vw,420px);text-overflow:ellipsis;cursor:pointer}
+.cr-vol select:focus{outline:2px solid var(--accent,#2563eb);outline-offset:2px;border-radius:6px}
+.crumb + .cr-vol{display:flex;width:max-content}
+button.bk-vol{font:inherit;color:inherit;text-align:left;cursor:pointer}
+button.bk-vol.open:hover,button.bk-vol.open:focus-visible{transform:translateY(-2px);box-shadow:0 6px 18px rgba(15,23,42,.12)}
