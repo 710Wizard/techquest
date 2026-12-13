@@ -1684,3 +1684,128 @@ def v3_ch16_sources(L):
 
 
 FIGS.update({'v3-ch16-lifecycle': v3_ch16_lifecycle, 'v3-ch16-nist': v3_ch16_nist, 'v3-ch16-volatility': v3_ch16_volatility, 'v3-ch16-custody': v3_ch16_custody, 'v3-ch16-sources': v3_ch16_sources})
+
+
+def v3_ch17_docs(L):
+    title = T('Governance documents: from why to how', 'Documentos de governança: do porquê ao como', 'Documentos de gobierno: del porqué al cómo')[L]
+    W, H = 880, 452; b = text(W / 2, 30, title, 19, 700)
+    lv = [(T('Policies', 'Políticas', 'Políticas'), T('what and why · mandatory · approved by leadership', 'o quê e por quê · obrigatórias · aprovadas pela diretoria', 'qué y por qué · obligatorias · aprobadas por la dirección'), T('AUP · information security · business continuity · disaster recovery · incident response · SDLC · change management', 'AUP · segurança da informação · continuidade · recuperação de desastres · resposta a incidentes · SDLC · mudanças', 'AUP · seguridad de la información · continuidad · recuperación ante desastres · respuesta a incidentes · SDLC · cambios'), 'violet', 560),
+          (T('Standards', 'Padrões', 'Estándares'), T('specific, measurable requirements · mandatory', 'requisitos específicos e mensuráveis · obrigatórios', 'requisitos concretos y medibles · obligatorios'), T('password · access control · physical security · encryption', 'senhas · controle de acesso · segurança física · criptografia', 'contraseñas · control de acceso · seguridad física · cifrado'), 'blue', 620),
+          (T('Procedures', 'Procedimentos', 'Procedimientos'), T('step-by-step how · mandatory for the task', 'o passo a passo · obrigatórios para a tarefa', 'el paso a paso · obligatorios para la tarea'), T('change management · onboarding and offboarding · playbooks', 'gestão de mudanças · admissão e desligamento · playbooks', 'gestión de cambios · altas y bajas · playbooks'), 'teal', 680)]
+    for i, (n, d, e, c, w) in enumerate(lv):
+        x = (W - 140 - w) / 2 + 0; y = 54 + i * 110
+        b += box(x, y, w, 92, c, 10) + text(x + w / 2, y + 26, n[L], 15, 800, C[c][1]) + text(x + w / 2, y + 48, d[L], 11, 700, INK) + text(x + w / 2, y + 70, e[L], 10, 700, MUTED, wrapn=96)
+        if i: b += arrow(x + w / 2, y - 16, x + w / 2, y - 3)
+    b += box(730, 54, 130, 312, 'amber', 10) + text(795, 82, T('Guidelines', 'Diretrizes', 'Directrices')[L], 13, 800, C['amber'][1])
+    b += text(795, 130, T('recommended good practice; optional, flexible', 'boas práticas recomendadas; opcionais, flexíveis', 'buenas prácticas recomendadas; opcionales, flexibles')[L], 10, 700, INK, wrapn=18)
+    b += box(20, 382, 840, 56, 'slate', 10)
+    b += text(440, 404, T('Shaped by external considerations: regulatory, legal, industry, local/regional, national, global', 'Influenciados por fatores externos: regulatórios, legais, setoriais, locais/regionais, nacionais, globais', 'Influidos por factores externos: regulatorios, legales, sectoriales, locales/regionales, nacionales, globales')[L], 11, 800, INK)
+    b += text(440, 424, T('Monitored and revised: reviewed at least yearly and after incidents, audits or major changes', 'Monitorados e revisados: ao menos uma vez por ano e após incidentes, auditorias ou grandes mudanças', 'Supervisados y revisados: al menos una vez al año y tras incidentes, auditorías o grandes cambios')[L], 10, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v3_ch17_roles(L):
+    title = T('Who governs, and who is responsible for data', 'Quem governa, e quem responde pelos dados', 'Quién gobierna y quién responde de los datos')[L]
+    W, H = 880, 430; b = text(W / 2, 30, title, 19, 700)
+    b += text(225, 64, T('Governance structures', 'Estruturas de governança', 'Estructuras de gobierno')[L], 13, 800, MUTED)
+    gs = [(T('Board of directors', 'Conselho de administração', 'Consejo de administración'), T('sets risk appetite, holds leaders accountable', 'define o apetite a risco, cobra a liderança', 'fija el apetito de riesgo, pide cuentas'), 'violet'),
+          (T('Committees', 'Comitês', 'Comités'), T('security, risk, audit: oversee and approve', 'segurança, riscos, auditoria: supervisionam', 'seguridad, riesgos, auditoría: supervisan'), 'blue'),
+          (T('Government entities', 'Entidades governamentais', 'Entidades gubernamentales'), T('regulators and public-sector oversight bodies', 'reguladores e órgãos de controle', 'reguladores y órganos de control'), 'slate')]
+    for i, (n, d, c) in enumerate(gs):
+        y = 78 + i * 78
+        b += box(20, y, 410, 66, c, 10) + text(225, y + 26, n[L], 13, 800, C[c][1] if c != 'slate' else INK) + text(225, y + 48, d[L], 10, 700, INK)
+    b += box(20, 318, 200, 92, 'teal', 10) + text(120, 344, T('Centralized', 'Centralizada', 'Centralizada')[L], 13, 800, C['teal'][1]) + text(120, 374, T('one team decides: consistent, can be slow', 'uma equipe decide: consistente, pode ser lenta', 'un equipo decide: coherente, puede ser lento')[L], 10, 700, INK, wrapn=26)
+    b += box(230, 318, 200, 92, 'amber', 10) + text(330, 344, T('Decentralized', 'Descentralizada', 'Descentralizada')[L], 13, 800, C['amber'][1]) + text(330, 374, T('units decide: flexible, can be inconsistent', 'unidades decidem: flexível, pode ser inconsistente', 'las unidades deciden: flexible, puede ser incoherente')[L], 10, 700, INK, wrapn=26)
+    b += text(655, 64, T('Data roles', 'Papéis sobre os dados', 'Roles sobre los datos')[L], 13, 800, MUTED)
+    dr = [(T('Owner', 'Dono', 'Propietario'), T('senior person accountable: classifies data, approves access', 'executivo responsável: classifica e aprova acessos', 'directivo responsable: clasifica y aprueba accesos'), 'violet'),
+          (T('Controller', 'Controlador', 'Responsable del tratamiento'), T('decides why and how personal data is processed', 'decide por que e como os dados pessoais são tratados', 'decide por qué y cómo se tratan los datos personales'), 'rose'),
+          (T('Processor', 'Operador', 'Encargado del tratamiento'), T('processes personal data on the controller\'s behalf', 'trata dados pessoais em nome do controlador', 'trata datos personales por cuenta del responsable'), 'amber'),
+          (T('Custodian / steward', 'Custodiante / curador', 'Custodio / administrador'), T('custodian runs the systems; steward keeps data quality', 'custodiante opera os sistemas; curador cuida da qualidade', 'el custodio opera los sistemas; el administrador cuida la calidad'), 'green')]
+    for i, (n, d, c) in enumerate(dr):
+        y = 78 + i * 84
+        b += box(450, y, 410, 72, c, 10) + text(655, y + 28, n[L], 13, 800, C[c][1]) + text(655, y + 52, d[L], 10, 700, INK)
+    return svg(W, H, b, title)
+
+
+def v3_ch17_analysis(L):
+    title = T('Risk analysis: numbers and ratings', 'Análise de riscos: números e classificações', 'Análisis de riesgos: cifras y valoraciones')[L]
+    W, H = 880, 450; b = text(W / 2, 30, title, 19, 700)
+    b += text(225, 64, T('Quantitative', 'Quantitativa', 'Cuantitativa')[L], 13, 800, MUTED)
+    f = [(T('SLE = AV × EF', 'SLE = AV × EF', 'SLE = AV × EF'), T('single loss expectancy = asset value × exposure factor', 'perda esperada única = valor do ativo × fator de exposição', 'pérdida esperada única = valor del activo × factor de exposición'), 'blue'),
+         (T('ALE = SLE × ARO', 'ALE = SLE × ARO', 'ALE = SLE × ARO'), T('annualized loss = SLE × annualized rate of occurrence', 'perda anual = SLE × taxa anual de ocorrência', 'pérdida anual = SLE × tasa anual de ocurrencia'), 'violet')]
+    for i, (n, d, c) in enumerate(f):
+        y = 76 + i * 84
+        b += box(20, y, 410, 72, c, 10) + text(225, y + 30, n[L], 15, 800, C[c][1], mono=True) + text(225, y + 54, d[L], 10, 700, INK)
+    b += box(20, 252, 410, 176, 'slate', 10) + text(225, 278, T('Example: customer database', 'Exemplo: base de clientes', 'Ejemplo: base de clientes')[L], 13, 800, INK)
+    ex = [T('AV = $2,000,000', 'AV = US$ 2.000.000', 'AV = 2 000 000 USD'), T('EF = 25% → SLE = $500,000', 'EF = 25% → SLE = US$ 500.000', 'EF = 25 % → SLE = 500 000 USD'), T('ARO = 0.2 (once in 5 years)', 'ARO = 0,2 (uma vez em 5 anos)', 'ARO = 0,2 (una vez cada 5 años)'), T('ALE = $100,000 per year', 'ALE = US$ 100.000 por ano', 'ALE = 100 000 USD al año'), T('a control costing less than this per year may be worth it', 'um controle que custe menos que isso por ano pode valer a pena', 'un control que cueste menos al año puede compensar')]
+    for i, s in enumerate(ex):
+        b += text(225, 306 + i * 26, s[L], 12 if i < 4 else 10, 800 if i == 3 else 700, C['violet'][1] if i == 3 else (MUTED if i == 4 else INK), mono=i < 4)
+    b += text(655, 64, T('Qualitative: likelihood × impact', 'Qualitativa: probabilidade × impacto', 'Cualitativa: probabilidad × impacto')[L], 13, 800, MUTED)
+    cols = {1: 'green', 2: 'green', 3: 'amber', 4: 'amber', 6: 'amber', 9: 'rose'}
+    lab = [T('Low', 'Baixo', 'Bajo'), T('Medium', 'Médio', 'Medio'), T('High', 'Alto', 'Alto')]
+    for r in range(3):
+        for c in range(3):
+            v = (3 - r) * (c + 1); col = 'green' if v <= 2 else ('amber' if v <= 4 else 'rose')
+            x = 540 + c * 104; y = 80 + r * 84
+            b += box(x, y, 96, 76, col, 6) + text(x + 48, y + 44, str(v), 16, 800, C[col][1])
+        b += text(526, 80 + r * 84 + 44, lab[2 - r][L], 10, 800, MUTED, 'end')
+    for c in range(3):
+        b += text(540 + c * 104 + 48, 346, lab[c][L], 10, 800, MUTED)
+    b += text(696, 368, T('impact →', 'impacto →', 'impacto →')[L], 11, 800, INK)
+    b += "<g transform='rotate(-90 466 206)'>" + text(466, 210, T('likelihood →', 'probabilidade →', 'probabilidad →')[L], 11, 800, INK) + "</g>"
+    b += text(696, 400, T('Fast and easy to explain, but subjective;', 'Rápida e fácil de explicar, mas subjetiva;', 'Rápida y fácil de explicar, pero subjetiva;')[L], 10, 700, MUTED)
+    b += text(696, 418, T('many organizations use both methods.', 'muitas organizações usam os dois métodos.', 'muchas organizaciones usan ambos métodos.')[L], 10, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v3_ch17_strategies(L):
+    title = T('Responding to risk', 'Tratamento de riscos', 'Tratamiento de riesgos')[L]
+    W, H = 880, 440; b = text(W / 2, 30, title, 19, 700)
+    st = [(T('Mitigate', 'Mitigar', 'Mitigar'), T('add controls to lower likelihood or impact', 'adicionar controles para reduzir probabilidade ou impacto', 'añadir controles para reducir probabilidad o impacto'), T('MFA, patching, backups', 'MFA, patches, backups', 'MFA, parches, copias'), 'green'),
+          (T('Transfer', 'Transferir', 'Transferir'), T('shift the financial impact to another party', 'passar o impacto financeiro a outra parte', 'trasladar el impacto económico a otra parte'), T('cyber insurance, contracts', 'seguro cibernético, contratos', 'ciberseguro, contratos'), 'blue'),
+          (T('Avoid', 'Evitar', 'Evitar'), T('stop the activity that creates the risk', 'deixar de fazer a atividade que gera o risco', 'dejar la actividad que genera el riesgo'), T('retire the old system', 'desativar o sistema antigo', 'retirar el sistema antiguo'), 'violet'),
+          (T('Accept', 'Aceitar', 'Aceptar'), T('knowingly live with it, owner signs off', 'conviver conscientemente, com aval do dono', 'asumirlo conscientemente, con firma del propietario'), T('exemption or time-limited exception', 'isenção ou exceção com prazo', 'exención o excepción con plazo'), 'amber')]
+    for i, (n, d, e, c) in enumerate(st):
+        x = 20 + i * 215
+        b += box(x, 54, 200, 130, c, 10) + text(x + 100, 82, n[L], 15, 800, C[c][1]) + text(x + 100, 112, d[L], 10, 700, INK, wrapn=28) + text(x + 100, 166, e[L], 10, 800, MUTED, wrapn=30)
+    b += text(W / 2, 214, T('Risk appetite: how much risk the organization is willing to pursue', 'Apetite a risco: quanto risco a organização está disposta a buscar', 'Apetito de riesgo: cuánto riesgo está dispuesta a asumir la organización')[L], 12, 800, INK)
+    ap = [(T('Conservative', 'Conservador', 'Conservador'), T('protect first; low risk accepted', 'proteger primeiro; pouco risco aceito', 'proteger primero; poco riesgo aceptado'), 'blue'), (T('Neutral', 'Neutro', 'Neutral'), T('balanced risk and reward', 'equilíbrio entre risco e retorno', 'equilibrio entre riesgo y beneficio'), 'slate'), (T('Expansionary', 'Expansionista', 'Expansivo'), T('accepts more risk to grow faster', 'aceita mais risco para crescer mais rápido', 'acepta más riesgo para crecer más rápido'), 'amber')]
+    for i, (n, d, c) in enumerate(ap):
+        x = 20 + i * 290
+        b += box(x, 228, 270, 70, c, 10) + text(x + 135, 254, n[L], 13, 800, C[c][1] if c != 'slate' else INK) + text(x + 135, 278, d[L], 10, 700, INK)
+    b += arrow(40, 312, 840, 312)
+    b += box(20, 326, 410, 100, 'slate', 10) + text(225, 352, T('Tolerance and threshold', 'Tolerância e limite', 'Tolerancia y umbral')[L], 13, 800, INK)
+    b += text(225, 384, T('tolerance: the acceptable variation around the appetite; threshold: the level that triggers action', 'tolerância: a variação aceitável em torno do apetite; limite: o nível que dispara uma ação', 'tolerancia: la variación aceptable en torno al apetito; umbral: el nivel que obliga a actuar')[L], 10, 700, INK, wrapn=58)
+    b += box(450, 326, 410, 100, 'violet', 10) + text(655, 352, T('Risk register and reporting', 'Registro de riscos e relatórios', 'Registro de riesgos e informes')[L], 13, 800, C['violet'][1])
+    b += text(655, 384, T('each risk with owner, rating, strategy, key risk indicators (KRIs) and review date; reported to leadership', 'cada risco com dono, nota, estratégia, indicadores-chave de risco (KRIs) e data de revisão; reportado à diretoria', 'cada riesgo con propietario, valoración, estrategia, indicadores clave de riesgo (KRI) y fecha de revisión; informado a la dirección')[L], 10, 700, INK, wrapn=58)
+    return svg(W, H, b, title)
+
+
+def v3_ch17_vendor(L):
+    title = T('Managing third-party risk across the vendor lifecycle', 'Gestão de riscos de terceiros no ciclo de vida do fornecedor', 'Gestión del riesgo de terceros en el ciclo de vida del proveedor')[L]
+    W, H = 880, 450; b = text(W / 2, 30, title, 19, 700)
+    st = [(T('Select', 'Selecionar', 'Seleccionar'), T('due diligence, conflict of interest check', 'due diligence, conflito de interesses', 'diligencia debida, conflicto de intereses'), 'blue'),
+          (T('Assess', 'Avaliar', 'Evaluar'), T('questionnaire, audits, SOC 2, pen tests', 'questionário, auditorias, SOC 2, pentests', 'cuestionario, auditorías, SOC 2, pentests'), 'violet'),
+          (T('Contract', 'Contratar', 'Contratar'), T('security terms, right to audit, breach notice', 'cláusulas de segurança, auditoria, aviso de incidente', 'cláusulas de seguridad, auditoría, aviso de brechas'), 'teal'),
+          (T('Monitor', 'Monitorar', 'Supervisar'), T('reviews, ratings, SLA reports, news', 'revisões, ratings, relatórios de SLA', 'revisiones, ratings, informes de SLA'), 'amber'),
+          (T('Offboard', 'Encerrar', 'Dar de baja'), T('revoke access, return or destroy data', 'revogar acessos, devolver ou destruir dados', 'revocar accesos, devolver o destruir datos'), 'rose')]
+    for i, (n, d, c) in enumerate(st):
+        x = 20 + i * 172
+        b += box(x, 54, 160, 96, c, 10) + text(x + 80, 82, n[L], 14, 800, C[c][1]) + text(x + 80, 108, d[L], 10, 700, INK, wrapn=22)
+        if i: b += arrow(x - 12, 102, x - 2, 102)
+    b += text(W / 2, 180, T('Agreement types', 'Tipos de acordo', 'Tipos de acuerdo')[L], 13, 800, MUTED)
+    ag = [('MSA', T('master terms for all future work', 'termos-mestre para todo trabalho futuro', 'condiciones marco para todo trabajo futuro')),
+          ('SOW / WO', T('specific deliverables, dates, price', 'entregas, prazos e preço específicos', 'entregables, plazos y precio concretos')),
+          ('SLA', T('measurable service levels and penalties', 'níveis de serviço mensuráveis e multas', 'niveles de servicio medibles y penalizaciones')),
+          ('NDA', T('keeps shared information confidential', 'mantém a informação compartilhada sigilosa', 'mantiene confidencial la información compartida')),
+          ('MOU', T('intent to cooperate; usually not binding', 'intenção de cooperar; em geral não vinculante', 'intención de cooperar; normalmente no vinculante')),
+          ('MOA', T('agreed responsibilities; more formal than an MOU', 'responsabilidades acordadas; mais formal que o MOU', 'responsabilidades acordadas; más formal que un MOU')),
+          ('BPA', T('business partners: shares, profits, duties', 'parceiros de negócio: cotas, lucros, deveres', 'socios de negocio: participaciones, beneficios, deberes')),
+          (T('Rules of engagement', 'Regras de engajamento', 'Reglas de enfrentamiento')[L], T('limits for testing a vendor or by a vendor', 'limites para testes no ou pelo fornecedor', 'límites para pruebas al proveedor o por él'))]
+    for i, (n, d) in enumerate(ag):
+        x = 20 + (i % 4) * 215; y = 194 + (i // 4) * 120
+        b += box(x, y, 200, 106, 'slate', 10) + text(x + 100, y + 34, n, 14, 800, INK) + text(x + 100, y + 66, d[L], 10, 700, INK, wrapn=28)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v3-ch17-docs': v3_ch17_docs, 'v3-ch17-roles': v3_ch17_roles, 'v3-ch17-analysis': v3_ch17_analysis, 'v3-ch17-strategies': v3_ch17_strategies, 'v3-ch17-vendor': v3_ch17_vendor})
