@@ -1198,3 +1198,93 @@ def v2_ch11_floating(L):
 
 
 FIGS.update({'v2-ch11-topo': v2_ch11_topo, 'v2-ch11-lpm': v2_ch11_lpm, 'v2-ch11-forward': v2_ch11_forward, 'v2-ch11-decision': v2_ch11_decision, 'v2-ch11-floating': v2_ch11_floating})
+
+
+# ---------------------------------------------------------------- Volume 2, Chapter 12 figures
+def v2_ch12_types(L):
+    title = T('Three families of routing protocols', 'Três famílias de protocolos de roteamento', 'Tres familias de protocolos de enrutamiento')[L]
+    W, H = 880, 400; b = text(W / 2, 30, title, 19, 700)
+    cols = [('Distance vector', T('Distance vector', 'Vetor de distância', 'Vector de distancia'), 'amber', T('"Network X is 3 hops away, trust me."', '"A rede X está a 3 saltos, confie em mim."', '"La red X está a 3 saltos, confía en mí."'), [T('Knows only what neighbors tell it', 'Só sabe o que os vizinhos contam', 'Solo sabe lo que le cuentan los vecinos'), T('Periodic full updates', 'Atualizações completas periódicas', 'Actualizaciones completas periódicas'), T('Example: RIP', 'Exemplo: RIP', 'Ejemplo: RIP')]),
+            ('Link state', T('Link state', 'Estado de enlace', 'Estado de enlace'), 'teal', T('"Here is the full map; I will work out the paths."', '"Aqui está o mapa completo; eu calculo os caminhos."', '"Aquí está el mapa completo; yo calculo los caminos."'), [T('Every router has the same topology database', 'Todos os roteadores têm o mesmo banco de topologia', 'Todos los routers tienen la misma base de topología'), T('Each runs SPF (Dijkstra) itself', 'Cada um roda o SPF (Dijkstra)', 'Cada uno ejecuta SPF (Dijkstra)'), T('Examples: OSPF, IS-IS', 'Exemplos: OSPF, IS-IS', 'Ejemplos: OSPF, IS-IS')]),
+            ('Path vector', T('Path vector', 'Vetor de caminho', 'Vector de ruta'), 'violet', T('"X is reached through AS 64510, then AS 64500."', '"Chega-se a X pelo AS 64510, depois pelo AS 64500."', '"A X se llega por el AS 64510, luego por el AS 64500."'), [T('Lists the autonomous systems on the path', 'Lista os sistemas autônomos no caminho', 'Lista los sistemas autónomos del camino'), T('Policy-based choices between organizations', 'Escolhas por política entre organizações', 'Elecciones por política entre organizaciones'), T('Example: BGP', 'Exemplo: BGP', 'Ejemplo: BGP')])]
+    for i, (_, n, col, quote, pts) in enumerate(cols):
+        x = 40 + i * 275
+        b += box(x, 60, 255, 300, col, 12)
+        b += text(x + 127, 92, n[L], 16, 800, C[col][1])
+        b += text(x + 127, 132, quote[L], 12, 700, INK, wrapn=32)
+        for j, p in enumerate(pts):
+            b += text(x + 20, 210 + j * 42, '• ' + p[L], 12, 600, INK, anchor='start', wrapn=30)
+    b += text(W / 2, 388, T('EIGRP is often called an advanced distance vector protocol: distance vector ideas with fast, loop-free backup paths.', 'O EIGRP costuma ser chamado de vetor de distância avançado: ideias de vetor de distância com caminhos de reserva rápidos e sem loops.', 'A EIGRP se lo suele llamar vector de distancia avanzado: ideas de vector de distancia con caminos de respaldo rápidos y sin bucles.')[L], 11, 700, MUTED, wrapn=120)
+    return svg(W, H, b, title)
+
+
+def v2_ch12_spf(L):
+    title = T('OSPF chooses the lowest total cost, not the fewest hops', 'O OSPF escolhe o menor custo total, não o menor número de saltos', 'OSPF elige el menor costo total, no la menor cantidad de saltos')[L]
+    W, H = 880, 470; b = text(W / 2, 30, title, 19, 700)
+    P = {'R1': (110, 220), 'R2': (330, 110), 'R3': (330, 330), 'R4': (560, 220), 'R5': (770, 220)}
+    links = [('R1', 'R2', '10G', 10, True), ('R1', 'R3', '1G', 100, False), ('R2', 'R4', '1G', 100, False), ('R3', 'R4', '10G', 10, True), ('R2', 'R3', '10G', 10, True), ('R4', 'R5', '10G', 10, True)]
+    for a, z, sp, c, best in links:
+        (x1, y1), (x2, y2) = P[a], P[z]
+        b += _line(x1, y1, x2, y2, C['green'][1] if best else LINE, 5 if best else 2.4)
+        mx, my = (x1 + x2) / 2, (y1 + y2) / 2
+        ox = 18 if a + z == 'R2R3' else 0
+        b += box(mx - 34 + ox, my - 15, 68, 30, 'green' if best else 'slate', 6, 1.2) + text(mx + ox, my + 5, f'{sp} · {c}', 11, 800, C['green'][1] if best else INK)
+    for n, (x, y) in P.items():
+        b += box(x - 34, y - 22, 68, 44, 'rose', 10) + text(x, y + 6, n, 14, 800, C['rose'][1])
+    b += _line(804, 220, 840, 220, INK, 2.4) + box(790, 270, 80, 34, 'blue', 6) + text(830, 292, 'LAN', 12, 800, C['blue'][1]) + _line(840, 220, 840, 270, INK, 2.4) + text(830, 322, '1G · 100', 11, 700, INK)
+    b += text(W / 2, 400, T('Reference bandwidth 100 Gbps: 10G = cost 10, 1G = cost 100.', 'Banda de referência de 100 Gbps: 10G = custo 10, 1G = custo 100.', 'Ancho de banda de referencia de 100 Gbps: 10G = costo 10, 1G = costo 100.')[L], 12, 700, MUTED)
+    b += text(W / 2, 424, T('R1 → R5: via R2, R3, R4 = 10 + 10 + 10 + 10 = 40 (4 hops) beats R1-R2-R4-R5 = 120 (3 hops).', 'R1 → R5: por R2, R3, R4 = 10 + 10 + 10 + 10 = 40 (4 saltos) vence R1-R2-R4-R5 = 120 (3 saltos).', 'R1 → R5: por R2, R3, R4 = 10 + 10 + 10 + 10 = 40 (4 saltos) le gana a R1-R2-R4-R5 = 120 (3 saltos).')[L], 12, 800, C['green'][1])
+    b += text(W / 2, 448, T('Route to R5\'s LAN: 40 + 100 = 140.', 'Rota para a LAN do R5: 40 + 100 = 140.', 'Ruta hacia la LAN de R5: 40 + 100 = 140.')[L], 12, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v2_ch12_states(L):
+    title = T('OSPF neighbor states', 'Estados de vizinhança do OSPF', 'Estados de vecino de OSPF')[L]
+    W, H = 880, 330; b = text(W / 2, 30, title, 19, 700)
+    st = [('Down', T('no hellos heard', 'nenhum hello ouvido', 'no se oyen hellos'), 'slate'), ('Init', T('hello received, my RID not in it yet', 'hello recebido, meu RID ainda não está nele', 'hello recibido, mi RID aún no está'), 'slate'), ('2-Way', T('each sees itself in the other\'s hello', 'cada um se vê no hello do outro', 'cada uno se ve en el hello del otro'), 'amber'), ('ExStart', T('choose who starts the exchange', 'escolhe quem começa a troca', 'eligen quién empieza el intercambio'), 'blue'), ('Exchange', T('swap database descriptions', 'trocam descrições do banco', 'intercambian descripciones de la base'), 'blue'), ('Loading', T('request missing LSAs', 'pedem as LSAs que faltam', 'piden las LSA que faltan'), 'blue'), ('Full', T('databases identical', 'bancos idênticos', 'bases idénticas'), 'green')]
+    for i, (n, d, col) in enumerate(st):
+        x = 30 + i * 120
+        b += box(x, 80, 108, 50, col, 8) + text(x + 54, 110, n, 13, 800, C[col][1])
+        b += text(x + 54, 156, d[L], 10, 600, INK, wrapn=18)
+        if i < 6: b += arrow(x + 108, 105, x + 120, 105)
+    b += box(150, 230, 580, 70, 'amber', 8, 1.2)
+    b += text(440, 256, T('On a LAN, DROTHER routers stay in 2-Way with each other: that is normal.', 'Numa LAN, os roteadores DROTHER ficam em 2-Way entre si: isso é normal.', 'En una LAN, los routers DROTHER se quedan en 2-Way entre sí: es normal.')[L], 12, 800, C['amber'][1])
+    b += text(440, 280, T('Stuck in ExStart/Exchange usually means an MTU mismatch.', 'Preso em ExStart/Exchange normalmente é MTU diferente.', 'Atascado en ExStart/Exchange suele ser una MTU distinta.')[L], 12, 700, INK)
+    return svg(W, H, b, title)
+
+
+def v2_ch12_dr(L):
+    title = T('DR and BDR on a shared Ethernet segment', 'DR e BDR num segmento Ethernet compartilhado', 'DR y BDR en un segmento Ethernet compartido')[L]
+    W, H = 880, 420; b = text(W / 2, 30, title, 19, 700)
+    b += box(120, 180, 640, 40, 'slate', 8) + text(440, 205, T('Switch / VLAN 10.1.1.0/24', 'Switch / VLAN 10.1.1.0/24', 'Switch / VLAN 10.1.1.0/24')[L], 12, 800, INK)
+    rs = [(190, 'R1', '1', '1.1.1.1', 'DROTHER', 'slate'), (360, 'R2', '1', '2.2.2.2', 'BDR', 'amber'), (530, 'R3', '0', '9.9.9.9', 'DROTHER', 'slate'), (700, 'R4', '10', '4.4.4.4', 'DR', 'green')]
+    for x, n, pr, rid, role, col in rs:
+        b += _line(x, 130, x, 180, INK, 2.4) + box(x - 62, 60, 124, 70, col, 10) + text(x, 84, n + ' · ' + role, 13, 800, C[col][1]) + text(x, 104, T('priority ', 'prioridade ', 'prioridad ')[L] + pr, 11, 700, INK) + text(x, 120, 'RID ' + rid, 10, 700, MUTED, mono=True)
+    pts = [T('1. Highest priority wins (R4, priority 10) → DR. Priority 0 (R3) can never be DR or BDR.', '1. A maior prioridade vence (R4, prioridade 10) → DR. Prioridade 0 (R3) nunca pode ser DR nem BDR.', '1. Gana la mayor prioridad (R4, prioridad 10) → DR. La prioridad 0 (R3) nunca puede ser DR ni BDR.'),
+           T('2. Tie on priority → highest router ID: R2 (2.2.2.2) beats R1 (1.1.1.1) → BDR.', '2. Empate de prioridade → maior router ID: R2 (2.2.2.2) vence R1 (1.1.1.1) → BDR.', '2. Empate de prioridad → mayor router ID: R2 (2.2.2.2) le gana a R1 (1.1.1.1) → BDR.'),
+           T('3. Others send updates to 224.0.0.6 (DR and BDR); the DR forwards them to 224.0.0.5 (all OSPF routers).', '3. Os outros enviam atualizações para 224.0.0.6 (DR e BDR); o DR as repassa para 224.0.0.5 (todos os roteadores OSPF).', '3. Los demás envían actualizaciones a 224.0.0.6 (DR y BDR); el DR las reenvía a 224.0.0.5 (todos los routers OSPF).'),
+           T('4. No preemption: a better router added later waits until the DR fails (or OSPF is reset).', '4. Sem preempção: um roteador melhor adicionado depois espera até o DR falhar (ou o OSPF ser reiniciado).', '4. Sin preferencia: un router mejor agregado después espera a que falle el DR (o se reinicie OSPF).')]
+    for i, p in enumerate(pts): b += text(60, 268 + i * 30, p[L], 12, 700, INK, anchor='start', wrapn=125)
+    return svg(W, H, b, title)
+
+
+def v2_ch12_areas(L):
+    title = T('Multi-area OSPF: area 0 in the middle', 'OSPF multiárea: área 0 no meio', 'OSPF multiárea: el área 0 en el centro')[L]
+    W, H = 880, 440; b = text(W / 2, 30, title, 19, 700)
+    b += f"<ellipse cx='440' cy='170' rx='170' ry='90' fill='{C['amber'][0]}' stroke='{C['amber'][1]}' stroke-width='2'/>" + text(440, 250, T('Area 0 (backbone)', 'Área 0 (backbone)', 'Área 0 (backbone)')[L], 14, 800, C['amber'][1])
+    b += f"<ellipse cx='150' cy='300' rx='120' ry='80' fill='{C['blue'][0]}' stroke='{C['blue'][1]}' stroke-width='2'/>" + text(150, 350, T('Area 1', 'Área 1', 'Área 1')[L], 14, 800, C['blue'][1])
+    b += f"<ellipse cx='730' cy='300' rx='120' ry='80' fill='{C['teal'][0]}' stroke='{C['teal'][1]}' stroke-width='2'/>" + text(730, 350, T('Area 2', 'Área 2', 'Área 2')[L], 14, 800, C['teal'][1])
+    b += _node(440, 170, T('Core', 'Núcleo', 'Núcleo')[L], 'rose', 90, 40, 12)
+    b += _node(300, 230, 'ABR', 'violet', 80, 40, 12) + _node(580, 230, 'ABR', 'violet', 80, 40, 12)
+    b += _node(130, 290, T('Branch', 'Filial', 'Sucursal')[L], 'rose', 90, 36, 11) + _node(750, 290, T('Branch', 'Filial', 'Sucursal')[L], 'rose', 90, 36, 11)
+    b += _line(395, 180, 340, 220, INK, 2) + _line(485, 180, 540, 220, INK, 2) + _line(260, 240, 175, 285, INK, 2) + _line(620, 240, 705, 285, INK, 2)
+    b += _node(440, 70 + 0, 'ASBR', 'slate', 80, 34, 12)
+    b += _line(440, 87, 440, 150, INK, 2) + text(530, 66, T('→ internet / other protocols', '→ internet / outros protocolos', '→ internet / otros protocolos')[L], 11, 700, MUTED, anchor='start')
+    lsas = [T('Type 1 (router) and 2 (network, from the DR): stay inside their area', 'Tipo 1 (roteador) e 2 (rede, do DR): ficam dentro da área', 'Tipo 1 (router) y 2 (red, del DR): se quedan dentro de su área'),
+            T('Type 3 (summary): the ABR advertises one area\'s networks into another', 'Tipo 3 (sumário): o ABR anuncia as redes de uma área em outra', 'Tipo 3 (resumen): el ABR anuncia las redes de un área en otra'),
+            T('Type 5 (external): routes the ASBR brings in, such as a default route', 'Tipo 5 (externa): rotas que o ASBR traz, como uma rota padrão', 'Tipo 5 (externa): rutas que trae el ASBR, como una ruta predeterminada')]
+    for i, s in enumerate(lsas): b += text(W / 2, 388 + i * 18, s[L], 11, 700, INK)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v2-ch12-types': v2_ch12_types, 'v2-ch12-spf': v2_ch12_spf, 'v2-ch12-states': v2_ch12_states, 'v2-ch12-dr': v2_ch12_dr, 'v2-ch12-areas': v2_ch12_areas})
