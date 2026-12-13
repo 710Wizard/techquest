@@ -1288,3 +1288,105 @@ def v2_ch12_areas(L):
 
 
 FIGS.update({'v2-ch12-types': v2_ch12_types, 'v2-ch12-spf': v2_ch12_spf, 'v2-ch12-states': v2_ch12_states, 'v2-ch12-dr': v2_ch12_dr, 'v2-ch12-areas': v2_ch12_areas})
+
+
+# ---------------------------------------------------------------- Volume 2, Chapter 13 figures
+def v2_ch13_fhrp(L):
+    title = T('First-hop redundancy: one virtual gateway, two real routers', 'Redundância de primeiro salto: um gateway virtual, dois roteadores reais', 'Redundancia de primer salto: una puerta de enlace virtual, dos routers reales')[L]
+    W, H = 880, 430; b = text(W / 2, 30, title, 19, 700)
+    b += box(150, 70, 200, 70, 'green', 10) + text(250, 96, T('R1 · Active', 'R1 · Ativo', 'R1 · Activo')[L], 14, 800, C['green'][1]) + text(250, 116, T('real 10.1.10.2 · priority 110', 'real 10.1.10.2 · prioridade 110', 'real 10.1.10.2 · prioridad 110')[L], 11, 700, INK) + text(250, 132, 'preempt', 10, 700, MUTED, mono=True)
+    b += box(530, 70, 200, 70, 'slate', 10) + text(630, 96, T('R2 · Standby', 'R2 · Standby', 'R2 · Standby')[L], 14, 800, INK) + text(630, 116, T('real 10.1.10.3 · priority 100', 'real 10.1.10.3 · prioridade 100', 'real 10.1.10.3 · prioridad 100')[L], 11, 700, INK)
+    b += f"<rect x='300' y='175' width='280' height='56' rx='28' fill='{C['amber'][0]}' stroke='{C['amber'][1]}' stroke-width='2' stroke-dasharray='7 5'/>"
+    b += text(440, 199, T('Virtual IP 10.1.10.1', 'IP virtual 10.1.10.1', 'IP virtual 10.1.10.1')[L], 14, 800, C['amber'][1]) + text(440, 219, T('virtual MAC 0000.0c07.ac0a (HSRPv1 group 10)', 'MAC virtual 0000.0c07.ac0a (HSRPv1 grupo 10)', 'MAC virtual 0000.0c07.ac0a (HSRPv1 grupo 10)')[L], 10, 700, INK, mono=True)
+    b += _line(250, 140, 360, 178, C['green'][1], 3) + f"<line x1='630' y1='140' x2='520' y2='178' stroke='{LINE}' stroke-width='2' stroke-dasharray='6 5'/>"
+    b += box(240, 260, 400, 36, 'slate', 8) + text(440, 283, T('Switch · VLAN 10', 'Switch · VLAN 10', 'Switch · VLAN 10')[L], 12, 800, INK)
+    b += _line(440, 231, 440, 260, INK, 2)
+    for i in range(4):
+        x = 230 + i * 140
+        b += _line(x, 296, x, 330, C['blue'][1], 2) + _node(x, 348, 'PC', 'blue', 60, 30, 11)
+    b += text(W / 2, 392, T('Every PC uses 10.1.10.1 as its gateway. If R1 fails, R2 takes over the virtual IP and MAC in seconds.', 'Todo PC usa 10.1.10.1 como gateway. Se o R1 falhar, o R2 assume o IP e o MAC virtuais em segundos.', 'Todas las PC usan 10.1.10.1 como puerta de enlace. Si falla R1, R2 toma la IP y la MAC virtuales en segundos.')[L], 12, 700, MUTED)
+    b += text(W / 2, 414, T('The PCs never notice: their ARP entry for the gateway stays the same.', 'Os PCs nem percebem: a entrada ARP do gateway continua a mesma.', 'Las PC ni se enteran: su entrada ARP de la puerta de enlace sigue igual.')[L], 12, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v2_ch13_natterms(L):
+    title = T('NAT address terms', 'Termos de endereço do NAT', 'Términos de direcciones de NAT')[L]
+    W, H = 880, 420; b = text(W / 2, 30, title, 19, 700)
+    b += box(30, 60, 300, 230, 'blue', 12) + text(180, 86, T('Inside (private)', 'Dentro (privado)', 'Dentro (privado)')[L], 14, 800, C['blue'][1])
+    b += box(550, 60, 300, 230, 'violet', 12) + text(700, 86, T('Outside (internet)', 'Fora (internet)', 'Fuera (internet)')[L], 14, 800, C['violet'][1])
+    b += _node(110, 170, 'PC', 'blue', 90, 40, 12) + text(110, 210, '10.1.1.10', 11, 700, INK, mono=True)
+    b += box(380, 140, 120, 60, 'rose', 10) + text(440, 166, 'R3 NAT', 13, 800, C['rose'][1]) + text(440, 186, '198.51.100.2', 10, 700, INK, mono=True)
+    b += _node(770, 170, T('Web server', 'Servidor web', 'Servidor web')[L], 'violet', 120, 40, 11) + text(770, 210, '203.0.113.80', 11, 700, INK, mono=True)
+    b += _line(155, 170, 380, 170, INK, 2.4) + _line(500, 170, 710, 170, INK, 2.4)
+    b += text(268, 160, 'ip nat inside', 10, 700, MUTED, mono=True) + text(605, 160, 'ip nat outside', 10, 700, MUTED, mono=True)
+    rows = [(T('Inside local', 'Inside local', 'Inside local'), '10.1.1.10', T('the inside host\'s real (private) address', 'o endereço real (privado) do host de dentro', 'la dirección real (privada) del host de dentro')),
+            (T('Inside global', 'Inside global', 'Inside global'), '198.51.100.2', T('how the inside host appears on the internet', 'como o host de dentro aparece na internet', 'cómo aparece el host de dentro en internet')),
+            (T('Outside local', 'Outside local', 'Outside local'), '203.0.113.80', T('the outside host as seen from inside (usually = global)', 'o host de fora visto de dentro (normalmente = global)', 'el host de fuera visto desde dentro (normalmente = global)')),
+            (T('Outside global', 'Outside global', 'Outside global'), '203.0.113.80', T('the outside host\'s real address', 'o endereço real do host de fora', 'la dirección real del host de fuera'))]
+    for i, (n, a, d) in enumerate(rows):
+        y = 312 + i * 26
+        b += text(60, y, n[L], 12, 800, INK, anchor='start') + text(230, y, a, 12, 800, C['amber'][1], anchor='start', mono=True) + text(400, y, d[L], 11, 600, MUTED, anchor='start')
+    return svg(W, H, b, title)
+
+
+def v2_ch13_pat(L):
+    title = T('PAT: many inside hosts share one public address', 'PAT: muitos hosts de dentro dividem um endereço público', 'PAT: muchos hosts de dentro comparten una dirección pública')[L]
+    W, H = 880, 420; b = text(W / 2, 30, title, 19, 700)
+    hosts = [('10.1.1.10', '51000', '51000'), ('10.1.1.11', '51000', '51001'), ('10.1.1.12', '49152', '49152')]
+    for i, (h, p, q) in enumerate(hosts):
+        y = 90 + i * 70
+        b += _node(110, y, 'PC', 'blue', 70, 34, 11) + text(110, y + 30, f'{h}:{p}', 10, 700, INK, mono=True) + _line(145, y, 380, 180, LINE, 1.8)
+    b += box(380, 150, 130, 60, 'rose', 10) + text(445, 176, 'R3 PAT', 13, 800, C['rose'][1]) + text(445, 196, 'overload', 10, 700, INK, mono=True)
+    b += _line(510, 180, 680, 180, INK, 3) + text(590, 170, '198.51.100.2', 11, 800, C['amber'][1], mono=True)
+    b += _node(740, 180, 'Internet', 'violet', 120, 44, 12)
+    b += box(60, 300, 760, 30, 'slate', 6) + text(90, 320, T('Inside local', 'Inside local', 'Inside local')[L], 11, 800, INK, anchor='start') + text(330, 320, T('Inside global', 'Inside global', 'Inside global')[L], 11, 800, INK, anchor='start') + text(580, 320, T('Outside', 'Fora', 'Fuera')[L], 11, 800, INK, anchor='start')
+    for i, (h, p, q) in enumerate(hosts):
+        y = 348 + i * 22
+        b += text(90, y, f'{h}:{p}', 11, 700, INK, anchor='start', mono=True) + text(330, y, f'198.51.100.2:{q}', 11, 700, C['amber'][1], anchor='start', mono=True) + text(580, y, '203.0.113.80:443', 11, 700, INK, anchor='start', mono=True)
+    b += text(W / 2, 414, T('Two PCs chose the same port, so the router changed the second one (51000 → 51001).', 'Dois PCs escolheram a mesma porta, então o roteador mudou a do segundo (51000 → 51001).', 'Dos PC eligieron el mismo puerto, así que el router cambió el del segundo (51000 → 51001).')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v2_ch13_dscp(L):
+    title = T('Where QoS markings live', 'Onde ficam as marcações de QoS', 'Dónde viven las marcas de QoS')[L]
+    W, H = 880, 440; b = text(W / 2, 30, title, 19, 700)
+    b += text(40, 74, T('Layer 2: 802.1Q tag', 'Camada 2: etiqueta 802.1Q', 'Capa 2: etiqueta 802.1Q')[L], 13, 800, INK, anchor='start')
+    for i, (n, w, col) in enumerate([('TPID', 160, 'slate'), ('PCP (CoS) 3 bits', 180, 'amber'), ('DEI', 60, 'slate'), ('VLAN ID', 160, 'slate')]):
+        x = 260 + sum([160, 180, 60, 160][:i]) + i * 4
+        b += box(x, 56, w, 32, col, 4) + text(x + w / 2, 77, n, 11, 800, C[col][1] if col != 'slate' else INK)
+    b += text(40, 130, T('Layer 3: IPv4 ToS / IPv6 Traffic Class byte', 'Camada 3: byte ToS do IPv4 / Traffic Class do IPv6', 'Capa 3: byte ToS de IPv4 / Traffic Class de IPv6')[L], 13, 800, INK, anchor='start')
+    for i in range(8):
+        x = 260 + i * 52; col = 'teal' if i < 6 else 'slate'
+        b += box(x, 146, 48, 32, col, 4) + text(x + 24, 167, str(7 - i), 11, 800, C[col][1] if col != 'slate' else INK)
+    b += text(260 + 3 * 52, 198, 'DSCP (6 bits, 0–63)', 12, 800, C['teal'][1]) + text(260 + 7 * 52 - 26, 198, 'ECN', 12, 800, INK)
+    b += text(260 + 78, 214, T('first 3 bits = old IP Precedence', 'os 3 primeiros bits = antigo IP Precedence', 'los 3 primeros bits = antiguo IP Precedence')[L], 10, 600, MUTED)
+    rows = [('EF', '46', T('voice', 'voz', 'voz'), 'rose'), ('AF41', '34', T('interactive video', 'vídeo interativo', 'video interactivo'), 'amber'), ('CS3', '24', T('call signaling', 'sinalização de chamadas', 'señalización de llamadas'), 'violet'), ('AF21', '18', T('important data', 'dados importantes', 'datos importantes'), 'blue'), ('CS1', '8', T('scavenger / bulk', 'scavenger / em massa', 'scavenger / masivo'), 'slate'), ('0 (BE)', '0', T('best effort (default)', 'melhor esforço (padrão)', 'mejor esfuerzo (predeterminado)'), 'slate')]
+    for i, (n, v, d, col) in enumerate(rows):
+        x = 60 + (i % 3) * 260; y = 250 + (i // 3) * 70
+        b += box(x, y, 240, 56, col, 8) + text(x + 60, y + 34, n, 15, 900, C[col][1] if col != 'slate' else INK) + text(x + 140, y + 24, 'DSCP ' + v, 12, 800, INK, anchor='start') + text(x + 140, y + 42, d[L], 10, 600, MUTED, anchor='start')
+    b += text(W / 2, 420, T('AFxy: DSCP = 8x + 2y. Class x (1–4) chooses the queue, y (1–3) the drop priority.', 'AFxy: DSCP = 8x + 2y. A classe x (1–4) escolhe a fila, y (1–3) a prioridade de descarte.', 'AFxy: DSCP = 8x + 2y. La clase x (1–4) elige la cola, y (1–3) la prioridad de descarte.')[L], 12, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v2_ch13_queues(L):
+    title = T('Low-latency queuing on a congested WAN link', 'Enfileiramento de baixa latência num enlace WAN congestionado', 'Encolado de baja latencia en un enlace WAN congestionado')[L]
+    W, H = 880, 440; b = text(W / 2, 30, title, 19, 700)
+    b += box(40, 150, 140, 70, 'slate', 10) + text(110, 180, T('Classify', 'Classificar', 'Clasificar')[L], 13, 800, INK) + text(110, 200, T('by DSCP', 'pelo DSCP', 'por DSCP')[L], 11, 600, MUTED)
+    qs = [(T('Priority queue: voice (EF)', 'Fila prioritária: voz (EF)', 'Cola prioritaria: voz (EF)'), 'rose', T('always first, but policed to 20%', 'sempre primeiro, mas limitada a 20%', 'siempre primero, pero limitada al 20%')),
+          (T('Video (AF41): 30%', 'Vídeo (AF41): 30%', 'Video (AF41): 30%'), 'amber', T('guaranteed bandwidth', 'banda garantida', 'ancho de banda garantizado')),
+          (T('Business data (AF21): 25%', 'Dados de negócio (AF21): 25%', 'Datos de negocio (AF21): 25%'), 'blue', T('guaranteed bandwidth, WRED', 'banda garantida, WRED', 'ancho de banda garantizado, WRED')),
+          (T('Everything else: fair share', 'Todo o resto: divisão justa', 'Todo lo demás: reparto justo'), 'slate', T('class-default', 'class-default', 'class-default'))]
+    for i, (n, col, d) in enumerate(qs):
+        y = 70 + i * 70
+        b += arrow(180, 185, 250, y + 25) + box(250, y, 330, 50, col, 8) + text(266, y + 22, n[L], 12, 800, C[col][1] if col != 'slate' else INK, anchor='start') + text(266, y + 40, d[L], 10, 600, MUTED, anchor='start')
+        for k in range(3 - (i == 0)):
+            b += box(554 - k * 20, y + 12, 14, 26, col, 2, 1)
+        b += arrow(580, y + 25, 650, 185)
+    b += box(650, 150, 110, 70, 'teal', 10) + text(705, 180, T('Scheduler', 'Escalonador', 'Planificador')[L], 12, 800, C['teal'][1]) + text(705, 200, 'CBWFQ + LLQ', 10, 700, INK)
+    b += arrow(760, 185, 840, 185) + text(800, 175, 'WAN', 11, 800, INK)
+    b += text(W / 2, 380, T('Queuing only matters when the link is congested: then voice jumps the queue and the rest share by policy.', 'O enfileiramento só importa quando o enlace está congestionado: aí a voz fura a fila e o resto divide conforme a política.', 'El encolado solo importa cuando el enlace está congestionado: entonces la voz pasa primero y el resto se reparte según la política.')[L], 12, 700, MUTED, wrapn=110)
+    b += text(W / 2, 414, T('Shaping buffers traffic above a rate; policing drops or re-marks it.', 'O shaping armazena o tráfego acima de uma taxa; o policing o descarta ou remarca.', 'El shaping almacena el tráfico por encima de una tasa; el policing lo descarta o lo remarca.')[L], 12, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v2-ch13-fhrp': v2_ch13_fhrp, 'v2-ch13-natterms': v2_ch13_natterms, 'v2-ch13-pat': v2_ch13_pat, 'v2-ch13-dscp': v2_ch13_dscp, 'v2-ch13-queues': v2_ch13_queues})
