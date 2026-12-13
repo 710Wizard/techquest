@@ -1939,7 +1939,7 @@ def v2_ch18_trace(L):
         y = 150 + i * 50
         b += text(40, y + 5, f'TTL={ttl}', 12, 800, C['amber'][1], anchor='start', mono=True)
         b += arrow(120, y, xe - 8, y) + f"<line x1='{xe - 10}' y1='{y + 12}' x2='130' y2='{y + 12}' stroke='{C['rose'][1]}' stroke-width='1.6' stroke-dasharray='5 4'/>"
-        b += text(xe + 10 if xe < 800 else xe - 10, y + 5, d[L] if xe < 620 else '', 10, 700, INK, anchor='start')
+        b += text(xe + 10, y + 5, d[L], 10, 700, INK, anchor='start') if xe <= 620 else text(470, y - 7, d[L], 10, 700, C['green'][1])
     b += text(440, 362, T('Each reply shows one hop and its round-trip time. "* * *" means a hop didn\'t answer, which isn\'t always a fault.', 'Cada resposta mostra um salto e o tempo de ida e volta. "* * *" significa que um salto não respondeu, o que nem sempre é falha.', 'Cada respuesta muestra un salto y su tiempo de ida y vuelta. "* * *" significa que un salto no respondió, lo que no siempre es una avería.')[L], 11, 700, MUTED)
     b += text(440, 384, T('Windows tracert uses ICMP; Linux/macOS traceroute uses UDP by default.', 'O tracert do Windows usa ICMP; o traceroute do Linux/macOS usa UDP por padrão.', 'tracert de Windows usa ICMP; traceroute de Linux/macOS usa UDP por defecto.')[L], 11, 700, MUTED)
     return svg(W, H, b, title)
