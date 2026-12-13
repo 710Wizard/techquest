@@ -1560,3 +1560,127 @@ def v3_ch15_guardrails(L):
 
 
 FIGS.update({'v3-ch15-usecases': v3_ch15_usecases, 'v3-ch15-balance': v3_ch15_balance, 'v3-ch15-change': v3_ch15_change, 'v3-ch15-tech': v3_ch15_tech, 'v3-ch15-guardrails': v3_ch15_guardrails})
+
+
+def v3_ch16_lifecycle(L):
+    title = T('The incident response process', 'O processo de resposta a incidentes', 'El proceso de respuesta a incidentes')[L]
+    W, H = 880, 420; b = text(W / 2, 30, title, 19, 700)
+    st = [(T('Preparation', 'Preparação', 'Preparación'), T('plan, team, tools, training', 'plano, equipe, ferramentas, treino', 'plan, equipo, herramientas, formación'), 'slate'),
+          (T('Detection', 'Detecção', 'Detección'), T('alerts, reports, hunting', 'alertas, relatos, caça', 'alertas, avisos, búsqueda'), 'blue'),
+          (T('Analysis', 'Análise', 'Análisis'), T('confirm, scope, prioritize', 'confirmar, delimitar, priorizar', 'confirmar, acotar, priorizar'), 'blue'),
+          (T('Containment', 'Contenção', 'Contención'), T('stop the spread, keep evidence', 'conter, preservar evidências', 'frenar, conservar evidencias'), 'rose'),
+          (T('Eradication', 'Erradicação', 'Erradicación'), T('remove the cause and access', 'remover causa e acessos', 'eliminar causa y accesos'), 'amber'),
+          (T('Recovery', 'Recuperação', 'Recuperación'), T('restore, monitor closely', 'restaurar, monitorar de perto', 'restaurar, vigilar de cerca'), 'green'),
+          (T('Lessons learned', 'Lições aprendidas', 'Lecciones aprendidas'), T('root cause, improve, update', 'causa raiz, melhorar, atualizar', 'causa raíz, mejorar, actualizar'), 'violet')]
+    for i, (n, d, c) in enumerate(st):
+        if i < 4: x = 20 + i * 215; y = 60
+        else: x = 20 + (6 - i) * 215 + 107; y = 210
+        b += box(x, y, 200, 80, c, 10) + text(x + 100, y + 32, n[L], 14, 800, C[c][1] if c != 'slate' else INK) + text(x + 100, y + 56, d[L], 10, 700, INK, wrapn=30)
+        if 0 < i < 4: b += arrow(x - 14, y + 40, x - 2, y + 40)
+        if i > 4: b += arrow(x + 214, y + 40, x + 202, y + 40)
+    b += f"<path d='M 750 142 C 750 180, 740 180, 734 206' fill='none' stroke='{MUTED}' stroke-width='2.2' marker-end='url(#ar)'/>"
+    b += f"<path d='M 127 290 C 60 330, 20 200, 60 144' fill='none' stroke='{MUTED}' stroke-width='2.2' stroke-dasharray='5 4' marker-end='url(#ar)'/>"
+    b += box(150, 320, 580, 76, 'slate', 10)
+    b += text(440, 346, T('Analysis, containment, eradication and recovery often repeat', 'Análise, contenção, erradicação e recuperação costumam se repetir', 'Análisis, contención, erradicación y recuperación suelen repetirse')[L], 12, 800, INK)
+    b += text(440, 372, T('new evidence can widen the scope; lessons learned feed back into preparation', 'novas evidências ampliam o escopo; as lições voltam para a preparação', 'nuevas evidencias amplían el alcance; las lecciones vuelven a la preparación')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v3_ch16_nist(L):
+    title = T('NIST SP 800-61 Rev. 3: incident response in CSF 2.0', 'NIST SP 800-61 Rev. 3: resposta a incidentes no CSF 2.0', 'NIST SP 800-61 Rev. 3: respuesta a incidentes en el CSF 2.0')[L]
+    W, H = 880, 430; b = text(W / 2, 30, title, 19, 700)
+    b += text(W / 2, 64, T('Incident response (each incident)', 'Resposta a incidentes (cada incidente)', 'Respuesta a incidentes (cada incidente)')[L], 12, 800, MUTED)
+    top = [(T('Detect', 'Detectar', 'Detectar'), T('find and analyse possible attacks', 'encontrar e analisar possíveis ataques', 'encontrar y analizar posibles ataques'), 'blue'),
+           (T('Respond', 'Responder', 'Responder'), T('manage, report, contain, eradicate', 'gerir, comunicar, conter, erradicar', 'gestionar, comunicar, contener, erradicar'), 'rose'),
+           (T('Recover', 'Recuperar', 'Recuperar'), T('restore assets and operations', 'restaurar ativos e operações', 'restaurar activos y operaciones'), 'green')]
+    for i, (n, d, c) in enumerate(top):
+        x = 60 + i * 270
+        b += box(x, 76, 240, 84, c, 10) + text(x + 120, 108, n[L], 15, 800, C[c][1]) + text(x + 120, 134, d[L], 10, 700, INK, wrapn=34)
+        if i: b += arrow(x - 26, 118, x - 4, 118)
+    b += text(W / 2, 200, T('Preparation (broader risk management that also supports response)', 'Preparação (gestão de riscos mais ampla que também apoia a resposta)', 'Preparación (gestión de riesgos más amplia que también apoya la respuesta)')[L], 12, 800, MUTED)
+    bot = [(T('Govern', 'Governar', 'Gobernar'), T('policy, roles, risk strategy', 'política, papéis, estratégia de risco', 'política, roles, estrategia de riesgo'), 'violet'),
+           (T('Identify', 'Identificar', 'Identificar'), T('assets, risks, improvement', 'ativos, riscos, melhoria', 'activos, riesgos, mejora'), 'teal'),
+           (T('Protect', 'Proteger', 'Proteger'), T('safeguards that reduce incidents', 'salvaguardas que reduzem incidentes', 'salvaguardas que reducen incidentes'), 'amber')]
+    for i, (n, d, c) in enumerate(bot):
+        x = 60 + i * 270
+        b += box(x, 212, 240, 84, c, 10) + text(x + 120, 244, n[L], 15, 800, C[c][1]) + text(x + 120, 270, d[L], 10, 700, INK, wrapn=34)
+    b += box(60, 320, 780, 90, 'slate', 10)
+    b += text(450, 350, T('Improvement: lessons learned from every Function are analysed, prioritized', 'Melhoria: lições de todas as Funções são analisadas, priorizadas', 'Mejora: las lecciones de todas las Funciones se analizan, priorizan')[L], 12, 800, INK)
+    b += text(450, 374, T('and used to update all six Functions, not only response.', 'e usadas para atualizar as seis Funções, não só a resposta.', 'y se usan para actualizar las seis Funciones, no solo la respuesta.')[L], 12, 800, INK)
+    b += text(450, 398, T('Rev. 3 (April 2025) replaces Rev. 2 (2012) and its four-phase cycle.', 'A Rev. 3 (abril de 2025) substitui a Rev. 2 (2012) e seu ciclo de quatro fases.', 'La Rev. 3 (abril de 2025) sustituye a la Rev. 2 (2012) y su ciclo de cuatro fases.')[L], 10, 700, MUTED)
+    b += f"<path d='M 70 365 C 30 330, 30 140, 56 120' fill='none' stroke='{MUTED}' stroke-width='2' stroke-dasharray='5 4' marker-end='url(#ar)'/>"
+    return svg(W, H, b, title)
+
+
+def v3_ch16_volatility(L):
+    title = T('Order of volatility: collect the most fragile first', 'Ordem de volatilidade: colete primeiro o mais frágil', 'Orden de volatilidad: recoge primero lo más frágil')[L]
+    W, H = 880, 440; b = text(W / 2, 30, title, 19, 700)
+    lv = [(T('CPU registers and cache', 'Registradores e cache da CPU', 'Registros y caché de la CPU'), T('nanoseconds', 'nanossegundos', 'nanosegundos'), 'rose'),
+          (T('Memory: processes, connections, ARP and routing tables', 'Memória: processos, conexões, tabelas ARP e de rotas', 'Memoria: procesos, conexiones, tablas ARP y de rutas'), T('lost at power-off', 'perdida ao desligar', 'se pierde al apagar'), 'rose'),
+          (T('Temporary files and swap / page file', 'Arquivos temporários e swap / paginação', 'Archivos temporales y swap / paginación'), T('minutes to hours', 'minutos a horas', 'minutos a horas'), 'amber'),
+          (T('Disk: file system, logs on the host', 'Disco: sistema de arquivos, logs locais', 'Disco: sistema de archivos, registros locales'), T('days, until overwritten', 'dias, até ser sobrescrito', 'días, hasta sobrescribirse'), 'amber'),
+          (T('Remote logs and monitoring data (SIEM)', 'Logs remotos e monitoramento (SIEM)', 'Registros remotos y monitoreo (SIEM)'), T('per retention policy', 'conforme a retenção', 'según la retención'), 'teal'),
+          (T('Physical configuration and network topology', 'Configuração física e topologia de rede', 'Configuración física y topología de red'), T('months', 'meses', 'meses'), 'blue'),
+          (T('Archives and backups', 'Arquivos e backups', 'Archivos y copias de seguridad'), T('years', 'anos', 'años'), 'green')]
+    for i, (n, d, c) in enumerate(lv):
+        y = 54 + i * 50; w = 470 + i * 45
+        b += box(20, y, w, 42, c, 8) + text(36, y + 26, f'{i + 1}.  ' + n[L], 12, 800, INK, 'start')
+        b += text(20 + w + 14, y + 26, d[L], 11, 700, MUTED, 'start')
+    b += arrow(860, 60, 860, 380)
+    b += text(W / 2, 420, T('Do not switch off a running system before capturing memory, unless it is spreading damage.', 'Não desligue um sistema ligado antes de capturar a memória, salvo se ele estiver espalhando danos.', 'No apagues un sistema encendido antes de capturar la memoria, salvo que esté propagando daños.')[L], 11, 800, C['rose'][1])
+    return svg(W, H, b, title)
+
+
+def v3_ch16_custody(L):
+    title = T('Handling digital evidence', 'Tratamento de evidências digitais', 'Tratamiento de evidencias digitales')[L]
+    W, H = 880, 440; b = text(W / 2, 30, title, 19, 700)
+    st = [(T('Legal hold', 'Retenção legal', 'Retención legal'), T('stop deletion of relevant data', 'impedir a exclusão de dados', 'impedir el borrado de datos'), 'violet'),
+          (T('Acquisition', 'Aquisição', 'Adquisición'), T('image memory and disk; hash it', 'imagem de memória e disco; hash', 'imagen de memoria y disco; hash'), 'blue'),
+          (T('Preservation', 'Preservação', 'Preservación'), T('write blocker, sealed, verified', 'bloqueador de escrita, lacrado', 'bloqueador de escritura, sellado'), 'teal'),
+          (T('Analysis', 'Análise', 'Análisis'), T('on a verified copy, never the original', 'numa cópia verificada, nunca no original', 'sobre una copia verificada, nunca el original'), 'amber'),
+          (T('Reporting', 'Relatório', 'Informe'), T('facts, timeline, method, findings', 'fatos, linha do tempo, método', 'hechos, cronología, método'), 'green')]
+    for i, (n, d, c) in enumerate(st):
+        x = 20 + i * 172
+        b += box(x, 56, 160, 92, c, 10) + text(x + 80, 86, n[L], 13, 800, C[c][1]) + text(x + 80, 112, d[L], 10, 700, INK, wrapn=22)
+        if i: b += arrow(x - 12, 102, x - 2, 102)
+    b += box(20, 170, 840, 120, 'rose', 10)
+    b += text(440, 198, T('Chain of custody: every transfer recorded, from collection to court', 'Cadeia de custódia: cada transferência registrada, da coleta ao tribunal', 'Cadena de custodia: cada traspaso registrado, de la recogida al juzgado')[L], 13, 800, C['rose'][1])
+    cols = [T('what', 'o quê', 'qué'), T('who', 'quem', 'quién'), T('when', 'quando', 'cuándo'), T('where', 'onde', 'dónde'), T('why', 'por quê', 'por qué'), T('hash', 'hash', 'hash')]
+    for i, s in enumerate(cols):
+        x = 50 + i * 135
+        b += f"<rect x='{x}' y='216' width='120' height='56' rx='6' fill='white' stroke='{C['rose'][1]}' stroke-width='1.5'/>" + text(x + 60, 249, s[L], 12, 800, INK)
+    b += box(20, 306, 410, 112, 'slate', 10) + text(225, 334, T('Integrity', 'Integridade', 'Integridad')[L], 13, 800, INK)
+    b += text(225, 364, T('Hash (SHA-256) at collection and before every use: matching values show the evidence has not changed.', 'Hash (SHA-256) na coleta e antes de cada uso: valores iguais mostram que a evidência não mudou.', 'Hash (SHA-256) al recoger y antes de cada uso: si coinciden, la evidencia no ha cambiado.')[L], 11, 700, INK, wrapn=58)
+    b += box(450, 306, 410, 112, 'violet', 10) + text(655, 334, T('E-discovery', 'E-discovery', 'E-discovery')[L], 13, 800, C['violet'][1])
+    b += text(655, 364, T('Find, preserve and hand over electronic records for a legal case, such as email, chats and documents.', 'Localizar, preservar e entregar registros eletrônicos para um processo, como e-mails, chats e documentos.', 'Localizar, conservar y entregar registros electrónicos para un caso legal, como correos, chats y documentos.')[L], 11, 700, INK, wrapn=58)
+    return svg(W, H, b, title)
+
+
+def v3_ch16_sources(L):
+    title = T('Data sources for an investigation', 'Fontes de dados para uma investigação', 'Fuentes de datos para una investigación')[L]
+    W, H = 880, 430; b = text(W / 2, 30, title, 19, 700)
+    b += box(20, 50, 520, 250, 'blue', 12) + text(280, 76, T('Log data', 'Dados de log', 'Datos de registro')[L], 14, 800, C['blue'][1])
+    lg = [(T('Firewall', 'Firewall', 'Firewall'), T('allowed and blocked flows', 'fluxos permitidos e bloqueados', 'flujos permitidos y bloqueados')),
+          (T('Application', 'Aplicação', 'Aplicación'), T('sign-ins, errors, transactions', 'logins, erros, transações', 'inicios de sesión, errores, transacciones')),
+          (T('Endpoint', 'Endpoint', 'Endpoint'), T('EDR: processes, files, commands', 'EDR: processos, arquivos, comandos', 'EDR: procesos, archivos, comandos')),
+          (T('OS security', 'Segurança do SO', 'Seguridad del SO'), T('Windows events, auth.log, audit', 'eventos do Windows, auth.log, auditoria', 'eventos de Windows, auth.log, auditoría')),
+          (T('IPS / IDS', 'IPS / IDS', 'IPS / IDS'), T('signature and anomaly alerts', 'alertas de assinatura e anomalia', 'alertas de firma y anomalía')),
+          (T('Network', 'Rede', 'Red'), T('flows, DNS, proxy, DHCP, VPN', 'fluxos, DNS, proxy, DHCP, VPN', 'flujos, DNS, proxy, DHCP, VPN'))]
+    for i, (n, d) in enumerate(lg):
+        x = 36 + (i % 2) * 248; y = 92 + (i // 2) * 68
+        b += f"<rect x='{x}' y='{y}' width='236' height='58' rx='8' fill='white' stroke='{C['blue'][1]}' stroke-width='1.5'/>"
+        b += text(x + 118, y + 24, n[L], 12, 800, INK) + text(x + 118, y + 44, d[L], 10, 700, MUTED)
+    ot = [(T('Metadata', 'Metadados', 'Metadatos'), T('email headers, file times, EXIF', 'cabeçalhos, datas, EXIF', 'cabeceras, fechas, EXIF'), 'teal'),
+          (T('Vulnerability scans', 'Varreduras', 'Escaneos'), T('was the entry point a known flaw?', 'a entrada era uma falha conhecida?', '¿la entrada era un fallo conocido?'), 'amber'),
+          (T('Packet captures', 'Capturas de pacotes', 'Capturas de paquetes'), T('full content of the traffic', 'conteúdo completo do tráfego', 'contenido completo del tráfico'), 'violet')]
+    for i, (n, d, c) in enumerate(ot):
+        y = 50 + i * 86
+        b += box(560, y, 300, 76, c, 10) + text(710, y + 30, n[L], 13, 800, C[c][1]) + text(710, y + 54, d[L], 10, 700, INK)
+    b += box(20, 316, 410, 96, 'slate', 10) + text(225, 344, T('Automated reports and dashboards', 'Relatórios automáticos e dashboards', 'Informes automáticos y paneles')[L], 13, 800, INK)
+    b += text(225, 374, T('show trends and what changed: a spike in failed sign-ins, new admin accounts', 'mostram tendências e mudanças: pico de logins falhos, novos administradores', 'muestran tendencias y cambios: pico de inicios fallidos, nuevos administradores')[L], 11, 700, INK, wrapn=56)
+    b += box(450, 316, 410, 96, 'green', 10) + text(655, 344, T('Build one timeline', 'Monte uma linha do tempo', 'Construye una cronología')[L], 13, 800, C['green'][1])
+    b += text(655, 374, T('normalize time zones (UTC), correlate by host, user and IP, then fill the gaps', 'normalize fusos (UTC), correlacione por host, usuário e IP, preencha as lacunas', 'normaliza husos (UTC), correlaciona por equipo, usuario e IP, rellena huecos')[L], 11, 700, INK, wrapn=56)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v3-ch16-lifecycle': v3_ch16_lifecycle, 'v3-ch16-nist': v3_ch16_nist, 'v3-ch16-volatility': v3_ch16_volatility, 'v3-ch16-custody': v3_ch16_custody, 'v3-ch16-sources': v3_ch16_sources})
