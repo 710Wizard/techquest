@@ -582,3 +582,101 @@ def v3_ch06_gov(L):
 
 
 FIGS.update({'v3-ch06-surface': v3_ch06_surface, 'v3-ch06-injection': v3_ch06_injection, 'v3-ch06-lifecycle': v3_ch06_lifecycle, 'v3-ch06-agent': v3_ch06_agent, 'v3-ch06-gov': v3_ch06_gov})
+
+
+def v3_ch07_shared(L):
+    title = T('The shared responsibility model', 'O modelo de responsabilidade compartilhada', 'El modelo de responsabilidad compartida')[L]
+    W, H = 880, 460; b = text(W / 2, 30, title, 19, 700)
+    layers = [T('Data and access', 'Dados e acesso', 'Datos y acceso'), T('Applications', 'Aplicações', 'Aplicaciones'), T('Runtime and middleware', 'Runtime e middleware', 'Runtime y middleware'), T('Operating system', 'Sistema operacional', 'Sistema operativo'), T('Virtualization', 'Virtualização', 'Virtualización'), T('Servers, storage, network', 'Servidores, armazenamento, rede', 'Servidores, almacenamiento, red'), T('Physical data center', 'Data center físico', 'Centro de datos físico')]
+    cols = [T('On-premises', 'Local', 'Local'), 'IaaS', 'PaaS', 'SaaS']
+    cust = [7, 4, 2, 0]  # number of top layers the customer manages (data/access always customer)
+    x0, cw, y0, rh = 230, 158, 60, 46
+    for j, c in enumerate(cols):
+        b += text(x0 + j * cw + cw / 2, y0 + 16, c if isinstance(c, str) else c[L], 13, 800, INK)
+    for i, l in enumerate(layers):
+        y = y0 + 30 + i * rh
+        b += text(20, y + 28, l[L], 12, 800, INK, anchor='start')
+        for j in range(4):
+            mine = i < max(cust[j], 1)
+            c = 'blue' if mine else 'slate'
+            b += box(x0 + j * cw + 4, y + 4, cw - 8, rh - 8, c, 6)
+            b += text(x0 + j * cw + cw / 2, y + 28, (T('You', 'Você', 'Tú') if mine else T('Provider', 'Provedor', 'Proveedor'))[L], 11, 800, C['blue'][1] if mine else MUTED)
+    b += text(W / 2, 438, T('Whatever the model, you always own your data, identities, access and configuration choices.', 'Qualquer que seja o modelo, dados, identidades, acessos e escolhas de configuração são sempre seus.', 'Sea cual sea el modelo, tus datos, identidades, accesos y decisiones de configuración son siempre tuyos.')[L], 11, 800, MUTED)
+    return svg(W, H, b, title)
+
+
+def v3_ch07_models(L):
+    title = T('Architecture models compared', 'Modelos de arquitetura comparados', 'Modelos de arquitectura comparados')[L]
+    W, H = 880, 420; b = text(W / 2, 30, title, 19, 700)
+    m = [(T('On-premises', 'Local (on-premises)', 'Local (on-premises)'), 'slate', [T('full control', 'controle total', 'control total'), T('you buy, power, patch it all', 'você compra, alimenta e corrige tudo', 'compras, alimentas y parcheas todo'), T('slower to scale', 'escala devagar', 'escala despacio')]),
+         (T('Public cloud', 'Nuvem pública', 'Nube pública'), 'blue', [T('fast to scale, pay per use', 'escala rápido, paga pelo uso', 'escala rápido, pago por uso'), T('shared responsibility', 'responsabilidade compartilhada', 'responsabilidad compartida'), T('misconfiguration risk', 'risco de configuração errada', 'riesgo de mala configuración')]),
+         (T('Hybrid', 'Híbrida', 'Híbrida'), 'violet', [T('mix of on-prem and cloud', 'mistura de local e nuvem', 'mezcla de local y nube'), T('consistent identity and policy', 'identidade e política consistentes', 'identidad y políticas coherentes'), T('secure links between them', 'links seguros entre eles', 'enlaces seguros entre ambos')]),
+         (T('Multicloud', 'Multinuvem', 'Multinube'), 'teal', [T('several providers', 'vários provedores', 'varios proveedores'), T('avoids lock-in, adds resilience', 'evita dependência, dá resiliência', 'evita dependencia, aporta resiliencia'), T('more to learn and monitor', 'mais para aprender e vigiar', 'más que aprender y vigilar')])]
+    for i, (n, c, items) in enumerate(m):
+        x = 20 + i * 212
+        b += box(x, 56, 200, 50, c, 10) + text(x + 100, 87, n[L], 14, 800, C[c][1] if c != 'slate' else INK)
+        for j, it in enumerate(items):
+            b += box(x, 118 + j * 62, 200, 52, 'slate', 8) + text(x + 100, 148 + j * 62, it[L], 11, 700, INK, wrapn=26)
+    b += box(20, 320, 840, 70, 'amber', 10) + text(440, 346, T('Weigh: availability · resilience · cost · responsiveness · scalability · ease of deployment', 'Pese: disponibilidade · resiliência · custo · responsividade · escalabilidade · facilidade de implantação', 'Valora: disponibilidad · resiliencia · coste · capacidad de respuesta · escalabilidad · facilidad de despliegue')[L], 11, 800, C['amber'][1])
+    b += text(440, 370, T('risk transference · ease of recovery · patch availability · inability to patch · power · compute', 'transferência de risco · facilidade de recuperação · disponibilidade de patches · impossibilidade de corrigir · energia · computação', 'transferencia del riesgo · facilidad de recuperación · disponibilidad de parches · imposibilidad de parchear · energía · cómputo')[L], 11, 800, C['amber'][1])
+    return svg(W, H, b, title)
+
+
+def v3_ch07_compute(L):
+    title = T('Ways to run workloads', 'Formas de executar cargas de trabalho', 'Formas de ejecutar cargas de trabajo')[L]
+    W, H = 880, 440; b = text(W / 2, 30, title, 19, 700)
+    cols = [(T('Virtual machines', 'Máquinas virtuais', 'Máquinas virtuales'), 'blue', [T('App', 'App', 'App'), T('Guest OS', 'SO convidado', 'SO invitado'), T('Hypervisor', 'Hipervisor', 'Hipervisor'), T('Hardware', 'Hardware', 'Hardware')], T('strong isolation; patch every guest OS', 'isolamento forte; corrija cada SO convidado', 'aislamiento fuerte; parchea cada SO invitado')),
+            (T('Containers', 'Contêineres', 'Contenedores'), 'teal', [T('App + libraries', 'App + bibliotecas', 'App + bibliotecas'), T('Container runtime', 'Runtime de contêiner', 'Runtime de contenedores'), T('Shared host OS kernel', 'Kernel do SO host compartilhado', 'Kernel del SO anfitrión compartido'), T('Hardware / VM', 'Hardware / VM', 'Hardware / VM')], T('light and fast; scan images, shared kernel', 'leves e rápidos; varra imagens, kernel compartilhado', 'ligeros y rápidos; analiza imágenes, kernel compartido')),
+            (T('Serverless', 'Serverless', 'Serverless'), 'violet', [T('Function code', 'Código da função', 'Código de la función'), T('Provider runs everything else', 'O provedor cuida do resto', 'El proveedor gestiona el resto')], T('no servers to patch; secure code, IAM and events', 'nenhum servidor para corrigir; proteja código, IAM e eventos', 'sin servidores que parchear; protege código, IAM y eventos'))]
+    for i, (n, c, stack, note) in enumerate(cols):
+        x = 30 + i * 280
+        b += text(x + 125, 66, n[L], 14, 800, C[c][1])
+        for j, s in enumerate(stack):
+            y = 84 + j * 52
+            cc = c if j == 0 else 'slate'
+            b += box(x, y, 250, 44, cc, 6) + text(x + 125, y + 27, s[L], 11, 800, C[cc][1] if cc != 'slate' else INK)
+        b += text(x + 125, 310, note[L], 11, 700, MUTED, wrapn=36)
+    b += box(30, 350, 810, 64, 'amber', 10) + text(435, 376, T('Microservices: an application split into small independent services that talk through APIs', 'Microsserviços: uma aplicação dividida em pequenos serviços independentes que conversam por APIs', 'Microservicios: una aplicación dividida en pequeños servicios independientes que se comunican por API')[L], 12, 800, C['amber'][1])
+    b += text(435, 398, T('Each service needs its own authentication, least privilege and monitoring.', 'Cada serviço precisa de autenticação, menor privilégio e monitoramento próprios.', 'Cada servicio necesita su propia autenticación, mínimo privilegio y monitorización.')[L], 11, 700, INK)
+    return svg(W, H, b, title)
+
+
+def v3_ch07_iac(L):
+    title = T('Infrastructure as code and software-defined networking', 'Infraestrutura como código e redes definidas por software', 'Infraestructura como código y redes definidas por software')[L]
+    W, H = 880, 400; b = text(W / 2, 30, title, 19, 700)
+    st = [(T('Code template', 'Template de código', 'Plantilla de código'), 'resource "vm" {…}', 'blue'), (T('Review + scan', 'Revisão + varredura', 'Revisión + análisis'), 'pull request', 'violet'), (T('Pipeline deploys', 'Pipeline implanta', 'Pipeline despliega'), 'CI/CD', 'amber'), (T('Identical environments', 'Ambientes idênticos', 'Entornos idénticos'), 'dev · test · prod', 'green')]
+    for i, (n, s, c) in enumerate(st):
+        x = 20 + i * 215
+        b += box(x, 60, 195, 90, c, 10) + text(x + 97, 96, n[L], 12, 800, C[c][1], wrapn=20) + text(x + 97, 128, s, 10, 700, MUTED, mono=True)
+        if i: b += arrow(x - 18, 105, x - 2, 105)
+    b += text(W / 2, 178, T('Repeatable, reviewable, version-controlled: drift and manual mistakes become visible.', 'Repetível, revisável, versionada: desvios e erros manuais ficam visíveis.', 'Repetible, revisable, versionada: las desviaciones y los errores manuales se hacen visibles.')[L], 11, 700, MUTED)
+    b += box(60, 206, 760, 56, 'violet', 10) + text(440, 230, T('SDN control plane', 'Plano de controle SDN', 'Plano de control SDN')[L], 13, 800, C['violet'][1]) + text(440, 250, T('central controller decides policy and routes', 'controlador central decide políticas e rotas', 'un controlador central decide políticas y rutas')[L], 10, 700, MUTED)
+    for i in range(4):
+        x = 110 + i * 180
+        b += _line(440, 264, x + 60, 300, LINE, 2, True) + box(x, 300, 120, 44, 'slate', 8) + text(x + 60, 327, T('switch', 'switch', 'switch')[L] + f' {i + 1}', 11, 800, INK)
+    b += text(W / 2, 376, T('Data plane: devices forward traffic. Protect the controller: whoever controls it controls the network.', 'Plano de dados: os dispositivos encaminham o tráfego. Proteja o controlador: quem o controla controla a rede.', 'Plano de datos: los dispositivos reenvían el tráfico. Protege el controlador: quien lo controla, controla la red.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v3_ch07_purdue(L):
+    title = T('OT networks: the Purdue model and segmentation', 'Redes OT: o modelo Purdue e a segmentação', 'Redes OT: el modelo Purdue y la segmentación')[L]
+    W, H = 880, 460; b = text(W / 2, 30, title, 19, 700)
+    lv = [('4–5', T('Enterprise IT: email, ERP, internet', 'TI corporativa: e-mail, ERP, internet', 'TI empresarial: correo, ERP, internet'), 'blue'),
+          ('3.5', T('Industrial DMZ: jump hosts, data historian copies, patch server', 'DMZ industrial: jump hosts, cópias do historiador, servidor de patches', 'DMZ industrial: jump hosts, copias del historiador, servidor de parches'), 'amber'),
+          ('3', T('Site operations: SCADA servers, historian', 'Operações do site: servidores SCADA, historiador', 'Operaciones del sitio: servidores SCADA, historiador'), 'violet'),
+          ('2', T('Supervisory control: HMIs, engineering workstations', 'Controle supervisório: IHMs, estações de engenharia', 'Control de supervisión: HMI, estaciones de ingeniería'), 'violet'),
+          ('1', T('Basic control: PLCs, RTUs (often RTOS)', 'Controle básico: CLPs, RTUs (muitas vezes RTOS)', 'Control básico: PLC, RTU (a menudo RTOS)'), 'rose'),
+          ('0', T('Physical process: sensors, valves, pumps, motors', 'Processo físico: sensores, válvulas, bombas, motores', 'Proceso físico: sensores, válvulas, bombas, motores'), 'rose')]
+    for i, (n, d, c) in enumerate(lv):
+        y = 56 + i * 58
+        b += box(30, y, 70, 46, c, 8) + text(65, y + 29, n, 14, 800, C[c][1]) + box(110, y, 480, 46, c, 8) + text(126, y + 29, d[L], 11, 800, INK, anchor='start')
+        if i == 1: b += f"<line x1='30' y1='{y - 6}' x2='590' y2='{y - 6}' stroke='{C['rose'][1]}' stroke-width='4'/>" + f"<line x1='30' y1='{y + 52}' x2='590' y2='{y + 52}' stroke='{C['rose'][1]}' stroke-width='4'/>"
+    b += text(596, 106, T('firewall', 'firewall', 'firewall')[L], 10, 800, C['rose'][1], anchor='start') + text(596, 168, T('firewall', 'firewall', 'firewall')[L], 10, 800, C['rose'][1], anchor='start')
+    tips = [T('No direct internet access to PLCs or HMIs', 'Nenhum acesso direto da internet a CLPs ou IHMs', 'Ningún acceso directo de internet a PLC o HMI'), T('Remote access only through the DMZ, with MFA', 'Acesso remoto só pela DMZ, com MFA', 'Acceso remoto solo por la DMZ, con MFA'), T('Availability and safety come first', 'Disponibilidade e segurança física vêm primeiro', 'La disponibilidad y la seguridad física van primero'), T('Patch carefully; use compensating controls', 'Corrija com cuidado; use controles compensatórios', 'Parchea con cuidado; usa controles compensatorios'), T('Passive monitoring of OT protocols', 'Monitoramento passivo dos protocolos OT', 'Monitorización pasiva de los protocolos OT')]
+    for i, t in enumerate(tips):
+        b += box(640, 60 + i * 66, 230, 56, 'green', 8) + text(755, 92 + i * 66, t[L], 10, 800, C['green'][1], wrapn=32)
+    b += text(W / 2, 440, T('Guidance: IEC 62443 and NIST SP 800-82. Air gaps are rarer than people think: look for hidden modems and vendor links.', 'Referências: IEC 62443 e NIST SP 800-82. Air gaps são mais raros do que se pensa: procure modems escondidos e links de fornecedores.', 'Referencias: IEC 62443 y NIST SP 800-82. Los air gaps son más raros de lo que se cree: busca módems ocultos y enlaces de proveedores.')[L], 11, 700, MUTED, wrapn=130)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v3-ch07-shared': v3_ch07_shared, 'v3-ch07-models': v3_ch07_models, 'v3-ch07-compute': v3_ch07_compute, 'v3-ch07-iac': v3_ch07_iac, 'v3-ch07-purdue': v3_ch07_purdue})
