@@ -1455,3 +1455,108 @@ def v3_ch14_pam(L):
 
 
 FIGS.update({'v3-ch14-lifecycle': v3_ch14_lifecycle, 'v3-ch14-sso': v3_ch14_sso, 'v3-ch14-models': v3_ch14_models, 'v3-ch14-mfa': v3_ch14_mfa, 'v3-ch14-pam': v3_ch14_pam})
+
+
+# ---------------------------------------------------------------- Volume 3, Chapter 15 figures
+def v3_ch15_usecases(L):
+    title = T('What security teams automate', 'O que as equipes de segurança automatizam', 'Qué automatizan los equipos de seguridad')[L]
+    W, H = 880, 410; b = text(W / 2, 30, title, 19, 700)
+    u = [(T('User provisioning', 'Provisionar usuários', 'Aprovisionar usuarios'), T('accounts and roles from HR', 'contas e funções a partir do RH', 'cuentas y roles desde RR. HH.'), 'blue'),
+         (T('Resource provisioning', 'Provisionar recursos', 'Aprovisionar recursos'), T('servers and networks from templates', 'servidores e redes a partir de templates', 'servidores y redes desde plantillas'), 'blue'),
+         (T('Guard rails', 'Guardrails', 'Barreras de protección'), T('block insecure settings automatically', 'bloqueiam configurações inseguras', 'bloquean ajustes inseguros'), 'green'),
+         (T('Security groups', 'Grupos de segurança', 'Grupos de seguridad'), T('membership and firewall rules kept in sync', 'membros e regras sincronizados', 'miembros y reglas sincronizados'), 'green'),
+         (T('Ticket creation', 'Abertura de chamados', 'Creación de tickets'), T('alerts open tickets with context', 'alertas abrem chamados com contexto', 'las alertas abren tickets con contexto'), 'amber'),
+         (T('Escalation', 'Escalonamento', 'Escalado'), T('page on-call when not acknowledged', 'acionar o plantão se não houver resposta', 'avisar a la guardia si nadie responde'), 'amber'),
+         (T('Enable / disable', 'Ativar / desativar', 'Activar / desactivar'), T('services and access, e.g. leavers', 'serviços e acessos, ex.: desligamentos', 'servicios y accesos, p. ej., bajas'), 'rose'),
+         (T('CI and testing', 'CI e testes', 'CI y pruebas'), T('every change built, scanned and tested', 'toda mudança compilada, varrida e testada', 'cada cambio compilado, analizado y probado'), 'violet'),
+         (T('Integrations and APIs', 'Integrações e APIs', 'Integraciones y API'), T('tools share data and trigger actions', 'ferramentas trocam dados e disparam ações', 'las herramientas comparten datos y lanzan acciones'), 'violet')]
+    for i, (n, d, c) in enumerate(u):
+        x = 20 + (i % 3) * 285; y = 52 + (i // 3) * 112
+        b += box(x, y, 270, 100, c, 10) + text(x + 135, y + 40, n[L], 14, 800, C[c][1]) + text(x + 135, y + 68, d[L], 11, 700, INK)
+    b += text(W / 2, 398, T('Scripts (PowerShell, Python, Bash) do single tasks; orchestration chains them across tools.', 'Scripts (PowerShell, Python, Bash) fazem tarefas isoladas; a orquestração os encadeia entre ferramentas.', 'Los scripts (PowerShell, Python, Bash) hacen tareas sueltas; la orquestación los encadena entre herramientas.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v3_ch15_balance(L):
+    title = T('Automation: benefits and things to weigh', 'Automação: benefícios e pontos de atenção', 'Automatización: ventajas y aspectos a valorar')[L]
+    W, H = 880, 420; b = text(W / 2, 30, title, 19, 700)
+    b += box(20, 52, 410, 350, 'green', 12) + text(225, 80, T('Benefits', 'Benefícios', 'Ventajas')[L], 15, 800, C['green'][1])
+    ben = [T('efficiency and time saving', 'eficiência e economia de tempo', 'eficiencia y ahorro de tiempo'), T('baselines enforced every time', 'linhas de base aplicadas sempre', 'configuraciones base aplicadas siempre'), T('standard infrastructure configurations', 'configurações de infraestrutura padronizadas', 'configuraciones de infraestructura estándar'), T('scaling securely', 'escalar com segurança', 'escalar de forma segura'), T('faster reaction time', 'tempo de reação menor', 'tiempo de reacción menor'), T('workforce multiplier', 'multiplicador da equipe', 'multiplicador de la plantilla'), T('employee retention: less drudgery', 'retenção de pessoas: menos trabalho repetitivo', 'retención del personal: menos tareas tediosas')]
+    for i, s in enumerate(ben):
+        b += text(50, 118 + i * 40, '+  ' + s[L], 12, 700, INK, 'start')
+    b += box(450, 52, 410, 350, 'amber', 12) + text(655, 80, T('Considerations', 'Pontos de atenção', 'Aspectos a valorar')[L], 15, 800, C['amber'][1])
+    con = [T('complexity: harder to understand and debug', 'complexidade: mais difícil de entender e depurar', 'complejidad: más difícil de entender y depurar'), T('cost: tools, licences, people to build it', 'custo: ferramentas, licenças, quem constrói', 'coste: herramientas, licencias, quién lo construye'), T('single point of failure: one bug, everywhere', 'ponto único de falha: um bug, em todo lugar', 'punto único de fallo: un error, en todas partes'), T('technical debt: quick scripts nobody owns', 'dívida técnica: scripts rápidos sem dono', 'deuda técnica: scripts rápidos sin propietario'), T('ongoing supportability: who fixes it next year?', 'sustentação contínua: quem corrige no ano que vem?', 'mantenimiento continuo: ¿quién lo arregla el año que viene?')]
+    for i, s in enumerate(con):
+        b += text(480, 118 + i * 52, '–  ' + s[L], 12, 700, INK, 'start')
+    return svg(W, H, b, title)
+
+
+def v3_ch15_change(L):
+    title = T('The change management process', 'O processo de gestão de mudanças', 'El proceso de gestión de cambios')[L]
+    W, H = 880, 460; b = text(W / 2, 30, title, 19, 700)
+    st = [(T('Request', 'Pedido', 'Solicitud'), T('owner, reason, scope', 'dono, motivo, escopo', 'propietario, motivo, alcance'), 'blue'),
+          (T('Impact analysis', 'Análise de impacto', 'Análisis de impacto'), T('risk, dependencies, stakeholders', 'risco, dependências, partes interessadas', 'riesgo, dependencias, partes interesadas'), 'blue'),
+          (T('Test', 'Teste', 'Prueba'), T('results attached', 'resultados anexados', 'resultados adjuntos'), 'teal'),
+          (T('Approve', 'Aprovar', 'Aprobar'), T('owner or change board (CAB)', 'dono ou comitê (CAB)', 'propietario o comité (CAB)'), 'violet'),
+          (T('Schedule', 'Agendar', 'Programar'), T('maintenance window, users told', 'janela de manutenção, usuários avisados', 'ventana de mantenimiento, usuarios avisados'), 'violet'),
+          (T('Implement', 'Implementar', 'Implantar'), T('follow the SOP or plan', 'seguir o POP ou plano', 'seguir el POE o el plan'), 'amber'),
+          (T('Verify', 'Verificar', 'Verificar'), T('works? nothing broken?', 'funciona? nada quebrou?', '¿funciona? ¿nada roto?'), 'amber'),
+          (T('Close', 'Encerrar', 'Cerrar'), T('update docs and diagrams', 'atualizar docs e diagramas', 'actualizar documentos y diagramas'), 'green')]
+    for i, (n, d, c) in enumerate(st):
+        x = 20 + (i % 4) * 215; y = 56 if i < 4 else 196
+        b += box(x, y, 200, 66, c, 10) + text(x + 100, y + 24, n[L], 13, 800, C[c][1]) + text(x + 100, y + 42, d[L], 10, 700, INK, wrapn=32)
+        if i % 4: b += arrow(x - 14, y + 28, x - 2, y + 28)
+    b += f"<path d='M 795 124 C 795 166, 120 146, 120 192' fill='none' stroke='{MUTED}' stroke-width='2.2' marker-end='url(#ar)'/>"
+    b += box(450, 280, 410, 40, 'rose', 8) + text(655, 305, T('Verification fails → run the backout plan', 'A verificação falha → executar o plano de retorno', 'La verificación falla → ejecutar el plan de vuelta atrás')[L], 11, 800, C['rose'][1])
+    b += _line(655, 264, 655, 278, C['rose'][1], 2, True)
+    b += text(W / 2, 342, T('Change types', 'Tipos de mudança', 'Tipos de cambio')[L], 12, 800, MUTED)
+    ty = [(T('Standard', 'Padrão', 'Estándar'), T('pre-approved, low risk, repeatable (SOP)', 'pré-aprovada, baixo risco, repetível (POP)', 'preaprobado, bajo riesgo, repetible (POE)'), 'green'),
+          (T('Normal', 'Normal', 'Normal'), T('assessed and approved before it is done', 'avaliada e aprovada antes de ser feita', 'evaluado y aprobado antes de hacerlo'), 'blue'),
+          (T('Emergency', 'Emergencial', 'De emergencia'), T('urgent fix; fast approval, reviewed afterwards', 'correção urgente; aprovação rápida, revisão depois', 'corrección urgente; aprobación rápida, revisión después'), 'rose')]
+    for i, (n, d, c) in enumerate(ty):
+        x = 20 + i * 290
+        b += box(x, 354, 270, 80, c, 10) + text(x + 135, 382, n[L], 14, 800, C[c][1]) + text(x + 135, 408, d[L], 10, 700, INK)
+    return svg(W, H, b, title)
+
+
+def v3_ch15_tech(L):
+    title = T('Technical implications to check before a change', 'Implicações técnicas a verificar antes de uma mudança', 'Implicaciones técnicas que comprobar antes de un cambio')[L]
+    W, H = 880, 400; b = text(W / 2, 30, title, 19, 700)
+    it = [(T('Allow and deny lists', 'Listas de permissão e bloqueio', 'Listas de permitidos y denegados'), T('will the new app or port be blocked, or open too much?', 'o novo app ou porta será bloqueado, ou abrirá demais?', '¿se bloqueará la nueva app o puerto, o abrirá demasiado?')),
+          (T('Restricted activities', 'Atividades restritas', 'Actividades restringidas'), T('does it need actions normally forbidden?', 'exige ações normalmente proibidas?', '¿requiere acciones normalmente prohibidas?')),
+          (T('Downtime', 'Indisponibilidade', 'Tiempo de inactividad'), T('how long, for whom, inside the window?', 'por quanto tempo, para quem, dentro da janela?', '¿cuánto tiempo, para quién, dentro de la ventana?')),
+          (T('Service restart', 'Reinício de serviço', 'Reinicio del servicio'), T('which services, in what order?', 'quais serviços, em que ordem?', '¿qué servicios, en qué orden?')),
+          (T('Application restart', 'Reinício de aplicação', 'Reinicio de la aplicación'), T('sessions lost? jobs interrupted?', 'sessões perdidas? tarefas interrompidas?', '¿sesiones perdidas? ¿tareas interrumpidas?')),
+          (T('Legacy applications', 'Aplicações legadas', 'Aplicaciones heredadas'), T('will old software break with the new setting?', 'o software antigo quebra com a nova configuração?', '¿se romperá el software antiguo con el nuevo ajuste?')),
+          (T('Dependencies', 'Dependências', 'Dependencias'), T('what else relies on this system or account?', 'o que mais depende deste sistema ou conta?', '¿qué más depende de este sistema o cuenta?')),
+          (T('Documentation and versions', 'Documentação e versões', 'Documentación y versiones'), T('diagrams, procedures, configs in version control', 'diagramas, procedimentos, configurações versionados', 'diagramas, procedimientos, configuraciones versionados'))]
+    for i, (n, d) in enumerate(it):
+        x = 20 + (i % 2) * 430; y = 52 + (i // 2) * 84
+        c = 'green' if i == 7 else 'slate'
+        b += box(x, y, 410, 72, c, 10) + f"<rect x='{x + 16}' y='{y + 22}' width='22' height='22' rx='4' fill='white' stroke='{C[c][1]}' stroke-width='2'/>"
+        b += text(x + 54, y + 30, n[L], 13, 800, C[c][1] if c != 'slate' else INK, 'start') + text(x + 54, y + 52, d[L], 10, 700, MUTED, 'start')
+    return svg(W, H, b, title)
+
+
+def v3_ch15_guardrails(L):
+    title = T('Guard rails in the delivery pipeline', 'Guardrails no pipeline de entrega', 'Barreras de protección en el pipeline de entrega')[L]
+    W, H = 880, 420; b = text(W / 2, 30, title, 19, 700)
+    st = [(T('Commit', 'Commit', 'Commit'), T('code and config in version control', 'código e configuração versionados', 'código y configuración versionados'), 'slate'),
+          (T('Peer review', 'Revisão por pares', 'Revisión por pares'), T('a second person approves', 'uma segunda pessoa aprova', 'una segunda persona aprueba'), 'blue'),
+          (T('Automated checks', 'Verificação automática', 'Controles automáticos'), T('tests · SAST · SCA · policy as code', 'testes · SAST · SCA · política como código', 'pruebas · SAST · SCA · política como código'), 'violet'),
+          (T('Build and sign', 'Build e assinatura', 'Compilar y firmar'), T('artifact signed, SBOM made', 'artefato assinado, SBOM gerada', 'artefacto firmado, SBOM generada'), 'teal'),
+          (T('Staged rollout', 'Implantação em etapas', 'Despliegue por etapas'), T('1% → 10% → 100% with health checks', '1% → 10% → 100% com verificações', '1 % → 10 % → 100 % con comprobaciones'), 'amber')]
+    for i, (n, d, c) in enumerate(st):
+        x = 20 + i * 172
+        b += box(x, 56, 160, 56, c, 10) + text(x + 80, 89, n[L], 12, 800, C[c][1] if c != 'slate' else INK) + text(x + 80, 136, d[L], 10, 700, INK, wrapn=24)
+        if i: b += arrow(x - 12, 84, x - 2, 84)
+    b += box(20, 190, 840, 64, 'rose', 10) + text(440, 216, T('A failed check stops the pipeline: the insecure change never reaches production.', 'Uma verificação com falha para o pipeline: a mudança insegura nunca chega à produção.', 'Una comprobación fallida detiene el pipeline: el cambio inseguro nunca llega a producción.')[L], 12, 800, C['rose'][1])
+    b += text(440, 240, T('e.g. public storage with confidential data, encryption off, port 22 open to the internet', 'ex.: armazenamento público com dados confidenciais, criptografia desligada, porta 22 aberta à internet', 'p. ej., almacenamiento público con datos confidenciales, cifrado desactivado, puerto 22 abierto a internet')[L], 10, 700, INK)
+    b += box(20, 270, 410, 120, 'green', 10) + text(225, 298, T('Fail small', 'Falhe pequeno', 'Falla en pequeño')[L], 13, 800, C['green'][1])
+    b += text(225, 330, T('Roll out to a small group first, watch health, and roll back automatically if errors rise.', 'Implante primeiro num grupo pequeno, observe a saúde e reverta automaticamente se os erros subirem.', 'Despliega primero en un grupo pequeño, vigila el estado y revierte automáticamente si suben los errores.')[L], 11, 700, INK, wrapn=58)
+    b += box(450, 270, 410, 120, 'slate', 10) + text(655, 298, T('Automation needs its own controls', 'A automação precisa de controles próprios', 'La automatización necesita sus propios controles')[L], 13, 800, INK)
+    b += text(655, 330, T('least-privilege service identity · dry-run mode · limits on how much it may change · logging · a kill switch', 'identidade de serviço com menor privilégio · modo de simulação · limites de quanto pode mudar · registro · botão de parada', 'identidad de servicio con mínimo privilegio · modo de simulación · límites de cuánto puede cambiar · registro · interruptor de parada')[L], 11, 700, INK, wrapn=58)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v3-ch15-usecases': v3_ch15_usecases, 'v3-ch15-balance': v3_ch15_balance, 'v3-ch15-change': v3_ch15_change, 'v3-ch15-tech': v3_ch15_tech, 'v3-ch15-guardrails': v3_ch15_guardrails})
