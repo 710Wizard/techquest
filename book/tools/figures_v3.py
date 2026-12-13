@@ -1358,3 +1358,100 @@ def v3_ch13_dashboard(L):
 
 
 FIGS.update({'v3-ch13-pipeline': v3_ch13_pipeline, 'v3-ch13-sources': v3_ch13_sources, 'v3-ch13-tuning': v3_ch13_tuning, 'v3-ch13-network': v3_ch13_network, 'v3-ch13-dashboard': v3_ch13_dashboard})
+
+
+# ---------------------------------------------------------------- Volume 3, Chapter 14 figures
+def v3_ch14_lifecycle(L):
+    title = T('The identity life cycle: joiner, mover, leaver', 'O ciclo de vida da identidade: entrada, mudança, saída', 'El ciclo de vida de la identidad: alta, cambio, baja')[L]
+    W, H = 880, 400; b = text(W / 2, 30, title, 19, 700)
+    st = [(T('Joiner', 'Entrada', 'Alta'), T('identity proofing · create account from HR record · role-based access · enrol MFA', 'prova de identidade · conta criada a partir do RH · acesso por função · cadastrar MFA', 'verificación de identidad · cuenta desde el registro de RR. HH. · acceso por rol · registrar MFA'), 'green'),
+          (T('Mover', 'Mudança', 'Cambio'), T('add the new role · remove the old one · review the result', 'acrescentar a nova função · remover a antiga · revisar o resultado', 'añadir el rol nuevo · quitar el antiguo · revisar el resultado'), 'amber'),
+          (T('Leaver', 'Saída', 'Baja'), T('disable at once · revoke sessions and tokens · recover devices · transfer data', 'desativar na hora · revogar sessões e tokens · recolher aparelhos · transferir dados', 'desactivar de inmediato · revocar sesiones y tokens · recuperar equipos · transferir datos'), 'rose')]
+    for i, (n, d, c) in enumerate(st):
+        x = 20 + i * 290
+        b += box(x, 56, 260, 56, c, 10) + text(x + 130, 91, n[L], 16, 800, C[c][1]) + text(x + 130, 140, d[L], 11, 700, INK, wrapn=38)
+        if i: b += arrow(x - 26, 84, x - 4, 84)
+    b += box(20, 210, 840, 60, 'violet', 10) + text(440, 234, T('Provisioning and deprovisioning are automated from the HR system (SCIM to apps)', 'Provisionamento e desprovisionamento automáticos a partir do RH (SCIM para os apps)', 'Aprovisionamiento y desaprovisionamiento automáticos desde RR. HH. (SCIM a las apps)')[L], 12, 800, C['violet'][1])
+    b += text(440, 256, T('Manual steps are where accounts get forgotten.', 'Os passos manuais são onde as contas ficam esquecidas.', 'En los pasos manuales es donde se olvidan las cuentas.')[L], 10, 700, MUTED)
+    b += box(20, 286, 410, 92, 'slate', 10) + text(225, 312, T('Permission creep', 'Acúmulo de permissões', 'Acumulación de permisos')[L], 13, 800, INK) + text(225, 340, T('movers keep old access, so long-serving staff end up with far more than they need', 'quem muda mantém acessos antigos e os veteranos acabam com muito mais do que precisam', 'quien cambia de puesto conserva accesos antiguos y los veteranos acaban con mucho más de lo que necesitan')[L], 10, 700, MUTED, wrapn=60)
+    b += box(450, 286, 410, 92, 'teal', 10) + text(655, 312, T('Attestation (access reviews)', 'Atestação (revisões de acesso)', 'Atestación (revisiones de acceso)')[L], 13, 800, C['teal'][1]) + text(655, 340, T('managers and owners confirm, regularly, that each person still needs each access', 'gestores e donos confirmam, regularmente, que cada pessoa ainda precisa de cada acesso', 'responsables y propietarios confirman con regularidad que cada persona sigue necesitando cada acceso')[L], 10, 700, INK, wrapn=60)
+    return svg(W, H, b, title)
+
+
+def v3_ch14_sso(L):
+    title = T('Single sign-on with federation', 'Logon único com federação', 'Inicio de sesión único con federación')[L]
+    W, H = 880, 440; b = text(W / 2, 30, title, 19, 700)
+    nodes = [(T('User + browser', 'Usuário + navegador', 'Usuario + navegador'), 140, 'blue'), (T('Application (SP / relying party)', 'Aplicação (SP / parte confiante)', 'Aplicación (SP / parte de confianza)'), 440, 'violet'), (T('Identity provider (IdP)', 'Provedor de identidade (IdP)', 'Proveedor de identidad (IdP)'), 740, 'green')]
+    for n, cx, c in nodes:
+        b += box(cx - 120, 52, 240, 48, c, 10) + text(cx, 81, n[L], 12, 800, C[c][1])
+        b += _line(cx, 102, cx, 300, LINE, 2, True)
+    steps = [(140, 440, 130, T('1. opens the app', '1. abre o app', '1. abre la app')), (440, 140, 162, T('2. redirect to the IdP', '2. redireciona ao IdP', '2. redirige al IdP')), (140, 740, 194, T('3. signs in once, with MFA', '3. faz login uma vez, com MFA', '3. inicia sesión una vez, con MFA')), (740, 140, 226, T('4. signed assertion or token', '4. asserção ou token assinado', '4. aserción o token firmado')), (140, 440, 258, T('5. presents it to the app', '5. apresenta ao app', '5. lo presenta a la app')), (440, 140, 290, T('6. access granted', '6. acesso liberado', '6. acceso concedido'))]
+    for x1, x2, y, lab in steps:
+        b += arrow(x1 + (8 if x2 > x1 else -8), y, x2 + (-8 if x2 > x1 else 8), y) + text(((x1 + x2) / 2) if abs(x2 - x1) < 400 else 590, y - 6, lab[L], 10, 800, INK)
+    pr = [('SAML 2.0', T('XML assertions; enterprise web SSO', 'asserções XML; SSO web corporativo', 'aserciones XML; SSO web empresarial')), ('OAuth 2.0', T('authorization: access tokens for APIs', 'autorização: tokens de acesso a APIs', 'autorización: tokens de acceso a API')), ('OpenID Connect', T('identity on OAuth: signed ID token (JWT)', 'identidade sobre OAuth: ID token assinado (JWT)', 'identidad sobre OAuth: ID token firmado (JWT)')), ('LDAP / LDAPS', T('directory lookups; 389, or 636 with TLS', 'consultas ao diretório; 389, ou 636 com TLS', 'consultas al directorio; 389, o 636 con TLS'))]
+    for i, (n, d) in enumerate(pr):
+        x = 20 + i * 215
+        b += box(x, 320, 200, 92, 'slate', 10) + text(x + 100, 348, n, 13, 800, INK) + text(x + 100, 376, d[L], 10, 700, MUTED, wrapn=30)
+    return svg(W, H, b, title)
+
+
+def v3_ch14_models(L):
+    title = T('Access control models', 'Modelos de controle de acesso', 'Modelos de control de acceso')[L]
+    W, H = 880, 420; b = text(W / 2, 30, title, 19, 700)
+    m = [(T('Mandatory (MAC)', 'Obrigatório (MAC)', 'Obligatorio (MAC)'), T('the system compares labels: clearance vs classification; users cannot change it', 'o sistema compara rótulos: habilitação versus classificação; usuários não mudam', 'el sistema compara etiquetas: habilitación frente a clasificación; los usuarios no pueden cambiarlo'), T('Secret clearance reads Secret files', 'habilitação Secreto lê arquivos Secretos', 'habilitación Secreto lee archivos Secretos'), 'rose'),
+         (T('Discretionary (DAC)', 'Discricionário (DAC)', 'Discrecional (DAC)'), T('the owner decides who gets access', 'o dono decide quem tem acesso', 'el propietario decide quién tiene acceso'), T('you share your file with a colleague', 'você compartilha seu arquivo com um colega', 'compartes tu archivo con un compañero'), 'amber'),
+         (T('Role-based (RBAC)', 'Por função (RBAC)', 'Basado en roles (RBAC)'), T('permissions attach to roles; users get roles', 'permissões ligadas a funções; usuários recebem funções', 'los permisos van con los roles; los usuarios reciben roles'), T('Nurse role can read patient charts', 'função Enfermagem lê prontuários', 'el rol Enfermería lee historiales'), 'blue'),
+         (T('Rule-based', 'Por regras', 'Basado en reglas'), T('system-wide rules apply to everyone', 'regras gerais valem para todos', 'reglas generales que se aplican a todos'), T('firewall ACL; no logins 22:00–06:00', 'ACL de firewall; sem login das 22h às 6h', 'ACL del firewall; sin acceso de 22:00 a 06:00'), 'teal'),
+         (T('Attribute-based (ABAC)', 'Por atributos (ABAC)', 'Basado en atributos (ABAC)'), T('policy evaluates user, resource and context attributes', 'a política avalia atributos do usuário, do recurso e do contexto', 'la política evalúa atributos del usuario, del recurso y del contexto'), T('Finance staff, managed device, in Brazil, office hours', 'equipe Financeira, aparelho gerenciado, no Brasil, horário comercial', 'personal de Finanzas, equipo gestionado, en Brasil, horario laboral'), 'violet')]
+    for i, (n, d, ex, c) in enumerate(m):
+        y = 52 + i * 66
+        b += box(20, y, 220, 56, c, 10) + text(130, y + 34, n[L], 13, 800, C[c][1])
+        n1 = len(wrap(d[L], 58).split('\n')); b += box(250, y, 340, 56, 'slate', 8) + text(420, y + (25 if n1 > 1 else 32), d[L], 10, 700, INK, wrapn=58)
+        n2 = len(wrap(ex[L], 42).split('\n')); b += box(600, y, 260, 56, 'slate', 8) + text(730, y + (25 if n2 > 1 else 32), ex[L], 10, 700, C[c][1], wrapn=42)
+    b += text(W / 2, 404, T('Least privilege in every model: only the access needed, only for as long as needed.', 'Menor privilégio em todos os modelos: só o acesso necessário, só pelo tempo necessário.', 'Mínimo privilegio en todos los modelos: solo el acceso necesario, solo el tiempo necesario.')[L], 12, 800, INK)
+    return svg(W, H, b, title)
+
+
+def v3_ch14_mfa(L):
+    title = T('MFA: factors and phishing resistance', 'MFA: fatores e resistência a phishing', 'MFA: factores y resistencia al phishing')[L]
+    W, H = 880, 430; b = text(W / 2, 30, title, 19, 700)
+    f = [(T('Something you know', 'Algo que você sabe', 'Algo que sabes'), T('password, PIN', 'senha, PIN', 'contraseña, PIN'), 'blue'), (T('Something you have', 'Algo que você tem', 'Algo que tienes'), T('phone app, token, security key', 'app no celular, token, chave de segurança', 'app del móvil, token, llave de seguridad'), 'teal'),
+         (T('Something you are', 'Algo que você é', 'Algo que eres'), T('fingerprint, face', 'digital, rosto', 'huella, rostro'), 'violet'), (T('Somewhere you are', 'Onde você está', 'Dónde estás'), T('location, network (a signal, not a factor alone)', 'local, rede (um sinal, não um fator sozinho)', 'ubicación, red (una señal, no un factor por sí solo)'), 'slate')]
+    for i, (n, d, c) in enumerate(f):
+        x = 20 + i * 215
+        b += box(x, 52, 200, 76, c, 10) + text(x + 100, 80, n[L], 12, 800, C[c][1] if c != 'slate' else INK) + text(x + 100, 104, d[L], 10, 700, INK, wrapn=30)
+    b += text(W / 2, 156, T('Two different factor types = MFA. Two passwords are still one factor.', 'Dois tipos diferentes de fator = MFA. Duas senhas continuam sendo um fator.', 'Dos tipos de factor distintos = MFA. Dos contraseñas siguen siendo un factor.')[L], 12, 800, INK)
+    lad = [(T('SMS / voice code', 'Código por SMS / voz', 'Código por SMS / voz'), T('SIM swap, phishing', 'SIM swap, phishing', 'duplicado de SIM, phishing'), 'rose', 60),
+           (T('Authenticator app code (TOTP)', 'Código de app autenticador (TOTP)', 'Código de app autenticadora (TOTP)'), T('can be phished in real time', 'pode ser roubado em tempo real', 'se puede robar en tiempo real'), 'amber', 100),
+           (T('Push with number matching', 'Push com correspondência de número', 'Push con coincidencia de número'), T('resists push fatigue; still phishable', 'resiste à fadiga de push; ainda vulnerável', 'resiste la fatiga de push; aún vulnerable'), 'blue', 140),
+           (T('Passkey / FIDO2 security key', 'Passkey / chave de segurança FIDO2', 'Passkey / llave de seguridad FIDO2'), T('bound to the real site: phishing-resistant', 'ligada ao site real: resistente a phishing', 'ligada al sitio real: resistente al phishing'), 'green', 180)]
+    for i, (n, d, c, w) in enumerate(lad):
+        y = 176 + i * 58; x = 20 + i * 40
+        b += box(x, y, 840 - i * 40, 48, c, 10) + text(x + 20, y + 22, n[L], 13, 800, C[c][1], 'start') + text(x + 20, y + 40, d[L], 10, 700, INK, 'start')
+    b += text(870, 418, T('more resistant to phishing →', 'mais resistente a phishing →', 'más resistente al phishing →')[L], 11, 800, MUTED, 'end')
+    return svg(W, H, b, title)
+
+
+def v3_ch14_pam(L):
+    title = T('Privileged access management', 'Gestão de acesso privilegiado', 'Gestión de accesos privilegiados')[L]
+    W, H = 880, 400; b = text(W / 2, 30, title, 19, 700)
+    st = [(T('Request', 'Pedido', 'Solicitud'), T('admin asks for a role, with a reason and ticket', 'o admin pede uma função, com motivo e chamado', 'el admin pide un rol, con motivo y ticket'), 'blue'),
+          (T('Approve', 'Aprovação', 'Aprobación'), T('owner or policy approves; MFA again', 'dono ou política aprova; MFA de novo', 'el propietario o la política aprueba; MFA otra vez'), 'teal'),
+          (T('Just-in-time', 'Just-in-time', 'Justo a tiempo'), T('rights granted for 1–8 hours only', 'direitos concedidos só por 1 a 8 horas', 'derechos concedidos solo de 1 a 8 horas'), 'violet'),
+          (T('Use', 'Uso', 'Uso'), T('vaulted or ephemeral credential; session recorded', 'credencial do cofre ou efêmera; sessão gravada', 'credencial de la bóveda o efímera; sesión grabada'), 'amber'),
+          (T('Expire', 'Expiração', 'Caducidad'), T('rights removed, password rotated, log reviewed', 'direitos removidos, senha trocada, log revisado', 'derechos retirados, contraseña rotada, registro revisado'), 'green')]
+    for i, (n, d, c) in enumerate(st):
+        x = 20 + i * 172
+        b += box(x, 56, 160, 52, c, 10) + text(x + 80, 88, n[L], 13, 800, C[c][1]) + text(x + 80, 132, d[L], 10, 700, INK, wrapn=24)
+        if i: b += arrow(x - 12, 82, x - 2, 82)
+    k = [(T('Password vaulting', 'Cofre de senhas', 'Bóveda de contraseñas'), T('admins never know the password; it is checked out and rotated after use', 'os admins nunca sabem a senha; ela é retirada e trocada após o uso', 'los admins nunca conocen la contraseña; se retira y se rota tras el uso')),
+         (T('Ephemeral credentials', 'Credenciais efêmeras', 'Credenciales efímeras'), T('created for one task and expire on their own (short-lived certificates, tokens)', 'criadas para uma tarefa e expiram sozinhas (certificados e tokens de vida curta)', 'creadas para una tarea y caducan solas (certificados y tokens de vida corta)')),
+         (T('No standing privilege', 'Sem privilégio permanente', 'Sin privilegio permanente'), T('nobody is a permanent domain admin; break-glass accounts are sealed and monitored', 'ninguém é admin de domínio permanente; contas de emergência ficam lacradas e monitoradas', 'nadie es administrador del dominio permanente; las cuentas de emergencia están selladas y vigiladas'))]
+    for i, (n, d) in enumerate(k):
+        x = 20 + i * 290
+        b += box(x, 220, 270, 120, 'slate', 10) + text(x + 135, 250, n[L], 13, 800, INK) + text(x + 135, 280, d[L], 10, 700, MUTED, wrapn=40)
+    b += text(W / 2, 374, T('Stolen admin credentials are worth far less when they expire within hours.', 'Credenciais de admin roubadas valem muito menos quando expiram em poucas horas.', 'Las credenciales de admin robadas valen mucho menos si caducan en pocas horas.')[L], 12, 800, INK)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v3-ch14-lifecycle': v3_ch14_lifecycle, 'v3-ch14-sso': v3_ch14_sso, 'v3-ch14-models': v3_ch14_models, 'v3-ch14-mfa': v3_ch14_mfa, 'v3-ch14-pam': v3_ch14_pam})
