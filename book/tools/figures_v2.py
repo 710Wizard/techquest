@@ -1619,3 +1619,114 @@ def v2_ch15_sase(L):
 
 
 FIGS.update({'v2-ch15-wan': v2_ch15_wan, 'v2-ch15-vpns': v2_ch15_vpns, 'v2-ch15-esp': v2_ch15_esp, 'v2-ch15-sdwan': v2_ch15_sdwan, 'v2-ch15-sase': v2_ch15_sase})
+
+
+# ---------- Chapter 16: Network operations and monitoring ----------
+def v2_ch16_snmp(L):
+    title = T('SNMP: managers poll agents; agents send traps', 'SNMP: gerentes consultam agentes; agentes enviam traps', 'SNMP: los gestores consultan a los agentes; los agentes envían traps')[L]
+    W, H = 880, 440; b = text(W / 2, 30, title, 18, 700)
+    b += box(40, 130, 220, 90, 'violet', 12) + text(150, 160, T('SNMP manager (NMS)', 'Gerente SNMP (NMS)', 'Gestor SNMP (NMS)')[L], 13, 800, C['violet'][1]) + text(150, 182, '10.0.0.50', 11, 700, INK, mono=True) + text(150, 202, T('graphs, alerts', 'gráficos, alertas', 'gráficas, alertas')[L], 10, 700, MUTED)
+    b += box(560, 110, 280, 130, 'green', 12) + text(700, 136, T('Agent on router R1', 'Agente no roteador R1', 'Agente en el router R1')[L], 13, 800, C['green'][1])
+    b += box(580, 150, 240, 74, 'slate', 8) + text(700, 170, 'MIB', 12, 800, INK)
+    b += text(700, 190, 'ifInOctets 1.3.6.1.2.1.2.2.1.10', 9, 700, INK, mono=True) + text(700, 208, 'sysUpTime 1.3.6.1.2.1.1.3', 9, 700, INK, mono=True)
+    msgs = [(120, T('Get / GetNext / GetBulk → (UDP 161)', 'Get / GetNext / GetBulk → (UDP 161)', 'Get / GetNext / GetBulk → (UDP 161)'), True),
+            (150, T('← Response', '← Response', '← Response'), False),
+            (180, T('Set → (change a value)', 'Set → (altera um valor)', 'Set → (cambia un valor)'), True),
+            (210, T('← Trap / Inform (UDP 162)', '← Trap / Inform (UDP 162)', '← Trap / Inform (UDP 162)'), False)]
+    for y, m, right in msgs:
+        b += (arrow(262, y + 5, 558, y + 5) if right else arrow(558, y + 5, 262, y + 5)) + text(410, y - 1, m[L], 10, 700, INK)
+    vers = [('v1', 'rose', T('community string in clear text', 'community string em texto puro', 'community string en texto plano')),
+            ('v2c', 'amber', T('adds GetBulk and Inform; still a clear-text community', 'acrescenta GetBulk e Inform; community ainda em texto puro', 'añade GetBulk e Inform; community aún en texto plano')),
+            ('v3', 'green', T('users; noAuthNoPriv, authNoPriv, authPriv (authentication + encryption)', 'usuários; noAuthNoPriv, authNoPriv, authPriv (autenticação + criptografia)', 'usuarios; noAuthNoPriv, authNoPriv, authPriv (autenticación + cifrado)'))]
+    for i, (v, c, d) in enumerate(vers):
+        y = 280 + i * 46
+        b += box(40, y, 80, 36, c, 8) + text(80, y + 23, v, 13, 800, C[c][1]) + text(140, y + 23, d[L], 12, 700, INK, anchor='start')
+    return svg(W, H, b, title)
+
+
+def v2_ch16_syslog(L):
+    title = T('Syslog severity levels', 'Níveis de severidade do syslog', 'Niveles de gravedad de syslog')[L]
+    W, H = 880, 440; b = text(W / 2, 30, title, 19, 700)
+    lv = [('0', 'Emergency', T('system unusable', 'sistema inutilizável', 'sistema inutilizable'), 'rose'),
+          ('1', 'Alert', T('immediate action needed', 'ação imediata necessária', 'se requiere acción inmediata'), 'rose'),
+          ('2', 'Critical', T('critical condition', 'condição crítica', 'condición crítica'), 'rose'),
+          ('3', 'Error', T('error condition', 'condição de erro', 'condición de error'), 'amber'),
+          ('4', 'Warning', T('warning condition', 'condição de aviso', 'condición de advertencia'), 'amber'),
+          ('5', 'Notice', T('normal but significant (e.g. interface up/down)', 'normal mas significativo (ex.: interface up/down)', 'normal pero significativo (p. ej., interfaz up/down)'), 'teal'),
+          ('6', 'Informational', T('informational messages', 'mensagens informativas', 'mensajes informativos'), 'teal'),
+          ('7', 'Debugging', T('debug output', 'saída de debug', 'salida de depuración'), 'slate')]
+    for i, (n, name, d, c) in enumerate(lv):
+        y = 58 + i * 42
+        b += box(60, y, 60, 34, c, 8) + text(90, y + 22, n, 15, 800, C[c][1] if c != 'slate' else INK)
+        b += text(140, y + 22, name, 14, 800, INK, anchor='start') + text(300, y + 22, d[L], 12, 600, MUTED, anchor='start')
+    b += box(640, 58, 200, 330, 'blue', 12) + text(740, 84, T('logging trap 5', 'logging trap 5', 'logging trap 5')[L], 13, 800, C['blue'][1], mono=True)
+    b += text(740, 112, T('sends levels', 'envia os níveis', 'envía los niveles')[L], 11, 700, INK) + text(740, 132, T('0 to 5', '0 a 5', '0 a 5')[L], 18, 800, C['blue'][1])
+    b += text(740, 158, T('to the syslog server', 'ao servidor syslog', 'al servidor syslog')[L], 11, 700, INK) + text(740, 178, 'UDP 514', 11, 800, INK, mono=True)
+    b += text(740, 230, T('Lower number =', 'Número menor =', 'Número menor =')[L], 12, 800, INK) + text(740, 250, T('more severe', 'mais grave', 'más grave')[L], 12, 800, C['rose'][1])
+    b += text(740, 300, T('Mnemonic:', 'Mnemônico:', 'Regla:')[L], 11, 800, INK) + text(740, 320, '"Every Awesome Cisco', 10, 700, MUTED) + text(740, 336, 'Engineer Will Need', 10, 700, MUTED) + text(740, 352, 'Ice-cream Daily"', 10, 700, MUTED)
+    b += text(W / 2, 418, T('Choosing a level includes every more severe level above it.', 'Escolher um nível inclui todos os níveis mais graves acima dele.', 'Elegir un nivel incluye todos los niveles más graves por encima.')[L], 12, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v2_ch16_flow(L):
+    title = T('NetFlow / IPFIX: who talked to whom, and how much', 'NetFlow / IPFIX: quem falou com quem, e quanto', 'NetFlow / IPFIX: quién habló con quién, y cuánto')[L]
+    W, H = 880, 420; b = text(W / 2, 30, title, 18, 700)
+    b += _node(90, 120, 'PC 10.1.1.25', 'blue', 150, 40, 11) + _node(790, 120, T('Server', 'Servidor', 'Servidor')[L] + ' 10.2.2.20', 'violet', 170, 40, 11)
+    b += box(360, 90, 160, 60, 'green', 10) + text(440, 116, T('Router (exporter)', 'Roteador (exportador)', 'Router (exportador)')[L], 12, 800, C['green'][1]) + text(440, 136, T('flow cache', 'cache de fluxos', 'caché de flujos')[L], 10, 700, INK)
+    b += _line(165, 120, 360, 120, INK, 2.4) + _line(520, 120, 705, 120, INK, 2.4)
+    b += box(360, 300, 160, 60, 'violet', 10) + text(440, 326, T('Collector / analyzer', 'Coletor / analisador', 'Colector / analizador')[L], 12, 800, C['violet'][1]) + text(440, 346, '10.0.0.60', 10, 700, INK, mono=True)
+    b += arrow(440, 152, 440, 298) + text(430, 262, T('flow records (UDP)', 'registros de fluxo (UDP)', 'registros de flujo (UDP)')[L], 11, 800, INK, anchor='end')
+    keys = [T('Key fields (define a flow):', 'Campos-chave (definem um fluxo):', 'Campos clave (definen un flujo):'), 'src 10.1.1.25  dst 10.2.2.20', 'TCP  51515 → 443', T('ToS/DSCP · input interface', 'ToS/DSCP · interface de entrada', 'ToS/DSCP · interfaz de entrada')]
+    for i, k in enumerate(keys):
+        s = k if isinstance(k, str) else k[L]
+        b += text(40, 200 + i * 22, s, 11, 800 if i == 0 else 700, INK, anchor='start', mono=isinstance(k, str))
+    rec = [T('Counted per flow:', 'Contado por fluxo:', 'Contado por flujo:'), T('packets, bytes', 'pacotes, bytes', 'paquetes, bytes'), T('start and end time', 'início e fim', 'inicio y fin'), T('TCP flags', 'flags TCP', 'flags TCP')]
+    for i, k in enumerate(rec):
+        b += text(640, 200 + i * 22, k[L], 11, 800 if i == 0 else 700, INK, anchor='start')
+    b += text(W / 2, 396, T('Uses: top talkers, capacity planning, billing, spotting scans and DDoS', 'Usos: maiores consumidores, planejamento de capacidade, cobrança, detecção de varreduras e DDoS', 'Usos: mayores consumidores, planificación de capacidad, facturación, detección de escaneos y DDoS')[L], 12, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v2_ch16_nines(L):
+    title = T('Availability and allowed downtime', 'Disponibilidade e indisponibilidade permitida', 'Disponibilidad e indisponibilidad permitida')[L]
+    W, H = 880, 420; b = text(W / 2, 30, title, 19, 700)
+    rows = [('99%', T('3.65 days', '3,65 dias', '3,65 días'), T('7.3 hours', '7,3 horas', '7,3 horas'), 1.0),
+            ('99.9%', T('8.76 hours', '8,76 horas', '8,76 horas'), T('43.8 minutes', '43,8 minutos', '43,8 minutos'), 0.62),
+            ('99.99%', T('52.6 minutes', '52,6 minutos', '52,6 minutos'), T('4.4 minutes', '4,4 minutos', '4,4 minutos'), 0.34),
+            ('99.999%', T('5.3 minutes', '5,3 minutos', '5,3 minutos'), T('26 seconds', '26 segundos', '26 segundos'), 0.12)]
+    b += text(110, 72, T('Availability', 'Disponibilidade', 'Disponibilidad')[L], 12, 800, MUTED) + text(330, 72, T('Downtime per year', 'Parado por ano', 'Caída por año')[L], 12, 800, MUTED) + text(720, 72, T('per month', 'por mês', 'por mes')[L], 12, 800, MUTED)
+    for i, (a, y1, m, w) in enumerate(rows):
+        y = 88 + i * 50
+        a2 = a if L == 0 else a.replace('.', ',')
+        b += text(110, y + 24, a2, 15, 800, C['blue'][1]) + box(200, y + 6, 360 * w, 28, 'rose', 6) + text(210 + 360 * w, y + 25, y1[L], 12, 800, INK, anchor='start') + text(720, y + 25, m[L], 12, 700, INK)
+    b += box(40, 300, 800, 100, 'teal', 12)
+    b += text(440, 328, T('Availability = MTBF ÷ (MTBF + MTTR)', 'Disponibilidade = MTBF ÷ (MTBF + MTTR)', 'Disponibilidad = MTBF ÷ (MTBF + MTTR)')[L], 15, 800, C['teal'][1])
+    b += text(440, 354, T('MTBF: mean time between failures · MTTR: mean time to repair', 'MTBF: tempo médio entre falhas · MTTR: tempo médio para reparo', 'MTBF: tiempo medio entre fallos · MTTR: tiempo medio de reparación')[L], 12, 700, INK)
+    b += text(440, 380, T('Example: MTBF 2,000 h, MTTR 4 h → 2000 ÷ 2004 = 99.80%', 'Exemplo: MTBF 2.000 h, MTTR 4 h → 2000 ÷ 2004 = 99,80%', 'Ejemplo: MTBF 2000 h, MTTR 4 h → 2000 ÷ 2004 = 99,80%')[L], 12, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v2_ch16_change(L):
+    title = T('A change management process', 'Um processo de gestão de mudanças', 'Un proceso de gestión de cambios')[L]
+    W, H = 880, 400; b = text(W / 2, 30, title, 19, 700)
+    steps = [(T('Request', 'Solicitação', 'Solicitud'), T('RFC: what, why, risk', 'RFC: o quê, por quê, risco', 'RFC: qué, por qué, riesgo'), 'blue'),
+             (T('Assess', 'Avaliação', 'Evaluación'), T('impact, test, rollback plan', 'impacto, teste, plano de volta', 'impacto, prueba, plan de vuelta atrás'), 'violet'),
+             (T('Approve', 'Aprovação', 'Aprobación'), T('CAB or change owner', 'CAB ou dono da mudança', 'CAB o responsable del cambio'), 'amber'),
+             (T('Implement', 'Implementação', 'Implantación'), T('in the maintenance window', 'na janela de manutenção', 'en la ventana de mantenimiento'), 'green'),
+             (T('Verify', 'Verificação', 'Verificación'), T('tests pass, or roll back', 'testes passam, ou volta atrás', 'las pruebas pasan, o vuelta atrás'), 'teal'),
+             (T('Close', 'Encerramento', 'Cierre'), T('update docs, review', 'atualizar docs, revisar', 'actualizar docs, revisar'), 'slate')]
+    for i, (n, d, c) in enumerate(steps):
+        x = 30 + i * 140
+        b += box(x, 80, 125, 90, c, 10) + text(x + 62, 112, n[L], 13, 800, C[c][1] if c != 'slate' else INK) + text(x + 62, 140, d[L], 9, 700, INK, wrapn=18)
+        if i < 5:
+            b += arrow(x + 125, 125, x + 140, 125)
+    typ = [('green', T('Standard', 'Padrão', 'Estándar'), T('pre-approved, low risk, repeatable (add a VLAN to a port)', 'pré-aprovada, baixo risco, repetível (pôr uma VLAN numa porta)', 'preaprobado, bajo riesgo, repetible (asignar una VLAN a un puerto)')),
+           ('amber', T('Normal', 'Normal', 'Normal'), T('assessed and approved before the window (core upgrade)', 'avaliada e aprovada antes da janela (atualizar o núcleo)', 'evaluado y aprobado antes de la ventana (actualizar el núcleo)')),
+           ('rose', T('Emergency', 'Emergencial', 'De emergencia'), T('fix an outage now, approve fast, document after', 'corrigir uma queda já, aprovar rápido, documentar depois', 'arreglar una caída ya, aprobar rápido, documentar después'))]
+    for i, (c, n, d) in enumerate(typ):
+        y = 210 + i * 54
+        b += box(40, y, 160, 42, c, 8) + text(120, y + 27, n[L], 13, 800, C[c][1]) + text(220, y + 27, d[L], 12, 700, INK, anchor='start')
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v2-ch16-snmp': v2_ch16_snmp, 'v2-ch16-syslog': v2_ch16_syslog, 'v2-ch16-flow': v2_ch16_flow, 'v2-ch16-nines': v2_ch16_nines, 'v2-ch16-change': v2_ch16_change})
