@@ -91,3 +91,34 @@ Targets CompTIA Network+ N10-009 and Cisco CCNA 200-301 **v2.0** (first test dat
 17. Automation and AI in network operations (Ansible, APIs, agentic AI)
 18. Network troubleshooting: method, tools and common problems
 19. Exam prep and your networking career
+
+## Volume 3 outline: Security
+Targets CompTIA Security+ **SY0-801** (V8, launched 17 November 2026; SY0-701 English retires 11 June 2027).
+Domains: General security concepts 16% · Threats, vulnerabilities and attacks 24% · Security architecture 19% · Security operations 27% · Security program management and oversight 14%.
+
+**Part I. Foundations and threats**
+1. Security fundamentals: CIA, AAA, security controls, zero trust, physical security and deception
+2. Cryptography and PKI
+3. Threat actors, threat vectors and social engineering
+4. Malware and indicators of malicious activity
+5. Vulnerabilities: applications, operating systems, web, cloud, mobile and the supply chain
+6. AI security risks
+
+**Part II. Security architecture**
+7. Architecture models: cloud, hybrid, on-premises, virtualization, IoT and OT
+8. Securing enterprise infrastructure: network design, firewalls, IDS/IPS, VPNs and NAC
+9. Data protection
+10. Resilience and recovery
+
+**Part III. Security operations**
+11. Hardening computing resources and asset management
+12. Vulnerability management
+13. Security monitoring, logging and alerting
+14. Identity and access management
+15. Automation, orchestration and change management
+16. Incident response and investigations
+
+**Part IV. Program management and oversight**
+17. Governance, risk management and third-party risk
+18. Compliance, privacy, audits and security awareness
+19. Exam preparation and security careers
