@@ -1249,3 +1249,112 @@ def v3_ch12_respond(L):
 
 
 FIGS.update({'v3-ch12-cycle': v3_ch12_cycle, 'v3-ch12-scans': v3_ch12_scans, 'v3-ch12-cvss': v3_ch12_cvss, 'v3-ch12-priority': v3_ch12_priority, 'v3-ch12-respond': v3_ch12_respond})
+
+
+# ---------------------------------------------------------------- Volume 3, Chapter 13 figures
+def v3_ch13_pipeline(L):
+    title = T('From log event to action', 'Do evento de log à ação', 'Del evento de registro a la acción')[L]
+    W, H = 880, 400; b = text(W / 2, 30, title, 19, 700)
+    st = [(T('Sources', 'Fontes', 'Fuentes'), T('hosts, apps, network, cloud, security tools', 'hosts, apps, rede, nuvem, ferramentas de segurança', 'hosts, apps, red, nube, herramientas de seguridad'), 'slate'),
+          (T('Collect', 'Coletar', 'Recopilar'), T('agents, syslog, APIs, forwarding', 'agentes, syslog, APIs, encaminhamento', 'agentes, syslog, API, reenvío'), 'blue'),
+          (T('Normalize', 'Normalizar', 'Normalizar'), T('parse fields, common schema, enrich', 'extrair campos, esquema comum, enriquecer', 'extraer campos, esquema común, enriquecer'), 'teal'),
+          (T('Correlate', 'Correlacionar', 'Correlacionar'), T('SIEM rules and analytics across sources', 'regras e análises do SIEM entre fontes', 'reglas y análisis del SIEM entre fuentes'), 'violet'),
+          (T('Alert', 'Alertar', 'Alertar'), T('prioritized, with context', 'priorizado, com contexto', 'priorizada, con contexto'), 'amber'),
+          (T('Respond', 'Responder', 'Responder'), T('triage, quarantine, SOAR playbooks', 'triagem, quarentena, playbooks SOAR', 'triaje, cuarentena, playbooks SOAR'), 'rose')]
+    for i, (n, d, c) in enumerate(st):
+        x = 20 + i * 143
+        b += box(x, 60, 130, 52, c, 10) + text(x + 65, 91, n[L], 13, 800, C[c][1] if c != 'slate' else INK) + text(x + 65, 136, d[L], 10, 700, INK, wrapn=20)
+        if i: b += arrow(x - 12, 86, x - 2, 86)
+    b += box(20, 210, 840, 56, 'green', 10) + text(440, 233, T('Archive: retention by policy and law · integrity (hashing, write-once storage) · restricted access', 'Arquivo: retenção conforme política e lei · integridade (hash, armazenamento de gravação única) · acesso restrito', 'Archivo: retención según la política y la ley · integridad (hash, almacenamiento de escritura única) · acceso restringido')[L], 11, 800, C['green'][1])
+    b += text(440, 254, T('Hot storage for fast search, cheaper cold storage for long retention', 'Armazenamento quente para busca rápida, frio e barato para retenção longa', 'Almacenamiento caliente para buscar rápido, frío y barato para la retención larga')[L], 10, 700, MUTED)
+    b += box(20, 282, 840, 52, 'blue', 10) + text(440, 304, T('Time synchronization (NTP) on every source: without it, events cannot be put in order', 'Sincronização de horário (NTP) em todas as fontes: sem ela, não dá para ordenar os eventos', 'Sincronización horaria (NTP) en todas las fuentes: sin ella, los eventos no se pueden ordenar')[L], 11, 800, C['blue'][1])
+    b += text(440, 324, T('Log in UTC or with the time zone, and alert when a source stops sending', 'Registre em UTC ou com o fuso, e alerte quando uma fonte parar de enviar', 'Registra en UTC o con la zona horaria, y alerta cuando una fuente deja de enviar')[L], 10, 700, MUTED)
+    b += text(W / 2, 370, T('Feedback loop: lessons from incidents and false alarms tune the rules.', 'Ciclo de retorno: lições de incidentes e de alarmes falsos ajustam as regras.', 'Ciclo de retroalimentación: las lecciones de incidentes y falsas alarmas ajustan las reglas.')[L], 12, 700, INK)
+    return svg(W, H, b, title)
+
+
+def v3_ch13_sources(L):
+    title = T('Log data sources and what they reveal', 'Fontes de dados de log e o que revelam', 'Fuentes de datos de registro y lo que revelan')[L]
+    W, H = 880, 430; b = text(W / 2, 30, title, 19, 700)
+    s = [(T('Firewall', 'Firewall', 'Firewall'), T('allowed and blocked connections, NAT, rule hits', 'conexões permitidas e bloqueadas, NAT, regras acionadas', 'conexiones permitidas y bloqueadas, NAT, reglas activadas'), 'rose'),
+         (T('Application', 'Aplicação', 'Aplicación'), T('logins, errors, transactions, admin actions', 'logins, erros, transações, ações de admin', 'inicios de sesión, errores, transacciones, acciones de admin'), 'blue'),
+         (T('Endpoint / EDR', 'Endpoint / EDR', 'Endpoint / EDR'), T('processes, files, registry, network per host', 'processos, arquivos, registro, rede por host', 'procesos, archivos, registro, red por host'), 'violet'),
+         (T('Windows Security log', 'Log de segurança do Windows', 'Registro de seguridad de Windows'), '4624 · 4625 · 4688 · 4720 · 4732 · 1102', 'teal'),
+         (T('Linux', 'Linux', 'Linux'), 'auth.log / secure · journald · auditd', 'teal'),
+         (T('IDS / IPS', 'IDS / IPS', 'IDS / IPS'), T('signature and anomaly alerts, blocked attacks', 'alertas por assinatura e anomalia, ataques bloqueados', 'alertas por firma y anomalía, ataques bloqueados'), 'amber'),
+         (T('Network', 'Rede', 'Red'), T('DNS, DHCP, proxy, VPN, NetFlow', 'DNS, DHCP, proxy, VPN, NetFlow', 'DNS, DHCP, proxy, VPN, NetFlow'), 'green'),
+         (T('Cloud and SaaS audit', 'Auditoria de nuvem e SaaS', 'Auditoría de nube y SaaS'), T('API calls, sign-ins, sharing, config changes', 'chamadas de API, logins, compartilhamento, mudanças', 'llamadas a API, accesos, uso compartido, cambios'), 'slate'),
+         (T('Metadata', 'Metadados', 'Metadatos'), T('email headers, file and photo properties, call records', 'cabeçalhos de e-mail, propriedades de arquivos e fotos, registros de chamadas', 'cabeceras de correo, propiedades de archivos y fotos, registros de llamadas'), 'slate')]
+    for i, (n, d, c) in enumerate(s):
+        x = 20 + (i % 3) * 285; y = 52 + (i // 3) * 112
+        b += box(x, y, 270, 100, c, 10) + text(x + 135, y + 32, n[L], 13, 800, C[c][1] if c != 'slate' else INK)
+        dd = d if isinstance(d, str) else d[L]
+        b += text(x + 135, y + 62, dd, 11 if isinstance(d, str) else 10, 700, INK, mono=isinstance(d, str), wrapn=40)
+    b += text(W / 2, 410, T('4624 logon · 4625 failed logon · 4688 new process · 4720 account created · 4732 added to group · 1102 log cleared', '4624 logon · 4625 logon com falha · 4688 novo processo · 4720 conta criada · 4732 adicionada a grupo · 1102 log apagado', '4624 inicio de sesión · 4625 inicio fallido · 4688 nuevo proceso · 4720 cuenta creada · 4732 añadida a grupo · 1102 registro borrado')[L], 10, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v3_ch13_tuning(L):
+    title = T('Alert outcomes and tuning', 'Resultados dos alertas e ajuste', 'Resultados de las alertas y ajuste')[L]
+    W, H = 880, 420; b = text(W / 2, 30, title, 19, 700)
+    b += text(390, 64, T('Something bad really happened', 'Algo ruim realmente aconteceu', 'Algo malo ocurrió de verdad')[L], 12, 800, MUTED) + text(710, 64, T('Nothing bad happened', 'Nada de ruim aconteceu', 'No ocurrió nada malo')[L], 12, 800, MUTED)
+    b += text(125, 136, T('Alert fired', 'Alerta disparou', 'Saltó la alerta')[L], 12, 800, MUTED) + text(125, 256, T('No alert', 'Sem alerta', 'Sin alerta')[L], 12, 800, MUTED)
+    cells = [(240, 80, T('True positive', 'Verdadeiro positivo', 'Verdadero positivo'), T('respond', 'responda', 'responde'), 'green'),
+             (560, 80, T('False positive', 'Falso positivo', 'Falso positivo'), T('wastes time, causes alert fatigue', 'desperdiça tempo, gera fadiga de alertas', 'hace perder tiempo, provoca fatiga de alertas'), 'amber'),
+             (240, 200, T('False negative', 'Falso negativo', 'Falso negativo'), T('missed attack: the most dangerous', 'ataque não visto: o mais perigoso', 'ataque no visto: el más peligroso'), 'rose'),
+             (560, 200, T('True negative', 'Verdadeiro negativo', 'Verdadero negativo'), T('quiet, as it should be', 'silêncio, como deve ser', 'silencio, como debe ser'), 'slate')]
+    for x, y, n, d, c in cells:
+        b += box(x, y, 300, 104, c, 10) + text(x + 150, y + 44, n[L], 15, 800, C[c][1] if c != 'slate' else INK) + text(x + 150, y + 72, d[L], 11, 700, INK)
+    b += box(20, 320, 840, 82, 'blue', 10) + text(440, 344, T('Tuning', 'Ajuste', 'Ajuste')[L], 13, 800, C['blue'][1])
+    b += text(440, 368, T('adjust thresholds · add exceptions for known-good activity · enrich with asset and user context', 'ajuste limites · crie exceções para atividade conhecida e legítima · enriqueça com contexto de ativos e usuários', 'ajusta umbrales · añade excepciones para actividad legítima conocida · enriquece con contexto de activos y usuarios')[L], 11, 700, INK)
+    b += text(440, 388, T('combine weak signals into one stronger alert · retire rules nobody acts on · test rules against real attacks', 'combine sinais fracos num alerta mais forte · aposente regras sem ação · teste regras contra ataques reais', 'combina señales débiles en una alerta más fuerte · retira reglas sin acción · prueba reglas con ataques reales')[L], 11, 700, INK)
+    return svg(W, H, b, title)
+
+
+def v3_ch13_network(L):
+    title = T('Network monitoring data compared', 'Dados de monitoramento de rede comparados', 'Datos de monitorización de red comparados')[L]
+    W, H = 880, 400; b = text(W / 2, 30, title, 19, 700)
+    hdr = [T('Records', 'Registra', 'Registra'), T('Size', 'Tamanho', 'Tamaño'), T('Best for', 'Ideal para', 'Ideal para')]
+    for j, h in enumerate(hdr):
+        b += text(370 + j * 200, 66, h[L], 11, 800, MUTED)
+    rows = [(T('Packet capture (PCAP)', 'Captura de pacotes (PCAP)', 'Captura de paquetes (PCAP)'), T('every byte of every packet', 'cada byte de cada pacote', 'cada byte de cada paquete'), T('very large', 'muito grande', 'muy grande'), T('deep investigation, proving what was sent', 'investigação profunda, provar o que foi enviado', 'investigación a fondo, demostrar qué se envió'), 'rose'),
+            ('NetFlow / IPFIX', T('who talked to whom, when, how much', 'quem falou com quem, quando, quanto', 'quién habló con quién, cuándo, cuánto'), T('small', 'pequeno', 'pequeño'), T('spotting unusual connections and data leaving', 'ver conexões incomuns e dados saindo', 'detectar conexiones inusuales y datos que salen'), 'blue'),
+            (T('SNMP traps', 'Traps SNMP', 'Traps SNMP'), T('device events pushed by the device', 'eventos enviados pelo próprio dispositivo', 'eventos que envía el propio dispositivo'), T('tiny', 'mínimo', 'mínimo'), T('link down, fan failure, threshold crossed', 'link caído, falha de ventoinha, limite ultrapassado', 'enlace caído, fallo de ventilador, umbral superado'), 'amber'),
+            ('Syslog', T('text log messages from devices and hosts', 'mensagens de log em texto de dispositivos e hosts', 'mensajes de registro en texto de equipos y hosts'), T('small to medium', 'pequeno a médio', 'pequeño a mediano'), T('logins, config changes, errors', 'logins, mudanças de configuração, erros', 'accesos, cambios de configuración, errores'), 'green')]
+    for i, (n, r, s, u, c) in enumerate(rows):
+        y = 78 + i * 70
+        b += box(20, y, 240, 60, c, 10) + text(140, y + 36, n[L] if isinstance(n, dict) else n, 13, 800, C[c][1])
+        for j, v in enumerate([r, s, u]):
+            nl = len(wrap(v[L], 30).split('\n')); b += box(270 + j * 200, y, 190, 60, 'slate', 8) + text(365 + j * 200, y + (27 if nl > 1 else 34), v[L], 10, 700, INK, wrapn=30)
+    b += text(W / 2, 376, T('Capture full packets selectively; keep flow data and logs broadly and for longer.', 'Capture pacotes completos de forma seletiva; mantenha fluxos e logs de forma ampla e por mais tempo.', 'Captura paquetes completos de forma selectiva; guarda flujos y registros de forma amplia y durante más tiempo.')[L], 12, 700, INK)
+    return svg(W, H, b, title)
+
+
+def v3_ch13_dashboard(L):
+    title = T('A SOC dashboard at a glance (example)', 'Um painel do SOC num relance (exemplo)', 'Un panel del SOC de un vistazo (ejemplo)')[L]
+    W, H = 880, 430; b = text(W / 2, 30, title, 19, 700)
+    b += f"<rect x='20' y='46' width='840' height='370' rx='14' fill='#0f172a'/>"
+    tiles = [(T('Open alerts', 'Alertas abertos', 'Alertas abiertas'), '3 · 11 · 42', T('critical · high · medium', 'crítico · alto · médio', 'crítica · alta · media'), '#fca5a5'),
+             (T('Mean time to detect', 'Tempo médio de detecção', 'Tiempo medio de detección'), '38 min', T('target: 60 min', 'meta: 60 min', 'objetivo: 60 min'), '#86efac'),
+             (T('Mean time to respond', 'Tempo médio de resposta', 'Tiempo medio de respuesta'), '2.4 h', T('target: 4 h', 'meta: 4 h', 'objetivo: 4 h'), '#86efac'),
+             (T('Sources silent', 'Fontes em silêncio', 'Fuentes en silencio'), '2', T('check collectors', 'verificar coletores', 'revisar colectores'), '#fcd34d')]
+    for i, (n, v, s, col) in enumerate(tiles):
+        x = 40 + i * 202
+        b += f"<rect x='{x}' y='66' width='186' height='100' rx='10' fill='#1e293b'/>"
+        b += text(x + 93, 90, n[L], 11, 700, '#cbd5e1') + text(x + 93, 128, v, 24, 800, col) + text(x + 93, 152, s[L], 10, 700, '#94a3b8')
+    b += f"<rect x='40' y='182' width='500' height='214' rx='10' fill='#1e293b'/>" + text(290, 206, T('Failed logins per hour (last 12 h)', 'Logins com falha por hora (últimas 12 h)', 'Inicios de sesión fallidos por hora (últimas 12 h)')[L], 11, 700, '#cbd5e1')
+    vals = [12, 9, 11, 8, 10, 14, 9, 96, 140, 22, 13, 11]
+    for i, v in enumerate(vals):
+        h = v * 1.0; x = 62 + i * 39
+        b += f"<rect x='{x}' y='{380 - h}' width='26' height='{h}' rx='3' fill='{'#f87171' if v > 50 else '#60a5fa'}'/>"
+    b += text(392, 222, T('spike: password spraying?', 'pico: password spraying?', 'pico: ¿password spraying?')[L], 10, 800, '#fca5a5')
+    b += f"<rect x='556' y='182' width='284' height='214' rx='10' fill='#1e293b'/>" + text(698, 206, T('Top outbound by volume', 'Maior volume de saída', 'Mayor volumen de salida')[L], 11, 700, '#cbd5e1')
+    rows = [('10.20.4.17', '18.2 GB', '#fca5a5'), ('10.20.1.5', '2.1 GB', '#e2e8f0'), ('10.20.3.9', '1.4 GB', '#e2e8f0'), ('10.20.2.33', '0.9 GB', '#e2e8f0')]
+    for i, (ip, gb, col) in enumerate(rows):
+        y = 238 + i * 34
+        b += text(576, y, ip, 12, 700, col, 'start', mono=True) + text(820, y, gb, 12, 800, col, 'end')
+    b += text(698, 384, T('one host far above normal', 'um host muito acima do normal', 'un host muy por encima de lo normal')[L], 10, 800, '#fca5a5')
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v3-ch13-pipeline': v3_ch13_pipeline, 'v3-ch13-sources': v3_ch13_sources, 'v3-ch13-tuning': v3_ch13_tuning, 'v3-ch13-network': v3_ch13_network, 'v3-ch13-dashboard': v3_ch13_dashboard})
