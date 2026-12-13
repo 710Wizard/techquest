@@ -1144,3 +1144,108 @@ def v3_ch11_assets(L):
 
 
 FIGS.update({'v3-ch11-baseline': v3_ch11_baseline, 'v3-ch11-targets': v3_ch11_targets, 'v3-ch11-wireless': v3_ch11_wireless, 'v3-ch11-mobile': v3_ch11_mobile, 'v3-ch11-assets': v3_ch11_assets})
+
+
+# ---------------------------------------------------------------- Volume 3, Chapter 12 figures
+def v3_ch12_cycle(L):
+    title = T('The vulnerability management cycle', 'O ciclo de gestão de vulnerabilidades', 'El ciclo de gestión de vulnerabilidades')[L]
+    W, H = 880, 440; b = text(W / 2, 30, title, 19, 700)
+    st = [(T('Identify', 'Identificar', 'Identificar'), T('scans, code analysis, feeds, pen tests, bug bounty, audits', 'varreduras, análise de código, feeds, pentests, bug bounty, auditorias', 'escaneos, análisis de código, fuentes, pentests, bug bounty, auditorías'), 'blue', 440, 100),
+          (T('Analyze', 'Analisar', 'Analizar'), T('confirm, score (CVSS), check KEV and EPSS, weigh exposure and asset value', 'confirmar, pontuar (CVSS), ver KEV e EPSS, pesar exposição e valor do ativo', 'confirmar, puntuar (CVSS), mirar KEV y EPSS, valorar exposición y valor del activo'), 'violet', 720, 195),
+          (T('Respond', 'Responder', 'Responder'), T('patch, compensate, segment, exception, insurance', 'patch, compensar, segmentar, exceção, seguro', 'parchear, compensar, segmentar, excepción, seguro'), 'amber', 620, 350),
+          (T('Validate', 'Validar', 'Validar'), T('rescan, verify, audit', 'nova varredura, verificar, auditar', 'reescanear, verificar, auditar'), 'green', 260, 350),
+          (T('Report', 'Relatar', 'Informar'), T('trends, SLAs met, open risk, exceptions', 'tendências, prazos cumpridos, risco aberto, exceções', 'tendencias, plazos cumplidos, riesgo abierto, excepciones'), 'teal', 160, 195)]
+    for i, (n, d, c, cx, cy) in enumerate(st):
+        b += box(cx - 115, cy - 42, 230, 84, c, 12) + text(cx, cy - 14, n[L], 15, 800, C[c][1]) + text(cx, cy + 8, d[L], 10, 700, INK, wrapn=36)
+    b += arrow(560, 110, 640, 150) + arrow(700, 240, 660, 304) + arrow(500, 350, 380, 350) + arrow(220, 306, 180, 240) + arrow(220, 150, 320, 110)
+    b += text(440, 220, T('continuous,', 'contínuo,', 'continuo,')[L], 13, 800, MUTED) + text(440, 240, T('not once a year', 'não uma vez por ano', 'no una vez al año')[L], 13, 800, MUTED)
+    return svg(W, H, b, title)
+
+
+def v3_ch12_scans(L):
+    title = T('Ways to find vulnerabilities', 'Formas de encontrar vulnerabilidades', 'Formas de encontrar vulnerabilidades')[L]
+    W, H = 880, 440; b = text(W / 2, 30, title, 19, 700)
+    pairs = [(T('Credentialed scan', 'Varredura com credenciais', 'Escaneo con credenciales'), T('logs in; sees installed versions and settings; fewer false positives', 'faz login; vê versões e configurações; menos falsos positivos', 'inicia sesión; ve versiones y ajustes; menos falsos positivos'),
+              T('Non-credentialed scan', 'Varredura sem credenciais', 'Escaneo sin credenciales'), T("attacker's view from the network; misses what is inside", 'visão do atacante pela rede; não vê o que está dentro', 'visión del atacante desde la red; no ve lo de dentro')),
+             (T('Agent-based', 'Com agente', 'Con agente'), T('software on each host reports continuously, even off-network', 'software em cada host informa continuamente, mesmo fora da rede', 'software en cada host informa de forma continua, incluso fuera de la red'),
+              T('Agentless', 'Sem agente', 'Sin agente'), T('scanner connects over the network; nothing to install', 'o scanner conecta pela rede; nada a instalar', 'el escáner conecta por la red; nada que instalar')),
+             (T('Internal scan', 'Varredura interna', 'Escaneo interno'), T('from inside: what an intruder or insider could reach', 'de dentro: o que um invasor ou alguém de dentro alcançaria', 'desde dentro: lo que alcanzaría un intruso o alguien de dentro'),
+              T('External scan', 'Varredura externa', 'Escaneo externo'), T('from the internet: what everyone can reach', 'da internet: o que todo mundo alcança', 'desde internet: lo que alcanza cualquiera'))]
+    for i, (a, ad, bb, bd) in enumerate(pairs):
+        y = 52 + i * 78
+        b += box(20, y, 410, 68, 'blue', 10) + text(225, y + 26, a[L], 13, 800, C['blue'][1]) + text(225, y + 50, ad[L], 10, 700, INK)
+        b += box(450, y, 410, 68, 'slate', 10) + text(655, y + 26, bb[L], 13, 800, INK) + text(655, y + 50, bd[L], 10, 700, INK)
+    other = [(T('SAST / DAST', 'SAST / DAST', 'SAST / DAST'), T('code and running apps', 'código e apps em execução', 'código y apps en ejecución'), 'violet'),
+             (T('Package monitoring', 'Monitorar pacotes', 'Vigilar paquetes'), T('SCA and SBOMs', 'SCA e SBOMs', 'SCA y SBOM'), 'violet'),
+             (T('Threat feeds', 'Feeds de ameaças', 'Fuentes de amenazas'), T('OSINT, vendors, ISACs, dark web', 'OSINT, fornecedores, ISACs, dark web', 'OSINT, proveedores, ISAC, dark web'), 'amber'),
+             (T('Penetration tests', 'Testes de invasão', 'Pruebas de penetración'), T('people chaining weaknesses', 'pessoas encadeando falhas', 'personas que encadenan fallos'), 'rose'),
+             (T('Bug bounty', 'Bug bounty', 'Bug bounty'), T('outside researchers, rewarded', 'pesquisadores externos, recompensados', 'investigadores externos, recompensados'), 'rose'),
+             (T('Audits', 'Auditorias', 'Auditorías'), T('systems and processes checked', 'sistemas e processos verificados', 'sistemas y procesos revisados'), 'green')]
+    b += text(W / 2, 302, T('Beyond scanners', 'Além dos scanners', 'Más allá de los escáneres')[L], 12, 800, MUTED)
+    for i, (n, d, c) in enumerate(other):
+        x = 20 + i * 143
+        b += box(x, 314, 133, 100, c, 10) + text(x + 66, 346, n[L], 11, 800, C[c][1], wrapn=16) + text(x + 66, 384, d[L], 10, 700, INK, wrapn=18)
+    return svg(W, H, b, title)
+
+
+def v3_ch12_cvss(L):
+    title = T('CVSS v4.0: metric groups and ratings', 'CVSS v4.0: grupos de métricas e classificações', 'CVSS v4.0: grupos de métricas y calificaciones')[L]
+    W, H = 880, 440; b = text(W / 2, 30, title, 19, 700)
+    g = [(T('Base', 'Base', 'Base'), T('the flaw itself, set by the vendor', 'a falha em si, definida pelo fabricante', 'el fallo en sí, fijado por el fabricante'), [T('Exploitability: attack vector, complexity, attack requirements, privileges, user interaction', 'Explorabilidade: vetor de ataque, complexidade, requisitos de ataque, privilégios, interação do usuário', 'Explotabilidad: vector de ataque, complejidad, requisitos de ataque, privilegios, interacción del usuario'), T('Impact (C, I, A) on the vulnerable system and on subsequent systems', 'Impacto (C, I, A) no sistema vulnerável e nos sistemas seguintes', 'Impacto (C, I, A) en el sistema vulnerable y en los sistemas posteriores')], 'blue'),
+         (T('Threat', 'Ameaça', 'Amenaza'), T('changes over time', 'muda com o tempo', 'cambia con el tiempo'), [T('Exploit maturity: attacked, proof of concept, or unreported', 'Maturidade do exploit: atacada, prova de conceito ou não relatada', 'Madurez del exploit: atacada, prueba de concepto o no comunicada')], 'rose'),
+         (T('Environmental', 'Ambiental', 'Ambiental'), T('your organization', 'a sua organização', 'tu organización'), [T('Security requirements (how much C, I, A matter here) and modified base metrics', 'Requisitos de segurança (quanto C, I, A importam aqui) e métricas de base modificadas', 'Requisitos de seguridad (cuánto importan aquí C, I, A) y métricas base modificadas')], 'green'),
+         (T('Supplemental', 'Suplementar', 'Suplementario'), T('extra context, no score change', 'contexto extra, sem mudar a nota', 'contexto extra, sin cambiar la nota'), [T('Safety, automatable, recovery, value density, response effort, provider urgency', 'Segurança física, automatizável, recuperação, densidade de valor, esforço de resposta, urgência do fornecedor', 'Seguridad física, automatizable, recuperación, densidad de valor, esfuerzo de respuesta, urgencia del proveedor')], 'violet')]
+    for i, (n, sub, items, c) in enumerate(g):
+        x = 20 + i * 215
+        b += box(x, 52, 200, 58, c, 10) + text(x + 100, 77, n[L], 15, 800, C[c][1]) + text(x + 100, 98, sub[L], 10, 700, MUTED)
+        for j, it in enumerate(items):
+            y = 122 + j * 92
+            b += box(x, y, 200, 84, 'slate', 8) + text(x + 100, y + 22, it[L], 10, 700, INK, wrapn=30)
+    b += text(W / 2, 334, T('Ratings (0–10)', 'Classificações (0–10)', 'Calificaciones (0–10)')[L], 12, 800, MUTED)
+    rt = [(T('None', 'Nenhuma', 'Ninguna'), '0.0', 'slate'), (T('Low', 'Baixa', 'Baja'), '0.1–3.9', 'green'), (T('Medium', 'Média', 'Media'), '4.0–6.9', 'amber'), (T('High', 'Alta', 'Alta'), '7.0–8.9', 'rose'), (T('Critical', 'Crítica', 'Crítica'), '9.0–10.0', 'violet')]
+    for i, (n, r, c) in enumerate(rt):
+        x = 20 + i * 172
+        b += box(x, 346, 160, 54, c, 8) + text(x + 80, 368, n[L], 13, 800, C[c][1] if c != 'slate' else INK) + text(x + 80, 390, r, 11, 700, INK)
+    b += text(W / 2, 428, T('Label what was used: CVSS-B (base only), CVSS-BT, CVSS-BE or CVSS-BTE.', 'Indique o que foi usado: CVSS-B (só base), CVSS-BT, CVSS-BE ou CVSS-BTE.', 'Indica qué se usó: CVSS-B (solo base), CVSS-BT, CVSS-BE o CVSS-BTE.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v3_ch12_priority(L):
+    title = T('From thousands of findings to what to fix first', 'De milhares de achados ao que corrigir primeiro', 'De miles de hallazgos a lo que corregir primero')[L]
+    W, H = 880, 420; b = text(W / 2, 30, title, 19, 700)
+    lv = [(T('All scanner findings', 'Todos os achados do scanner', 'Todos los hallazgos del escáner'), '40,000', 820, 'slate'),
+          (T('Confirmed (false positives removed)', 'Confirmados (sem falsos positivos)', 'Confirmados (sin falsos positivos)'), '31,000', 680, 'blue'),
+          (T('Exploited (KEV) or likely to be (high EPSS)', 'Explorados (KEV) ou prováveis (EPSS alto)', 'Explotados (KEV) o probables (EPSS alto)'), '1,200', 540, 'amber'),
+          (T('On exposed or critical assets', 'Em ativos expostos ou críticos', 'En activos expuestos o críticos'), '140', 400, 'rose'),
+          (T('Fix now', 'Corrigir já', 'Corregir ya'), '25', 260, 'violet')]
+    for i, (n, num, w, c) in enumerate(lv):
+        y = 56 + i * 62; x = 440 - w / 2
+        b += box(x, y, w, 52, c, 10) + text(440, y + 22, n[L], 12, 800, C[c][1] if c != 'slate' else INK) + text(440, y + 42, num, 12, 800, INK)
+    b += text(W / 2, 384, T('Severity says how bad a flaw could be; exploitation, exposure and asset value say how urgent it is here.', 'A severidade diz o quão grave a falha pode ser; exploração, exposição e valor do ativo dizem o quão urgente ela é aqui.', 'La gravedad dice lo malo que puede ser un fallo; la explotación, la exposición y el valor del activo dicen lo urgente que es aquí.')[L], 11, 800, INK)
+    b += text(W / 2, 406, T('Illustrative numbers.', 'Números ilustrativos.', 'Cifras ilustrativas.')[L], 10, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v3_ch12_respond(L):
+    title = T('Respond, validate, report', 'Responder, validar, relatar', 'Responder, validar, informar')[L]
+    W, H = 880, 420; b = text(W / 2, 30, title, 19, 700)
+    op = [(T('Patch', 'Patch', 'Parchear'), T('fix the root cause; test, then deploy', 'corrige a causa; teste e implante', 'corrige la causa; prueba y despliega'), 'green'),
+          (T('Compensating control', 'Controle compensatório', 'Control compensatorio'), T('WAF rule, disable feature, extra monitoring', 'regra de WAF, desativar recurso, mais monitoramento', 'regla WAF, desactivar función, más vigilancia'), 'blue'),
+          (T('Segmentation', 'Segmentação', 'Segmentación'), T('cut off access to the vulnerable system', 'corta o acesso ao sistema vulnerável', 'corta el acceso al sistema vulnerable'), 'teal'),
+          (T('Exception / exemption', 'Exceção / isenção', 'Excepción / exención'), T('accept risk: owner approves, reason, expiry date', 'aceitar o risco: dono aprova, motivo, data de validade', 'aceptar el riesgo: el propietario aprueba, motivo, caducidad'), 'amber'),
+          (T('Insurance', 'Seguro', 'Seguro'), T('transfer part of the financial impact', 'transfere parte do impacto financeiro', 'transfiere parte del impacto económico'), 'violet')]
+    for i, (n, d, c) in enumerate(op):
+        x = 20 + i * 172
+        b += box(x, 52, 160, 124, c, 10) + text(x + 80, 82, n[L], 12, 800, C[c][1], wrapn=18) + text(x + 80, 126, d[L], 10, 700, INK, wrapn=22)
+    va = [(T('Rescan', 'Nova varredura', 'Reescanear'), T('the finding is gone', 'o achado sumiu', 'el hallazgo ha desaparecido')), (T('Verify', 'Verificar', 'Verificar'), T('the fix works and nothing broke', 'a correção funciona e nada quebrou', 'la corrección funciona y nada se ha roto')), (T('Audit', 'Auditar', 'Auditar'), T('independent check of the process', 'verificação independente do processo', 'revisión independiente del proceso'))]
+    b += text(W / 2, 206, T('Validation', 'Validação', 'Validación')[L], 12, 800, MUTED)
+    for i, (n, d) in enumerate(va):
+        x = 20 + i * 290
+        b += box(x, 218, 270, 64, 'slate', 10) + text(x + 135, 244, n[L], 13, 800, INK) + text(x + 135, 266, d[L], 10, 700, MUTED)
+    b += box(20, 300, 840, 100, 'green', 10) + text(440, 326, T('Reporting', 'Relatórios', 'Informes')[L], 13, 800, C['green'][1])
+    b += text(440, 352, T('Open findings by severity and age · time to remediate against targets · KEV items open', 'Achados abertos por severidade e idade · tempo de correção versus metas · itens KEV abertos', 'Hallazgos abiertos por gravedad y antigüedad · tiempo de corrección frente a objetivos · elementos KEV abiertos')[L], 11, 700, INK)
+    b += text(440, 376, T('Exceptions and their expiry · coverage of the asset inventory · trend over time', 'Exceções e suas validades · cobertura do inventário · tendência ao longo do tempo', 'Excepciones y su caducidad · cobertura del inventario · tendencia en el tiempo')[L], 11, 700, INK)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v3-ch12-cycle': v3_ch12_cycle, 'v3-ch12-scans': v3_ch12_scans, 'v3-ch12-cvss': v3_ch12_cvss, 'v3-ch12-priority': v3_ch12_priority, 'v3-ch12-respond': v3_ch12_respond})
