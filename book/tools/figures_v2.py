@@ -1390,3 +1390,126 @@ def v2_ch13_queues(L):
 
 
 FIGS.update({'v2-ch13-fhrp': v2_ch13_fhrp, 'v2-ch13-natterms': v2_ch13_natterms, 'v2-ch13-pat': v2_ch13_pat, 'v2-ch13-dscp': v2_ch13_dscp, 'v2-ch13-queues': v2_ch13_queues})
+
+
+# ---------- Chapter 14: Network security ----------
+def v2_ch14_aaa(L):
+    title = T('AAA: the device asks a server who you are and what you may do', 'AAA: o equipamento pergunta a um servidor quem você é e o que pode fazer', 'AAA: el equipo pregunta a un servidor quién eres y qué puedes hacer')[L]
+    W, H = 880, 440; b = text(W / 2, 30, title, 18, 700)
+    b += _node(100, 150, T('Admin', 'Admin', 'Admin')[L], 'blue', 110, 44, 13) + text(100, 192, 'ssh 10.0.0.1', 10, 700, MUTED, mono=True)
+    b += box(330, 118, 180, 64, 'green', 10) + text(420, 144, T('Router / switch', 'Roteador / switch', 'Router / switch')[L], 13, 800, C['green'][1]) + text(420, 164, T('AAA client · 10.0.0.1', 'cliente AAA · 10.0.0.1', 'cliente AAA · 10.0.0.1')[L], 10, 700, INK)
+    b += box(650, 118, 190, 64, 'violet', 10) + text(745, 144, T('AAA server', 'Servidor AAA', 'Servidor AAA')[L], 13, 800, C['violet'][1]) + text(745, 164, 'ISE · 10.9.9.10', 10, 700, INK, mono=True)
+    b += arrow(155, 150, 328, 150) + arrow(512, 140, 648, 140) + arrow(648, 162, 512, 162)
+    steps = [T('1 Authentication: who are you?', '1 Autenticação: quem é você?', '1 Autenticación: ¿quién eres?'),
+             T('2 Authorization: what may you do?', '2 Autorização: o que você pode fazer?', '2 Autorización: ¿qué puedes hacer?'),
+             T('3 Accounting: what did you do?', '3 Contabilização: o que você fez?', '3 Registro: ¿qué hiciste?')]
+    for i, s in enumerate(steps):
+        b += text(580, 210 + i * 20, s[L], 11, 700, INK)
+    cols = [('RADIUS', 'amber', [T('Open standard', 'Padrão aberto', 'Estándar abierto'), 'UDP 1812 / 1813',
+                                  T('Encrypts only the password', 'Criptografa só a senha', 'Cifra solo la contraseña'),
+                                  T('Combines authentication + authorization', 'Junta autenticação + autorização', 'Une autenticación + autorización'),
+                                  T('Best for network access (802.1X, VPN, Wi-Fi)', 'Ideal para acesso à rede (802.1X, VPN, Wi-Fi)', 'Ideal para acceso a la red (802.1X, VPN, Wi-Fi)')]),
+            ('TACACS+', 'teal', [T('Cisco-developed (now an RFC)', 'Criado pela Cisco (hoje RFC)', 'Creado por Cisco (hoy RFC)'), 'TCP 49',
+                                 T('Encrypts the whole payload', 'Criptografa todo o conteúdo', 'Cifra todo el contenido'),
+                                 T('Separates the three A\'s', 'Separa os três A', 'Separa las tres A'),
+                                 T('Best for device admin (per-command control)', 'Ideal para administrar equipamentos (por comando)', 'Ideal para administrar equipos (por comando)')])]
+    for j, (n, c, rows) in enumerate(cols):
+        x = 40 + j * 410
+        b += box(x, 280, 390, 140, c, 10) + text(x + 195, 302, n, 14, 800, C[c][1])
+        for k, r in enumerate(rows):
+            s = r if isinstance(r, str) else r[L]
+            b += text(x + 20, 326 + k * 20, '• ' + s, 11, 600, INK, anchor='start')
+    return svg(W, H, b, title)
+
+
+def v2_ch14_aclplace(L):
+    title = T('Where to put ACLs', 'Onde colocar as ACLs', 'Dónde colocar las ACL')[L]
+    W, H = 880, 400; b = text(W / 2, 30, title, 19, 700)
+    b += box(30, 90, 150, 90, 'blue', 10) + text(105, 118, T('Users', 'Usuários', 'Usuarios')[L], 13, 800, C['blue'][1]) + text(105, 140, '10.1.1.0/24', 11, 700, INK, mono=True)
+    b += box(310, 105, 110, 60, 'green', 10) + text(365, 140, 'R1', 14, 800, C['green'][1])
+    b += box(500, 105, 110, 60, 'green', 10) + text(555, 140, 'R2', 14, 800, C['green'][1])
+    b += box(700, 90, 150, 90, 'violet', 10) + text(775, 118, T('Servers', 'Servidores', 'Servidores')[L], 13, 800, C['violet'][1]) + text(775, 140, '10.2.2.0/24', 11, 700, INK, mono=True)
+    b += _line(180, 135, 310, 135, INK, 2.4) + _line(420, 135, 500, 135, INK, 2.4) + _line(610, 135, 700, 135, INK, 2.4)
+    b += f"<circle cx='294' cy='135' r='11' fill='{C['teal'][0]}' stroke='{C['teal'][1]}' stroke-width='2.5'/>" + text(294, 139, 'E', 11, 800, C['teal'][1])
+    b += f"<circle cx='626' cy='135' r='11' fill='{C['amber'][0]}' stroke='{C['amber'][1]}' stroke-width='2.5'/>" + text(626, 139, 'S', 11, 800, C['amber'][1])
+    b += text(300, 80, T('Extended ACL in', 'ACL estendida in', 'ACL extendida in')[L], 11, 800, C['teal'][1]) + text(620, 80, T('Standard ACL out', 'ACL padrão out', 'ACL estándar out')[L], 11, 800, C['amber'][1])
+    b += box(40, 220, 390, 150, 'teal', 10) + text(235, 244, T('Extended: close to the SOURCE', 'Estendida: perto da ORIGEM', 'Extendida: cerca del ORIGEN')[L], 13, 800, C['teal'][1])
+    ex = [T('Matches source, destination, protocol and ports', 'Compara origem, destino, protocolo e portas', 'Compara origen, destino, protocolo y puertos'),
+          T('So it can drop unwanted traffic early', 'Então pode descartar o tráfego cedo', 'Así puede descartar el tráfico pronto'),
+          T('without blocking anything else', 'sem bloquear mais nada', 'sin bloquear nada más'),
+          'deny tcp 10.1.1.0 0.0.0.255 host 10.2.2.20 eq 23']
+    for k, r in enumerate(ex):
+        s = r if isinstance(r, str) else r[L]
+        b += text(60, 272 + k * 22, s, 10 if isinstance(r, str) else 11, 700 if isinstance(r, str) else 600, INK, anchor='start', mono=isinstance(r, str))
+    b += box(450, 220, 390, 150, 'amber', 10) + text(645, 244, T('Standard: close to the DESTINATION', 'Padrão: perto do DESTINO', 'Estándar: cerca del DESTINO')[L], 13, 800, C['amber'][1])
+    st = [T('Matches only the source address', 'Compara só o endereço de origem', 'Compara solo la dirección de origen'),
+          T('Placed near the source, it would block', 'Perto da origem, bloquearia', 'Cerca del origen, bloquearía'),
+          T('that source from every destination', 'essa origem para todos os destinos', 'ese origen hacia todos los destinos'),
+          'deny 10.1.1.0 0.0.0.255']
+    for k, r in enumerate(st):
+        s = r if isinstance(r, str) else r[L]
+        b += text(470, 272 + k * 22, s, 10 if isinstance(r, str) else 11, 700 if isinstance(r, str) else 600, INK, anchor='start', mono=isinstance(r, str))
+    return svg(W, H, b, title)
+
+
+def v2_ch14_aclorder(L):
+    title = T('How an ACL is processed: top down, first match wins', 'Como uma ACL é processada: de cima para baixo, vale a primeira', 'Cómo se procesa una ACL: de arriba abajo, gana la primera')[L]
+    W, H = 880, 420; b = text(W / 2, 30, title, 18, 700)
+    b += box(40, 62, 280, 46, 'blue', 10) + text(180, 82, T('Packet from 10.1.1.77', 'Pacote de 10.1.1.77', 'Paquete de 10.1.1.77')[L], 13, 800, C['blue'][1]) + text(180, 99, T('to 10.2.2.20 TCP 22', 'para 10.2.2.20 TCP 22', 'a 10.2.2.20 TCP 22')[L], 11, 700, INK)
+    lines = [('10', 'deny   tcp 10.1.1.0 0.0.0.255 host 10.2.2.20 eq 23', False),
+             ('20', 'permit tcp 10.1.1.0 0.0.0.255 host 10.2.2.20 eq 22', True),
+             ('30', 'deny   ip  10.1.1.64 0.0.0.63 any', False),
+             ('40', 'permit ip  10.1.0.0 0.0.255.255 any', False),
+             ('—', T('(implicit) deny any any', '(implícito) deny any any', '(implícito) deny any any')[L], False)]
+    for i, (sq, ace, hit) in enumerate(lines):
+        y = 130 + i * 46
+        col = 'green' if hit else ('rose' if sq == '—' else 'slate')
+        b += box(40, y, 560, 36, col, 8) + text(70, y + 23, sq, 12, 800, INK, mono=True) + text(100, y + 23, ace, 11, 700, INK, anchor='start', mono=True)
+        if i < 1:
+            b += text(700, y + 23, T('no match: TCP 22 ≠ 23 → next', 'não combina: TCP 22 ≠ 23 → próxima', 'no coincide: TCP 22 ≠ 23 → siguiente')[L], 11, 700, MUTED)
+        elif hit:
+            b += text(700, y + 16, T('MATCH → permit', 'COMBINA → permit', 'COINCIDE → permit')[L], 12, 800, C['green'][1]) + text(700, y + 32, T('processing stops here', 'o processamento para aqui', 'el procesamiento se detiene aquí')[L], 11, 700, MUTED)
+        else:
+            b += text(700, y + 23, T('never checked for this packet', 'nunca verificada para este pacote', 'nunca se revisa para este paquete')[L], 11, 600, MUTED)
+    b += text(W / 2, 382, T('Line 30 would also match 10.1.1.77 (64–127), but line 20 matched first. Order matters.', 'A linha 30 também combinaria com 10.1.1.77 (64–127), mas a 20 combinou antes. A ordem importa.', 'La línea 30 también coincidiría con 10.1.1.77 (64–127), pero la 20 coincidió antes. El orden importa.')[L], 12, 700, INK)
+    b += text(W / 2, 404, T('Wildcard 0.0.0.63: 0 bits must match, 1 bits are ignored.', 'Curinga 0.0.0.63: bits 0 precisam combinar, bits 1 são ignorados.', 'Comodín 0.0.0.63: los bits 0 deben coincidir, los bits 1 se ignoran.')[L], 12, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v2_ch14_snoop(L):
+    title = T('DHCP snooping and Dynamic ARP Inspection', 'DHCP snooping e Dynamic ARP Inspection', 'DHCP snooping y Dynamic ARP Inspection')[L]
+    W, H = 880, 440; b = text(W / 2, 30, title, 19, 700)
+    b += box(300, 160, 280, 70, 'green', 10) + text(440, 186, T('Access switch', 'Switch de acesso', 'Switch de acceso')[L], 14, 800, C['green'][1]) + text(440, 208, T('binding table: MAC · IP · VLAN · port', 'tabela de vínculos: MAC · IP · VLAN · porta', 'tabla de vínculos: MAC · IP · VLAN · puerto')[L], 10, 700, INK)
+    b += box(340, 58, 200, 52, 'violet', 10) + text(440, 80, T('Legitimate DHCP server', 'Servidor DHCP legítimo', 'Servidor DHCP legítimo')[L], 12, 800, C['violet'][1]) + text(440, 98, T('via uplink', 'pelo uplink', 'por el enlace ascendente')[L], 10, 700, INK)
+    b += _line(440, 110, 440, 160, C['green'][1], 3) + text(500, 140, T('TRUSTED', 'CONFIÁVEL', 'DE CONFIANZA')[L], 11, 800, C['green'][1])
+    b += _node(140, 330, T('User PC', 'PC do usuário', 'PC del usuario')[L], 'blue', 120, 40, 11) + text(140, 366, '10.1.10.25', 10, 700, INK, mono=True)
+    b += _node(440, 330, T('Rogue DHCP', 'DHCP falso', 'DHCP falso')[L], 'rose', 120, 40, 11)
+    b += _node(740, 330, T('Attacker', 'Atacante', 'Atacante')[L], 'rose', 120, 40, 11) + text(740, 366, T('fake ARP for .1', 'ARP falso para .1', 'ARP falso para .1')[L], 10, 700, INK)
+    for x in (140, 440, 740):
+        b += f"<line x1='{x}' y1='310' x2='{300 + (x - 140) * 280 / 600}' y2='230' stroke='{LINE}' stroke-width='2'/>"
+    b += text(140, 270, T('untrusted', 'não confiável', 'no confiable')[L], 10, 700, MUTED) + text(500, 280, T('untrusted', 'não confiável', 'no confiable')[L], 10, 700, MUTED) + text(740, 270, T('untrusted', 'não confiável', 'no confiable')[L], 10, 700, MUTED)
+    b += text(440, 400, T('Snooping drops DHCP offers on untrusted ports ✗', 'O snooping descarta ofertas DHCP em portas não confiáveis ✗', 'El snooping descarta ofertas DHCP en puertos no confiables ✗')[L], 12, 800, C['rose'][1])
+    b += text(440, 422, T('DAI drops ARP replies that don\'t match the binding table ✗', 'O DAI descarta respostas ARP que não batem com a tabela ✗', 'DAI descarta respuestas ARP que no coinciden con la tabla ✗')[L], 12, 800, C['rose'][1])
+    return svg(W, H, b, title)
+
+
+def v2_ch14_dot1x(L):
+    title = T('802.1X: three roles', '802.1X: três papéis', '802.1X: tres roles')[L]
+    W, H = 880, 380; b = text(W / 2, 30, title, 19, 700)
+    roles = [(130, T('Supplicant', 'Suplicante', 'Suplicante'), T('laptop or phone', 'notebook ou telefone', 'portátil o teléfono'), 'blue'),
+             (440, T('Authenticator', 'Autenticador', 'Autenticador'), T('switch or wireless AP/WLC', 'switch ou AP/WLC sem fio', 'switch o AP/WLC inalámbrico'), 'green'),
+             (750, T('Authentication server', 'Servidor de autenticação', 'Servidor de autenticación'), T('RADIUS (e.g. ISE)', 'RADIUS (ex.: ISE)', 'RADIUS (p. ej., ISE)'), 'violet')]
+    for x, n, d, c in roles:
+        b += box(x - 105, 70, 210, 70, c, 10) + text(x, 98, n[L], 14, 800, C[c][1]) + text(x, 120, d[L], 11, 700, INK)
+    b += arrow(237, 105, 333, 105) + arrow(333, 120, 237, 120) + arrow(547, 105, 643, 105) + arrow(643, 120, 547, 120)
+    b += text(285, 160, 'EAPoL', 12, 800, C['blue'][1]) + text(595, 160, T('EAP in RADIUS', 'EAP no RADIUS', 'EAP en RADIUS')[L], 12, 800, C['violet'][1])
+    st = [T('1  Port starts unauthorized: only EAPoL frames are allowed', '1  A porta começa não autorizada: só quadros EAPoL passam', '1  El puerto empieza sin autorizar: solo pasan tramas EAPoL'),
+          T('2  The switch relays the user\'s credentials or certificate to RADIUS', '2  O switch repassa as credenciais ou o certificado ao RADIUS', '2  El switch reenvía las credenciales o el certificado a RADIUS'),
+          T('3  Access-Accept: the port opens (and may get a VLAN or ACL)', '3  Access-Accept: a porta abre (e pode receber uma VLAN ou ACL)', '3  Access-Accept: el puerto se abre (y puede recibir una VLAN o ACL)'),
+          T('4  Devices without a supplicant (printers): MAC Authentication Bypass', '4  Dispositivos sem suplicante (impressoras): MAC Authentication Bypass', '4  Dispositivos sin suplicante (impresoras): MAC Authentication Bypass')]
+    for i, s in enumerate(st):
+        b += text(110, 210 + i * 34, s[L], 13, 700, INK, anchor='start')
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v2-ch14-aaa': v2_ch14_aaa, 'v2-ch14-aclplace': v2_ch14_aclplace, 'v2-ch14-aclorder': v2_ch14_aclorder, 'v2-ch14-snoop': v2_ch14_snoop, 'v2-ch14-dot1x': v2_ch14_dot1x})
