@@ -1097,3 +1097,104 @@ def v2_ch10_cells(L):
 
 
 FIGS.update({'v2-ch10-bands': v2_ch10_bands, 'v2-ch10-dbm': v2_ch10_dbm, 'v2-ch10-assoc': v2_ch10_assoc, 'v2-ch10-wlc': v2_ch10_wlc, 'v2-ch10-cells': v2_ch10_cells})
+
+
+# ---------------------------------------------------------------- Volume 2, Chapter 11 figures
+def v2_ch11_topo(L):
+    title = T('The chapter\'s three-router network', 'A rede de três roteadores do capítulo', 'La red de tres routers del capítulo')[L]
+    W, H = 880, 440; b = text(W / 2, 30, title, 19, 700)
+    R = {'R1': (140, 230), 'R2': (400, 130), 'R3': (660, 230)}
+    b += _line(140, 230, 400, 130, INK, 3) + _line(400, 130, 660, 230, INK, 3)
+    b += f"<line x1='140' y1='230' x2='660' y2='230' stroke='{C['amber'][1]}' stroke-width='2.4' stroke-dasharray='9 6'/>"
+    b += _line(660, 230, 800, 230, INK, 3)
+    for n, (x, y) in R.items():
+        b += box(x - 45, y - 26, 90, 52, 'rose', 12) + text(x, y + 6, n, 15, 800, C['rose'][1])
+    b += box(760, 205, 90, 50, 'slate', 10) + text(805, 236, 'ISP', 14, 800, INK)
+    b += text(232, 166, '10.0.12.0/30', 12, 800, INK, mono=True) + text(200, 202, '.1', 11, 700, MUTED, mono=True) + text(340, 136, '.2', 11, 700, MUTED, mono=True)
+    b += text(568, 166, '10.0.23.0/30', 12, 800, INK, mono=True) + text(460, 136, '.1', 11, 700, MUTED, mono=True) + text(600, 202, '.2', 11, 700, MUTED, mono=True)
+    b += text(400, 254, '10.0.13.0/30 ' + T('(backup link)', '(enlace de reserva)', '(enlace de respaldo)')[L], 12, 800, C['amber'][1], mono=True) + text(196, 250, '.1', 11, 700, MUTED, mono=True) + text(604, 250, '.2', 11, 700, MUTED, mono=True)
+    b += text(732, 200, '198.51.100.0/30', 11, 800, INK, mono=True) + text(732, 274, 'R3 .2 · ISP .1', 10, 700, MUTED, mono=True)
+    b += _line(400, 104, 400, 80, INK, 2.4) + box(300, 50, 200, 30, 'blue', 8) + text(400, 70, 'LAN 10.2.2.0/24 (.1)', 12, 800, C['blue'][1], mono=True)
+    for x, net in [(140, '10.1.1.0/24'), (660, '10.3.3.0/24')]:
+        b += _line(x, 256, x, 310, INK, 2.4) + box(x - 95, 310, 190, 34, 'blue', 8) + text(x, 332, 'LAN ' + net + ' (.1)', 12, 800, C['blue'][1], mono=True)
+    b += text(W / 2, 390, T('Each LAN\'s gateway is .1 on its router. The backup link is used only if the path through R2 fails.', 'O gateway de cada LAN é o .1 no seu roteador. O enlace de reserva só é usado se o caminho pelo R2 falhar.', 'La puerta de enlace de cada LAN es la .1 de su router. El enlace de respaldo solo se usa si falla el camino por R2.')[L], 12, 700, MUTED)
+    b += text(W / 2, 412, T('R3 has the only connection to the internet (the ISP).', 'O R3 tem a única conexão com a internet (o ISP).', 'R3 tiene la única conexión a internet (el ISP).')[L], 12, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v2_ch11_lpm(L):
+    title = T('Longest prefix match: the most specific route wins', 'Correspondência de prefixo mais longo: vence a rota mais específica', 'Coincidencia de prefijo más largo: gana la ruta más específica')[L]
+    W, H = 880, 420; b = text(W / 2, 30, title, 19, 700)
+    b += text(W / 2, 64, T('Destination: 10.2.2.130', 'Destino: 10.2.2.130', 'Destino: 10.2.2.130')[L], 15, 800, INK, mono=True)
+    rows = [('0.0.0.0/0', '0', True, False), ('10.0.0.0/8', '8', True, False), ('10.2.0.0/16', '16', True, False), ('10.2.2.0/24', '24', True, False), ('10.2.2.128/26', '26', True, True), ('10.2.2.200/32', '32', False, False)]
+    for i, (n, pl, match, best) in enumerate(rows):
+        y = 90 + i * 46; col = 'green' if best else ('blue' if match else 'slate')
+        b += box(140, y, 600, 36, col, 6, 2 if best else 1.2)
+        b += text(170, y + 23, n, 13, 800, C[col][1] if match else MUTED, anchor='start', mono=True)
+        b += text(420, y + 23, (T('matches every address', 'combina com qualquer endereço', 'coincide con cualquier dirección')[L] if pl == '0' else T('first ', 'primeiros ', 'primeros ')[L] + pl + T(' bits match', ' bits iguais', ' bits coinciden')[L]) if match else T('does not contain 10.2.2.130', 'não contém 10.2.2.130', 'no contiene 10.2.2.130')[L], 12, 700, INK if match else MUTED, anchor='start')
+        if best: b += text(710, y + 23, T('WINS', 'VENCE', 'GANA')[L], 13, 900, C['green'][1], anchor='end')
+    b += text(W / 2, 384, T('10.2.2.128/26 covers .128–.191, so it contains .130 and is the longest matching prefix.', '10.2.2.128/26 cobre .128–.191, então contém o .130 e é o prefixo correspondente mais longo.', '10.2.2.128/26 cubre .128–.191, así que contiene la .130 y es el prefijo coincidente más largo.')[L], 12, 700, MUTED)
+    b += text(W / 2, 404, T('Administrative distance and metric are only compared between routes to the same prefix.', 'A distância administrativa e a métrica só são comparadas entre rotas para o mesmo prefixo.', 'La distancia administrativa y la métrica solo se comparan entre rutas al mismo prefijo.')[L], 12, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v2_ch11_forward(L):
+    title = T('Hop by hop: MAC addresses change, IP addresses don\'t', 'Salto a salto: os MACs mudam, os IPs não', 'Salto a salto: las MAC cambian, las IP no')[L]
+    W, H = 880, 430; b = text(W / 2, 30, title, 19, 700)
+    nodes = [(80, 'PC A', 'blue', '10.1.1.10'), (330, 'R1', 'rose', ''), (580, 'R2', 'rose', ''), (810, 'PC B', 'blue', '10.2.2.20')]
+    for x, n, col, ipa in nodes:
+        b += _node(x, 90, n, col, 90, 40, 13)
+        if ipa: b += text(x, 128, ipa, 11, 700, MUTED, mono=True)
+    b += _line(125, 90, 285, 90, INK, 2.4) + _line(375, 90, 535, 90, INK, 2.4) + _line(625, 90, 765, 90, INK, 2.4)
+    hops = [(205, 'MAC A → MAC R1', 'TTL 64'), (455, 'MAC R1 → MAC R2', 'TTL 63'), (695, 'MAC R2 → MAC B', 'TTL 62')]
+    for x, mac, ttl in hops:
+        b += box(x - 105, 160, 210, 120, 'slate', 8, 1.2)
+        b += box(x - 95, 170, 190, 30, 'amber', 4, 1.2) + text(x, 190, mac, 11, 800, C['amber'][1], mono=True)
+        b += box(x - 95, 206, 190, 30, 'teal', 4, 1.2) + text(x, 226, '10.1.1.10 → 10.2.2.20', 11, 800, C['teal'][1], mono=True)
+        b += text(x, 262, ttl, 12, 800, INK, mono=True)
+    b += text(80, 186, T('frame', 'quadro', 'trama')[L], 11, 700, C['amber'][1], anchor='middle') + text(80, 226, T('packet', 'pacote', 'paquete')[L], 11, 700, C['teal'][1], anchor='middle')
+    steps = [T('Each router: check the destination IP against its routing table (longest match).', 'Cada roteador: compara o IP de destino com a tabela de roteamento (prefixo mais longo).', 'Cada router: compara la IP de destino con su tabla de enrutamiento (prefijo más largo).'),
+             T('Decrement the TTL (drop the packet at 0) and update the header checksum.', 'Diminui o TTL (descarta o pacote no 0) e atualiza o checksum do cabeçalho.', 'Reduce el TTL (descarta el paquete en 0) y actualiza el checksum del encabezado.'),
+             T('Find the next hop\'s MAC (ARP cache) and build a new frame for the outgoing link.', 'Encontra o MAC do próximo salto (cache ARP) e monta um quadro novo para o enlace de saída.', 'Encuentra la MAC del siguiente salto (caché ARP) y arma una trama nueva para el enlace de salida.')]
+    for i, s in enumerate(steps): b += text(60, 330 + i * 26, f'{i + 1}. ' + s[L], 12, 700, INK, anchor='start')
+    return svg(W, H, b, title)
+
+
+def v2_ch11_decision(L):
+    title = T('How a router chooses: three questions, in order', 'Como o roteador escolhe: três perguntas, em ordem', 'Cómo elige el router: tres preguntas, en orden')[L]
+    W, H = 880, 420; b = text(W / 2, 30, title, 19, 700)
+    q = [('1', T('Longest prefix', 'Prefixo mais longo', 'Prefijo más largo'), T('in the routing table, at forwarding time', 'na tabela de roteamento, na hora de encaminhar', 'en la tabla de enrutamiento, al reenviar'), 'green', 640),
+         ('2', T('Lowest administrative distance', 'Menor distância administrativa', 'Menor distancia administrativa'), T('which source to trust for the same prefix', 'em qual fonte confiar para o mesmo prefixo', 'en qué fuente confiar para el mismo prefijo'), 'amber', 540),
+         ('3', T('Lowest metric', 'Menor métrica', 'Menor métrica'), T('best path within one routing protocol (ties: load sharing)', 'melhor caminho dentro de um protocolo (empate: divisão de carga)', 'mejor camino dentro de un protocolo (empate: reparto de carga)'), 'blue', 440)]
+    for i, (num, h, d, col, w) in enumerate(q):
+        y = 60 + i * 80; x = (W - w) / 2
+        b += box(x, y, w, 64, col, 10) + text(x + 34, y + 40, num, 22, 900, C[col][1]) + text(W / 2 + 10, y + 28, h[L], 15, 800, C[col][1]) + text(W / 2 + 10, y + 48, d[L], 11, 600, INK)
+    ads = [('Connected', '0'), ('Static', '1'), ('eBGP', '20'), ('EIGRP', '90'), ('OSPF', '110'), ('IS-IS', '115'), ('RIP', '120'), ('iBGP', '200')]
+    for i, (n, v) in enumerate(ads):
+        x = 70 + i * 94
+        nm = {'Connected': T('Connected', 'Conectada', 'Conectada')[L], 'Static': T('Static', 'Estática', 'Estática')[L]}.get(n, n)
+        b += box(x, 318, 86, 52, 'amber', 6, 1.2) + text(x + 43, 338, nm, 11, 800, INK) + text(x + 43, 360, v, 14, 900, C['amber'][1], mono=True)
+    b += text(W / 2, 302, T('Default administrative distances (Cisco)', 'Distâncias administrativas padrão (Cisco)', 'Distancias administrativas predeterminadas (Cisco)')[L], 12, 800, INK)
+    b += text(W / 2, 400, T('255 = never trusted (not installed).', '255 = nunca confiável (não é instalada).', '255 = nunca confiable (no se instala).')[L], 12, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v2_ch11_floating(L):
+    title = T('A floating static route: a backup that waits', 'Uma rota estática flutuante: um backup que espera', 'Una ruta estática flotante: un respaldo que espera')[L]
+    W, H = 880, 400; b = text(W / 2, 30, title, 19, 700)
+    b += box(90, 150, 110, 52, 'rose', 12) + text(145, 182, 'R1', 15, 800, C['rose'][1])
+    b += box(385, 60, 110, 52, 'rose', 12) + text(440, 92, 'R2', 15, 800, C['rose'][1])
+    b += box(680, 150, 110, 52, 'rose', 12) + text(735, 182, 'R3', 15, 800, C['rose'][1])
+    b += _line(200, 160, 385, 100, C['green'][1], 4) + _line(495, 100, 680, 160, C['green'][1], 4)
+    b += f"<line x1='200' y1='190' x2='680' y2='190' stroke='{C['amber'][1]}' stroke-width='3' stroke-dasharray='10 7'/>"
+    b += text(285, 118, T('primary: AD 1', 'principal: AD 1', 'principal: AD 1')[L], 12, 800, C['green'][1])
+    b += text(440, 214, T('backup: AD 200 (only used if the primary disappears)', 'reserva: AD 200 (só é usada se a principal sumir)', 'respaldo: AD 200 (solo se usa si desaparece la principal)')[L], 12, 800, C['amber'][1])
+    b += box(110, 260, 660, 90, 'slate', 8, 1.2)
+    b += text(130, 288, 'ip route 10.3.3.0 255.255.255.0 10.0.12.2', 13, 700, INK, anchor='start', mono=True)
+    b += text(130, 312, 'ip route 10.3.3.0 255.255.255.0 10.0.13.2 200', 13, 800, C['amber'][1], anchor='start', mono=True)
+    b += text(130, 336, T('Only the AD 1 route is in the table; the AD 200 route appears when the first one is removed.', 'Só a rota com AD 1 fica na tabela; a de AD 200 aparece quando a primeira é removida.', 'Solo la ruta con AD 1 está en la tabla; la de AD 200 aparece cuando se elimina la primera.')[L], 11, 600, MUTED, anchor='start')
+    b += text(W / 2, 384, T('The primary is removed only if its exit interface goes down or its next hop becomes unreachable.', 'A principal só é removida se a interface de saída cair ou o próximo salto ficar inalcançável.', 'La principal solo se elimina si su interfaz de salida cae o su siguiente salto deja de ser alcanzable.')[L], 12, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v2-ch11-topo': v2_ch11_topo, 'v2-ch11-lpm': v2_ch11_lpm, 'v2-ch11-forward': v2_ch11_forward, 'v2-ch11-decision': v2_ch11_decision, 'v2-ch11-floating': v2_ch11_floating})
