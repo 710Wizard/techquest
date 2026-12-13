@@ -183,3 +183,102 @@ def v3_ch02_keys(L):
 
 
 FIGS.update({'v3-ch02-symasym': v3_ch02_symasym, 'v3-ch02-sign': v3_ch02_sign, 'v3-ch02-pki': v3_ch02_pki, 'v3-ch02-tls': v3_ch02_tls, 'v3-ch02-keys': v3_ch02_keys})
+
+
+def v3_ch03_actors(L):
+    title = T('Threat actors by resources and motivation', 'Agentes de ameaça por recursos e motivação', 'Actores de amenazas por recursos y motivación')[L]
+    W, H = 880, 470; b = text(W / 2, 30, title, 19, 700)
+    x0, y0, x1, y1 = 110, 60, 840, 400
+    b += f"<rect x='{x0}' y='{y0}' width='{x1 - x0}' height='{y1 - y0}' rx='10' fill='#f8fafc' stroke='{LINE}'/>"
+    b += arrow(x0, y1, x0, y0 - 4) + arrow(x0, y1, x1 + 4, y1)
+    b += f"<text x='40' y='{(y0 + y1) / 2}' transform='rotate(-90 40 {(y0 + y1) / 2})' text-anchor='middle' font-size='12' font-weight='800' fill='{MUTED}' font-family='Inter,Arial'>{T('Resources and sophistication', 'Recursos e sofisticação', 'Recursos y sofisticación')[L]}</text>"
+    b += text(x0 + 8, y1 + 26, T('← Internal', '← Interno', '← Interno')[L], 12, 800, MUTED, anchor='start') + text(x1, y1 + 26, T('External →', 'Externo →', 'Externo →')[L], 12, 800, MUTED, anchor='end')
+    acts = [(700, 110, 'rose', T('Nation-state', 'Estado-nação', 'Estado-nación'), T('espionage, disruption, war', 'espionagem, sabotagem, guerra', 'espionaje, sabotaje, guerra')),
+            (520, 170, 'violet', T('Organized crime', 'Crime organizado', 'Crimen organizado'), T('money: ransomware, fraud', 'dinheiro: ransomware, fraude', 'dinero: ransomware, fraude')),
+            (700, 270, 'amber', T('Hacktivist', 'Hacktivista', 'Hacktivista'), T('ideology, publicity', 'ideologia, publicidade', 'ideología, publicidad')),
+            (580, 350, 'slate', T('Unskilled attacker', 'Atacante sem habilidade', 'Atacante sin habilidades'), T('fame; ready-made tools', 'fama; ferramentas prontas', 'fama; herramientas hechas')),
+            (250, 200, 'blue', T('Malicious insider', 'Insider mal-intencionado', 'Insider malintencionado'), T('revenge, money; has access', 'vingança, dinheiro; já tem acesso', 'venganza, dinero; ya tiene acceso')),
+            (250, 330, 'teal', T('Shadow IT', 'TI paralela (shadow IT)', 'TI en la sombra (shadow IT)'), T('convenience, not malice', 'conveniência, não malícia', 'comodidad, no malicia'))]
+    for x, y, c, n, m in acts:
+        b += box(x - 105, y - 30, 210, 60, c, 10) + text(x, y - 6, n[L], 13, 800, C[c][1] if c != 'slate' else INK) + text(x, y + 16, m[L], 10, 700, MUTED, wrapn=34)
+    b += text(W / 2, 458, T('Attributes: internal or external · resources and funding · level of sophistication · motivation', 'Atributos: interno ou externo · recursos e financiamento · nível de sofisticação · motivação', 'Atributos: interno o externo · recursos y financiación · nivel de sofisticación · motivación')[L], 11, 800, INK)
+    return svg(W, H, b, title)
+
+
+def v3_ch03_vectors(L):
+    title = T('Threat vectors and the attack surface', 'Vetores de ameaça e superfície de ataque', 'Vectores de amenaza y superficie de ataque')[L]
+    W, H = 880, 460; b = text(W / 2, 30, title, 19, 700)
+    cx, cy = 440, 250
+    b += f"<circle cx='{cx}' cy='{cy}' r='70' fill='{C['green'][0]}' stroke='{C['green'][1]}' stroke-width='2'/>" + text(cx, cy - 4, T('Organization', 'Organização', 'Organización')[L], 14, 800, C['green'][1]) + text(cx, cy + 16, T('people · systems · data', 'pessoas · sistemas · dados', 'personas · sistemas · datos')[L], 10, 700, MUTED)
+    v = [(T('Messages', 'Mensagens', 'Mensajes'), T('email, SMS, chat, IM', 'e-mail, SMS, chat', 'correo, SMS, chat'), 'blue'), (T('Images and files', 'Imagens e arquivos', 'Imágenes y archivos'), T('QR codes, macros, PDFs', 'QR codes, macros, PDFs', 'códigos QR, macros, PDF'), 'violet'),
+         (T('Voice', 'Voz', 'Voz'), T('vishing, cloned voices', 'vishing, vozes clonadas', 'vishing, voces clonadas'), 'rose'), (T('Removable media', 'Mídia removível', 'Medios extraíbles'), T('USB drops, chargers', 'pendrives largados', 'USB abandonados'), 'amber'),
+         (T('Vulnerable software', 'Software vulnerável', 'Software vulnerable'), T('unpatched, unsupported', 'sem patch, sem suporte', 'sin parches, sin soporte'), 'rose'), (T('Unsecure networks', 'Redes inseguras', 'Redes inseguras'), T('open Wi-Fi, Bluetooth, wired', 'Wi-Fi aberto, Bluetooth, cabo', 'Wi-Fi abierta, Bluetooth, cable'), 'teal'),
+         (T('Open ports, defaults', 'Portas abertas, padrões', 'Puertos abiertos, valores por defecto'), T('exposed services, default passwords', 'serviços expostos, senhas padrão', 'servicios expuestos, contraseñas por defecto'), 'slate'), (T('Supply chain', 'Cadeia de suprimentos', 'Cadena de suministro'), T('MSPs, vendors, suppliers', 'MSPs, fornecedores', 'MSP, proveedores'), 'violet')]
+    import math
+    for i, (n, d, c) in enumerate(v):
+        a = -math.pi / 2 + i * 2 * math.pi / 8
+        x, y = cx + 300 * math.cos(a), cy + 175 * math.sin(a)
+        b += _line(cx + 72 * math.cos(a), cy + 72 * math.sin(a), x - 70 * math.cos(a), y - 26 * math.sin(a), C[c][1], 1.6, True)
+        b += box(x - 105, y - 26, 210, 52, c, 8) + text(x, y - 4, n[L], 12, 800, C[c][1] if c != 'slate' else INK) + text(x, y + 15, d[L], 10, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v3_ch03_social(L):
+    title = T('Social engineering: techniques and the levers they pull', 'Engenharia social: técnicas e as alavancas que usam', 'Ingeniería social: técnicas y las palancas que usan')[L]
+    W, H = 880, 440; b = text(W / 2, 30, title, 19, 700)
+    tech = [('Phishing', T('mass email', 'e-mail em massa', 'correo masivo')), ('Spear phishing', T('targeted', 'direcionado', 'dirigido')), ('Whaling', T('executives', 'executivos', 'directivos')), ('Smishing', 'SMS'), ('Vishing', T('voice calls', 'ligações', 'llamadas')),
+            ('Quishing', 'QR codes'), ('BEC', T('fake payment requests', 'pagamentos falsos', 'pagos falsos')), (T('Pretexting', 'Pretexting', 'Pretexting'), T('invented story', 'história inventada', 'historia inventada')), ('Watering hole', T('infected site they visit', 'site que visitam, infectado', 'sitio que visitan, infectado')),
+            ('Typosquatting', T('look-alike domains', 'domínios parecidos', 'dominios parecidos')), (T('Brand impersonation', 'Falsificação de marca', 'Suplantación de marca'), T('fake logins, fake support', 'logins e suporte falsos', 'logins y soporte falsos')), ('MFA fatigue', T('push bombing', 'bombardeio de push', 'bombardeo de push'))]
+    for i, (n, d) in enumerate(tech):
+        col, row = i % 4, i // 4
+        x, y = 30 + col * 150, 60 + row * 86
+        n = n if isinstance(n, str) else n[L]; d = d if isinstance(d, str) else d[L]
+        b += box(x, y, 140, 70, 'blue', 8) + text(x + 70, y + 28, n, 12, 800, C['blue'][1]) + text(x + 70, y + 50, d, 10, 700, MUTED, wrapn=22)
+    b += text(745, 70, T('Levers', 'Alavancas', 'Palancas')[L], 14, 800, INK)
+    lev = [T('Authority', 'Autoridade', 'Autoridad'), T('Urgency', 'Urgência', 'Urgencia'), T('Scarcity', 'Escassez', 'Escasez'), T('Fear', 'Medo', 'Miedo'), T('Trust, familiarity', 'Confiança, familiaridade', 'Confianza, familiaridad'), T('Social proof', 'Prova social', 'Prueba social'), T('Helpfulness', 'Vontade de ajudar', 'Ganas de ayudar')]
+    for i, l in enumerate(lev):
+        b += box(650, 84 + i * 40, 190, 32, 'rose', 6) + text(745, 105 + i * 40, l[L], 11, 800, C['rose'][1])
+    b += text(W / 2, 400, T('The defense is a habit: pause, verify through a channel you already trust, and report.', 'A defesa é um hábito: pare, verifique por um canal em que você já confia e reporte.', 'La defensa es un hábito: para, verifica por un canal en el que ya confías e informa.')[L], 12, 800, INK)
+    b += text(W / 2, 422, T('Misinformation is false by mistake; disinformation is false on purpose.', 'Desinformação por engano (misinformation) é falsa sem intenção; a deliberada (disinformation) é falsa de propósito.', 'La información errónea es falsa sin querer; la desinformación es falsa a propósito.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v3_ch03_phish(L):
+    title = T('Anatomy of a phishing email', 'Anatomia de um e-mail de phishing', 'Anatomía de un correo de phishing')[L]
+    W, H = 880, 460; b = text(W / 2, 30, title, 19, 700)
+    b += f"<rect x='40' y='56' width='480' height='370' rx='10' fill='#fff' stroke='{LINE}' stroke-width='2'/>"
+    rows = [(84, T('From: "IT Desk" <it@examp1e.com>', 'De: "TI" <it@examp1e.com>', 'De: "TI" <it@examp1e.com>')),
+            (124, T('Subject: ACTION REQUIRED: mailbox closes in 2 hours', 'Assunto: AÇÃO NECESSÁRIA: caixa será fechada em 2 horas', 'Asunto: ACCIÓN REQUERIDA: el buzón se cierra en 2 horas')),
+            (164, T('Dear user,', 'Prezado usuário,', 'Estimado usuario:')),
+            (190, T('Your mailbox has exceeded its quota and will be', 'Sua caixa excedeu a cota e será', 'Su buzón ha superado la cuota y será')),
+            (210, T('deleted today. Verify your account now:', 'excluída hoje. Verifique sua conta agora:', 'eliminado hoy. Verifique su cuenta ahora:')),
+            (250, '[ Verify account ]'),
+            (290, T('Attachment: Quota_Report.html', 'Anexo: Relatorio_Cota.html', 'Adjunto: Informe_Cuota.html')),
+            (340, T('Reply-To: collect@198.51.100.77-mail.net', 'Responder a: collect@198.51.100.77-mail.net', 'Responder a: collect@198.51.100.77-mail.net'))]
+    for y, s in rows:
+        b += text(60, y, s if isinstance(s, str) else s[L], 12, 700 if y != 250 else 800, INK if y != 250 else C['blue'][1], anchor='start', mono=(y in (84, 340)))
+    flags = [(84, T('Look-alike domain (1 for l)', 'Domínio parecido (1 no lugar de l)', 'Dominio parecido (1 en lugar de l)')), (124, T('Urgency and threat', 'Urgência e ameaça', 'Urgencia y amenaza')), (164, T('Generic greeting', 'Saudação genérica', 'Saludo genérico')),
+             (250, T('Link text hides the real URL', 'O texto do link esconde a URL real', 'El texto del enlace oculta la URL real')), (290, T('HTML attachment = fake login page', 'Anexo HTML = página de login falsa', 'Adjunto HTML = página de inicio falsa')), (340, T('Reply-To differs from From', 'Responder a difere do remetente', 'Responder a distinto del remitente'))]
+    for y, f in flags:
+        b += _line(520, y - 4, 560, y - 4, C['rose'][1], 1.6, True) + box(560, y - 22, 290, 34, 'rose', 6) + text(574, y, f[L], 11, 800, C['rose'][1], anchor='start')
+    b += text(W / 2, 450, T('Check DMARC results in the headers, hover before clicking, and report with the Report button.', 'Confira o resultado do DMARC nos cabeçalhos, passe o mouse antes de clicar e use o botão Reportar.', 'Comprueba el resultado de DMARC en las cabeceras, pasa el ratón antes de hacer clic y usa el botón Informar.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v3_ch03_chain(L):
+    title = T('The attack lifecycle', 'O ciclo de vida de um ataque', 'El ciclo de vida de un ataque')[L]
+    W, H = 880, 400; b = text(W / 2, 30, title, 19, 700)
+    st = [(T('Reconnaissance', 'Reconhecimento', 'Reconocimiento'), T('OSINT, scanning', 'OSINT, varreduras', 'OSINT, escaneos'), 'slate'), (T('Initial access', 'Acesso inicial', 'Acceso inicial'), T('phishing, exploit, stolen login', 'phishing, exploit, login roubado', 'phishing, exploit, credencial robada'), 'rose'),
+          (T('Execution and persistence', 'Execução e persistência', 'Ejecución y persistencia'), T('run code, survive reboots', 'rodar código, sobreviver a reboots', 'ejecutar código, sobrevivir a reinicios'), 'amber'), (T('Privilege escalation', 'Escalada de privilégios', 'Escalada de privilegios'), T('become admin', 'virar admin', 'convertirse en admin'), 'amber'),
+          (T('Lateral movement', 'Movimento lateral', 'Movimiento lateral'), T('spread to more systems', 'espalhar-se por mais sistemas', 'extenderse a más sistemas'), 'violet'), (T('Actions on objectives', 'Ações no objetivo', 'Acciones sobre el objetivo'), T('steal, encrypt, disrupt', 'roubar, cifrar, sabotar', 'robar, cifrar, sabotear'), 'rose')]
+    for i, (n, d, c) in enumerate(st):
+        x = 20 + i * 142
+        b += box(x, 80, 130, 120, c, 10) + text(x + 65, 112, f'{i + 1}', 20, 800, C[c][1] if c != 'slate' else INK) + text(x + 65, 144, n[L], 11, 800, C[c][1] if c != 'slate' else INK, wrapn=16) + text(x + 65, 182, d[L], 10, 700, MUTED, wrapn=20)
+        if i: b += arrow(x - 10, 140, x - 2, 140)
+    b += box(20, 230, 840, 70, 'green', 10) + text(440, 258, T('Defenders can break the chain at any step', 'Os defensores podem quebrar a cadeia em qualquer etapa', 'Los defensores pueden romper la cadena en cualquier paso')[L], 13, 800, C['green'][1])
+    b += text(440, 282, T('awareness · email filtering · patching · MFA · least privilege · segmentation · EDR · monitoring · backups', 'conscientização · filtro de e-mail · patches · MFA · menor privilégio · segmentação · EDR · monitoramento · backups', 'concienciación · filtrado de correo · parches · MFA · mínimo privilegio · segmentación · EDR · monitorización · copias')[L], 11, 700, INK)
+    b += text(W / 2, 340, T('Frameworks: the Cyber Kill Chain (7 phases) and MITRE ATT&CK (14 enterprise tactics) describe these steps in detail.', 'Frameworks: a Cyber Kill Chain (7 fases) e o MITRE ATT&CK (14 táticas corporativas) detalham essas etapas.', 'Marcos: la Cyber Kill Chain (7 fases) y MITRE ATT&CK (14 tácticas empresariales) detallan estos pasos.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v3-ch03-actors': v3_ch03_actors, 'v3-ch03-vectors': v3_ch03_vectors, 'v3-ch03-social': v3_ch03_social, 'v3-ch03-phish': v3_ch03_phish, 'v3-ch03-chain': v3_ch03_chain})
