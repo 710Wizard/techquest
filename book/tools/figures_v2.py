@@ -1513,3 +1513,109 @@ def v2_ch14_dot1x(L):
 
 
 FIGS.update({'v2-ch14-aaa': v2_ch14_aaa, 'v2-ch14-aclplace': v2_ch14_aclplace, 'v2-ch14-aclorder': v2_ch14_aclorder, 'v2-ch14-snoop': v2_ch14_snoop, 'v2-ch14-dot1x': v2_ch14_dot1x})
+
+
+# ---------- Chapter 15: VPNs, WAN, SD-WAN, SASE ----------
+def v2_ch15_wan(L):
+    title = T('WAN connection options for a branch', 'Opções de conexão WAN para uma filial', 'Opciones de conexión WAN para una sucursal')[L]
+    W, H = 880, 440; b = text(W / 2, 30, title, 19, 700)
+    b += box(30, 175, 150, 70, 'blue', 10) + text(105, 203, T('Branch', 'Filial', 'Sucursal')[L], 14, 800, C['blue'][1]) + text(105, 224, T('edge router', 'roteador de borda', 'router de borde')[L], 11, 700, INK)
+    b += box(700, 175, 150, 70, 'violet', 10) + text(775, 203, T('Head office / DC', 'Matriz / DC', 'Sede / CPD')[L], 13, 800, C['violet'][1]) + text(775, 224, T('or cloud', 'ou nuvem', 'o nube')[L], 11, 700, INK)
+    rows = [('amber', T('MPLS L3VPN', 'MPLS L3VPN', 'MPLS L3VPN'), T('private, SLA, provider routes your prefixes', 'privado, SLA, o provedor roteia seus prefixos', 'privado, SLA, el proveedor enruta tus prefijos')),
+            ('teal', T('Metro Ethernet', 'Metro Ethernet', 'Metro Ethernet'), T('E-Line / E-LAN: looks like one big switch', 'E-Line / E-LAN: parece um grande switch', 'E-Line / E-LAN: parece un gran switch')),
+            ('green', T('Broadband + VPN', 'Banda larga + VPN', 'Banda ancha + VPN'), T('fiber, cable, DSL: cheap, no SLA, encrypt it', 'fibra, cabo, DSL: barato, sem SLA, criptografe', 'fibra, cable, DSL: barato, sin SLA, cífralo')),
+            ('rose', T('4G / 5G cellular', '4G / 5G celular', '4G / 5G celular'), T('backup or quick deployment', 'backup ou instalação rápida', 'respaldo o despliegue rápido')),
+            ('slate', T('Satellite (GEO / LEO)', 'Satélite (GEO / LEO)', 'Satélite (GEO / LEO)'), T('remote sites; LEO ~25–60 ms, GEO ~600 ms RTT', 'locais remotos; LEO ~25–60 ms, GEO ~600 ms RTT', 'sitios remotos; LEO ~25–60 ms, GEO ~600 ms RTT'))]
+    for i, (c, n, d) in enumerate(rows):
+        y = 70 + i * 66
+        b += box(250, y, 380, 54, c, 10) + text(440, y + 22, n[L], 13, 800, C[c][1]) + text(440, y + 41, d[L], 10, 600, INK)
+        b += f"<line x1='180' y1='210' x2='250' y2='{y + 27}' stroke='{LINE}' stroke-width='1.8'/>" + f"<line x1='630' y1='{y + 27}' x2='700' y2='210' stroke='{LINE}' stroke-width='1.8'/>"
+    b += text(W / 2, 425, T('Most branches combine two: a primary link and a different-technology backup.', 'A maioria das filiais combina dois: um enlace principal e um backup de outra tecnologia.', 'La mayoría de las sucursales combina dos: un enlace principal y un respaldo de otra tecnología.')[L], 12, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v2_ch15_vpns(L):
+    title = T('Site-to-site and remote-access VPNs', 'VPNs site-to-site e de acesso remoto', 'VPN de sitio a sitio y de acceso remoto')[L]
+    W, H = 880, 420; b = text(W / 2, 30, title, 19, 700)
+    b += f"<ellipse cx='440' cy='175' rx='130' ry='62' fill='{C['slate'][0]}' stroke='{C['slate'][1]}' stroke-width='2'/>" + text(440, 180, 'Internet', 15, 800, INK)
+    b += box(40, 70, 170, 64, 'blue', 10) + text(125, 96, T('Branch LAN', 'LAN da filial', 'LAN de la sucursal')[L], 13, 800, C['blue'][1]) + text(125, 116, '10.10.0.0/16', 11, 700, INK, mono=True)
+    b += box(670, 70, 170, 64, 'violet', 10) + text(755, 96, T('HQ LAN', 'LAN da matriz', 'LAN de la sede')[L], 13, 800, C['violet'][1]) + text(755, 116, '10.1.0.0/16', 11, 700, INK, mono=True)
+    b += box(40, 230, 170, 64, 'green', 10) + text(125, 256, T('Remote worker', 'Trabalhador remoto', 'Teletrabajador')[L], 13, 800, C['green'][1]) + text(125, 276, T('VPN client', 'cliente VPN', 'cliente VPN')[L], 11, 700, INK)
+    b += f"<path d='M210 102 Q440 40 670 102' fill='none' stroke='{C['amber'][1]}' stroke-width='5' stroke-dasharray='10 6'/>"
+    b += text(440, 66, T('Site-to-site IPsec tunnel (router to router)', 'Túnel IPsec site-to-site (roteador a roteador)', 'Túnel IPsec de sitio a sitio (router a router)')[L], 12, 800, C['amber'][1])
+    b += f"<path d='M210 262 Q470 300 690 134' fill='none' stroke='{C['teal'][1]}' stroke-width='5' stroke-dasharray='10 6'/>"
+    b += text(530, 300, T('Remote-access VPN (IPsec/IKEv2 or TLS)', 'VPN de acesso remoto (IPsec/IKEv2 ou TLS)', 'VPN de acceso remoto (IPsec/IKEv2 o TLS)')[L], 12, 800, C['teal'][1])
+    b += box(40, 330, 390, 74, 'teal', 10) + text(235, 354, T('Full tunnel', 'Túnel completo', 'Túnel completo')[L], 13, 800, C['teal'][1]) + text(235, 376, T('all traffic goes to HQ, including internet', 'todo o tráfego vai à matriz, inclusive internet', 'todo el tráfico va a la sede, incluido internet')[L], 11, 600, INK)
+    b += box(450, 330, 390, 74, 'amber', 10) + text(645, 354, T('Split tunnel', 'Split tunnel', 'Túnel dividido')[L], 13, 800, C['amber'][1]) + text(645, 376, T('only company prefixes use the tunnel', 'só os prefixos da empresa usam o túnel', 'solo los prefijos de la empresa usan el túnel')[L], 11, 600, INK)
+    return svg(W, H, b, title)
+
+
+def v2_ch15_esp(L):
+    title = T('ESP transport mode and tunnel mode', 'ESP em modo transporte e modo túnel', 'ESP en modo transporte y modo túnel')[L]
+    W, H = 880, 400; b = text(W / 2, 30, title, 19, 700)
+    def seg(x, y, w, lab, col, sub=None):
+        s = box(x, y, w, 46, col, 6) + text(x + w / 2, y + (20 if sub else 28), lab, 11, 800, C[col][1] if col != 'slate' else INK)
+        if sub: s += text(x + w / 2, y + 37, sub, 9, 700, MUTED)
+        return s
+    b += text(40, 74, T('Original packet', 'Pacote original', 'Paquete original')[L], 12, 800, INK, anchor='start')
+    b += seg(220, 52, 110, 'IP', 'slate', '10.10.1.5 → 10.1.2.9') + seg(330, 52, 110, 'TCP', 'slate') + seg(440, 52, 220, T('Data', 'Dados', 'Datos')[L], 'slate')
+    b += text(40, 154, T('Transport mode', 'Modo transporte', 'Modo transporte')[L], 12, 800, INK, anchor='start') + text(40, 172, T('host to host', 'host a host', 'host a host')[L], 10, 600, MUTED, anchor='start')
+    b += seg(160, 132, 90, 'IP', 'slate') + seg(250, 132, 80, 'ESP', 'amber') + seg(330, 132, 90, 'TCP', 'green') + seg(420, 132, 190, T('Data', 'Dados', 'Datos')[L], 'green') + seg(610, 132, 80, T('ESP trl', 'ESP trl', 'ESP trl')[L], 'amber') + seg(690, 132, 80, 'ICV', 'rose')
+    b += text(40, 244, T('Tunnel mode', 'Modo túnel', 'Modo túnel')[L], 12, 800, INK, anchor='start') + text(40, 262, T('gateway to gateway', 'gateway a gateway', 'gateway a gateway')[L], 10, 600, MUTED, anchor='start')
+    b += seg(160, 222, 90, T('New IP', 'IP novo', 'IP nuevo')[L], 'violet') + text(205, 214, '192.0.2.1 → 203.0.113.1', 9, 700, MUTED) + seg(250, 222, 70, 'ESP', 'amber') + seg(320, 222, 80, 'IP', 'green') + seg(400, 222, 70, 'TCP', 'green') + seg(470, 222, 140, T('Data', 'Dados', 'Datos')[L], 'green') + seg(610, 222, 80, T('ESP trl', 'ESP trl', 'ESP trl')[L], 'amber') + seg(690, 222, 80, 'ICV', 'rose')
+    b += f"<rect x='320' y='278' width='370' height='8' fill='{C['green'][1]}'/>" + text(505, 304, T('encrypted', 'criptografado', 'cifrado')[L], 11, 800, C['green'][1])
+    b += f"<rect x='250' y='316' width='440' height='8' fill='{C['amber'][1]}'/>" + text(470, 342, T('authenticated (integrity)', 'autenticado (integridade)', 'autenticado (integridad)')[L], 11, 800, C['amber'][1])
+    b += text(W / 2, 380, T('Tunnel mode hides the private addresses; with NAT-T, a UDP 4500 header sits between the new IP and ESP.', 'O modo túnel esconde os endereços privados; com NAT-T, um cabeçalho UDP 4500 fica entre o IP novo e o ESP.', 'El modo túnel oculta las direcciones privadas; con NAT-T, un encabezado UDP 4500 va entre la IP nueva y ESP.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v2_ch15_sdwan(L):
+    title = T('SD-WAN: controllers, edges and application-aware paths', 'SD-WAN: controladores, edges e caminhos por aplicação', 'SD-WAN: controladores, edges y caminos según la aplicación')[L]
+    W, H = 880, 440; b = text(W / 2, 30, title, 18, 700)
+    ctl = [(180, T('Orchestrator', 'Orquestrador', 'Orquestador'), T('onboarding, ZTP', 'integração, ZTP', 'alta, ZTP')),
+           (440, T('Management', 'Gerência', 'Gestión'), T('GUI, policy, monitoring', 'GUI, política, monitoramento', 'GUI, política, supervisión')),
+           (700, T('Control', 'Controle', 'Control'), T('routes, keys, policy', 'rotas, chaves, política', 'rutas, claves, política'))]
+    for x, n, d in ctl:
+        b += box(x - 100, 56, 200, 56, 'violet', 10) + text(x, 80, n[L], 13, 800, C['violet'][1]) + text(x, 99, d[L], 10, 700, INK)
+    b += text(W / 2, 130, T('Control plane (cloud or on premises)', 'Plano de controle (nuvem ou local)', 'Plano de control (nube o local)')[L], 11, 700, MUTED)
+    b += box(40, 230, 170, 70, 'blue', 10) + text(125, 258, T('Branch edge', 'Edge da filial', 'Edge de sucursal')[L], 13, 800, C['blue'][1]) + text(125, 278, T('SD-WAN router', 'roteador SD-WAN', 'router SD-WAN')[L], 10, 700, INK)
+    b += box(670, 230, 170, 70, 'blue', 10) + text(755, 258, T('DC / hub edge', 'Edge do DC / hub', 'Edge del CPD / hub')[L], 13, 800, C['blue'][1]) + text(755, 278, T('SD-WAN router', 'roteador SD-WAN', 'router SD-WAN')[L], 10, 700, INK)
+    paths = [(200, 'amber', 'MPLS', T('voice, video: lowest jitter', 'voz, vídeo: menor jitter', 'voz, video: menor jitter')),
+             (265, 'green', T('Internet', 'Internet', 'Internet'), T('SaaS, bulk: cheap bandwidth', 'SaaS, volume: banda barata', 'SaaS, masivo: ancho de banda barato')),
+             (330, 'rose', '5G', T('failover when both degrade', 'failover se os dois degradarem', 'conmutación si ambos se degradan'))]
+    for y, c, n, d in paths:
+        b += f"<path d='M210 265 C330 {y} 550 {y} 670 265' fill='none' stroke='{C[c][1]}' stroke-width='3.5' stroke-dasharray='9 5'/>"
+        b += text(440, {200: 192, 265: 250, 330: 340}[y], (n if isinstance(n, str) else n[L]) + ' · ' + d[L], 11, 800, C[c][1])
+    for x in (125, 755):
+        b += f"<line x1='{x}' y1='230' x2='440' y2='142' stroke='{C['violet'][1]}' stroke-width='1.5' stroke-dasharray='3 4'/>"
+    b += text(W / 2, 395, T('Encrypted overlay tunnels run over every transport; the edges measure loss, latency and jitter', 'Túneis overlay criptografados rodam sobre cada transporte; os edges medem perda, latência e jitter', 'Túneles overlay cifrados funcionan sobre cada transporte; los edges miden pérdida, latencia y jitter')[L], 11, 700, MUTED)
+    b += text(W / 2, 415, T('and steer each application to a path that meets its policy.', 'e direcionam cada aplicação para um caminho que atenda à política.', 'y dirigen cada aplicación por un camino que cumpla su política.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v2_ch15_sase(L):
+    title = T('SASE: networking and security delivered from the cloud', 'SASE: rede e segurança entregues pela nuvem', 'SASE: red y seguridad entregadas desde la nube')[L]
+    W, H = 880, 420; b = text(W / 2, 30, title, 19, 700)
+    users = [(90, T('Office', 'Escritório', 'Oficina')), (240, T('Home', 'Casa', 'Casa')), (390, T('Travel', 'Viagem', 'Viaje'))]
+    for y, n in [(110, users[0][1]), (200, users[1][1]), (290, users[2][1])]:
+        b += _node(100, y, n[L], 'blue', 120, 40, 12) + _line(160, y, 300, 200, LINE, 1.8)
+    b += box(300, 70, 280, 260, 'teal', 14) + text(440, 96, T('SASE cloud edge', 'Borda de nuvem SASE', 'Borde de nube SASE')[L], 14, 800, C['teal'][1])
+    b += box(320, 110, 240, 40, 'green', 8) + text(440, 135, T('SD-WAN (network)', 'SD-WAN (rede)', 'SD-WAN (red)')[L], 12, 800, C['green'][1])
+    b += text(440, 172, T('SSE (security service edge):', 'SSE (security service edge):', 'SSE (security service edge):')[L], 11, 800, INK)
+    sse = ['SWG', 'CASB', 'ZTNA', 'FWaaS']
+    for i, s in enumerate(sse):
+        x = 320 + (i % 2) * 124; y = 186 + (i // 2) * 60
+        b += box(x, y, 116, 48, 'amber', 8) + text(x + 58, y + 30, s, 13, 800, C['amber'][1])
+    dests = [(110, T('Internet / SaaS', 'Internet / SaaS', 'Internet / SaaS')), (200, T('Public cloud', 'Nuvem pública', 'Nube pública')), (290, T('Private apps (DC)', 'Apps privados (DC)', 'Apps privadas (CPD)'))]
+    for y, n in dests:
+        b += _line(580, 200, 700, y, LINE, 1.8) + _node(770, y, n[L], 'violet', 150, 40, 11)
+    defs = [T('SWG: filters web traffic', 'SWG: filtra o tráfego web', 'SWG: filtra el tráfico web'),
+            T('CASB: controls SaaS use and data', 'CASB: controla o uso e os dados de SaaS', 'CASB: controla el uso y los datos de SaaS'),
+            T('ZTNA: per-app access after identity check', 'ZTNA: acesso por app após checar a identidade', 'ZTNA: acceso por app tras comprobar la identidad'),
+            T('FWaaS: firewall as a cloud service', 'FWaaS: firewall como serviço de nuvem', 'FWaaS: firewall como servicio en la nube')]
+    for i, d in enumerate(defs):
+        b += text(60 + (i % 2) * 420, 362 + (i // 2) * 24, d[L], 11, 700, INK, anchor='start')
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v2-ch15-wan': v2_ch15_wan, 'v2-ch15-vpns': v2_ch15_vpns, 'v2-ch15-esp': v2_ch15_esp, 'v2-ch15-sdwan': v2_ch15_sdwan, 'v2-ch15-sase': v2_ch15_sase})
