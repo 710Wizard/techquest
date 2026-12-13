@@ -1809,3 +1809,136 @@ def v3_ch17_vendor(L):
 
 
 FIGS.update({'v3-ch17-docs': v3_ch17_docs, 'v3-ch17-roles': v3_ch17_roles, 'v3-ch17-analysis': v3_ch17_analysis, 'v3-ch17-strategies': v3_ch17_strategies, 'v3-ch17-vendor': v3_ch17_vendor})
+
+
+def v3_ch18_compliance(L):
+    title = T('Compliance: monitor, prove and report', 'Conformidade: monitorar, comprovar e reportar', 'Cumplimiento: supervisar, demostrar e informar')[L]
+    W, H = 880, 450; b = text(W / 2, 30, title, 19, 700)
+    st = [(T('Requirements', 'Requisitos', 'Requisitos'), T('laws, regulations, contracts, standards', 'leis, regulamentos, contratos, normas', 'leyes, reglamentos, contratos, normas'), 'slate'),
+          (T('Controls', 'Controles', 'Controles'), T('policies and technical measures', 'políticas e medidas técnicas', 'políticas y medidas técnicas'), 'blue'),
+          (T('Monitoring', 'Monitoramento', 'Supervisión'), T('internal and external, automated checks', 'interno e externo, verificações automáticas', 'interna y externa, comprobaciones automáticas'), 'teal'),
+          (T('Evidence', 'Evidências', 'Evidencias'), T('attestation and acknowledgement', 'atestação e ciência', 'atestación y acuse de recibo'), 'violet'),
+          (T('Reporting', 'Relatórios', 'Informes'), T('internal: leadership · external: regulators', 'interno: diretoria · externo: reguladores', 'interno: dirección · externo: reguladores'), 'green')]
+    for i, (n, d, c) in enumerate(st):
+        x = 20 + i * 172
+        b += box(x, 54, 160, 100, c, 10) + text(x + 80, 84, n[L], 14, 800, C[c][1] if c != 'slate' else INK) + text(x + 80, 112, d[L], 10, 700, INK, wrapn=22)
+        if i: b += arrow(x - 12, 104, x - 2, 104)
+    b += f"<path d='M 780 158 C 780 196, 100 196, 100 160' fill='none' stroke='{MUTED}' stroke-width='2' stroke-dasharray='5 4' marker-end='url(#ar)'/>"
+    b += text(W / 2, 200, T('due diligence and due care: know the obligations, then act on them continuously', 'due diligence e due care: conhecer as obrigações e cumpri-las continuamente', 'diligencia y cuidado debidos: conocer las obligaciones y cumplirlas siempre')[L], 11, 800, MUTED)
+    b += text(W / 2, 236, T('Consequences of non-compliance', 'Consequências do descumprimento', 'Consecuencias del incumplimiento')[L], 13, 800, C['rose'][1])
+    cs = [(T('Fines', 'Multas', 'Multas'), T('per violation or % of revenue', 'por infração ou % da receita', 'por infracción o % de ingresos')),
+          (T('Sanctions', 'Sanções', 'Sanciones'), T('orders to stop processing, public notice', 'ordem de parar o tratamento, publicização', 'orden de cesar el tratamiento, publicidad')),
+          (T('Reputational damage', 'Dano à reputação', 'Daño reputacional'), T('lost customers and trust', 'perda de clientes e de confiança', 'pérdida de clientes y de confianza')),
+          (T('Loss of license', 'Perda de licença', 'Pérdida de licencia'), T('can no longer operate or take cards', 'não pode mais operar ou aceitar cartões', 'ya no puede operar ni aceptar tarjetas')),
+          (T('Contractual impacts', 'Impactos contratuais', 'Impacto contractual'), T('penalties, lost deals, terminated contracts', 'multas, negócios perdidos, rescisões', 'penalizaciones, ventas perdidas, rescisiones'))]
+    for i, (n, d) in enumerate(cs):
+        x = 20 + i * 172
+        b += box(x, 252, 160, 100, 'rose', 10) + text(x + 80, 284, n[L], 12, 800, C['rose'][1], wrapn=20) + text(x + 80, 318, d[L], 10, 700, INK, wrapn=22)
+    b += box(20, 370, 840, 64, 'slate', 10)
+    b += text(440, 396, T('Compliance is not a binder of policies: it is evidence that the controls actually work.', 'Conformidade não é um fichário de políticas: é a prova de que os controles funcionam.', 'El cumplimiento no es una carpeta de políticas: es la prueba de que los controles funcionan.')[L], 12, 800, INK)
+    b += text(440, 418, T('Automate the collection of evidence wherever possible.', 'Automatize a coleta de evidências sempre que possível.', 'Automatiza la recogida de evidencias siempre que puedas.')[L], 10, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v3_ch18_privacy(L):
+    title = T('Personal data: lifecycle, roles and rights', 'Dados pessoais: ciclo de vida, papéis e direitos', 'Datos personales: ciclo de vida, roles y derechos')[L]
+    W, H = 880, 450; b = text(W / 2, 30, title, 19, 700)
+    st = [(T('Collect', 'Coletar', 'Recoger'), T('legal basis and notice', 'base legal e aviso', 'base legal y aviso'), 'blue'),
+          (T('Inventory', 'Inventariar', 'Inventariar'), T('what, where, whose, why', 'o quê, onde, de quem, por quê', 'qué, dónde, de quién, por qué'), 'teal'),
+          (T('Use and share', 'Usar e compartilhar', 'Usar y compartir'), T('only for the purpose; processors under contract', 'só para a finalidade; operadores com contrato', 'solo para el fin; encargados con contrato'), 'violet'),
+          (T('Retain', 'Reter', 'Conservar'), T('for a defined period, then review', 'por um prazo definido, depois revisar', 'durante un plazo fijado, luego revisar'), 'amber'),
+          (T('Delete', 'Excluir', 'Suprimir'), T('securely, including copies and backups', 'com segurança, inclusive cópias e backups', 'de forma segura, incluidas copias y respaldos'), 'rose')]
+    for i, (n, d, c) in enumerate(st):
+        x = 20 + i * 172
+        b += box(x, 54, 160, 96, c, 10) + text(x + 80, 84, n[L], 14, 800, C[c][1]) + text(x + 80, 110, d[L], 10, 700, INK, wrapn=22)
+        if i: b += arrow(x - 12, 102, x - 2, 102)
+    b += text(225, 184, T('Who is who', 'Quem é quem', 'Quién es quién')[L], 13, 800, MUTED)
+    rl = [(T('Data subject', 'Titular', 'Interesado'), T('the person the data is about', 'a pessoa a quem os dados se referem', 'la persona a la que se refieren los datos'), 'blue'),
+          (T('Controller', 'Controlador', 'Responsable'), T('decides why and how; main accountability', 'decide por que e como; responde primeiro', 'decide por qué y cómo; responde en primer lugar'), 'violet'),
+          (T('Processor', 'Operador', 'Encargado'), T('processes on the controller\'s instructions', 'trata seguindo instruções do controlador', 'trata siguiendo instrucciones del responsable'), 'amber')]
+    for i, (n, d, c) in enumerate(rl):
+        y = 198 + i * 80
+        b += box(20, y, 410, 68, c, 10) + text(225, y + 28, n[L], 13, 800, C[c][1]) + text(225, y + 50, d[L], 10, 700, INK)
+    b += text(655, 184, T('Typical data subject rights', 'Direitos típicos do titular', 'Derechos típicos del interesado')[L], 13, 800, MUTED)
+    rt = [T('access: see what is held', 'acesso: ver o que existe', 'acceso: ver qué se guarda'), T('correction of inaccurate data', 'correção de dados inexatos', 'rectificación de datos inexactos'), T('erasure: the right to be forgotten', 'eliminação: direito ao esquecimento', 'supresión: derecho al olvido'), T('portability to another provider', 'portabilidade para outro fornecedor', 'portabilidad a otro proveedor'), T('objection and limits on processing', 'oposição e limitação do tratamento', 'oposición y limitación del tratamiento')]
+    b += box(450, 198, 410, 228, 'green', 10)
+    for i, s in enumerate(rt):
+        b += text(476, 236 + i * 40, '✓  ' + s[L], 12, 700, INK, 'start')
+    return svg(W, H, b, title)
+
+
+def v3_ch18_audits(L):
+    title = T('Audits and assessments', 'Auditorias e avaliações', 'Auditorías y evaluaciones')[L]
+    W, H = 880, 420; b = text(W / 2, 30, title, 19, 700)
+    b += box(20, 52, 410, 270, 'blue', 12) + text(225, 80, T('Internal', 'Internas', 'Internas')[L], 15, 800, C['blue'][1])
+    it = [(T('Compliance team', 'Equipe de conformidade', 'Equipo de cumplimiento'), T('checks controls against requirements', 'verifica controles x requisitos', 'comprueba controles frente a requisitos')),
+          (T('Audit committee', 'Comitê de auditoria', 'Comité de auditoría'), T('board-level oversight of internal audit', 'supervisão da auditoria interna pelo conselho', 'supervisión de la auditoría interna por el consejo')),
+          (T('Self-assessments', 'Autoavaliações', 'Autoevaluaciones'), T('teams rate their own controls', 'as equipes avaliam os próprios controles', 'los equipos valoran sus propios controles'))]
+    for i, (n, d) in enumerate(it):
+        y = 96 + i * 72
+        b += f"<rect x='36' y='{y}' width='378' height='62' rx='8' fill='white' stroke='{C['blue'][1]}' stroke-width='1.5'/>" + text(225, y + 26, n[L], 12, 800, INK) + text(225, y + 46, d[L], 10, 700, MUTED)
+    b += box(450, 52, 410, 270, 'violet', 12) + text(655, 80, T('External', 'Externas', 'Externas')[L], 15, 800, C['violet'][1])
+    et = [(T('Regulatory', 'Regulatórias', 'Regulatorias'), T('the regulator inspects or requests evidence', 'o regulador inspeciona ou pede evidências', 'el regulador inspecciona o pide evidencias')),
+          (T('Examinations', 'Exames', 'Exámenes'), T('formal reviews, e.g. by banking supervisors', 'revisões formais, ex.: supervisão bancária', 'revisiones formales, p. ej., supervisión bancaria')),
+          (T('Assessments', 'Avaliações', 'Evaluaciones'), T('gap analysis against a framework', 'análise de lacunas frente a um framework', 'análisis de brechas frente a un marco')),
+          (T('Independent third-party audit', 'Auditoria independente', 'Auditoría independiente'), T('SOC 2, ISO/IEC 27001, PCI DSS', 'SOC 2, ISO/IEC 27001, PCI DSS', 'SOC 2, ISO/IEC 27001, PCI DSS'))]
+    for i, (n, d) in enumerate(et):
+        y = 96 + i * 56
+        b += f"<rect x='466' y='{y}' width='378' height='48' rx='8' fill='white' stroke='{C['violet'][1]}' stroke-width='1.5'/>" + text(655, y + 20, n[L], 12, 800, INK) + text(655, y + 38, d[L], 10, 700, MUTED)
+    b += box(20, 338, 840, 66, 'green', 10)
+    b += text(440, 364, T('Attestation: a formal statement that controls are in place and working', 'Atestação: declaração formal de que os controles existem e funcionam', 'Atestación: declaración formal de que los controles existen y funcionan')[L], 12, 800, C['green'][1])
+    b += text(440, 388, T('signed by management or an auditor, and only as reliable as the evidence behind it', 'assinada pela gestão ou por um auditor, e tão confiável quanto as evidências por trás dela', 'firmada por la dirección o un auditor, y tan fiable como las evidencias que la respaldan')[L], 10, 700, INK)
+    return svg(W, H, b, title)
+
+
+def v3_ch18_pentest(L):
+    title = T('Penetration testing: what the testers know and do', 'Testes de invasão: o que os testadores sabem e fazem', 'Pruebas de penetración: qué saben y qué hacen los evaluadores')[L]
+    W, H = 880, 450; b = text(W / 2, 30, title, 19, 700)
+    en = [(T('Known environment', 'Ambiente conhecido', 'Entorno conocido'), T('full details: diagrams, code, accounts', 'tudo: diagramas, código, contas', 'todo: diagramas, código, cuentas'), T('thorough, efficient (white box)', 'completo, eficiente (caixa-branca)', 'exhaustivo, eficiente (caja blanca)'), 'green'),
+          (T('Partially known', 'Parcialmente conhecido', 'Parcialmente conocido'), T('some details, e.g. a user account', 'alguns detalhes, ex.: uma conta de usuário', 'algunos datos, p. ej., una cuenta de usuario'), T('like an insider (gray box)', 'como um insider (caixa-cinza)', 'como un interno (caja gris)'), 'amber'),
+          (T('Unknown environment', 'Ambiente desconhecido', 'Entorno desconocido'), T('nothing beyond the scope', 'nada além do escopo', 'nada más allá del alcance'), T('like an outsider (black box)', 'como um atacante externo (caixa-preta)', 'como un atacante externo (caja negra)'), 'slate')]
+    for i, (n, d, e, c) in enumerate(en):
+        x = 20 + i * 290
+        b += box(x, 54, 270, 96, c, 10) + text(x + 135, 80, n[L], 13, 800, C[c][1] if c != 'slate' else INK) + text(x + 135, 106, d[L], 10, 700, INK) + text(x + 135, 130, e[L], 10, 800, MUTED)
+    tp = [(T('Physical', 'Físico', 'Físico'), T('doors, badges, tailgating, devices left behind', 'portas, crachás, carona, dispositivos deixados', 'puertas, tarjetas, colarse, dispositivos olvidados'), 'slate'),
+          (T('Offensive (red)', 'Ofensivo (red)', 'Ofensivo (red)'), T('attack like an adversary to find weaknesses', 'atacar como um adversário para achar falhas', 'atacar como un adversario para encontrar fallos'), 'rose'),
+          (T('Defensive (blue)', 'Defensivo (blue)', 'Defensivo (blue)'), T('detect and respond to the testers', 'detectar e responder aos testadores', 'detectar y responder a los evaluadores'), 'blue'),
+          (T('Integrated (purple)', 'Integrado (purple)', 'Integrado (purple)'), T('both sides together, improving detections', 'os dois lados juntos, melhorando detecções', 'ambos lados juntos, mejorando detecciones'), 'violet')]
+    for i, (n, d, c) in enumerate(tp):
+        x = 20 + i * 215
+        b += box(x, 170, 200, 92, c, 10) + text(x + 100, 198, n[L], 13, 800, C[c][1] if c != 'slate' else INK) + text(x + 100, 228, d[L], 10, 700, INK, wrapn=28)
+    b += box(20, 282, 410, 150, 'teal', 10) + text(225, 308, T('Passive reconnaissance', 'Reconhecimento passivo', 'Reconocimiento pasivo')[L], 13, 800, C['teal'][1])
+    b += text(225, 334, T('no direct contact with the target', 'sem contato direto com o alvo', 'sin contacto directo con el objetivo')[L], 10, 800, MUTED)
+    b += text(225, 372, T('OSINT, public records, DNS and certificate logs, job adverts, social media', 'OSINT, registros públicos, DNS e logs de certificados, vagas, redes sociais', 'OSINT, registros públicos, DNS y registros de certificados, ofertas de empleo, redes sociales')[L], 11, 700, INK, wrapn=54)
+    b += box(450, 282, 410, 150, 'amber', 10) + text(655, 308, T('Active reconnaissance', 'Reconhecimento ativo', 'Reconocimiento activo')[L], 13, 800, C['amber'][1])
+    b += text(655, 334, T('interacts with the target; can be detected', 'interage com o alvo; pode ser detectado', 'interactúa con el objetivo; puede detectarse')[L], 10, 800, MUTED)
+    b += text(655, 372, T('port and service scans, banner grabbing, probing web apps; only within the rules of engagement', 'varreduras de portas e serviços, banners, sondagem de apps web; só dentro das regras', 'escaneos de puertos y servicios, banners, sondeo de apps web; solo dentro de las reglas')[L], 11, 700, INK, wrapn=54)
+    return svg(W, H, b, title)
+
+
+def v3_ch18_awareness(L):
+    title = T('A security awareness program that changes behaviour', 'Um programa de conscientização que muda comportamentos', 'Un programa de concienciación que cambia conductas')[L]
+    W, H = 880, 460; b = text(W / 2, 30, title, 19, 700)
+    st = [(T('Development', 'Desenvolvimento', 'Desarrollo'), T('risks, audience, goals, content', 'riscos, público, metas, conteúdo', 'riesgos, público, metas, contenido'), 'blue'),
+          (T('Execution', 'Execução', 'Ejecución'), T('short, frequent, role-based', 'curto, frequente, por função', 'breve, frecuente, por rol'), 'teal'),
+          (T('Phishing campaigns', 'Campanhas de phishing', 'Campañas de phishing'), T('realistic tests, teach at the moment', 'testes realistas, ensinar na hora', 'pruebas realistas, enseñar en el momento'), 'amber'),
+          (T('Reporting and monitoring', 'Relatórios e monitoramento', 'Informes y supervisión'), T('initial baseline, then recurring', 'linha de base inicial, depois recorrente', 'línea base inicial, luego periódica'), 'violet')]
+    for i, (n, d, c) in enumerate(st):
+        x = 20 + i * 215
+        b += box(x, 54, 200, 86, c, 10) + text(x + 100, 84, n[L], 13, 800, C[c][1], wrapn=24) + text(x + 100, 116, d[L], 10, 700, INK, wrapn=28)
+        if i: b += arrow(x - 14, 97, x - 2, 97)
+    b += f"<path d='M 750 144 C 750 178, 120 178, 120 146' fill='none' stroke='{MUTED}' stroke-width='2' stroke-dasharray='5 4' marker-end='url(#ar)'/>"
+    b += text(W / 2, 196, T('Training topics', 'Temas de treinamento', 'Temas de formación')[L], 13, 800, MUTED)
+    tp = [T('policies and handbooks', 'políticas e manuais', 'políticas y manuales'), T('situational awareness', 'consciência situacional', 'conciencia situacional'), T('insider threat', 'ameaça interna', 'amenaza interna'), T('password management', 'gestão de senhas', 'gestión de contraseñas'),
+          T('removable media and cables', 'mídias removíveis e cabos', 'medios extraíbles y cables'), T('social engineering', 'engenharia social', 'ingeniería social'), T('operational security', 'segurança operacional', 'seguridad operativa'), T('hybrid and remote work', 'trabalho híbrido e remoto', 'trabajo híbrido y remoto')]
+    for i, s in enumerate(tp):
+        x = 20 + (i % 4) * 215; y = 210 + (i // 4) * 54
+        b += box(x, y, 200, 44, 'slate', 8) + text(x + 100, y + 27, s[L], 11, 800, INK)
+    b += box(20, 330, 410, 112, 'green', 10) + text(225, 356, T('Measure what matters', 'Meça o que importa', 'Mide lo que importa')[L], 13, 800, C['green'][1])
+    b += text(225, 388, T('report rate and time to report rise; click rate and repeat clickers fall', 'taxa e rapidez de reporte sobem; cliques e reincidentes caem', 'la tasa y rapidez de aviso suben; los clics y reincidentes bajan')[L], 11, 700, INK, wrapn=56)
+    b += box(450, 330, 410, 112, 'amber', 10) + text(655, 356, T('Anomalous behaviour to recognize', 'Comportamentos anômalos a reconhecer', 'Conductas anómalas que reconocer')[L], 13, 800, C['amber'][1])
+    b += text(655, 388, T('risky (bypassing controls), unexpected (odd hours, new places), unintentional (mistakes)', 'arriscado (burlar controles), inesperado (horários, lugares), não intencional (erros)', 'arriesgada (saltarse controles), inesperada (horas, lugares), involuntaria (errores)')[L], 11, 700, INK, wrapn=56)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v3-ch18-compliance': v3_ch18_compliance, 'v3-ch18-privacy': v3_ch18_privacy, 'v3-ch18-audits': v3_ch18_audits, 'v3-ch18-pentest': v3_ch18_pentest, 'v3-ch18-awareness': v3_ch18_awareness})
