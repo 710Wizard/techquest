@@ -63,7 +63,7 @@
     right: TL(`Correct.|Certo.|Correcto.`), wrong: TL(`Not quite.|Quase.|Casi.`), passed: TL(`Passed!|Aprovado!|¡Aprobado!`), failed: TL(`Not yet: review the chapter sections you missed and try again.|Ainda não: revise as seções do capítulo que você errou e tente de novo.|Aún no: repasa las secciones del capítulo que fallaste e inténtalo otra vez.`),
     again: TL(`Try again with new questions|Tentar de novo com outras questões|Intentar otra vez con otras preguntas`), bestScore: TL(`Best score|Melhor nota|Mejor nota`),
     labsH: TL(`Hands-on labs|Laboratórios práticos|Laboratorios prácticos`), lessonsH: TL(`Short app lessons on this unit (video, cards and mini-quiz)|Lições curtas do app sobre esta unidade (vídeo, cartões e mini-quiz)|Lecciones cortas de la app sobre esta unidad (video, tarjetas y mini-cuestionario)`),
-    checklist: TL(`To complete this unit|Para concluir esta unidade|Para completar esta unidad`),
+    checklist: TL(`To complete this chapter|Para concluir este capítulo|Para completar este capítulo`),
     ckRead: TL(`Read or listen to the chapter to the end|Ler ou ouvir o capítulo até o fim|Leer o escuchar el capítulo hasta el final`), ckRev: TL(`Go through all review questions (70% "I got it")|Passar por todas as questões de revisão (70% "Acertei")|Repasar todas las preguntas (70% "Acerté")`), ckQuiz: TL(`Pass the unit quiz (70%)|Passar no quiz da unidade (70%)|Aprobar el cuestionario de la unidad (70%)`),
     unitDone: TL(`Unit complete!|Unidade concluída!|¡Unidad completada!`), nextUnit: TL(`Next unit|Próxima unidade|Siguiente unidad`), prevUnit: TL(`Previous unit|Unidade anterior|Unidad anterior`),
     fullCh: TL(`Full textbook chapter|Capítulo completo do livro|Capítulo completo del libro`),
@@ -372,7 +372,7 @@
       <article class="bk-read" lang="${lang}" style="font-size:${fs}%">${d.html}</article>
       <div class="panel cr-end"><p>${t(T.endRead)}</p><button class="btn" data-tab2="rev">${t(T.tabRev)} →</button></div>`;
     const art = stage.querySelector('.bk-read'); const bar = stage.querySelector('.cr-readbar i');
-    art.querySelectorAll('h2,h3').forEach(h => h.style.scrollMarginTop = ((topEl ? topEl.offsetHeight : 0) + 110) + 'px');
+    art.querySelectorAll('h2,h3').forEach(h => h.style.scrollMarginTop = 'calc(var(--tbh, 62px) + 70px)');
     art.querySelectorAll('a[href^="http"]').forEach(a => { a.target = '_blank'; a.rel = 'noopener noreferrer'; });
     stage.querySelectorAll('.cr-fs').forEach(b => b.onclick = () => { fs = Math.max(80, Math.min(150, fs + +b.dataset.d)); art.style.fontSize = fs + '%'; try { localStorage.setItem('tq-read-fs', fs); } catch (e) {} });
     stage.querySelector('.cr-rate').onclick = e => { const R = [0.85, 1, 1.15, 1.3, 1.5]; rate = R[(R.indexOf(rate) + 1) % R.length]; e.target.textContent = rate + '×'; try { localStorage.setItem('tq-read-rate', rate); } catch (er) {} if (reading && reading.file) FX.audioEl().playbackRate = rate; else if (reading) { const at = reading.at(); stopListen(); listen(at); } };

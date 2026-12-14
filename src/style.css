@@ -1150,3 +1150,23 @@ body.dark .pc-bar{background:rgba(255,255,255,.12)}
 .resume-go{flex:none;font-size:1.3rem;color:var(--brand,#4F46E5)}
 /* lesson steps: four equal tabs in one row on phones */
 @media (max-width:600px){.steps{display:grid !important;grid-template-columns:repeat(4,minmax(0,1fr))}.steps button{min-width:0;padding-left:4px;padding-right:4px;font-size:.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+/* hover colours that work in dark mode, and no sticky hover on touch screens */
+body.dark .navbtn:hover{background:rgba(255,255,255,.08)}
+@media (hover:none){.navbtn:hover{background:none}body.dark .navbtn:hover{background:none}}
+.qs-btn[aria-expanded=true]{background:color-mix(in srgb,var(--brand,#4F46E5) 16%,transparent);color:var(--ink)}
+/* audiobook player: on phones it docks at the bottom (the tab bar steps aside while reading); on wider screens it is the toolbar's second line */
+@media (min-width:761px){.cr-bar{flex-wrap:wrap}.cr-bar .cr-player{flex-basis:100%}}
+@media (max-width:760px){
+  .cr-bar .cr-player{position:fixed;left:0;right:0;bottom:0;z-index:25;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line)}
+  body.in-reader #app{padding-bottom:72px}
+}
+/* book boxes in dark mode: tinted, not white */
+body.dark .bk-read .box{color:var(--ink)}
+body.dark .bk-read .box.objectives{background:rgba(59,130,246,.12);border-color:#3B82F6}body.dark .bk-read .box.objectives .box-h{color:#93C5FD}
+body.dark .bk-read .box.field{background:rgba(20,184,166,.12);border-color:#14B8A6}body.dark .bk-read .box.field .box-h{color:#5EEAD4}
+body.dark .bk-read .box.exam{background:rgba(245,158,11,.12);border-color:#F59E0B}body.dark .bk-read .box.exam .box-h{color:#FCD34D}
+body.dark .bk-read .box.try{background:rgba(139,92,246,.14);border-color:#8B5CF6}body.dark .bk-read .box.try .box-h{color:#C4B5FD}
+body.dark .bk-read .box.oops{background:rgba(244,63,94,.12);border-color:#F43F5E}body.dark .bk-read .box.oops .box-h{color:#FDA4AF}
+body.dark .bk-read .box.terms{background:rgba(148,163,184,.10);border-color:#64748B}body.dark .bk-read .box.terms .box-h{color:#CBD5E1}
+body.dark .bk-read .box.app{background:rgba(6,182,212,.12);border-color:#06B6D4}body.dark .bk-read .box.app .box-h{color:#67E8F9}
+body.dark .bk-read .box code{background:rgba(255,255,255,.08);color:var(--ink)}
