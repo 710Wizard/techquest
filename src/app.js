@@ -3,13 +3,36 @@
   const LANGS = ['en', 'pt', 'es'];
   const KEY = 'techquest-v1';
   let canSave = true;
-  function load() { try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) return s; } catch (e) { canSave = false; } return null; }
+  let loadNote = '';
+  function load() {
+    let raw = null;
+    try { raw = localStorage.getItem(KEY); } catch (e) { canSave = false; return null; }
+    if (!raw) return null;
+    let s = null;
+    try { s = JSON.parse(raw); } catch (e) {
+      // keep a copy of damaged progress instead of overwriting it, and tell the learner
+      try { localStorage.setItem(KEY + '-damaged-' + new Date().toISOString().slice(0, 10), raw); } catch (er) {}
+      loadNote = 'damaged'; return null;
+    }
+    const c = window.TQ_SAFE ? TQ_SAFE.clean(s) : s;
+    if (!c) { loadNote = 'damaged'; return null; }
+    return c;
+  }
   function detect() { const n = (navigator.language || 'en').toLowerCase(); return n.startsWith('pt') ? 'pt' : n.startsWith('es') ? 'es' : 'en'; }
-  const DEFAULTS = () => ({ lang: detect(), name: '', done: {}, acts: {}, xp: 0, final: { best: 0, passed: false }, sound: true, mode: 'explorer', big: false, hc: false, streak: { n: 0, last: '' }, best: {}, fb: {}, watched: {}, music: true, vibe: true, avatar: '', badges: {}, arcade: {}, langs: {}, onb: null, lite: false, dark: window.TQ_THEME === 'modern', theme: window.TQ_THEME || 'classic', calm: false, listen: false, qstat: {}, lab: {}, week: {} });
+  const DEFAULTS = () => ({ lang: detect(), name: '', done: {}, acts: {}, xp: 0, final: { best: 0, passed: false }, sound: true, mode: 'explorer', big: false, hc: false, streak: { n: 0, last: '' }, best: {}, fb: {}, watched: {}, music: true, vibe: true, avatar: '', badges: {}, arcade: {}, langs: {}, onb: null, lite: false, dark: undefined, theme: window.TQ_THEME || 'classic', calm: false, listen: false, qstat: {}, lab: {}, week: {} });
   const S = Object.assign(DEFAULTS(), load() || {});
   // Beta v1.2: the Modern design is the default (Classic stays in Settings). Dark mode follows the device the first time.
   if (S.themeBuild !== window.TQ_THEME) { S.theme = window.TQ_THEME; if (S.dark === undefined) { try { S.dark = !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches); } catch (e) { S.dark = false; } } S.themeBuild = window.TQ_THEME; }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { canSave = false; } }
+  let saveWarned = false;
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(S)); canSave = true; }
+    catch (e) {
+      canSave = false;
+      if (!saveWarned) { saveWarned = true; setTimeout(() => toast(t(["Your progress could not be saved on this device (storage is full or blocked). Open Settings to download a backup.", "Seu progresso não pôde ser salvo neste aparelho (armazenamento cheio ou bloqueado). Abra Configurações para baixar um backup.", "No se pudo guardar tu progreso en este dispositivo (almacenamiento lleno o bloqueado). Abre Configuración para descargar una copia."])), 50); }
+    }
+  }
+  // ask the browser to keep this app's data (Safari may otherwise clear it after a week without use)
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(p => { if (!p) navigator.storage.persist(); }).catch(() => {}); } catch (e) {}
 
   const li = () => Math.max(0, LANGS.indexOf(S.lang));
   const t = x => Array.isArray(x) ? (x[li()] !== undefined ? x[li()] : x[0]) : (x == null ? '' : x);
@@ -42,7 +65,11 @@
   function toast(msg) { const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = msg; document.body.appendChild(d); setTimeout(() => d.remove(), 2200); }
   function addXP(n) { if (n > 0) { const before = GAME.levelOf(S.xp); S.xp += n; save(); renderTop(); toast(`+${n} XP`); FX.play('coin'); const after = GAME.levelOf(S.xp); if (after > before) setTimeout(() => GAME.levelUp(api, after), 700); setTimeout(() => GAME.check(api), 300); } }
   function stars(n, max) { max = max || 3; let s = `<span class="stars" aria-label="${n}/${max}">`; for (let i = 0; i < max; i++) s += i < n ? '★' : '<span class="off">★</span>'; return s + '</span>'; }
-  function applyPrefs() { document.body.classList.toggle('big', !!S.big); document.body.classList.toggle('hc', !!S.hc); document.body.classList.toggle('dark', !!S.dark && !S.hc); document.body.classList.toggle('modern', S.theme === 'modern' && !S.hc); document.body.classList.toggle('lite', !!S.lite); document.body.classList.toggle('calm', !!S.calm || !!S.lite); document.body.classList.toggle('listen', !!S.listen); FX.setSound(S.sound); FX.setVibe(S.vibe !== false); FX.music(!!S.music && S.sound !== false); }
+  // Dark mode follows the phone or computer until the learner picks a setting in Settings
+  const prefersDark = () => { try { return !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches); } catch (e) { return false; } };
+  const isDark = () => (S.darkSet ? !!S.dark : prefersDark());
+  try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (!S.darkSet) applyPrefs(); }); } catch (e) {}
+  function applyPrefs() { document.body.classList.toggle('big', !!S.big); document.body.classList.toggle('hc', !!S.hc); document.body.classList.toggle('dark', isDark() && !S.hc); try { const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute('content', isDark() ? '#070B14' : '#F6F7FB'); } catch (e) {} document.body.classList.toggle('modern', S.theme === 'modern' && !S.hc); document.body.classList.toggle('lite', !!S.lite); document.body.classList.toggle('calm', !!S.calm || !!S.lite); document.body.classList.toggle('listen', !!S.listen); FX.setSound(S.sound); FX.setVibe(S.vibe !== false); FX.music(!!S.music && S.sound !== false); }
   const dayKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   function bumpStreak() {
     const today = dayKey(new Date()); if (S.streak.last === today) return;
@@ -102,7 +129,16 @@
     const b = document.createElement('button'); b.className = 'tb-back'; b.setAttribute('aria-label', t(['Back', 'Voltar', 'Atrás'])); b.title = b.getAttribute('aria-label'); b.innerHTML = '<span aria-hidden="true">‹</span>'; b.onclick = () => { FX.play && FX.play('click'); goBack(); }; w.insertBefore(b, w.firstChild);
   }
   function go(hash) { if (location.hash === '#' + hash) route(); else location.hash = hash; }
+  // A running exam (or anything else with unsaved work) can set window.TQ_GUARD to a function returning a warning message.
+  let curHash = location.hash;
+  window.addEventListener('beforeunload', e => { const g = window.TQ_GUARD && window.TQ_GUARD(); if (g) { e.preventDefault(); e.returnValue = g; return g; } });
   function route() {
+    const g = window.TQ_GUARD && window.TQ_GUARD();
+    if (g && location.hash !== curHash) {
+      if (!window.confirm(g)) { try { history.replaceState(null, '', curHash || '#home'); } catch (e) {} return; }
+      window.TQ_GUARD = null;
+    }
+    curHash = location.hash;
     FX.stopSpeech();
     const h = location.hash.replace(/^#/, '');
     if (h.startsWith('s-') && findSec(h.slice(2))) view = { name: 'section', id: h.slice(2) };
@@ -135,7 +171,7 @@
     $top.innerHTML = `${swRow()}<div class="wrap tmain"><button class="logo" data-go="home" aria-label="TechQuest home">${UIC.logo(32)}<span>TechQuest<small class="beta">Beta 1.2</small></span></button><div class="spacer"></div>
       <button class="navbtn hide-m" data-go="arcade">${UIC('arcade')} <span class="nl">${t(GAME.G.arcade)}</span></button><button class="navbtn hide-m" data-go="trophies">${UIC('trophy')} <span class="nl">${t(GAME.G.trophies)}</span></button><button class="navbtn hide-m" data-go="glossary">${UIC('book')} <span class="nl">${u('glossary')}</span></button><button class="navbtn hide-m" data-go="battle">${UIC('swords')} <span class="nl">${u('battle')}</span></button><button class="navbtn hide-m" data-go="final">${UIC('flag')} <span class="nl">${u('final')}</span></button>
       ${deferredInstall ? `<button class="btn small inst" style="--c:#16A34A">${UIC('download', 16)} ${u('install')}</button>` : ''}
-      ${st ? `<span class="xp streak" title="${st} ${u('streak')}">${UIC('flame', 16)} ${st}</span>` : ''}${GAME.playerChip(api)}<span class="xp hide-xs">${UIC('star', 16)} ${S.xp}</span>
+      ${st ? `<span class="xp streak" title="${st} ${u('streak')}">${UIC('flame', 16)} ${st}</span>` : ''}${GAME.playerChip(api)}<span class="xp hide-xs">${UIC('star', 16)} ${esc(S.xp)}</span>
       <button class="navbtn snd" aria-label="${u('sound')}" aria-pressed="${S.sound}">${UIC(S.sound ? 'sound' : 'mute')}</button><button class="navbtn mus" aria-label="${t(GAME.G.music)}" aria-pressed="${!!S.music}" title="${t(GAME.G.music)}">${UIC('music')}</button>
       <div class="langs" role="group" aria-label="Language">${LANGS.map(l => `<button data-l="${l}" class="${S.lang === l ? 'on' : ''}" aria-pressed="${S.lang === l}">${l.toUpperCase()}</button>`).join('')}</div></div>`;
     $top.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { setLang(b.dataset.l); FX.stopSpeech(); renderTop(); render(); GAME.check(api); });
@@ -267,7 +303,7 @@
     };
     if (V9.bindBackup) V9.bindBackup($app, api, rerender);
     let armed = false; const rb = $('.rst');
-    rb.onclick = () => { if (!armed) { armed = true; rb.textContent = u('resetSure'); return; } const keep = { lang: S.lang, sound: S.sound, mode: S.mode, big: S.big, hc: S.hc }; Object.assign(S, DEFAULTS(), keep); save(); renderTop(); rerender(); };
+    rb.onclick = () => { if (!armed) { armed = true; rb.textContent = u('resetSure'); return; } const keep = {}; ['lang', 'sound', 'music', 'vibe', 'mode', 'big', 'hc', 'theme', 'themeBuild', 'dark', 'darkSet', 'calm', 'lite', 'listen'].forEach(k => { if (k in S) keep[k] = S[k]; }); Object.keys(S).forEach(k => delete S[k]); Object.assign(S, DEFAULTS(), keep); save(); renderTop(); rerender(); toast(t(['Progress reset.', 'Progresso apagado.', 'Progreso borrado.'])); };
   }
   function rerender() { render(); }
 
@@ -592,13 +628,14 @@
   }
 
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.prt'); if (b) { try { window.print(); } catch (er) {} } });
-  const api = { S, MODS, SECS, t, u, esc, li, SITE, go, save, bindGo, stars, isDone, runQuiz, shuffle, addXP, play: FX.play, confetti: FX.confetti, renderAct, renderTop, toast, setLang, nextMod, findMod, streakNow, applyPrefs, speak: (txt) => FX.speak && FX.speak(txt, S.lang), check: () => GAME.check(api) };
+  const api = { S, MODS, SECS, t, u, esc, li, SITE, go, save, isDark, loadNote: () => loadNote, bindGo, stars, isDone, runQuiz, shuffle, addXP, play: FX.play, confetti: FX.confetti, renderAct, renderTop, toast, setLang, nextMod, findMod, streakNow, applyPrefs, speak: (txt) => FX.speak && FX.speak(txt, S.lang), check: () => GAME.check(api) };
   // ---------- start
   document.documentElement.lang = S.lang === 'pt' ? 'pt-BR' : S.lang;
   S.langs = S.langs || {}; S.langs[S.lang] = 1;
   // v9.8: the certificate now needs mastery + labs + an 80% A+ exam. Anyone who already earned it under the old rule keeps it.
   if (!S.certRule2) { const NEW98 = ['hw9', 'hw10', 'hw11', 'hw12', 'st6', 'net17', 'cl9', 'os5', 'os6', 'os7', 'sec8', 'sec9', 'sec10', 'hd3', 'hd4']; if (S.final.passed && MODS.every(x => NEW98.includes(x.m.id) || isDone(x.m.id))) S.certV1 = true; S.certRule2 = 1; save(); }
   applyPrefs(); renderTop(); route();
+  if (loadNote === 'damaged') setTimeout(() => toast(t(['Your saved progress was damaged and could not be read. A copy was kept on this device; you can restore a backup in Settings.', 'Seu progresso salvo estava danificado e não pôde ser lido. Uma cópia foi guardada neste aparelho; você pode restaurar um backup em Configurações.', 'Tu progreso guardado estaba dañado y no se pudo leer. Se guardó una copia en este dispositivo; puedes restaurar una copia de seguridad en Configuración.'])), 1800);
   GAME.splash(api, () => { applyPrefs(); renderTop(); render(); V9.onboard(api, { applyPrefs, rerender: render }); });
   // soft tap sound + haptic on every button outside the activities (activities play their own sounds)
   document.addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('button, [role=button], .mitem, .scard'); if (b && !b.disabled && !b.closest('.act, .try, .tv, .term, .splash')) FX.play('tap'); }, { passive: true });

@@ -90,13 +90,14 @@
   }
   function settingsRows(A) {
     const S = A.S; const sw = (cls, on, label) => `<p><span class="sw ${cls} ${on ? 'on' : ''}" role="switch" aria-checked="${!!on}" tabindex="0"><i></i>${A.t(label)}</span></p>`;
-    return sw('st-modern', S.theme === 'modern', L.modern) + sw('st-dark', S.dark, L.dark) + sw('st-calm', S.calm, L.calm) + sw('st-lite', S.lite, L.lite) + sw('st-listen', S.listen, L.listen) + voiceRow(A) + `<p><button class="btn small ghost st-redo">${A.t(L.redo)}</button></p>`;
+    return sw('st-modern', S.theme === 'modern', L.modern) + sw('st-dark', A.isDark ? A.isDark() : S.dark, L.dark) + sw('st-calm', S.calm, L.calm) + sw('st-lite', S.lite, L.lite) + sw('st-listen', S.listen, L.listen) + voiceRow(A) + `<p><button class="btn small ghost st-redo">${A.t(L.redo)}</button></p>`;
   }
   function bindHome($app, A, H) {
     const S = A.S; const tog = (sel, key) => { const e = $app.querySelector(sel); if (!e) return; const fn = () => { S[key] = !S[key]; A.save(); H.applyPrefs(); H.rerender(); }; e.onclick = fn; e.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); fn(); } }; };
     const tm = $app.querySelector('.st-modern'); if (tm) { const fn = () => { S.theme = S.theme === 'modern' ? 'classic' : 'modern'; A.save(); H.applyPrefs(); H.rerender(); }; tm.onclick = fn; tm.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); fn(); } }; }
     const vsel = $app.querySelector('.st-vsel'); if (vsel) { const lang = () => S.lang || 'en'; vsel.onchange = () => { FX.setVoice(lang(), vsel.value); FX.unlock(); FX.sayOnce(A.t(L.vSample), lang(), vsel.value || (FX.voicesFor(lang())[0] || {}).name); }; const tr = $app.querySelector('.st-vtry'); if (tr) tr.onclick = () => { FX.unlock(); FX.sayOnce(A.t(L.vSample), lang(), vsel.value || (FX.voicesFor(lang())[0] || {}).name); }; }
-    tog('.st-dark', 'dark'); tog('.st-calm', 'calm'); tog('.st-lite', 'lite'); tog('.st-listen', 'listen');
+    const td = $app.querySelector('.st-dark'); if (td) { const fn = () => { S.dark = !(A.isDark ? A.isDark() : S.dark); S.darkSet = true; A.save(); H.applyPrefs(); H.rerender(); }; td.onclick = fn; td.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); fn(); } }; }
+    tog('.st-calm', 'calm'); tog('.st-lite', 'lite'); tog('.st-listen', 'listen');
     const r = $app.querySelector('.st-redo'); if (r) r.onclick = () => onboard(A, H, true);
   }
 

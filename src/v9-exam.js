@@ -55,7 +55,9 @@
     const mmss = ms => { const s = Math.max(0, Math.round(ms / 1000)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
     $app.innerHTML = `<div class="wrap ex"><div class="ex-top"><b>${CERTMAP[core].name}</b><span class="ex-clock" aria-live="off">⏱️ ${mmss(end - Date.now())}</span><button class="btn small ghost ex-quit">${A.t(E.exit)}</button></div><div class="ex-body"></div></div>`;
     const root = $app.querySelector('.ex'); const body = root.querySelector('.ex-body'); const clock = root.querySelector('.ex-clock');
-    const stop = () => { if (tick) clearInterval(tick); tick = null; };
+    const stop = () => { if (tick) clearInterval(tick); tick = null; if (window.TQ_GUARD === guard) window.TQ_GUARD = null; };
+    const guard = () => (done || !root.isConnected ? null : A.t(E.quitQ));
+    window.TQ_GUARD = guard;
     tick = setInterval(() => { if (!root.isConnected) { stop(); return; } const r = end - Date.now(); root.querySelectorAll('.ex-clock,.ex-clock2').forEach(c => { c.textContent = '⏱️ ' + mmss(r); c.classList.toggle('low', r < 5 * 60 * 1000); }); if (r <= 0) { finish(true); } }, 1000);
     root.querySelector('.ex-quit').onclick = () => { body.insertAdjacentHTML('afterbegin', `<div class="fb bad ex-confirm">${A.t(E.quitQ)} <button class="btn small ex-q-yes">${A.t(E.yes).replace(/,.*/, '')}</button> <button class="btn small ghost ex-q-no">${A.t(E.keep)}</button></div>`); body.querySelector('.ex-q-yes').onclick = () => { stop(); V9.coverage($app, A); A.bindGo($app); }; body.querySelector('.ex-q-no').onclick = draw; };
     function draw() {
@@ -79,7 +81,11 @@
       const S = A.S; const D = CERTMAP[core].d; const per = D.map(() => [0, 0]); let r = 0;
       qs.forEach((o, k) => { const ok = ans[k] === o.q.a; if (ok) r++; per[o.dom - 1][1]++; if (ok) per[o.dom - 1][0]++; if (ans[k] !== null) V9.qhook(A, o.q, ok); });
       const pct = qs.length ? r / qs.length : 0; const [s0, s1] = scaleOf(core); const sc = Math.round(s0 + (s1 - s0) * pct); const pass = sc >= passOf(core);
-      S.exams = (S.exams || []).concat([{ c: core, n: qs.length, r, s: sc, d: new Date().toISOString().slice(0, 10) }]).slice(-20); A.save(); V9.markToday(A);
+      { // keep the 40 most recent results plus each exam's best full and best short result, so a pass never drops out of the certificate check
+        const all = (S.exams || []).concat([{ c: core, n: qs.length, r, s: sc, d: new Date().toISOString().slice(0, 10) }]);
+        const keep = new Set(all.slice(-40)); const top = {};
+        all.forEach(e => { const k = e.c + (e.n >= 45 ? ':full' : ':short'); if (!top[k] || e.s > top[k].s) top[k] = e; });
+        Object.values(top).forEach(e => keep.add(e)); S.exams = all.filter(e => keep.has(e)); } A.save(); V9.markToday(A);
       if (pass) { A.play('win'); A.confetti && A.confetti(); A.addXP(qs.length >= 45 ? 60 : 30); } else A.play('bad');
       const wrong = qs.map((o, k) => ({ o, k })).filter(x => ans[x.k] !== x.o.q.a);
       clock.textContent = '⏱️ ' + mmss(Math.max(0, end - Date.now()));

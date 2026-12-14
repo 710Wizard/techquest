@@ -96,7 +96,7 @@
       const f = e.target.files && e.target.files[0]; if (!f) return;
       const r = new FileReader(); r.onload = () => {
         let d = null; try { d = JSON.parse(r.result); } catch (er) {}
-        const st = d && d.app === 'TechQuest' && d.state && typeof d.state === 'object' && typeof d.state.done === 'object' ? d.state : null;
+        const st = d && d.app === 'TechQuest' && d.state && typeof d.state === 'object' && d.state.done && typeof d.state.done === 'object' && window.TQ_SAFE ? TQ_SAFE.clean(d.state) : null;
         if (!st) { msg.innerHTML = `<div class="fb bad">${t(A, L.bad)}</div>`; A.play('bad'); return; }
         const when = d.exported ? new Date(d.exported).toLocaleDateString() : '?';
         msg.innerHTML = `<div class="fb">${t(A, L.from)} ${A.esc(when)} · ${A.esc(st.name || '')} · ${Object.keys(st.done).length} ${t(A, L.lessons)}<br><b>${t(A, L.ask)}</b><p class="row" style="margin-top:8px"><button class="btn small bk-yes">${t(A, L.yes)}</button><button class="btn small ghost bk-no">${t(A, L.no)}</button></p></div>`;

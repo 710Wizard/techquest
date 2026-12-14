@@ -320,7 +320,10 @@
     loadIndex(A.S.lang).then(() => {
       const lang = A.S.lang; const useLang = chap(lang, n) ? lang : (chap('en', n) ? 'en' : null);
       if (!useLang) { drawUnit($app, A, n, tab, null, lang, !(IDX[lang] || IDX.en)); return; }
-      getJSON(`book/${VOL}/${useLang}/ch${String(n).padStart(2, '0')}.json`).then(d => drawUnit($app, A, n, tab, d, useLang)).catch(() => drawUnit($app, A, n, tab, null, lang, true));
+      getJSON(`book/${VOL}/${useLang}/ch${String(n).padStart(2, '0')}.json`).then(d => {
+        // only a failed download means "offline"; a problem while drawing the chapter is reported as what it is
+        try { drawUnit($app, A, n, tab, d, useLang); } catch (err) { try { console.error(err); } catch (e) {} $app.innerHTML = `<div class="wrap cr"><div class="fb bad">${A.t(['Something went wrong while opening this chapter. Please reload the page; if it happens again, use Report a problem in Settings.', 'Algo deu errado ao abrir este capítulo. Recarregue a página; se acontecer de novo, use Relatar um problema em Configurações.', 'Algo salió mal al abrir este capítulo. Recarga la página; si vuelve a ocurrir, usa Informar de un problema en Configuración.'])}</div><p><button class="btn ghost" data-go="${HOMEGO()}">${A.t(['Back', 'Voltar', 'Volver'])}</button></p></div>`; A.bindGo && A.bindGo($app); }
+      }, () => drawUnit($app, A, n, tab, null, lang, true));
     });
   }
 
@@ -358,7 +361,8 @@
   // ----- Read & listen -----
   function readTab(stage, A, n, d, lang) {
     const t = A.t, esc = A.esc; const u = us(A, n);
-    let fs = +(localStorage.getItem('tq-read-fs') || 100); let rate = +(localStorage.getItem('tq-read-rate') || 1);
+    const lsGet = (k, d) => { try { return +(localStorage.getItem(k) || d) || d; } catch (e) { return d; } };
+    let fs = lsGet('tq-read-fs', 100); let rate = lsGet('tq-read-rate', 1);
     const secs = (chap(lang, n) || { sec: [] }).sec;
     stage.innerHTML = `<div class="cr-bar"><button class="btn small cr-listen" aria-pressed="false">${UIC('sound', 16)} ${t(T.listen)}</button>
         <label class="cr-sel"><span class="sr">${t(T.contents)}</span><select class="cr-toc"><option value="">${t(T.contents)}</option>${secs.map(s => `<option value="${esc(s.id)}">${esc(s.t)}</option>`).join('')}</select></label>

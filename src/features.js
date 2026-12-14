@@ -302,7 +302,7 @@
     const m = /^TQ1-([A-Za-z0-9+/=]+)-([0-9A-Z]+)$/.exec(String(code).replace(/\s+/g, ''));
     if (!m) return null; let sum = 0; for (const ch of m[1]) sum = (sum * 31 + ch.charCodeAt(0)) % 9973;
     if (sum.toString(36).toUpperCase() !== m[2]) return null;
-    try { const d = JSON.parse(b64d(m[1])); if (!d || d.v !== 1 || typeof d.d !== 'object') return null; return d; } catch (e) { return null; }
+    try { const d = JSON.parse(b64d(m[1])); if (!d || d.v !== 1 || typeof d.d !== 'object' || d.d === null) return null; return window.TQ_SAFE ? TQ_SAFE.cleanCode(d) : null; } catch (e) { return null; }
   }
 
   // ---------- Accessibility: make clickable SVG/div targets keyboard-usable
