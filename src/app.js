@@ -19,7 +19,7 @@
     return c;
   }
   function detect() { const n = (navigator.language || 'en').toLowerCase(); return n.startsWith('pt') ? 'pt' : n.startsWith('es') ? 'es' : 'en'; }
-  const DEFAULTS = () => ({ lang: detect(), name: '', done: {}, acts: {}, xp: 0, final: { best: 0, passed: false }, sound: true, mode: 'explorer', big: false, hc: false, streak: { n: 0, last: '' }, best: {}, fb: {}, watched: {}, music: true, vibe: true, avatar: '', badges: {}, arcade: {}, langs: {}, onb: null, lite: false, dark: undefined, theme: window.TQ_THEME || 'classic', calm: false, listen: false, qstat: {}, lab: {}, week: {} });
+  const DEFAULTS = () => ({ lang: detect(), name: '', done: {}, acts: {}, xp: 0, final: { best: 0, passed: false }, sound: true, mode: 'explorer', big: false, hc: false, streak: { n: 0, last: '' }, best: {}, fb: {}, watched: {}, music: false, vibe: true, avatar: '', badges: {}, arcade: {}, langs: {}, onb: null, lite: false, dark: undefined, theme: window.TQ_THEME || 'classic', calm: false, listen: false, qstat: {}, lab: {}, week: {} });
   const S = Object.assign(DEFAULTS(), load() || {});
   // Beta v1.2: the Modern design is the default (Classic stays in Settings). Dark mode follows the device the first time.
   if (S.themeBuild !== window.TQ_THEME) { S.theme = window.TQ_THEME; if (S.dark === undefined) { try { S.dark = !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches); } catch (e) { S.dark = false; } } S.themeBuild = window.TQ_THEME; }
@@ -95,7 +95,7 @@
   const curSw = () => view.name === 'course' || view.name === 'unit' || view.name === 'library' ? 'book' : view.name === 'lab' || view.name === 'labrun' ? 'lab' : 'app';
   function swMenu(open) {
     const m = $top.querySelector('.tsw-menu'), b = $top.querySelector('.tsw-btn'); if (!m || !b) return;
-    if (open) document.body.classList.remove('tb-hid');
+    if (open) { document.body.classList.remove('tb-hid'); qsOpen(false); }
     m.hidden = !open; b.setAttribute('aria-expanded', open);
     if (open) { const f = m.querySelector('.on') || m.querySelector('button'); f && f.focus({ preventScroll: true }); }
   }
@@ -108,7 +108,7 @@
     let lastY = window.scrollY || 0;
     window.addEventListener('scroll', () => {
       const y = window.scrollY || 0, m = $top.querySelector('.tsw-menu');
-      if (m && !m.hidden) { lastY = y; return; }
+      const q = $top.querySelector('.qs-menu'); if ((m && !m.hidden) || (q && !q.hidden)) { lastY = y; return; }
       if (y > lastY + 8 && y > 120) document.body.classList.add('tb-hid');
       else if (y < lastY - 8 || y < 60) document.body.classList.remove('tb-hid');
       if (Math.abs(y - lastY) > 8) lastY = y;
@@ -116,17 +116,32 @@
     $top.addEventListener('focusin', () => document.body.classList.remove('tb-hid'));
     const setH = () => document.documentElement.style.setProperty('--tbh', $top.offsetHeight + 'px');
     window.addEventListener('resize', setH); if (window.ResizeObserver) new ResizeObserver(setH).observe($top); setH();
-    const tab = document.createElement('button'); tab.id = 'tbtab'; tab.type = 'button';
-    tab.onclick = () => { FX.play && FX.play('click'); document.body.classList.remove('tb-hid'); swMenu(true); };
-    document.body.appendChild(tab);
-    document.addEventListener('click', e => { if (!e.target.closest('.tsw') && !e.target.closest('#tbtab')) swMenu(false); });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') { const m = $top.querySelector('.tsw-menu'); if (m && !m.hidden) { swMenu(false); $top.querySelector('.tsw-btn').focus(); } } });
+    // the header hides while reading down and comes back as soon as you scroll up, so no floating tab is needed
+    document.addEventListener('click', e => { if (!e.target.closest('.tsw')) swMenu(false); if (!e.target.closest('.qs')) qsOpen(false); });
+    document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; const m = $top.querySelector('.tsw-menu'); if (m && !m.hidden) { swMenu(false); $top.querySelector('.tsw-btn').focus(); } const q = $top.querySelector('.qs-menu'); if (q && !q.hidden) { qsOpen(false); $top.querySelector('.qs-btn').focus(); } });
   })();
   function updateBack() {
     markSw();
     const w = $top.querySelector('.wrap.tmain'); if (!w) return; const old = w.querySelector('.tb-back'); if (old) old.remove();
     const inner = view.name !== 'home'; $top.classList.toggle('inner', inner); if (!inner) return;
     const b = document.createElement('button'); b.className = 'tb-back'; b.setAttribute('aria-label', t(['Back', 'Voltar', 'Atrás'])); b.title = b.getAttribute('aria-label'); b.innerHTML = '<span aria-hidden="true">‹</span>'; b.onclick = () => { FX.play && FX.play('click'); goBack(); }; w.insertBefore(b, w.firstChild);
+  }
+  // remember the last lesson, chapter or lab so Home can offer "Continue where you left off"
+  function trackLast() {
+    const h = location.hash.replace(/^#/, ''); let L = null;
+    if (view.name === 'module') L = { k: 'm', id: view.id }; else if (view.name === 'unit') L = { k: 'u', vol: view.vol || 'vol1', n: view.n }; else if (view.name === 'labrun') L = { k: 'l', id: view.id };
+    if (!L) return; L.h = h; L.at = Date.now(); S.last = L; save();
+  }
+  function resumeCard() {
+    const L = S.last; if (!L || !L.h) return '';
+    let title = '', kind = '', ic = 'bookOpen';
+    try {
+      if (L.k === 'm') { const x = findMod(L.id); if (!x) return ''; title = t(x.m.title); kind = t(['Lesson', 'Lição', 'Lección']); ic = 'play'; }
+      else if (L.k === 'u') { const v = (V11.VOLLIST || []).find(z => z.v === L.vol); if (!v) return ''; title = t(v.titles[L.n - 1]); kind = `${t(v.l)} · ${t(['Chapter', 'Capítulo', 'Capítulo'])} ${L.n}`; ic = 'book'; }
+      else if (L.k === 'l') { const lb = V9.LABS && V9.LABS[L.id]; if (!lb) return ''; title = t(lb.t); kind = t(['Lab', 'Laboratório', 'Laboratorio']); ic = 'lab'; }
+    } catch (e) { return ''; }
+    if (!title) return '';
+    return `<button class="resume" data-go="${esc(L.h)}"><span class="resume-ic">${UIC(ic, 22)}</span><span class="resume-tx"><small>${t(['Continue where you left off', 'Continue de onde parou', 'Continúa donde lo dejaste'])} · ${esc(kind)}</small><b>${esc(title)}</b></span><span class="resume-go" aria-hidden="true">→</span></button>`;
   }
   function go(hash) { if (location.hash === '#' + hash) route(); else location.hash = hash; }
   // A running exam (or anything else with unsaved work) can set window.TQ_GUARD to a function returning a warning message.
@@ -156,29 +171,42 @@
     else if (h.startsWith('play-')) view = { name: 'play', id: h.slice(5) };
     else view = { name: 'home' };
     track(view.name === 'home' ? 'home' : h);
+    document.body.classList.toggle('in-reader', view.name === 'unit');
+    trackLast();
     render(); updateBack(); window.scrollTo(0, 0);
   }
   window.addEventListener('hashchange', route);
 
   // ---------- top bar
   function swRow() {
-    return `<div class="tsw-row"><div class="tsw-in"><div class="tsw"><button class="tsw-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="tswm"><span class="tsw-ic"></span><span class="tsw-lbl"><small>${t(['You are in', 'Você está em', 'Estás en'])}</small><b class="tsw-cur"></b></span><span class="tsw-car" aria-hidden="true">▾</span></button>
-      <div class="tsw-menu" id="tswm" hidden>${SWITCH.map(x => `<button class="tsw-it" type="button" data-sw="${x.id}" style="--c:${x.c}"><span class="tsw-iic">${UIC(x.ic, 20)}</span><span class="tsw-tx"><b>${t(x.t)}</b><small>${t(x.d)}</small></span><span class="tsw-ok">${UIC('check', 16)}</span></button>`).join('')}</div></div>
-      <span class="tsw-hint">${t(['Switch between App, Library and Lab', 'Alterne entre App, Biblioteca e Laboratório', 'Cambia entre App, Biblioteca y Laboratorio'])}</span></div></div>`;
+    return `<div class="tsw"><button class="tsw-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="tswm"><span class="tsw-ic"></span><span class="tsw-lbl"><small>${t(['You are in', 'Você está em', 'Estás en'])}</small><b class="tsw-cur"></b></span><span class="tsw-car" aria-hidden="true">▾</span></button>
+      <div class="tsw-menu" id="tswm" hidden>${SWITCH.map(x => `<button class="tsw-it" type="button" data-sw="${x.id}" style="--c:${x.c}"><span class="tsw-iic">${UIC(x.ic, 20)}</span><span class="tsw-tx"><b>${t(x.t)}</b><small>${t(x.d)}</small></span><span class="tsw-ok">${UIC('check', 16)}</span></button>`).join('')}</div></div>`;
   }
+  // quick settings: language, sound, music and dark mode live in one menu instead of crowding the top bar
+  function qsMenu() {
+    const sw = (cls, on, label) => `<button type="button" class="qs-row ${cls}" role="switch" aria-checked="${!!on}"><span>${label}</span><i class="qs-sw ${on ? 'on' : ''}" aria-hidden="true"></i></button>`;
+    return `<div class="qs"><button class="navbtn qs-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="qsm" aria-label="${t(['Settings', 'Configurações', 'Ajustes'])}" title="${t(['Settings', 'Configurações', 'Ajustes'])}">${UIC('gear')}</button>
+      <div class="qs-menu" id="qsm" hidden><p class="qs-h">${t(['Language', 'Idioma', 'Idioma'])}</p><div class="langs" role="group" aria-label="Language">${LANGS.map(l => `<button type="button" data-l="${l}" class="${S.lang === l ? 'on' : ''}" aria-pressed="${S.lang === l}">${['English', 'Português', 'Español'][LANGS.indexOf(l)]}</button>`).join('')}</div>
+      ${sw('qs-snd', S.sound, `${UIC(S.sound ? 'sound' : 'mute', 18)} ${u('sound')}`)}${sw('qs-mus', !!S.music, `${UIC('music', 18)} ${t(GAME.G.music)}`)}${sw('qs-dark', isDark(), `${UIC('spark', 18)} ${t(['Dark mode', 'Modo escuro', 'Modo oscuro'])}`)}
+      <button type="button" class="qs-more">${UIC('gear', 18)} ${t(['All settings, backup and progress', 'Todas as configurações, backup e progresso', 'Todos los ajustes, copia y progreso'])} →</button></div></div>`;
+  }
+  function qsOpen(open) { const m = $top.querySelector('.qs-menu'), b = $top.querySelector('.qs-btn'); if (!m || !b) return; m.hidden = !open; b.setAttribute('aria-expanded', open); if (open) { document.body.classList.remove('tb-hid'); const f = m.querySelector('.langs .on') || m.querySelector('button'); f && f.focus({ preventScroll: true }); } }
+  function openSettings() { go('home'); setTimeout(() => { const d = document.querySelector('details[data-hs="settings"]'); if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, 120); }
   function renderTop() {
     const st = streakNow();
-    $top.innerHTML = `${swRow()}<div class="wrap tmain"><button class="logo" data-go="home" aria-label="TechQuest home">${UIC.logo(32)}<span>TechQuest<small class="beta">Beta 1.4</small></span></button><div class="spacer"></div>
+    $top.innerHTML = `<div class="wrap tmain"><button class="logo" data-go="home" aria-label="TechQuest home">${UIC.logo(32)}<span>TechQuest<small class="beta">Beta 1.4</small></span></button>${swRow()}<div class="spacer"></div>
       <button class="navbtn hide-m" data-go="arcade">${UIC('arcade')} <span class="nl">${t(GAME.G.arcade)}</span></button><button class="navbtn hide-m" data-go="trophies">${UIC('trophy')} <span class="nl">${t(GAME.G.trophies)}</span></button><button class="navbtn hide-m" data-go="glossary">${UIC('book')} <span class="nl">${u('glossary')}</span></button><button class="navbtn hide-m" data-go="battle">${UIC('swords')} <span class="nl">${u('battle')}</span></button><button class="navbtn hide-m" data-go="final">${UIC('flag')} <span class="nl">${u('final')}</span></button>
       ${deferredInstall ? `<button class="btn small inst" style="--c:#16A34A">${UIC('download', 16)} ${u('install')}</button>` : ''}
       ${st ? `<span class="xp streak" title="${st} ${u('streak')}">${UIC('flame', 16)} ${st}</span>` : ''}${GAME.playerChip(api)}<span class="xp hide-xs">${UIC('star', 16)} ${esc(S.xp)}</span>
-      <button class="navbtn snd" aria-label="${u('sound')}" aria-pressed="${S.sound}">${UIC(S.sound ? 'sound' : 'mute')}</button><button class="navbtn mus" aria-label="${t(GAME.G.music)}" aria-pressed="${!!S.music}" title="${t(GAME.G.music)}">${UIC('music')}</button>
-      <div class="langs" role="group" aria-label="Language">${LANGS.map(l => `<button data-l="${l}" class="${S.lang === l ? 'on' : ''}" aria-pressed="${S.lang === l}">${l.toUpperCase()}</button>`).join('')}</div></div>`;
-    $top.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { setLang(b.dataset.l); FX.stopSpeech(); renderTop(); render(); GAME.check(api); });
-    $top.querySelector('.snd').onclick = () => { S.sound = !S.sound; save(); FX.unlock(); applyPrefs(); renderTop(); if (S.sound) FX.play('ok'); };
-    $top.querySelector('.mus').onclick = () => { S.music = !S.music; save(); FX.unlock(); FX.music(S.music); renderTop(); };
+      ${qsMenu()}</div>`;
+    const reopen = () => { renderTop(); qsOpen(true); };
+    $top.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { setLang(b.dataset.l); FX.stopSpeech(); render(); GAME.check(api); reopen(); });
+    $top.querySelector('.qs-snd').onclick = () => { S.sound = !S.sound; save(); FX.unlock(); applyPrefs(); reopen(); if (S.sound) FX.play('ok'); };
+    $top.querySelector('.qs-mus').onclick = () => { S.music = !S.music; save(); FX.unlock(); FX.music(S.music); reopen(); };
+    $top.querySelector('.qs-dark').onclick = () => { S.dark = !isDark(); S.darkSet = true; save(); applyPrefs(); render(); reopen(); };
+    $top.querySelector('.qs-more').onclick = () => { qsOpen(false); openSettings(); };
+    $top.querySelector('.qs-btn').onclick = e => { e.stopPropagation(); FX.play && FX.play('click'); swMenu(false); qsOpen($top.querySelector('.qs-menu').hidden); };
     const tb = $top.querySelector('.tsw-btn'); tb.onclick = e => { e.stopPropagation(); FX.play && FX.play('click'); swMenu($top.querySelector('.tsw-menu').hidden); };
-    const tab = document.getElementById('tbtab'); if (tab) { tab.innerHTML = `${UIC('menu', 16)}<span>${SWITCH.map(x => t(x.t)).join(' · ')}</span>`; tab.setAttribute('aria-label', t(['Show the menu: App, Library, Lab', 'Mostrar o menu: App, Biblioteca, Laboratório', 'Mostrar el menú: App, Biblioteca, Laboratorio'])); }
     $top.querySelector('.tsw-menu').addEventListener('keydown', e => { if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return; e.preventDefault(); const it = [...$top.querySelectorAll('.tsw-it')], i = it.indexOf(document.activeElement); it[(i + (e.key === 'ArrowDown' ? 1 : it.length - 1)) % it.length].focus(); });
     $top.querySelectorAll('[data-sw]').forEach(b => b.onclick = () => {
       FX.play && FX.play('click'); swMenu(false); const d = b.dataset.sw; if (d === curSw()) return;
@@ -228,13 +256,14 @@
     const nx = nextMod();
     $app.innerHTML = `<div class="wrap">
       <section class="hero"><div>
-        ${GAME.playerCard(api)}<h1>${S.name ? `${u('hi')}, ${esc(S.name)}` : 'TechQuest'}</h1>
+        <h1>${S.name ? `${u('hi')}, ${esc(S.name)}` : t(['Welcome to TechQuest', 'Bem-vindo ao TechQuest', 'Bienvenido a TechQuest'])}</h1>
+        ${resumeCard()}
         ${V9.homeTop(api)}
         ${V9.revCard ? V9.revCard(api) : ''}
         ${done || S.onb ? '' : `<p class="lead"><b>${u('tagline')}</b></p><p>${u('intro')}</p>`}
-        <form class="namebox"><input maxlength="30" value="${esc(S.name)}" placeholder="${u('namePh')}" aria-label="${u('namePh')}"><button class="btn ghost small">${u('save')}</button></form>
         <div class="progress" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="${u('overall')}"><i style="width:${pct}%"></i></div>
         <div class="stats"><span>${UIC('bookOpen', 16)} ${done} / ${MODS.length} ${u('modulesDone')}</span><span>${UIC('star', 16)} ${S.xp} XP</span>${streakNow() ? `<span>${UIC('flame', 16)} ${streakNow()} ${u('streak')}</span>` : ''}<span>${UIC('flag', 16)} ${u('final')}: ${S.final.passed ? u('passed') : (S.final.best ? S.final.best + '%' : '—')}</span></div>
+        ${GAME.playerCard(api)}
       </div></section>
       ${worldMap()}
       ${hsOpen('more', `${UIC('spark', 22)} ${u('more')}`, false, '16')}
@@ -257,6 +286,7 @@
         <button class="scard" style="--sc:#16A34A" data-go="teachers"><div class="ic">${UIC('users', 26)}</div><h3>${u('teachers')}</h3><p>${t(["Lesson plans, worksheets, answer keys and more.", "Planos de aula, atividades, gabaritos e mais.", "Planes de clase, fichas, respuestas y más."])}</p></button>
       </div>${HS_END}
       ${hsOpen('settings', `${UIC('gear', 22)} ${t(['Settings, saving and parents', 'Configurações, salvamento e pais', 'Ajustes, guardado y familias'])}`, false)}
+      <div class="panel" style="margin-bottom:12px"><h3>${t(['Your name', 'Seu nome', 'Tu nombre'])}</h3><form class="namebox"><input maxlength="30" value="${esc(S.name)}" placeholder="${u('namePh')}" aria-label="${u('namePh')}"><button class="btn ghost small">${u('save')}</button></form></div>
       <div class="cols2" style="margin-bottom:16px">
         <div class="panel"><h3>${u('settings')}</h3>
           <div class="field"><label>${u('mode')}</label><div class="seg st-mode"><button data-v="explorer" class="${S.mode === 'explorer' ? 'on' : ''}" aria-pressed="${S.mode === 'explorer'}">${u('explorer')}</button><button data-v="pro" class="${S.mode === 'pro' ? 'on' : ''}" aria-pressed="${S.mode === 'pro'}">${u('pro')}</button></div></div>
@@ -326,7 +356,7 @@
     const step = view.step;
     const stepBtn = (k, ic, lbl, ok) => `<button data-step="${k}" class="${step === k ? 'on' : ''} ${ok ? 'ok' : ''}" aria-current="${step === k ? 'step' : 'false'}">${ic} ${lbl}${ok ? ' ✓' : ''}</button>`;
     const actsDone = acts.every((a, i) => S.acts[m.id + ':' + i]);
-    $app.innerHTML = `<div class="wrap"><div class="crumb"><button data-go="home">${UIC('home', 16)} ${u('home')}</button> › <button data-go="s-${s.id}">${s.icon} ${t(s.title)}</button> › <span>${t(m.title)}</span></div>
+    $app.innerHTML = `<div class="wrap"><div class="crumb"><button data-go="home">${UIC('home', 16)} ${u('home')}</button> › <button data-go="s-${s.id}">${s.icon} ${t(s.title)}</button></div>
       <h1>${m.icon} ${t(m.title)}</h1>${window.V11 ? V11.lessonLink(m.id, t) : ''}
       <div class="steps">${VIDEOS[m.id] ? stepBtn('watch', UIC('play', 18), u('watch'), !!(S.watched && S.watched[m.id])) : ''}${stepBtn('learn', UIC('bookOpen', 18), u('learn'), false)}${hasAct ? stepBtn('practice', UIC('practice', 18), u('practice'), actsDone) : ''}${stepBtn('quiz', UIC('quiz', 18), u('quiz'), isDone(m.id))}</div>
       <div id="stage"></div></div>`;
@@ -434,7 +464,7 @@
         el.querySelectorAll('[data-b]').forEach(bb => { bb.disabled = true; if (+bb.dataset.b === it.b) bb.style.borderColor = 'var(--good)'; });
         if (!ok) btn.style.borderColor = 'var(--bad)';
         el.querySelector('.fbx').innerHTML = `<div class="fb ${ok ? 'good' : 'bad'}">${ok ? UIC('check', 16) + ' ' + u('correct') : UIC('x', 16) + ' ' + u('notQuite') + ' ' + u('answerWas') + ': ' + (window.TQ_EMO ? TQ_EMO(t(a.buckets[it.b]), 18) : t(a.buckets[it.b]))}${it.why ? ' ' + t(it.why) : ''}</div><p style="margin-top:10px"><button class="btn small nx">${u('next')} →</button></p>`;
-        const nb = el.querySelector('.nx'); nb.onclick = () => { i++; show(); }; nb.focus({ preventScroll: true });
+        const nb = el.querySelector('.nx'); nb.onclick = () => { i++; show(); }; nb.focus({ preventScroll: true }); try { const fb = el.querySelector(".fbx") || nb; setTimeout(() => fb.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" }), 30); } catch (e) {}
       });
     }
     show();
@@ -507,7 +537,7 @@
           const show = q.show ? t(q.show) : Array.isArray(q.ans) ? (Array.isArray(q.ans[0]) ? t(q.ans[0]) : q.ans[0]) : q.ans;
           el.querySelector('.fbx').innerHTML = `<div class="fb ${ok ? 'good' : 'bad'}">${ok ? UIC('check', 16) + ' ' + u('correct') : UIC('x', 16) + ' ' + u('notQuite') + ' ' + u('answerWas') + ': <code>' + esc(String(show)) + '</code>.'} ${q.e ? t(q.e) : ''}</div><p style="margin-top:12px"><button class="btn nx">${i < qs.length - 1 ? u('next') + ' →' : '🏁 ' + u('continue')}</button></p>`;
           if (opts.onAnswer) opts.onAnswer(i, ok);
-          const nb = el.querySelector('.nx'); nb.focus({ preventScroll: true });
+          const nb = el.querySelector('.nx'); nb.focus({ preventScroll: true }); try { const fb = el.querySelector(".fbx") || nb; setTimeout(() => fb.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" }), 30); } catch (e) {}
           nb.onclick = () => { i++; if (i < qs.length) { if (opts.between) opts.between(i, show2); else show2(); } else onFinish(score, qs.length); };
         };
         return;
@@ -520,7 +550,7 @@
         if (!ok) b.classList.add('wrong');
         el.querySelector('.fbx').innerHTML = `<div class="fb ${ok ? 'good' : 'bad'}">${ok ? UIC('check', 16) + ' ' + u('correct') : UIC('x', 16) + ' ' + u('notQuite')} ${q.e ? t(q.e) : ''}</div><p style="margin-top:12px"><button class="btn nx">${i < qs.length - 1 ? u('next') + ' →' : '🏁 ' + u('continue')}</button></p>`;
         if (opts.onAnswer) opts.onAnswer(i, ok);
-        const nb = el.querySelector('.nx'); nb.focus({ preventScroll: true });
+        const nb = el.querySelector('.nx'); nb.focus({ preventScroll: true }); try { const fb = el.querySelector(".fbx") || nb; setTimeout(() => fb.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" }), 30); } catch (e) {}
         nb.onclick = () => { i++; if (i < qs.length) { if (opts.between) opts.between(i, show); else show(); } else onFinish(score, qs.length); };
       });
     }
@@ -636,7 +666,7 @@
   if (!S.certRule2) { const NEW98 = ['hw9', 'hw10', 'hw11', 'hw12', 'st6', 'net17', 'cl9', 'os5', 'os6', 'os7', 'sec8', 'sec9', 'sec10', 'hd3', 'hd4']; if (S.final.passed && MODS.every(x => NEW98.includes(x.m.id) || isDone(x.m.id))) S.certV1 = true; S.certRule2 = 1; save(); }
   applyPrefs(); renderTop(); route();
   if (loadNote === 'damaged') setTimeout(() => toast(t(['Your saved progress was damaged and could not be read. A copy was kept on this device; you can restore a backup in Settings.', 'Seu progresso salvo estava danificado e não pôde ser lido. Uma cópia foi guardada neste aparelho; você pode restaurar um backup em Configurações.', 'Tu progreso guardado estaba dañado y no se pudo leer. Se guardó una copia en este dispositivo; puedes restaurar una copia de seguridad en Configuración.'])), 1800);
-  GAME.splash(api, () => { applyPrefs(); renderTop(); render(); V9.onboard(api, { applyPrefs, rerender: render }); });
+  GAME.splash(api, () => { applyPrefs(); renderTop(); render(); if (view.name === 'home') V9.onboard(api, { applyPrefs, rerender: render }); });
   // soft tap sound + haptic on every button outside the activities (activities play their own sounds)
   document.addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('button, [role=button], .mitem, .scard'); if (b && !b.disabled && !b.closest('.act, .try, .tv, .term, .splash')) FX.play('tap'); }, { passive: true });
   window.__TQ = { S, MODS, go, FX, api };

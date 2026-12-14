@@ -101,8 +101,8 @@
       }
       d.innerHTML = `<div class="sp-card"><div class="sp-bot">${UIC.logo(72)}</div><h1 class="sp-title">TechQuest</h1><p class="sp-tag">${A.t(G.tagline)}</p>
         ${back ? `<p class="sp-wb">${A.t(G.welcome)}${S.name ? ', <b>' + A.esc(S.name) + '</b>' : ''}! · ${A.t(G.level)} ${levelOf(S.xp)}</p>` : `<div class="sp-sec"><b>${A.t(G.pick)}</b><div class="sp-avs">${AVATARS.map(a => `<button class="sp-av ${UIC.avKey(S.avatar) === a ? 'on' : ''}" data-av="${a}" aria-label="${A.t(G.colour)} ${a.slice(1)}">${UIC.avatar(a, S.name, 34)}</button>`).join('')}</div></div>
-        <div class="sp-sec"><label for="sp-name"><b>${A.t(G.yourName)}</b></label><input id="sp-name" class="sp-name" maxlength="30" value="${A.esc(S.name || '')}" autocomplete="off"></div>`}
-        <div class="sp-row"><div class="sp-langs">${['en', 'pt', 'es'].map(l => `<button data-l="${l}" class="${S.lang === l ? 'on' : ''}">${l.toUpperCase()}</button>`).join('')}</div>
+        <div class="sp-sec"><label for="sp-name"><b>${A.t(G.yourName)}</b></label><input id="sp-name" class="sp-name" maxlength="30" value="${A.esc(S.name || '')}" autocomplete="off" placeholder="${A.esc(A.t(['Your first name (optional)', 'Seu primeiro nome (opcional)', 'Tu nombre (opcional)']))}"></div>`}
+        <div class="sp-row"><div class="sp-langs">${['en', 'pt', 'es'].map(l => `<button type="button" data-l="${l}" class="${S.lang === l ? 'on' : ''}" aria-pressed="${S.lang === l}">${l.toUpperCase()}</button>`).join('')}</div>
         <label class="sp-tg"><input type="checkbox" class="sp-sfx" ${S.sound ? 'checked' : ''}> 🔊 ${A.t(G.sfx)}</label><label class="sp-tg"><input type="checkbox" class="sp-mus" ${S.music ? 'checked' : ''}> 🎵 ${A.t(G.music)}</label></div>
         <p class="sp-pick"><b>${A.esc(A.t(CH.pickWhere))}</b></p>
         <div class="sp-choose">
@@ -198,8 +198,8 @@
   }
   function bottomNav(A, cur) {
     let n = document.getElementById('bnav'); if (!n) { n = document.createElement('nav'); n.id = 'bnav'; n.setAttribute('aria-label', 'Main'); document.body.appendChild(n); }
-    const items = [['home', UIC('home', 24), G.home], ['lab', UIC('lab', 24), V9.L.lab], ['arcade', UIC('arcade', 24), G.arcade], ['trophies', UIC('trophy', 24), G.trophies], ['certs', UIC('award', 24), G.certs]];
-    n.innerHTML = items.map(([k, ic, l]) => `<button data-go="${k}" class="${cur === k || (k === 'arcade' && /^play-/.test(cur)) ? 'on' : ''}" aria-label="${A.esc(A.t(l))}"><span>${ic}</span><small>${A.esc(A.t(l))}</small></button>`).join('');
+    const items = [['home', UIC('home', 24), G.home], ['library', UIC('book', 24), ['Library', 'Biblioteca', 'Biblioteca']], ['lab', UIC('lab', 24), V9.L.lab], ['coverage', UIC('quiz', 24), ['Exams', 'Simulados', 'Exámenes']], ['trophies', UIC('trophy', 24), G.trophies]];
+    n.innerHTML = items.map(([k, ic, l]) => `<button data-go="${k}" class="${cur === k || (k === 'library' && (cur === 'course' || cur === 'unit')) ? 'on' : ''}" ${cur === k ? 'aria-current="page"' : ''} aria-label="${A.esc(A.t(l))}"><span>${ic}</span><small>${A.esc(A.t(l))}</small></button>`).join('');
     A.bindGo(n);
   }
   window.GAME = { G, levelOf, rankOf, need, check, levelUp, playerChip, playerCard, splash, arcade, playGame, trophies, bottomNav, badges, stats, GAMES, AVATARS, cfgFor: (A, id) => { const g = GAMES.find(z => z.id === id); const f = g && findCfg(A, g); return f && f.cfg; } };

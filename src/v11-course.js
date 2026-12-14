@@ -11,7 +11,7 @@
     title: TL(`IT Support Specialist|Especialista em Suporte de TI|Especialista en Soporte de TI`),
     sub: TL(`Volume 1 · IT Foundations and Support · prepares for CompTIA A+ Core 1 (220-1201) and Core 2 (220-1202)|Volume 1 · Fundamentos de TI e Suporte · prepara para CompTIA A+ Core 1 (220-1201) e Core 2 (220-1202)|Volumen 1 · Fundamentos de TI y Soporte · prepara para CompTIA A+ Core 1 (220-1201) y Core 2 (220-1202)`),
     intro: TL(`A complete course, from how a computer works to your first IT job. Each unit is a full textbook chapter you can read or listen to, with figures, real cases, hands-on labs, review questions and a graded quiz.|Um curso completo, de como o computador funciona até o seu primeiro emprego em TI. Cada unidade é um capítulo inteiro do livro, para ler ou ouvir, com figuras, casos reais, laboratórios práticos, questões de revisão e um quiz com nota.|Un curso completo, desde cómo funciona una computadora hasta tu primer empleo en TI. Cada unidad es un capítulo completo del libro, para leer o escuchar, con figuras, casos reales, laboratorios prácticos, preguntas de repaso y un cuestionario con nota.`),
-    units: TL(`units|unidades|unidades`), hours: TL(`hours of reading|horas de leitura|horas de lectura`), labs: TL(`hands-on labs|laboratórios práticos|laboratorios prácticos`), exams: TL(`practice exams|simulados|exámenes de práctica`),
+    units: TL(`chapters|capítulos|capítulos`), hours: TL(`hours of reading|horas de leitura|horas de lectura`), labs: TL(`hands-on labs|laboratórios práticos|laboratorios prácticos`), exams: TL(`practice exams|simulados|exámenes de práctica`),
     yourProg: TL(`Your progress|Seu progresso|Tu progreso`), grade: TL(`Current grade|Nota atual|Nota actual`), unitsDone: TL(`units complete|unidades concluídas|unidades completadas`),
     contNext: TL(`Continue|Continuar|Continuar`), start: TL(`Start unit 1|Começar a unidade 1|Empezar la unidad 1`),
     outcomesH: TL(`What you will be able to do|O que você vai saber fazer|Lo que podrás hacer`),
@@ -42,7 +42,7 @@
     certH: TL(`Course certificate|Certificado do curso|Certificado del curso`),
     certP: TL(`Complete all 18 units and pass both A+ practice exams (Core 1: 675, Core 2: 700 on the 100–900 scale) to earn the TechQuest IT Support Specialist certificate. It shows what you studied; the official A+ certification is awarded by CompTIA after you pass its exams at a test center or online.|Conclua as 18 unidades e passe nos dois simulados A+ (Core 1: 675, Core 2: 700 na escala de 100–900) para ganhar o certificado TechQuest Especialista em Suporte de TI. Ele mostra o que você estudou; a certificação oficial A+ é dada pela CompTIA depois que você passa nas provas dela, num centro de testes ou online.|Completa las 18 unidades y aprueba los dos exámenes de práctica A+ (Core 1: 675, Core 2: 700 en la escala de 100–900) para obtener el certificado TechQuest Especialista en Soporte de TI. Muestra lo que estudiaste; la certificación oficial A+ la otorga CompTIA cuando apruebas sus exámenes en un centro de pruebas o en línea.`),
     examsBtn: TL(`Open the A+ practice exams|Abrir os simulados A+|Abrir los exámenes de práctica A+`), best: TL(`best|melhor|mejor`), notYet: TL(`not taken yet|ainda não feito|aún no presentado`),
-    unitsH: TL(`Units|Unidades|Unidades`), unit: TL(`Unit|Unidade|Unidad`), min: TL(`min|min|min`),
+    unitsH: TL(`Chapters|Capítulos|Capítulos`), unit: TL(`Chapter|Capítulo|Capítulo`), min: TL(`min|min|min`),
     writing: TL(`Being written|Em produção|En redacción`), soon: TL(`This unit's chapter is being written and will open here as soon as it is finished.|O capítulo desta unidade está sendo escrito e vai abrir aqui assim que ficar pronto.|El capítulo de esta unidad se está escribiendo y se abrirá aquí en cuanto esté terminado.`),
     gbH: TL(`Gradebook|Boletim|Calificaciones`), read: TL(`Read|Leitura|Lectura`), review: TL(`Review|Revisão|Repaso`), quiz: TL(`Quiz|Quiz|Cuestionario`), practice: TL(`Practice|Prática|Práctica`), status: TL(`Status|Situação|Estado`),
     done: TL(`Complete|Concluída|Completada`), inprog: TL(`In progress|Em andamento|En curso`), todo: TL(`Not started|Não iniciada|Sin empezar`),
@@ -372,7 +372,6 @@
       <article class="bk-read" lang="${lang}" style="font-size:${fs}%">${d.html}</article>
       <div class="panel cr-end"><p>${t(T.endRead)}</p><button class="btn" data-tab2="rev">${t(T.tabRev)} →</button></div>`;
     const art = stage.querySelector('.bk-read'); const bar = stage.querySelector('.cr-readbar i');
-    const topEl = document.querySelector('.top'); const tb = stage.querySelector('.cr-bar'); if (topEl && tb) tb.style.top = topEl.offsetHeight + 'px';
     art.querySelectorAll('h2,h3').forEach(h => h.style.scrollMarginTop = ((topEl ? topEl.offsetHeight : 0) + 110) + 'px');
     art.querySelectorAll('a[href^="http"]').forEach(a => { a.target = '_blank'; a.rel = 'noopener noreferrer'; });
     stage.querySelectorAll('.cr-fs').forEach(b => b.onclick = () => { fs = Math.max(80, Math.min(150, fs + +b.dataset.d)); art.style.fontSize = fs + '%'; try { localStorage.setItem('tq-read-fs', fs); } catch (e) {} });

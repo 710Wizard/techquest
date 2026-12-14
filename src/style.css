@@ -1087,3 +1087,66 @@ body.tb-hid .cr-bar,body.tb-hid .ex-top{top:38px}
 .crumb + .cr-vol{display:flex;width:max-content}
 button.bk-vol{font:inherit;color:inherit;text-align:left;cursor:pointer}
 button.bk-vol.open:hover,button.bk-vol.open:focus-visible{transform:translateY(-2px);box-shadow:0 6px 18px rgba(15,23,42,.12)}
+
+/* ---------- Beta 1.4: one-row header, quick settings menu ---------- */
+.top .tmain{gap:8px}
+.top .tsw{flex:none}
+.top .tsw-btn{padding:4px 10px 4px 4px;min-height:44px}
+.qs{position:relative;flex:none}
+.qs-btn{min-width:44px;min-height:44px;justify-content:center}
+.qs-menu{position:absolute;top:calc(100% + 8px);right:0;z-index:40;width:min(320px,calc(100vw - 24px));background:var(--card,#fff);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 40px rgba(15,23,42,.24);padding:10px;display:flex;flex-direction:column;gap:4px}
+.qs-menu[hidden]{display:none}
+.qs-h{margin:2px 6px 4px;font-size:.75rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.qs-menu .langs{display:grid;grid-template-columns:repeat(3,1fr);margin-bottom:6px}
+.qs-menu .langs button{min-height:40px;font-size:.85rem;padding:6px 4px}
+.qs-row{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:48px;padding:6px 8px;border:0;border-radius:10px;background:transparent;color:var(--ink);font:inherit;font-weight:700;text-align:left;cursor:pointer}
+.qs-row span{display:inline-flex;align-items:center;gap:10px}
+.qs-row:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.qs-sw{position:relative;flex:none;width:44px;height:26px;border-radius:999px;background:color-mix(in srgb,var(--ink) 18%,transparent);transition:background .2s}
+.qs-sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.qs-sw.on{background:var(--brand,#4F46E5)}.qs-sw.on::after{transform:translateX(18px)}
+.qs-more{margin-top:6px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--brand,#4F46E5);font:inherit;font-weight:700;text-align:left;padding:12px 8px 6px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.qs-btn:focus-visible,.qs-row:focus-visible,.qs-more:focus-visible{outline:3px solid var(--brand,#4F46E5);outline-offset:2px}
+@media (max-width:600px){
+  .top .tsw-lbl small{display:none}
+  .top .tmain{gap:6px;padding-left:10px;padding-right:10px}
+  .top .xp.hide-xs{display:none}
+}
+@media (prefers-reduced-motion:reduce){.qs-sw,.qs-sw::after{transition:none}}
+@media print{.qs,.tsw{display:none}}
+body.tb-hid .cr-bar,body.tb-hid .ex-top{top:0}
+/* no sideways scrolling anywhere */
+html,body{overflow-x:clip}
+/* reader: one slim toolbar row, and the bottom bar steps aside while you read */
+.cr-bar{flex-wrap:nowrap;gap:6px}
+.cr-bar .cr-sel{flex:1 1 auto;min-width:0}
+.cr-bar .cr-sel select{width:100%;min-width:0;text-overflow:ellipsis}
+.cr-bar .spacer{display:none}
+.cr-bar .btn.small{flex:none;white-space:nowrap}
+.cr-bar .cr-fs,.cr-bar .cr-rate{min-width:40px;padding-left:8px;padding-right:8px}
+.cr-bar .cr-readbar{position:absolute;left:0;right:0;bottom:-1px}
+@media (max-width:760px){
+  body.in-reader #bnav{display:none}
+  body.in-reader .foot{padding-bottom:16px}
+  .cr-bar .cr-listen{padding-left:10px;padding-right:10px}
+}
+/* feedback and Next stay clear of the bottom bar */
+.fbx,.nx{scroll-margin-bottom:calc(96px + env(safe-area-inset-bottom));scroll-margin-top:calc(var(--tbh,62px) + 12px)}
+.opts button:disabled.right,.opts button:disabled.wrong{opacity:1}
+/* course and volume pages: nothing wider than the screen; volume picker readable in light and dark */
+.cr-hero{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.cr-hero > *{min-width:0}
+.cr-hero-t .cr-vol{color:var(--ink);background:var(--card,#fff)}
+.cr-vol{max-width:100%;min-width:0}.cr-vol select{max-width:100%;min-width:0}
+.cr-tbl{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+body.dark .pc-bar{background:rgba(255,255,255,.12)}
+@media (max-width:760px){.cr-hero{grid-template-columns:minmax(0,1fr)}}
+.top{padding-top:env(safe-area-inset-top)}
+/* Home: continue where you left off */
+.resume{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin:8px 0 14px;padding:12px 14px;border:1.5px solid color-mix(in srgb,var(--brand,#4F46E5) 40%,transparent);border-radius:16px;background:color-mix(in srgb,var(--brand,#4F46E5) 9%,var(--card,#fff));color:var(--ink);font:inherit;cursor:pointer;min-height:64px}
+.resume:hover,.resume:focus-visible{border-color:var(--brand,#4F46E5)}
+.resume-ic{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:12px;background:var(--brand,#4F46E5);color:#fff}
+.resume-tx{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}.resume-tx small{color:var(--muted);font-weight:700;font-size:.78rem}.resume-tx b{font-size:1rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.resume-go{flex:none;font-size:1.3rem;color:var(--brand,#4F46E5)}
+/* lesson steps: four equal tabs in one row on phones */
+@media (max-width:600px){.steps{display:grid !important;grid-template-columns:repeat(4,minmax(0,1fr))}.steps button{min-width:0;padding-left:4px;padding-right:4px;font-size:.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
