@@ -83,8 +83,8 @@
     tap: ["Tap anywhere to start", "Toque em qualquer lugar para começar", "Toca en cualquier lugar para empezar"],
     pickWhere: ["Where do you want to go?", "Para onde você quer ir?", "¿Adónde quieres ir?"],
     app: ["TechQuest App", "App TechQuest", "App TechQuest"], appD: ["Lessons, labs, games and practice exams.", "Lições, laboratórios, jogos e simulados.", "Lecciones, laboratorios, juegos y simulacros."],
-    book: ["TechQuest Library", "Biblioteca TechQuest", "Biblioteca TechQuest"], bookD: ["The 7-volume IT book series. Volumes 1, 2 and 3 are open to read and listen to.", "A série de 7 volumes de TI. Os Volumes 1, 2 e 3 já estão abertos para ler e ouvir.", "La serie de 7 volúmenes de TI. Los Volúmenes 1, 2 y 3 ya están abiertos para leer y escuchar."],
-    lab: ["TechQuest Lab", "Laboratório TechQuest", "Laboratorio TechQuest"], labD: ["A full test space: code, Linux, Windows, security.", "Um espaço completo de testes: código, Linux, Windows, segurança.", "Un espacio completo de pruebas: código, Linux, Windows, seguridad."],
+    book: ["TechQuest Library", "Biblioteca TechQuest", "Biblioteca TechQuest"], bookD: ["7 IT books to read and listen to. Volumes 1⁠–⁠3 are ready.", "7 livros de TI para ler e ouvir. Volumes 1⁠–⁠3 prontos.", "7 libros de TI para leer y escuchar. Volúmenes 1⁠–⁠3 listos."],
+    lab: ["TechQuest Lab", "Laboratório TechQuest", "Laboratorio TechQuest"], labD: ["Practice code, Linux, Windows and security.", "Pratique código, Linux, Windows e segurança.", "Practica código, Linux, Windows y seguridad."],
   };
   function splash(A, onGo, force) {
     if (window.__TQ_NOSPLASH && !force) return;

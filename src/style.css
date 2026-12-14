@@ -925,8 +925,8 @@ body.dark .lt-signin{color:#93C5FD}body.dark .lt-fw{color:#FCD34D}body.dark .lt-
 .sp-choose{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .sp-tile{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 10px;border-radius:18px;border:2px solid color-mix(in srgb,var(--c) 45%,transparent);background:color-mix(in srgb,var(--c) 9%,#fff);color:inherit;font:inherit;cursor:pointer;min-height:150px;transition:transform .15s}
 .sp-tile:hover,.sp-tile:focus-visible{transform:translateY(-3px);border-color:var(--c)}
-.sp-tt{display:flex;flex-direction:column;gap:4px}.sp-tile svg{color:var(--c);flex:none}.sp-tile b{font-size:1.05rem}.sp-tile small{color:var(--muted);font-weight:600;line-height:1.35}
-@media (max-width:560px){.sp-choose{grid-template-columns:1fr}.sp-tile{flex-direction:row;text-align:left;min-height:0;padding:12px 14px}.sp-tile b{display:block}.sp-tile>span,.sp-tile>svg{flex:none}}
+.sp-tt{display:flex;flex-direction:column;gap:4px;min-width:0;white-space:normal;overflow-wrap:break-word}.sp-tile svg{color:var(--c);flex:none}.sp-tile b{font-size:1.05rem}.sp-tile small{color:var(--muted);font-weight:600;line-height:1.35}
+@media (max-width:560px){.sp-choose{grid-template-columns:1fr}.sp-tile{flex-direction:row;text-align:left;min-height:0;padding:12px 14px}.sp-tile b{display:block}.sp-tile>svg{flex:none}.sp-tile>.sp-tt{flex:1 1 auto;min-width:0}}
 body.dark .sp-tile{background:color-mix(in srgb,var(--c) 14%,var(--card))}
 
 /* v10: book, toolkit, code lab */
