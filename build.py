@@ -3,7 +3,7 @@ root = os.path.dirname(os.path.abspath(__file__))
 src = os.path.join(root, 'src')
 shell = open(os.path.join(src, 'shell.html'), encoding='utf-8').read()
 css = open(os.path.join(src, 'style.css'), encoding='utf-8').read() + '\n' + open(os.path.join(src, 'theme-modern.css'), encoding='utf-8').read()
-parts = [os.path.join(src, 'safe.js'), os.path.join(src, 'theme.js'), os.path.join(src, 'ui-icons.js'), os.path.join(src, 'tv-icons.js'), os.path.join(src, 'ui.js')] + sorted(glob.glob(os.path.join(src, 'content', '*.js'))) + [os.path.join(src, f) for f in ('term.js', 'widgets.js')] + sorted(glob.glob(os.path.join(src, 'w-*.js'))) + [os.path.join(src, f) for f in ('features.js', 'player.js', 'teacher.js', 'viz.js', 'pages.js', 'v9-data.js', 'v9-bank2.js', 'v9-bank3.js', 'v9-bank4.js', 'v9-bank5.js', 'v9-bank6.js', 'v9-bank7.js', 'v9-bank8.js', 'v9-bank9.js', 'v9-bank10.js', 'v9-bank11.js', 'v9-ux.js', 'v9-lab.js', 'v9-lab2.js', 'v9-lab3.js', 'v9-lab4.js', 'v9-lab5.js', 'v9-lab6.js', 'v9-lab7.js', 'v9-lab8.js', 'v9-lab9.js', 'v9-lab10.js', 'v9-lab11.js', 'v9-lab12.js', 'v9-lab13.js', 'v9-lab14.js', 'v9-lab15.js', 'v9-lab16.js', 'v9-formlab.js', 'v9-lab17.js', 'v9-lab18.js', 'v9-lab19.js', 'v9-lab20.js', 'v9-sandbox.js', 'v9-lab21.js', 'v9-exam.js', 'v9-community.js', 'v9-paths.js', 'v9-review.js', 'v9-backup.js', 'v9-skills.js', 'v10-runner.js', 'v10-hub.js', 'v11-course.js', 'game.js', 'voice.js', 'emoji-clean.js', 'app.js')]
+parts = [os.path.join(src, 'safe.js'), os.path.join(src, 'theme.js'), os.path.join(src, 'ui-icons.js'), os.path.join(src, 'tv-icons.js'), os.path.join(src, 'ui.js')] + sorted(glob.glob(os.path.join(src, 'content', '*.js'))) + [os.path.join(src, f) for f in ('term.js', 'widgets.js')] + sorted(glob.glob(os.path.join(src, 'w-*.js'))) + [os.path.join(src, f) for f in ('features.js', 'player.js', 'teacher.js', 'viz.js', 'pages.js', 'v9-data.js', 'v9-bank2.js', 'v9-bank3.js', 'v9-bank4.js', 'v9-bank5.js', 'v9-bank6.js', 'v9-bank7.js', 'v9-bank8.js', 'v9-bank9.js', 'v9-bank10.js', 'v9-bank11.js', 'v9-ux.js', 'v9-lab.js', 'v9-lab2.js', 'v9-lab3.js', 'v9-lab4.js', 'v9-lab5.js', 'v9-lab6.js', 'v9-lab7.js', 'v9-lab8.js', 'v9-lab9.js', 'v9-lab10.js', 'v9-lab11.js', 'v9-lab12.js', 'v9-lab13.js', 'v9-lab14.js', 'v9-lab15.js', 'v9-lab16.js', 'v9-formlab.js', 'v9-lab17.js', 'v9-lab18.js', 'v9-lab19.js', 'v9-lab20.js', 'v9-sandbox.js', 'v9-lab21.js', 'v9-exam.js', 'v9-community.js', 'v9-paths.js', 'v9-review.js', 'v9-backup.js', 'v9-skills.js', 'v10-runner.js', 'v10-hub.js', 'v11-course.js', 'v12-search.js', 'game.js', 'voice.js', 'emoji-clean.js', 'app.js')]
 js = '\n;\n'.join(open(p, encoding='utf-8').read() for p in parts)
 # chapters of Volume 1 written in all three languages, counted from the book sources (so a new chapter needs no app code change)
 import re as _re
@@ -38,7 +38,17 @@ head = '''<meta name="theme-color" content="#5B5BF7">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="TechQuest">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>if ('serviceWorker' in navigator && location.protocol.startsWith('http')) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }</script>
+<script>if ('serviceWorker' in navigator && location.protocol.startsWith('http')) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  // when a new version takes over, offer a reload instead of updating silently
+  var hadSW = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', function () {
+    if (!hadSW || document.querySelector('.upd')) return;
+    var L = (document.documentElement.lang || 'en').slice(0, 2), T = { en: ['TechQuest was updated.', 'Reload'], pt: ['O TechQuest foi atualizado.', 'Recarregar'], es: ['TechQuest se actualizó.', 'Recargar'] }[L] || ['TechQuest was updated.', 'Reload'];
+    var d = document.createElement('div'); d.className = 'upd'; d.setAttribute('role', 'status');
+    d.innerHTML = '<span>' + T[0] + '</span><button type="button" class="btn small">' + T[1] + '</button><button type="button" class="upd-x" aria-label="Close">×</button>';
+    d.querySelector('.btn').onclick = function () { location.reload(); }; d.querySelector('.upd-x').onclick = function () { d.remove(); };
+    document.body.appendChild(d);
+  }); }</script>
 </head>'''
 site_html = full.replace('__DL_ATTR__', 'download').replace('</head>', head, 1)
 open(os.path.join(kit, 'index.html'), 'w', encoding='utf-8').write(site_html)

@@ -132,6 +132,16 @@
     if (view.name === 'module') L = { k: 'm', id: view.id }; else if (view.name === 'unit') L = { k: 'u', vol: view.vol || 'vol1', n: view.n }; else if (view.name === 'labrun') L = { k: 'l', id: view.id };
     if (!L) return; L.h = h; L.at = Date.now(); S.last = L; save();
   }
+  // a short plan for today: spaced reviews that are due, plus the next lesson, with an honest time estimate
+  function todayPlan() {
+    let due = 0; try { due = V9.revDue ? V9.revDue(api).length : 0; } catch (e) {}
+    const nx = nextMod(); if (!due && !nx) return '';
+    const mins = Math.round(due * 1.5 + (nx ? (nx.m.min || 12) : 0));
+    const parts = [];
+    if (due) parts.push(`<button class="tp-it" data-go="review">${UIC('brain', 18)} ${due} ${t(due === 1 ? ['review', 'revisão', 'repaso'] : ['reviews', 'revisões', 'repasos'])}</button>`);
+    if (nx) parts.push(`<button class="tp-it" data-go="m-${nx.m.id}">${UIC('play', 18)} ${t(['1 lesson', '1 lição', '1 lección'])}</button>`);
+    return `<div class="tplan"><span class="tp-h">${UIC('target', 18)} ${t(['Today', 'Hoje', 'Hoy'])} · ${t(['about', 'cerca de', 'unos'])} ${Math.max(5, mins)} min</span><span class="tp-its">${parts.join('')}</span></div>`;
+  }
   function resumeCard() {
     const L = S.last; if (!L || !L.h) return '';
     let title = '', kind = '', ic = 'bookOpen';
@@ -198,12 +208,13 @@
       <button class="navbtn hide-m" data-go="arcade">${UIC('arcade')} <span class="nl">${t(GAME.G.arcade)}</span></button><button class="navbtn hide-m" data-go="trophies">${UIC('trophy')} <span class="nl">${t(GAME.G.trophies)}</span></button><button class="navbtn hide-m" data-go="glossary">${UIC('book')} <span class="nl">${u('glossary')}</span></button><button class="navbtn hide-m" data-go="battle">${UIC('swords')} <span class="nl">${u('battle')}</span></button><button class="navbtn hide-m" data-go="final">${UIC('flag')} <span class="nl">${u('final')}</span></button>
       ${deferredInstall ? `<button class="btn small inst" style="--c:#16A34A">${UIC('download', 16)} ${u('install')}</button>` : ''}
       ${st ? `<span class="xp streak" title="${st} ${u('streak')}">${UIC('flame', 16)} ${st}</span>` : ''}${GAME.playerChip(api)}<span class="xp hide-xs">${UIC('star', 16)} ${esc(S.xp)}</span>
-      ${qsMenu()}</div>`;
+      <button class="navbtn srch-btn" type="button" aria-label="${t(['Search', 'Buscar', 'Buscar'])}" title="${t(['Search', 'Buscar', 'Buscar'])}">${UIC('search')}</button>${qsMenu()}</div>`;
     const reopen = () => { renderTop(); qsOpen(true); };
     $top.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { setLang(b.dataset.l); FX.stopSpeech(); render(); GAME.check(api); reopen(); });
     $top.querySelector('.qs-snd').onclick = () => { S.sound = !S.sound; save(); FX.unlock(); applyPrefs(); reopen(); if (S.sound) FX.play('ok'); };
     $top.querySelector('.qs-mus').onclick = () => { S.music = !S.music; save(); FX.unlock(); FX.music(S.music); reopen(); };
     $top.querySelector('.qs-dark').onclick = () => { S.dark = !isDark(); S.darkSet = true; save(); applyPrefs(); render(); reopen(); };
+    $top.querySelector('.srch-btn').onclick = () => { FX.play && FX.play('click'); qsOpen(false); swMenu(false); window.TQ_SEARCH && TQ_SEARCH.open(api); };
     $top.querySelector('.qs-more').onclick = () => { qsOpen(false); openSettings(); };
     $top.querySelector('.qs-btn').onclick = e => { e.stopPropagation(); FX.play && FX.play('click'); swMenu(false); qsOpen($top.querySelector('.qs-menu').hidden); };
     const tb = $top.querySelector('.tsw-btn'); tb.onclick = e => { e.stopPropagation(); FX.play && FX.play('click'); swMenu($top.querySelector('.tsw-menu').hidden); };
@@ -258,6 +269,7 @@
       <section class="hero"><div>
         <h1>${S.name ? `${u('hi')}, ${esc(S.name)}` : t(['Welcome to TechQuest', 'Bem-vindo ao TechQuest', 'Bienvenido a TechQuest'])}</h1>
         ${resumeCard()}
+        ${todayPlan()}
         ${V9.homeTop(api)}
         ${V9.revCard ? V9.revCard(api) : ''}
         ${done || S.onb ? '' : `<p class="lead"><b>${u('tagline')}</b></p><p>${u('intro')}</p>`}
