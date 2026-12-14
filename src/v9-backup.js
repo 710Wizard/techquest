@@ -51,7 +51,7 @@
 
   // ---------- 1) backup file
   // Contact for "Report a problem" / "Email these notes". Leave empty to hide both buttons.
-  const CONTACT = '', APPV = 'Beta 1.2 (2026-12-05)';
+  const CONTACT = '', APPV = 'Beta 1.4 (2026-12-14)';
   const dev = () => { const u = navigator.userAgent || ''; const os = /Android/.test(u) ? 'Android' : /iPhone|iPad/.test(u) ? 'iOS/iPadOS' : /Mac OS X/.test(u) ? 'macOS' : /Windows/.test(u) ? 'Windows' : /CrOS/.test(u) ? 'ChromeOS' : /Linux/.test(u) ? 'Linux' : '?'; const br = /Edg\//.test(u) ? 'Edge' : /Chrome\//.test(u) ? 'Chrome' : /Firefox\//.test(u) ? 'Firefox' : /Safari\//.test(u) ? 'Safari' : '?'; return `${os} · ${br} · ${window.innerWidth}x${window.innerHeight}`; };
   const mailto = (subject, body) => `mailto:${CONTACT}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body.length > 1800 ? body.slice(0, 1800) + '\n[...]' : body)}`;
   function reportLink(A, page) {

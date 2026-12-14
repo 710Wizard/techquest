@@ -125,7 +125,7 @@
         // the standalone Lab is a separate page on the website; the single offline file falls back to the in-app Lab
         if (dest === 'lab' && A.SITE && /^https?:/.test(location.protocol)) { location.href = 'lab/'; return; }
         d.classList.add('out'); setTimeout(() => d.remove(), 450); onGo && onGo();
-        if (dest === 'book') A.go('book'); else if (dest === 'lab') A.go('lab');
+        if (dest === 'book') A.go('library'); else if (dest === 'lab') A.go('lab');
       });
     };
     draw(); document.body.appendChild(d); setTimeout(() => { const g = d.querySelector('.sp-cover') || d.querySelector('.sp-go'); if (g) g.focus(); }, 50);

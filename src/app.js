@@ -168,7 +168,7 @@
   }
   function renderTop() {
     const st = streakNow();
-    $top.innerHTML = `${swRow()}<div class="wrap tmain"><button class="logo" data-go="home" aria-label="TechQuest home">${UIC.logo(32)}<span>TechQuest<small class="beta">Beta 1.2</small></span></button><div class="spacer"></div>
+    $top.innerHTML = `${swRow()}<div class="wrap tmain"><button class="logo" data-go="home" aria-label="TechQuest home">${UIC.logo(32)}<span>TechQuest<small class="beta">Beta 1.4</small></span></button><div class="spacer"></div>
       <button class="navbtn hide-m" data-go="arcade">${UIC('arcade')} <span class="nl">${t(GAME.G.arcade)}</span></button><button class="navbtn hide-m" data-go="trophies">${UIC('trophy')} <span class="nl">${t(GAME.G.trophies)}</span></button><button class="navbtn hide-m" data-go="glossary">${UIC('book')} <span class="nl">${u('glossary')}</span></button><button class="navbtn hide-m" data-go="battle">${UIC('swords')} <span class="nl">${u('battle')}</span></button><button class="navbtn hide-m" data-go="final">${UIC('flag')} <span class="nl">${u('final')}</span></button>
       ${deferredInstall ? `<button class="btn small inst" style="--c:#16A34A">${UIC('download', 16)} ${u('install')}</button>` : ''}
       ${st ? `<span class="xp streak" title="${st} ${u('streak')}">${UIC('flame', 16)} ${st}</span>` : ''}${GAME.playerChip(api)}<span class="xp hide-xs">${UIC('star', 16)} ${esc(S.xp)}</span>
@@ -184,7 +184,7 @@
       FX.play && FX.play('click'); swMenu(false); const d = b.dataset.sw; if (d === curSw()) return;
       // the standalone Lab is its own page on the website; the offline file uses the in-app Lab
       if (d === 'lab') { if (SITE && /^https?:/.test(location.protocol)) { location.href = 'lab/'; return; } go('lab'); }
-      else if (d === 'book') go('book'); else go('home');
+      else if (d === 'book') go('library'); else go('home');
     });
     updateBack();
     bindGo($top);
@@ -548,7 +548,7 @@
     const r = view.last || { score: S.done[x.m.id] ? S.done[x.m.id].best : 0, total: x.m.quiz.length + (x.m.tq ? x.m.tq.length : 0), passed: isDone(x.m.id), gain: 0 };
     const idx = MODS.indexOf(x); const nxt = MODS[idx + 1];
     const fb = S.fb[x.m.id];
-    st.innerHTML = `<div class="quiz result"><div class="big rs-ic ${r.passed ? 'ok' : 'no'}">${UIC(r.passed ? (r.score === r.total ? 'award' : 'check') : 'target', 44)}</div><h2>${r.passed ? u('moduleDone') : u('notQuite')}</h2>${stars(r.score, r.total)}<p style="font-size:1.2rem;font-weight:800">${u('score')}: ${r.score} / ${r.total}${r.gain ? ` · +${r.gain} ${u('xpGained')}` : ''}</p>${r.passed ? '' : `<p>${u('keepGoing')}</p>`}
+    st.innerHTML = `<div class="quiz result"><div class="big rs-ic ${r.passed ? 'ok' : 'no'}">${UIC(r.passed ? (r.score === r.total ? 'award' : 'check') : 'target', 44)}</div><h2>${r.passed ? u('moduleDone') : u('notQuite')}</h2>${stars(r.score, r.total)}<p style="font-size:1.2rem;font-weight:800">${u('score')}: ${r.score} / ${r.total}${r.gain ? ` · +${r.gain} ${u('xpGained')}` : ''}</p>${r.passed ? '' : `<p>${u('keepGoing').replace('{need}', Math.ceil((r.total || 5) * 0.6)).replace('{total}', r.total || 5)}</p>`}
       <p class="rs-note">${r.passed ? u('bitGood') : u('bitTry')}</p>
       <div class="row" style="justify-content:center;margin-top:14px">${r.passed && nxt ? `<button class="btn" data-go="m-${nxt.m.id}">${u('nextModule')}: ${nxt.m.icon} ${t(nxt.m.title)} →</button>` : ''}${r.passed && !nxt ? `<button class="btn" data-go="final">${UIC('award', 16)} ${u('final')}</button>` : ''}<button class="btn ghost rq">${u('retake')}</button><button class="btn ghost rv">${u('review')}</button><button class="btn ghost" data-go="s-${x.s.id}">${u('backToSection')}</button></div>
       <div class="fbq"><span>${u('feedbackQ')}</span> <button class="mini-btn" data-fb="1" aria-pressed="${fb === 1}">👍</button><button class="mini-btn" data-fb="-1" aria-pressed="${fb === -1}">👎</button> <span class="fbt">${fb ? u('thanks') : ''}</span></div></div>`;

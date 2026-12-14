@@ -94,7 +94,12 @@ def tag_speech(body):
 
 
 def sections(body):
-    return [{'id': i, 't': H.unescape(re.sub('<[^>]+>', '', t))} for i, t in re.findall(r'<section id="([^"]+)" class="level2">\s*<h2>(.*?)</h2>', body, re.S)]
+    out = []
+    for tag, t in re.findall(r'(<section\b[^>]*\blevel2\b[^>]*>)\s*<h2\b[^>]*>(.*?)</h2>', body, re.S):
+        m = re.search(r'\bid="([^"]+)"', tag)
+        if m:
+            out.append({'id': m.group(1), 't': H.unescape(re.sub('<[^>]+>', '', t)).strip()})
+    return out
 
 
 def run(vol):

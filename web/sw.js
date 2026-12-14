@@ -1,5 +1,5 @@
 /* TechQuest service worker: makes the app work offline. Bump VERSION when you publish an update. */
-const VERSION = 'techquest-beta-1-3-a2';
+const VERSION = 'techquest-beta-1-4';
 const AUDIO = 'techquest-audio-1';
 const CORE = ['./', './index.html', './manifest.webmanifest', './privacy.html', './lab/', './lab/runner.js', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
@@ -16,8 +16,10 @@ self.addEventListener('fetch', e => {
   // Pages: try network first (gets updates), fall back to cache when offline
   if (req.mode === 'navigate') {
     // cache each page under its own address (the app and the /lab/ page are different pages)
-    const isLab = /\/lab\/?(index\.html)?$/.test(url.pathname); const keyUrl = isLab ? './lab/' : './index.html';
-    e.respondWith(fetch(req).then(res => { if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(keyUrl, copy)); } return res; }).catch(() => caches.match(keyUrl)));
+    // the app, the /lab/ page and other pages (privacy, offline download) are each cached under their own address
+    const isLab = /\/lab\/?(index\.html)?$/.test(url.pathname); const isApp = !isLab && /\/(index\.html)?$/.test(url.pathname);
+    const keyUrl = isLab ? './lab/' : isApp ? './index.html' : url.pathname;
+    e.respondWith(fetch(req).then(res => { if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(keyUrl, copy)); } return res; }).catch(() => caches.match(keyUrl).then(hit => hit || caches.match('./index.html'))));
     return;
   }
   // Voice clips: keep the ones already heard so they also play offline

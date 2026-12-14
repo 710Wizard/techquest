@@ -46,7 +46,7 @@
     writing: TL(`Being written|Em produção|En redacción`), soon: TL(`This unit's chapter is being written and will open here as soon as it is finished.|O capítulo desta unidade está sendo escrito e vai abrir aqui assim que ficar pronto.|El capítulo de esta unidad se está escribiendo y se abrirá aquí en cuanto esté terminado.`),
     gbH: TL(`Gradebook|Boletim|Calificaciones`), read: TL(`Read|Leitura|Lectura`), review: TL(`Review|Revisão|Repaso`), quiz: TL(`Quiz|Quiz|Cuestionario`), practice: TL(`Practice|Prática|Práctica`), status: TL(`Status|Situação|Estado`),
     done: TL(`Complete|Concluída|Completada`), inprog: TL(`In progress|Em andamento|En curso`), todo: TL(`Not started|Não iniciada|Sin empezar`),
-    libraryH: TL(`TechQuest Library|Biblioteca TechQuest|Biblioteca TechQuest`), libraryP: TL(`This course uses Volume 1. Volumes 2–7 (networking, security, cloud, servers, data and leadership) follow, each with its own course.|Este curso usa o Volume 1. Os Volumes 2–7 (redes, segurança, nuvem, servidores, dados e liderança) vêm a seguir, cada um com seu curso.|Este curso usa el Volumen 1. Los Volúmenes 2–7 (redes, seguridad, nube, servidores, datos y liderazgo) vienen después, cada uno con su curso.`),
+    libraryH: TL(`TechQuest Library|Biblioteca TechQuest|Biblioteca TechQuest`), libraryP: TL(`This course is Volume 1 of the TechQuest Library. Volumes 2 (Networking) and 3 (Security) are complete, and Volumes 4–7 (cloud and Linux, device management, IT service management, architecture and leadership) are on the way.|Este curso é o Volume 1 da Biblioteca TechQuest. Os Volumes 2 (Redes) e 3 (Segurança) estão completos, e os Volumes 4–7 (nuvem e Linux, gerenciamento de dispositivos, gestão de serviços de TI, arquitetura e liderança) estão a caminho.|Este curso es el Volumen 1 de la Biblioteca TechQuest. Los Volúmenes 2 (Redes) y 3 (Seguridad) están completos, y los Volúmenes 4–7 (nube y Linux, gestión de dispositivos, gestión de servicios de TI, arquitectura y liderazgo) están en camino.`),
     // unit page
     tabRead: TL(`Read & listen|Ler e ouvir|Leer y escuchar`), tabRev: TL(`Review questions|Questões de revisão|Preguntas de repaso`), tabQuiz: TL(`Quiz|Quiz|Cuestionario`), tabPrac: TL(`Labs & lessons|Laboratórios e lições|Laboratorios y lecciones`),
     listen: TL(`Listen|Ouvir|Escuchar`), pause: TL(`Pause|Pausar|Pausar`), contents: TL(`Sections|Seções|Secciones`), size: TL(`Text size|Tamanho do texto|Tamaño del texto`), speed: TL(`Speed|Velocidade|Velocidad`),
@@ -138,7 +138,7 @@
     `Network Automation, Programmability and AI|Automação, programabilidade e IA em redes|Automatización, programabilidad e IA en redes`,
     `Network Troubleshooting Methodology and Tools|Metodologia e ferramentas de solução de problemas de rede|Metodología y herramientas de solución de problemas de red`,
     `Exam Preparation and Networking Careers|Preparação para as provas e carreiras em redes|Preparación para los exámenes y carreras en redes`,
-  ];
+  ].map(TL);
   // ---------- Volume 3: Security (Security+ SY0-801) ----------
   const SP = ['sec:1', 'sec:2', 'sec:3', 'sec:4', 'sec:5'];
   const UNITS3 = [
@@ -182,7 +182,7 @@
     `Governance, Risk Management and Third-Party Risk|Governança, gestão de riscos e riscos de terceiros|Gobernanza, gestión de riesgos y riesgos de terceros`,
     `Compliance, Privacy, Audits and Security Awareness|Conformidade, privacidade, auditorias e conscientização|Cumplimiento, privacidad, auditorías y concienciación`,
     `Exam Preparation and Security Careers|Preparação para a prova e carreiras em segurança|Preparación para el examen y carreras en seguridad`,
-  ];
+  ].map(TL);
   // Volumes the reader can open: id, route of its home page, chapter route prefix, label
   const VOLLIST = [
     { v: 'vol1', home: 'course', pfx: 'ch-', l: TL(`Volume 1 · IT Foundations and Support|Volume 1 · Fundamentos e Suporte de TI|Volumen 1 · Fundamentos y Soporte de TI`), units: UNITS1, titles: TITLES1 },
@@ -446,7 +446,7 @@
       const h = FX.speakList(list, lang, { rate,
         onsentence: k => { cur = map[k]; hl(cur); },
         onend: () => { unhl(); setBtn(false); reading = null; u.read = 100; A.save(); markDoneMaybe(A, n); },
-        onfail: () => { setBtn(false); reading = null; btn.insertAdjacentHTML('afterend', `<span class="fb bad cr-novoice">${t(TL(`Sound isn't available on this device. Check the volume and the silent switch, then try again.|O som não está disponível neste aparelho. Confira o volume e o modo silencioso e tente de novo.|El sonido no está disponible en este dispositivo. Revisa el volumen y el modo silencio y vuelve a intentarlo.`))}</span>`); } });
+        onfail: () => { setBtn(false); reading = null; btn.insertAdjacentHTML('afterend', `<span class="fb bad cr-novoice">${navigator.onLine === false ? t(TL(`You're offline. The narration streams from the internet, so connect and try again. You can keep reading meanwhile.|Você está offline. A narração vem da internet; conecte-se e tente de novo. Enquanto isso, continue lendo.|Estás sin conexión. La narración llega por internet; conéctate y vuelve a intentarlo. Mientras tanto, sigue leyendo.`)) : t(TL(`Sound isn't available on this device. Check the volume and the silent switch, then try again.|O som não está disponível neste aparelho. Confira o volume e o modo silencioso e tente de novo.|El sonido no está disponible en este dispositivo. Revisa el volumen y el modo silencio y vuelve a intentarlo.`))}</span>`); } });
       reading = { stop: () => { h && h.stop && h.stop(); FX.stopSpeech(); unhl(); setBtn(false); }, at: () => cur };
     }
     blocks.forEach((el, i) => el.addEventListener('click', ev => { if (ev.target.closest('a,button')) return; startAt = i; if (reading) { if (reading.file && marks) FX.audioEl().currentTime = startOf(i); else { stopListen(); listen(i); } } }));
