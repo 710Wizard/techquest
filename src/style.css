@@ -1157,7 +1157,7 @@ body.dark .navbtn:hover{background:rgba(255,255,255,.08)}
 /* audiobook player: on phones it docks at the bottom (the tab bar steps aside while reading); on wider screens it is the toolbar's second line */
 @media (min-width:761px){.cr-bar{flex-wrap:wrap}.cr-bar .cr-player{flex-basis:100%}}
 @media (max-width:760px){
-  .cr-bar .cr-player{position:fixed;left:0;right:0;bottom:0;z-index:25;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line)}
+  .cr-player.dock{position:fixed;left:0;right:0;bottom:0;z-index:25;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line)}
   body.in-reader #app{padding-bottom:72px}
 }
 /* book boxes in dark mode: tinted, not white */
@@ -1192,3 +1192,7 @@ body.srch-open{overflow:hidden}
 .upd{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:90;display:flex;align-items:center;gap:10px;padding:10px 10px 10px 16px;border-radius:14px;background:var(--ink,#0E1729);color:var(--card,#fff);box-shadow:0 12px 30px rgba(0,0,0,.3);font-weight:700;max-width:calc(100vw - 24px)}
 .upd-x{border:0;background:transparent;color:inherit;font-size:1.3rem;min-width:36px;min-height:36px;cursor:pointer}
 .srch-q::-webkit-search-cancel-button{display:none}
+
+/* small phones: the level chip shows only the avatar so the header never spills over */
+@media (max-width:430px){.top .pchip .pc-txt{display:none}.top .pchip{padding:2px}.top .tsw-car{display:none}.top .tsw-btn{padding-right:8px}}
+@media (max-width:430px){.cr-bar{gap:4px}.cr-bar .btn.small{padding:6px 8px;font-size:.88rem}.cr-bar .cr-fs,.cr-bar .cr-rate{min-width:34px;padding:6px 5px}.cr-bar .cr-sel select{font-size:.9rem;padding-left:6px;padding-right:2px}}

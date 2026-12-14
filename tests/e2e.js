@@ -11,7 +11,7 @@ const LANG = process.argv[2] || 'en';
   await p.goto(require('url').pathToFileURL(require('path').resolve(__dirname, '../dist/' + (process.env.TQ_FILE || 'index.html'))).href);
   await p.evaluate(l=>{ localStorage.clear(); }, LANG);
   await p.reload(); await p.waitForTimeout(200);
-  await p.click(`.langs [data-l="${LANG}"]`); await p.evaluate(()=>{ window.__TQFAST = 1; });
+  await p.evaluate(l => { document.body.classList.remove('tb-hid'); const m = document.querySelector('.qs-menu'); if (m && m.hidden) document.querySelector('.qs-btn').click(); document.querySelector(`.qs-menu .langs [data-l="${l}"]`).click(); }, `${LANG}`); await p.waitForTimeout(80); await p.evaluate(()=>{ window.__TQFAST = 1; });
   const li = ['en','pt','es'].indexOf(LANG);
   let mods = await p.evaluate(()=>window.__TQ.MODS.map(x=>x.m.id)); if (process.argv[3]) mods = process.argv[3].split(',');
   const report = [];

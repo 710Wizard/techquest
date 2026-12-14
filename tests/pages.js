@@ -10,13 +10,13 @@ const results = []; const ok = (n, pass, info) => results.push([pass, n, info ||
   await p.goto(APP); await p.evaluate(() => localStorage.clear()); await p.reload(); await p.waitForTimeout(200);
   const hash = async h => { await p.evaluate(h => { location.hash = h; }, h); await p.waitForTimeout(150); };
   for (const l of ['en', 'pt', 'es']) {
-    await hash('home'); await p.click(`.langs [data-l="${l}"]`);
+    await hash('home'); await p.evaluate(l => { document.body.classList.remove('tb-hid'); const m = document.querySelector('.qs-menu'); if (m && m.hidden) document.querySelector('.qs-btn').click(); document.querySelector(`.qs-menu .langs [data-l="${l}"]`).click(); }, `${l}`); await p.waitForTimeout(80);
     await hash('certs'); const n = await p.$$eval('.cm-d', d => d.length);
     ok(`Cert Map shows all 15 exam domains (${l})`, n === 15, n + '');
     await hash('history'); const ev = await p.$$eval('.tl li', d => d.length);
     ok(`Time Machine shows the timeline (${l})`, ev >= 35, ev + ' events');
   }
-  await hash('home'); await p.click('.langs [data-l="en"]');
+  await hash('home'); await p.evaluate(l => { document.body.classList.remove('tb-hid'); const m = document.querySelector('.qs-menu'); if (m && m.hidden) document.querySelector('.qs-btn').click(); document.querySelector(`.qs-menu .langs [data-l="${l}"]`).click(); }, 'en'); await p.waitForTimeout(80);
   await hash('certs');
   const linked = await p.$$eval('.cm-mods .chip', c => c.length); ok('Exam domains link to modules', linked >= 40, linked + ' links');
   const xp0 = await p.evaluate(() => window.__TQ.S.xp);
