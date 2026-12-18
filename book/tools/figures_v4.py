@@ -116,3 +116,114 @@ def v4_ch01_exams(L):
 
 
 FIGS.update({'v4-ch01-timeline': v4_ch01_timeline, 'v4-ch01-stack': v4_ch01_stack, 'v4-ch01-nist': v4_ch01_nist, 'v4-ch01-shared': v4_ch01_shared, 'v4-ch01-exams': v4_ch01_exams})
+
+
+# ---------------------------------------------------------------- Chapter 2: virtualization
+def v4_ch02_types(L):
+    title = T('Type 1 and type 2 hypervisors', 'Hipervisores tipo 1 e tipo 2', 'Hipervisores de tipo 1 y de tipo 2')[L]
+    W, H = 900, 450; b = text(W / 2, 30, title, 19, 700)
+    hw = T('Physical hardware', 'Hardware físico', 'Hardware físico')
+    for x, n, d, ex in [(30, T('Type 1: bare metal', 'Tipo 1: bare metal', 'Tipo 1: bare metal'), T('Runs directly on the hardware', 'Roda direto no hardware', 'Se ejecuta directamente sobre el hardware'), 'KVM · Hyper-V · ESXi · Xen · Proxmox VE'),
+                        (470, T('Type 2: hosted', 'Tipo 2: hospedado', 'Tipo 2: alojado'), T('Runs as an app on a normal OS', 'Roda como app num SO comum', 'Se ejecuta como app en un SO normal'), 'VirtualBox · VMware Workstation · UTM · Parallels')]:
+        b += text(x + 200, 66, n[L], 16, 800, INK) + text(x + 200, 86, d[L], 11, 700, MUTED)
+        b += box(x, 360, 400, 40, 'slate', 8) + text(x + 200, 385, hw[L], 12, 800, INK)
+        b += text(x + 200, 425, ex, 11, 800, C['violet'][1])
+    b += box(30, 306, 400, 46, 'violet', 8) + text(230, 334, T('Hypervisor', 'Hipervisor', 'Hipervisor')[L], 14, 800, C['violet'][1])
+    for i in range(3):
+        x = 34 + i * 132
+        b += box(x, 110, 128, 188, 'blue', 8) + text(x + 64, 150, 'VM ' + str(i + 1), 13, 800, C['blue'][1]) + box(x + 8, 236, 112, 52, 'green', 6) + text(x + 64, 266, T('Guest OS', 'SO convidado', 'SO invitado')[L], 10, 800, C['green'][1])
+    b += box(470, 306, 400, 46, 'green', 8) + text(670, 334, T('Host OS (Windows, macOS, Linux)', 'SO host (Windows, macOS, Linux)', 'SO anfitrión (Windows, macOS, Linux)')[L], 12, 800, C['green'][1])
+    b += box(470, 250, 240, 48, 'violet', 8) + text(590, 279, T('Hypervisor app', 'App hipervisor', 'App hipervisor')[L], 12, 800, C['violet'][1])
+    b += box(716, 110, 154, 188, 'amber', 8) + text(793, 200, T('Browser, email,\nother apps', 'Navegador, e-mail,\noutros apps', 'Navegador, correo,\notras apps')[L], 11, 800, C['amber'][1])
+    for i in range(2):
+        x = 474 + i * 118
+        b += box(x, 110, 114, 132, 'blue', 8) + text(x + 57, 140, 'VM ' + str(i + 1), 12, 800, C['blue'][1]) + box(x + 7, 186, 100, 46, 'green', 6) + text(x + 57, 213, T('Guest OS', 'SO convidado', 'SO invitado')[L], 10, 800, C['green'][1])
+    b += text(230, 446, T('Datacenters and clouds: fast, secure, efficient', 'Datacenters e nuvens: rápido, seguro, eficiente', 'Centros de datos y nubes: rápido, seguro, eficiente')[L], 10, 700, MUTED) + text(670, 446, T('Labs and desktops: easy, but an extra layer', 'Laboratórios e desktops: fácil, mas uma camada a mais', 'Laboratorios y escritorios: fácil, pero una capa más')[L], 10, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v4_ch02_assist(L):
+    title = T('Hardware that makes virtualization fast', 'O hardware que torna a virtualização rápida', 'El hardware que hace rápida la virtualización')[L]
+    W, H = 900, 400; b = text(W / 2, 30, title, 19, 700)
+    it = [('blue', T('CPU', 'CPU', 'CPU'), 'Intel VT-x · AMD-V', T('Guest code runs directly on the processor; the CPU traps only sensitive instructions to the hypervisor.', 'O código do convidado roda direto no processador; a CPU só desvia para o hipervisor as instruções sensíveis.', 'El código del invitado corre directamente en el procesador; la CPU solo desvía al hipervisor las instrucciones sensibles.')),
+          ('teal', T('Memory', 'Memória', 'Memoria'), 'SLAT: Intel EPT · AMD RVI/NPT', T('The CPU translates guest memory addresses to real ones in hardware, instead of the hypervisor doing it in software.', 'A CPU traduz em hardware os endereços de memória do convidado para os reais, em vez de o hipervisor fazer isso em software.', 'La CPU traduce en hardware las direcciones de memoria del invitado a las reales, en lugar de hacerlo el hipervisor por software.')),
+          ('violet', T('Devices', 'Dispositivos', 'Dispositivos'), 'IOMMU: Intel VT-d · AMD-Vi', T('Lets a VM use a real device (passthrough) safely, limiting it to that VM\'s memory.', 'Permite que uma VM use um dispositivo real (passthrough) com segurança, limitando-o à memória dessa VM.', 'Permite que una VM use un dispositivo real (passthrough) con seguridad, limitándolo a la memoria de esa VM.')),
+          ('amber', T('Network cards', 'Placas de rede', 'Tarjetas de red'), 'SR-IOV', T('One physical card appears as many virtual functions, each handed straight to a VM.', 'Uma placa física aparece como várias funções virtuais, cada uma entregue direto a uma VM.', 'Una tarjeta física aparece como varias funciones virtuales, cada una entregada directamente a una VM.'))]
+    for i, (c, n, tech, d) in enumerate(it):
+        x = 30 + i * 214
+        b += box(x, 64, 200, 270, c, 12) + text(x + 100, 98, n[L], 16, 800, C[c][1]) + text(x + 100, 124, tech, 10, 800, INK, wrapn=26)
+        b += text(x + 100, 176, d[L], 11, 700, INK, wrapn=26)
+    b += text(W / 2, 366, T('Check: lscpu (Linux), Task Manager > CPU (Windows). Turn it on in the firmware if it shows as disabled.', 'Confira: lscpu (Linux), Gerenciador de Tarefas > CPU (Windows). Ative no firmware se aparecer desativado.', 'Comprueba: lscpu (Linux), Administrador de tareas > CPU (Windows). Actívalo en el firmware si aparece desactivado.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v4_ch02_disks(L):
+    title = T('Virtual disks: thin, thick and snapshot chains', 'Discos virtuais: finos, grossos e cadeias de snapshots', 'Discos virtuales: finos, gruesos y cadenas de instantáneas')[L]
+    W, H = 900, 430; b = text(W / 2, 30, title, 19, 700)
+    b += text(220, 66, T('100 GB virtual disk with 30 GB of data', 'Disco virtual de 100 GB com 30 GB de dados', 'Disco virtual de 100 GB con 30 GB de datos')[L], 12, 800, INK)
+    for y, n, used, d in [(84, T('Thin (dynamic)', 'Fino (dinâmico)', 'Fino (dinámico)'), 30, T('Uses 30 GB now and grows as data is written. Saves space; watch for overcommit.', 'Usa 30 GB agora e cresce conforme os dados são gravados. Economiza espaço; cuidado com o excesso de alocação.', 'Usa 30 GB ahora y crece a medida que se escriben datos. Ahorra espacio; vigila la sobreasignación.')),
+                          (184, T('Thick (fixed)', 'Grosso (fixo)', 'Grueso (fijo)'), 100, T('Reserves all 100 GB at once. Predictable performance; no risk of running out later.', 'Reserva os 100 GB de uma vez. Desempenho previsível; sem risco de faltar espaço depois.', 'Reserva los 100 GB de una vez. Rendimiento predecible; sin riesgo de quedarse sin espacio después.'))]:
+        b += text(40, y + 16, n[L], 13, 800, C['blue'][1], anchor='start')
+        b += f"<rect x='40' y='{y + 26}' width='360' height='26' rx='6' fill='#fff' stroke='{LINE}'/>" + f"<rect x='40' y='{y + 26}' width='{360 * used / 100}' height='26' rx='6' fill='{C['blue'][1]}' fill-opacity='0.8'/>"
+        b += text(40, y + 74, d[L], 10, 700, MUTED, anchor='start', wrapn=62)
+    b += text(670, 66, T('Snapshot chain', 'Cadeia de snapshots', 'Cadena de instantáneas')[L], 12, 800, INK)
+    ch = [('slate', T('Base disk (read-only after snapshot)', 'Disco base (só leitura após o snapshot)', 'Disco base (solo lectura tras la instantánea)')), ('amber', T('Snapshot 1: changes since Monday', 'Snapshot 1: mudanças desde segunda', 'Instantánea 1: cambios desde el lunes')), ('rose', T('Snapshot 2: changes since the update', 'Snapshot 2: mudanças desde a atualização', 'Instantánea 2: cambios desde la actualización')), ('green', T('Running VM writes here', 'A VM em execução grava aqui', 'La VM en ejecución escribe aquí'))]
+    for i, (c, d) in enumerate(ch):
+        y = 84 + i * 52
+        b += box(480, y, 380, 40, c, 8) + text(670, y + 25, d[L], 11, 800, C[c][1])
+        if i: b += arrow(670, y, 670, y - 10)
+    b += box(30, 300, 840, 100, 'rose', 12) + text(450, 330, T('A snapshot is not a backup', 'Snapshot não é backup', 'Una instantánea no es una copia de seguridad')[L], 15, 800, C['rose'][1])
+    b += text(450, 356, T('It lives on the same storage and depends on the base disk: lose that storage and you lose both. Long chains slow the VM down.', 'Ele fica no mesmo armazenamento e depende do disco base: perca esse armazenamento e você perde os dois. Cadeias longas deixam a VM lenta.', 'Vive en el mismo almacenamiento y depende del disco base: si pierdes ese almacenamiento, pierdes ambos. Las cadenas largas ralentizan la VM.')[L], 11, 700, INK, wrapn=110)
+    b += text(450, 386, T('Use snapshots for hours or days around a change; use real backups, stored elsewhere, for recovery.', 'Use snapshots por horas ou dias em torno de uma mudança; use backups de verdade, guardados em outro lugar, para recuperação.', 'Usa instantáneas durante horas o días alrededor de un cambio; usa copias de seguridad reales, guardadas en otro lugar, para recuperar.')[L], 11, 700, INK, wrapn=110)
+    return svg(W, H, b, title)
+
+
+def v4_ch02_network(L):
+    title = T('Virtual network modes', 'Modos de rede virtual', 'Modos de red virtual')[L]
+    W, H = 920, 470; b = text(W / 2, 30, title, 19, 700)
+    modes = [('blue', 'NAT', T('VMs share the host\'s address to reach out. Outside devices cannot start connections in. Default in most desktop hypervisors.', 'As VMs compartilham o endereço do host para sair. Dispositivos de fora não iniciam conexões para dentro. Padrão na maioria dos hipervisores de desktop.', 'Las VM comparten la dirección del host para salir. Los equipos de fuera no pueden iniciar conexiones hacia dentro. Predeterminado en la mayoría de hipervisores de escritorio.'), '192.168.122.0/24 → host'),
+             ('teal', T('Bridged / external', 'Bridge / externa', 'Puente / externa'), T('VMs join the physical network as if plugged into the same switch, with their own addresses from the LAN.', 'As VMs entram na rede física como se estivessem ligadas no mesmo switch, com endereços próprios da LAN.', 'Las VM se unen a la red física como si estuvieran conectadas al mismo switch, con sus propias direcciones de la LAN.'), 'LAN 198.51.100.0/24'),
+             ('violet', T('Host-only / internal', 'Somente host / interna', 'Solo host / interna'), T('VMs and the host talk to each other; no way out to the physical network.', 'As VMs e o host conversam entre si; sem saída para a rede física.', 'Las VM y el host se comunican entre sí; sin salida a la red física.'), T('lab network', 'rede de laboratório', 'red de laboratorio')),
+             ('amber', T('Private / isolated', 'Privada / isolada', 'Privada / aislada'), T('Only VMs on the same virtual switch can talk. Even the host is left out.', 'Só as VMs no mesmo switch virtual conversam. Nem o host participa.', 'Solo las VM del mismo switch virtual se comunican. Ni siquiera el host participa.'), T('malware or test lab', 'laboratório de malware ou testes', 'laboratorio de malware o pruebas'))]
+    for i, (c, n, d, ex) in enumerate(modes):
+        x = 30 + i * 220
+        b += box(x, 60, 206, 380, c, 12) + text(x + 103, 90, n if isinstance(n, str) else n[L], 15, 800, C[c][1])
+        reach_lan = i < 2; reach_host = i < 3
+        b += box(x + 20, 110, 166, 40, 'slate', 8) + text(x + 103, 135, T('Physical LAN / internet', 'LAN física / internet', 'LAN física / internet')[L], 10, 800, INK)
+        b += box(x + 20, 180, 76, 40, 'green', 8) + text(x + 58, 205, 'Host', 11, 800, C['green'][1])
+        b += box(x + 110, 180, 76, 40, 'blue', 8) + text(x + 148, 205, 'VM', 11, 800, C['blue'][1])
+        b += box(x + 110, 236, 76, 34, 'blue', 8) + text(x + 148, 258, 'VM', 11, 800, C['blue'][1])
+        b += f"<line x1='{x + 148}' y1='220' x2='{x + 148}' y2='236' stroke='{C[c][1]}' stroke-width='3'/>"
+        b += f"<line x1='{x + 96}' y1='200' x2='{x + 110}' y2='200' stroke='{C[c][1] if reach_host else LINE}' stroke-width='3' {'' if reach_host else 'stroke-dasharray=\"4 4\"'}/>"
+        b += f"<line x1='{x + 148}' y1='180' x2='{x + 148}' y2='150' stroke='{C[c][1] if reach_lan else LINE}' stroke-width='3' {'' if reach_lan else 'stroke-dasharray=\"4 4\"'}/>"
+        if not reach_lan: b += text(x + 162, 170, '✕', 14, 800, C['rose'][1])
+        b += text(x + 103, 300, d[L], 10, 700, INK, wrapn=30) + text(x + 103, 424, ex if isinstance(ex, str) else ex[L], 10, 800, MUTED)
+    b += text(W / 2, 462, T('Names differ: VirtualBox says host-only; Hyper-V calls its switch types external, internal and private; libvirt calls them NAT, bridge and isolated.', 'Os nomes variam: o VirtualBox diz somente host; o Hyper-V chama os tipos de switch de externo, interno e privado; o libvirt usa NAT, bridge e isolada.', 'Los nombres varían: VirtualBox dice solo host; Hyper-V llama a sus tipos de switch externo, interno y privado; libvirt usa NAT, puente y aislada.')[L], 10, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v4_ch02_ha(L):
+    title = T('Live migration and high availability', 'Migração ao vivo e alta disponibilidade', 'Migración en vivo y alta disponibilidad')[L]
+    W, H = 900, 420; b = text(W / 2, 30, title, 19, 700)
+    b += box(30, 56, 400, 34, 'blue', 8) + text(230, 79, T('Live migration (planned)', 'Migração ao vivo (planejada)', 'Migración en vivo (planificada)')[L], 13, 800, C['blue'][1])
+    b += box(470, 56, 400, 34, 'rose', 8) + text(670, 79, T('High availability restart (unplanned)', 'Reinício por alta disponibilidade (não planejado)', 'Reinicio por alta disponibilidad (no planificado)')[L], 13, 800, C['rose'][1])
+    for x0, fail in [(30, False), (470, True)]:
+        b += box(x0, 110, 180, 150, 'slate', 10) + text(x0 + 90, 132, 'Host A', 12, 800, INK)
+        b += box(x0 + 220, 110, 180, 150, 'slate', 10) + text(x0 + 310, 132, 'Host B', 12, 800, INK)
+        b += box(x0, 288, 400, 40, 'teal', 8) + text(x0 + 200, 313, T('Shared storage (or storage copied too)', 'Armazenamento compartilhado (ou copiado também)', 'Almacenamiento compartido (o copiado también)')[L], 11, 800, C['teal'][1])
+        if not fail:
+            b += box(x0 + 30, 150, 120, 60, 'blue', 8, 2) + text(x0 + 90, 186, 'VM web1', 12, 800, C['blue'][1])
+            b += f"<rect x='{x0 + 250}' y='150' width='120' height='60' rx='8' fill='{C['blue'][0]}' stroke='{C['blue'][1]}' stroke-dasharray='6 4' stroke-width='2'/>" + text(x0 + 310, 186, 'VM web1', 12, 800, C['blue'][1])
+            b += arrow(x0 + 152, 180, x0 + 246, 180)
+            b += text(x0 + 200, 278, T('memory copied while running', 'memória copiada em execução', 'memoria copiada en ejecución')[L], 10, 700, MUTED)
+        else:
+            b += f"<line x1='{x0 + 10}' y1='120' x2='{x0 + 170}' y2='250' stroke='{C['rose'][1]}' stroke-width='4'/><line x1='{x0 + 170}' y1='120' x2='{x0 + 10}' y2='250' stroke='{C['rose'][1]}' stroke-width='4'/>"
+            b += box(x0 + 250, 150, 120, 60, 'green', 8) + text(x0 + 310, 176, 'VM web1', 12, 800, C['green'][1]) + text(x0 + 310, 196, T('restarted', 'reiniciada', 'reiniciada')[L], 10, 700, MUTED)
+            b += arrow(x0 + 160, 180, x0 + 246, 180, True)
+    b += text(230, 350, T('No downtime: users stay connected.', 'Sem parada: os usuários continuam conectados.', 'Sin interrupción: los usuarios siguen conectados.')[L], 11, 800, INK) + text(230, 370, T('Used for maintenance and load balancing.', 'Usada em manutenções e balanceamento de carga.', 'Se usa en mantenimientos y equilibrio de carga.')[L], 11, 700, MUTED)
+    b += text(670, 350, T('Short outage: the VM boots again on a survivor.', 'Parada curta: a VM inicia de novo num host sobrevivente.', 'Corte breve: la VM arranca de nuevo en un host superviviente.')[L], 11, 800, INK) + text(670, 370, T('Needs spare capacity on the other hosts (N+1).', 'Exige capacidade sobrando nos outros hosts (N+1).', 'Exige capacidad libre en los otros hosts (N+1).')[L], 11, 700, MUTED)
+    b += text(W / 2, 404, T('Anti-affinity rules keep redundant VMs (web1, web2) on different hosts, so one failure cannot take both.', 'Regras de antiafinidade mantêm VMs redundantes (web1, web2) em hosts diferentes, para que uma falha não derrube as duas.', 'Las reglas de antiafinidad mantienen las VM redundantes (web1, web2) en hosts distintos, para que un fallo no tumbe ambas.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v4-ch02-types': v4_ch02_types, 'v4-ch02-assist': v4_ch02_assist, 'v4-ch02-disks': v4_ch02_disks, 'v4-ch02-network': v4_ch02_network, 'v4-ch02-ha': v4_ch02_ha})

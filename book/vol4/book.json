@@ -33,6 +33,9 @@
  "chapters": [
   {
    "file": "ch01.md"
+  },
+  {
+   "file": "ch02.md"
   }
  ]
 }
