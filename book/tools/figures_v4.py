@@ -227,3 +227,129 @@ def v4_ch02_ha(L):
 
 
 FIGS.update({'v4-ch02-types': v4_ch02_types, 'v4-ch02-assist': v4_ch02_assist, 'v4-ch02-disks': v4_ch02_disks, 'v4-ch02-network': v4_ch02_network, 'v4-ch02-ha': v4_ch02_ha})
+
+
+# ---------------------------------------------------------------- Chapter 3: containers and Kubernetes
+def v4_ch03_layers(L):
+    title = T('Image layers and the container\'s writable layer', 'Camadas da imagem e a camada gravável do contêiner', 'Capas de la imagen y la capa escribible del contenedor')[L]
+    W, H = 900, 440; b = text(W / 2, 30, title, 19, 700)
+    lay = [('slate', 'FROM python:3.13-slim', T('Base OS files and Python (shared by every image built on it)', 'Arquivos do SO base e Python (compartilhados por todas as imagens feitas sobre ela)', 'Archivos del SO base y Python (compartidos por todas las imágenes basadas en ella)')),
+           ('blue', 'RUN pip install -r requirements.txt', T('Libraries the app needs', 'Bibliotecas de que o app precisa', 'Bibliotecas que necesita la app')),
+           ('teal', 'COPY app.py .', T('Your code: the layer that changes most often', 'Seu código: a camada que mais muda', 'Tu código: la capa que más cambia')),
+           ('violet', 'USER appuser · CMD', T('Settings only (metadata, almost no size)', 'Só configurações (metadados, quase sem tamanho)', 'Solo ajustes (metadatos, casi sin tamaño)'))]
+    for i, (c, cmd, d) in enumerate(lay):
+        y = 330 - i * 62
+        b += box(40, y, 520, 52, c, 8) + text(56, y + 22, cmd, 12, 800, C[c][1], anchor='start', mono=True) + text(56, y + 42, d[L], 10, 700, INK, anchor='start')
+    b += text(300, 395, T('Image: read-only layers, built in order, cached and reused', 'Imagem: camadas somente leitura, feitas em ordem, guardadas em cache e reutilizadas', 'Imagen: capas de solo lectura, creadas en orden, en caché y reutilizadas')[L], 11, 800, MUTED)
+    b += f"<rect x='40' y='80' width='520' height='52' rx='8' fill='{C['amber'][0]}' stroke='{C['amber'][1]}' stroke-width='2' stroke-dasharray='6 4'/>" + text(300, 104, T('Container layer (writable)', 'Camada do contêiner (gravável)', 'Capa del contenedor (escribible)')[L], 13, 800, C['amber'][1]) + text(300, 122, T('Deleted with the container: keep data in volumes', 'Apagada junto com o contêiner: guarde dados em volumes', 'Se borra con el contenedor: guarda los datos en volúmenes')[L], 10, 700, INK)
+    tips = [T('Put things that rarely change first, so their cached layers are reused.', 'Coloque primeiro o que raramente muda, para reaproveitar as camadas em cache.', 'Pon primero lo que rara vez cambia, para reutilizar las capas en caché.'),
+            T('Use a small base image: less to download and less to attack.', 'Use uma imagem base pequena: menos para baixar e menos para atacar.', 'Usa una imagen base pequeña: menos que descargar y menos que atacar.'),
+            T('Multi-stage builds leave compilers out of the final image.', 'Builds multiestágio deixam os compiladores fora da imagem final.', 'Las compilaciones multietapa dejan los compiladores fuera de la imagen final.'),
+            T('Never put secrets in a layer: deleting them later does not remove them.', 'Nunca coloque segredos numa camada: apagá-los depois não os remove.', 'Nunca pongas secretos en una capa: borrarlos después no los elimina.'),
+            T('Run as a non-root USER.', 'Rode com um USER que não seja root.', 'Ejecuta con un USER que no sea root.')]
+    b += box(590, 80, 280, 330, 'green', 12) + text(730, 106, T('Good Dockerfile habits', 'Bons hábitos no Dockerfile', 'Buenos hábitos en el Dockerfile')[L], 13, 800, C['green'][1])
+    for i, t in enumerate(tips):
+        b += text(606, 140 + i * 56, '• ' + t[L], 11, 700, INK, anchor='start', wrapn=40)
+    return svg(W, H, b, title)
+
+
+def v4_ch03_flow(L):
+    title = T('From source code to running container', 'Do código-fonte ao contêiner em execução', 'Del código fuente al contenedor en ejecución')[L]
+    W, H = 920, 330; b = text(W / 2, 30, title, 19, 700)
+    st = [('slate', 'Dockerfile', T('instructions + code', 'instruções + código', 'instrucciones + código'), ''),
+          ('blue', T('Build', 'Build', 'Compilar'), T('creates an image', 'cria uma imagem', 'crea una imagen'), 'docker build -t shop/web:1.4.2 .'),
+          ('violet', T('Registry', 'Registro', 'Registro'), T('stores and shares images', 'guarda e compartilha imagens', 'guarda y comparte imágenes'), 'docker push'),
+          ('teal', T('Pull', 'Pull', 'Descargar'), T('any host downloads it', 'qualquer host baixa', 'cualquier host la descarga'), 'docker pull'),
+          ('green', T('Run', 'Executar', 'Ejecutar'), T('a container starts', 'um contêiner inicia', 'arranca un contenedor'), 'docker run -d -p 8080:8000')]
+    for i, (c, n, d, cmd) in enumerate(st):
+        x = 20 + i * 180
+        b += box(x, 70, 160, 110, c, 12) + text(x + 80, 108, n if isinstance(n, str) else n[L], 15, 800, C[c][1]) + text(x + 80, 134, d[L], 10, 700, INK, wrapn=22)
+        if cmd: b += text(x + 80, 210, cmd, 9, 700, MUTED, mono=True, wrapn=34)
+        if i < 4: b += arrow(x + 162, 125, x + 178, 125)
+    b += box(20, 250, 880, 60, 'amber', 10)
+    b += text(460, 274, T('Tags can move: shop/web:latest may mean a different image tomorrow.', 'Tags podem mudar: shop/web:latest pode ser outra imagem amanhã.', 'Las etiquetas pueden moverse: shop/web:latest puede ser otra imagen mañana.')[L], 12, 800, C['amber'][1])
+    b += text(460, 296, T('A digest (sha256:...) always names exactly the same bytes. Pin versions or digests in production.', 'Um digest (sha256:...) sempre identifica exatamente os mesmos bytes. Fixe versões ou digests em produção.', 'Un digest (sha256:...) siempre identifica exactamente los mismos bytes. Fija versiones o digests en producción.')[L], 11, 700, INK)
+    return svg(W, H, b, title)
+
+
+def v4_ch03_k8s(L):
+    title = T('Kubernetes architecture', 'Arquitetura do Kubernetes', 'Arquitectura de Kubernetes')[L]
+    W, H = 920, 470; b = text(W / 2, 30, title, 19, 700)
+    b += f"<rect x='20' y='56' width='300' height='390' rx='14' fill='{C['violet'][0]}' stroke='{C['violet'][1]}' stroke-dasharray='6 5'/>" + text(170, 80, T('Control plane', 'Plano de controle', 'Plano de control')[L], 14, 800, C['violet'][1])
+    cp = [('API server', T('front door: every request goes here', 'porta de entrada: todo pedido passa aqui', 'puerta de entrada: toda petición pasa por aquí')),
+          ('etcd', T('database of the desired and current state', 'banco de dados do estado desejado e atual', 'base de datos del estado deseado y actual')),
+          ('Scheduler', T('chooses a node for each new pod', 'escolhe um nó para cada pod novo', 'elige un nodo para cada pod nuevo')),
+          ('Controller manager', T('keeps reality matching the desired state', 'mantém a realidade igual ao estado desejado', 'mantiene la realidad igual al estado deseado'))]
+    for i, (n, d) in enumerate(cp):
+        y = 96 + i * 84
+        b += box(40, y, 260, 70, 'violet', 8) + text(170, y + 28, n, 13, 800, C['violet'][1]) + text(170, y + 50, d[L], 10, 700, INK, wrapn=36)
+    b += box(340, 200, 120, 60, 'slate', 8) + text(400, 226, 'kubectl', 12, 800, INK, mono=True) + text(400, 246, T('you', 'você', 'tú')[L], 10, 700, MUTED)
+    b += arrow(340, 220, 302, 130)
+    for j in range(2):
+        x = 490 + j * 215
+        b += f"<rect x='{x}' y='56' width='200' height='390' rx='14' fill='{C['teal'][0]}' stroke='{C['teal'][1]}' stroke-dasharray='6 5'/>" + text(x + 100, 80, T('Worker node', 'Nó de trabalho', 'Nodo de trabajo')[L] + f' {j + 1}', 13, 800, C['teal'][1])
+        b += box(x + 14, 96, 172, 46, 'teal', 8) + text(x + 100, 116, 'kubelet', 12, 800, C['teal'][1], mono=True) + text(x + 100, 133, T('runs the pods it is given', 'roda os pods que recebe', 'ejecuta los pods que recibe')[L], 9, 700, INK)
+        b += box(x + 14, 150, 172, 46, 'teal', 8) + text(x + 100, 170, 'kube-proxy', 12, 800, C['teal'][1], mono=True) + text(x + 100, 187, T('service networking', 'rede dos serviços', 'red de los servicios')[L], 9, 700, INK)
+        b += box(x + 14, 204, 172, 46, 'teal', 8) + text(x + 100, 224, 'containerd / CRI-O', 11, 800, C['teal'][1]) + text(x + 100, 241, T('container runtime', 'runtime de contêineres', 'runtime de contenedores')[L], 9, 700, INK)
+        for k in range(2 + j):
+            y = 266 + k * 58
+            b += box(x + 14, y, 172, 48, 'blue', 8) + text(x + 100, y + 22, 'Pod', 12, 800, C['blue'][1]) + text(x + 100, y + 39, T('one or more containers', 'um ou mais contêineres', 'uno o más contenedores')[L], 9, 700, INK)
+        b += arrow(302, 124, x + 12, 118)
+    b += text(W / 2, 462, T('Managed services (AKS, EKS, GKE) run the control plane for you; you manage the nodes\' workloads.', 'Serviços gerenciados (AKS, EKS, GKE) operam o plano de controle para você; você cuida das cargas nos nós.', 'Los servicios gestionados (AKS, EKS, GKE) operan el plano de control por ti; tú gestionas las cargas en los nodos.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v4_ch03_objects(L):
+    title = T('Core Kubernetes objects working together', 'Objetos principais do Kubernetes trabalhando juntos', 'Objetos principales de Kubernetes trabajando juntos')[L]
+    W, H = 920, 450; b = text(W / 2, 30, title, 19, 700)
+    b += box(30, 60, 180, 60, 'slate', 10) + text(120, 86, T('Users', 'Usuários', 'Usuarios')[L], 13, 800, INK) + text(120, 106, 'shop.example.com', 10, 700, MUTED)
+    b += box(30, 150, 180, 70, 'amber', 10) + text(120, 178, 'Ingress', 13, 800, C['amber'][1]) + text(120, 200, T('HTTP routing by host and path', 'roteamento HTTP por host e caminho', 'enrutamiento HTTP por host y ruta')[L], 10, 700, INK, wrapn=24)
+    b += box(30, 250, 180, 80, 'violet', 10) + text(120, 276, 'Service', 13, 800, C['violet'][1]) + text(120, 296, T('stable name and IP; load-balances to pods with label app=shop-web', 'nome e IP estáveis; balanceia para os pods com o rótulo app=shop-web', 'nombre e IP estables; reparte entre los pods con la etiqueta app=shop-web')[L], 9, 700, INK, wrapn=30)
+    b += arrow(120, 120, 120, 148) + arrow(120, 220, 120, 248)
+    b += box(260, 60, 380, 60, 'blue', 10) + text(450, 86, 'Deployment shop-web', 13, 800, C['blue'][1]) + text(450, 106, T('desired state: image 1.4.2, 3 replicas, rolling updates', 'estado desejado: imagem 1.4.2, 3 réplicas, atualização gradual', 'estado deseado: imagen 1.4.2, 3 réplicas, actualización gradual')[L], 10, 700, INK)
+    b += box(260, 150, 380, 50, 'blue', 10) + text(450, 180, T('ReplicaSet: keeps exactly 3 pods running', 'ReplicaSet: mantém exatamente 3 pods rodando', 'ReplicaSet: mantiene exactamente 3 pods en marcha')[L], 12, 800, C['blue'][1])
+    b += arrow(450, 120, 450, 148)
+    for i in range(3):
+        x = 270 + i * 124
+        b += box(x, 250, 112, 80, 'green', 10) + text(x + 56, 280, f'Pod {i + 1}', 12, 800, C['green'][1]) + text(x + 56, 300, 'app=shop-web', 9, 700, MUTED, mono=True)
+        b += arrow(450, 200, x + 56, 248)
+        b += f"<line x1='{x + 56}' y1='346' x2='{x + 56}' y2='332' stroke='{C['violet'][1]}' stroke-width='1.6' stroke-dasharray='4 4'/>"
+    b += f"<polyline points='120,330 120,346 {270 + 2 * 124 + 56},346' fill='none' stroke='{C['violet'][1]}' stroke-width='1.6' stroke-dasharray='4 4'/>"
+    side = [('teal', 'ConfigMap', T('settings as files or variables', 'configurações como arquivos ou variáveis', 'ajustes como archivos o variables')),
+            ('rose', 'Secret', T('passwords and keys (protect them!)', 'senhas e chaves (proteja-as!)', 'contraseñas y claves (¡protégelas!)')),
+            ('slate', 'PersistentVolumeClaim', T('storage that outlives pods', 'armazenamento que sobrevive aos pods', 'almacenamiento que sobrevive a los pods')),
+            ('amber', 'HorizontalPodAutoscaler', T('adds or removes replicas by load', 'acrescenta ou remove réplicas pela carga', 'añade o quita réplicas según la carga'))]
+    for i, (c, n, d) in enumerate(side):
+        y = 60 + i * 70
+        b += box(670, y, 230, 60, c, 10) + text(785, y + 26, n, 11, 800, C[c][1] if c != 'slate' else INK) + text(785, y + 45, d[L], 9, 700, INK)
+    b += box(30, 364, 870, 70, 'slate', 10)
+    b += text(465, 390, T('You declare what you want in YAML (kubectl apply -f). Controllers keep checking and fixing the difference.', 'Você declara o que quer em YAML (kubectl apply -f). Os controladores ficam verificando e corrigindo a diferença.', 'Declaras lo que quieres en YAML (kubectl apply -f). Los controladores comprueban y corrigen la diferencia sin parar.')[L], 12, 800, INK)
+    b += text(465, 414, T('Delete a pod and a new one appears; a node fails and its pods are recreated elsewhere.', 'Apague um pod e outro aparece; um nó falha e seus pods são recriados em outro lugar.', 'Borra un pod y aparece otro; falla un nodo y sus pods se recrean en otro sitio.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v4_ch03_netstore(L):
+    title = T('Container networking and storage', 'Rede e armazenamento de contêineres', 'Red y almacenamiento de contenedores')[L]
+    W, H = 920, 430; b = text(W / 2, 30, title, 19, 700)
+    b += text(230, 64, T('Port publishing on a bridge network', 'Publicação de portas numa rede bridge', 'Publicación de puertos en una red puente')[L], 13, 800, INK)
+    b += box(30, 80, 400, 250, 'slate', 12) + text(230, 102, T('Host 203.0.113.20', 'Host 203.0.113.20', 'Host 203.0.113.20')[L], 12, 800, INK)
+    b += box(60, 120, 340, 40, 'amber', 8) + text(230, 145, T('Host port 8080  →  container port 8000', 'Porta 8080 do host  →  porta 8000 do contêiner', 'Puerto 8080 del host  →  puerto 8000 del contenedor')[L], 11, 800, C['amber'][1])
+    b += box(60, 176, 340, 30, 'teal', 8) + text(230, 196, T('bridge network 172.17.0.0/16 (private)', 'rede bridge 172.17.0.0/16 (privada)', 'red puente 172.17.0.0/16 (privada)')[L], 10, 800, C['teal'][1])
+    for i, n in enumerate(['web 172.17.0.2', 'db 172.17.0.3']):
+        b += box(70 + i * 170, 220, 150, 50, 'blue', 8) + text(145 + i * 170, 250, n, 11, 800, C['blue'][1])
+    b += text(230, 300, T('Containers on a user-defined network find each other by name (db).', 'Contêineres numa rede definida pelo usuário se acham pelo nome (db).', 'Los contenedores de una red definida por el usuario se encuentran por nombre (db).')[L], 10, 700, INK, wrapn=60)
+    b += text(230, 356, 'docker run -d -p 8080:8000 --network shopnet shop/web:1.4.2', 10, 700, MUTED, mono=True)
+    b += text(230, 380, T('host mode: shares the host\'s network directly · none: no network', 'modo host: usa a rede do host diretamente · none: sem rede', 'modo host: usa directamente la red del host · none: sin red')[L], 10, 700, MUTED)
+    b += text(690, 64, T('Where data lives', 'Onde ficam os dados', 'Dónde viven los datos')[L], 13, 800, INK)
+    st = [('amber', T('Container layer', 'Camada do contêiner', 'Capa del contenedor'), T('Lost when the container is removed. Fine for temporary files only.', 'Perdida quando o contêiner é removido. Só serve para arquivos temporários.', 'Se pierde al eliminar el contenedor. Solo para archivos temporales.')),
+          ('green', T('Named volume', 'Volume nomeado', 'Volumen con nombre'), T('Managed by the engine; survives the container. Best for databases.', 'Gerenciado pelo engine; sobrevive ao contêiner. O melhor para bancos de dados.', 'Gestionado por el motor; sobrevive al contenedor. Lo mejor para bases de datos.')),
+          ('blue', T('Bind mount', 'Bind mount', 'Montaje bind'), T('A host folder mapped in. Handy for development and config files.', 'Uma pasta do host mapeada para dentro. Prática para desenvolvimento e arquivos de configuração.', 'Una carpeta del host montada dentro. Práctica para desarrollo y archivos de configuración.')),
+          ('violet', 'tmpfs', T('In memory only; gone at stop. For sensitive scratch data.', 'Só na memória; some ao parar. Para dados temporários sensíveis.', 'Solo en memoria; desaparece al parar. Para datos temporales sensibles.'))]
+    for i, (c, n, d) in enumerate(st):
+        y = 80 + i * 80
+        b += box(470, y, 430, 68, c, 10) + text(486, y + 26, n if isinstance(n, str) else n[L], 13, 800, C[c][1], anchor='start') + text(486, y + 48, d[L], 10, 700, INK, anchor='start', wrapn=68)
+    b += text(685, 420, '-v dbdata:/var/lib/postgresql/data   ·   -v ./conf:/etc/app:ro', 10, 700, MUTED, mono=True)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v4-ch03-layers': v4_ch03_layers, 'v4-ch03-flow': v4_ch03_flow, 'v4-ch03-k8s': v4_ch03_k8s, 'v4-ch03-objects': v4_ch03_objects, 'v4-ch03-netstore': v4_ch03_netstore})
