@@ -122,3 +122,39 @@ Domains: General security concepts 16% · Threats, vulnerabilities and attacks 2
 17. Governance, risk management and third-party risk
 18. Compliance, privacy, audits and security awareness
 19. Exam preparation and security careers
+
+## Volume 4 outline: Cloud, Linux and Virtualization
+Targets CompTIA Cloud+ **CV0-004** (V4, launched 24 September 2024; up to 90 questions, 90 minutes, pass 750 on 100–900),
+CompTIA Linux+ **XK0-006** (V8, launched 15 July 2025; up to 90 questions, 90 minutes, pass 720 on 100–900; English)
+and Microsoft **AZ-900** Azure Fundamentals (skills measured as of 20 July 2026; pass 700 on 1–1000).
+Cloud+ domains: Cloud architecture 23% · Deployment 19% · Operations 17% · Security 19% · DevOps fundamentals 10% · Troubleshooting 12%.
+Linux+ domains: System management 23% · Services and user management 20% · Security 18% · Automation, orchestration and scripting 17% · Troubleshooting 22%.
+AZ-900 areas: Cloud concepts 25–30% · Azure architecture and services 35–40% · Azure management and governance 30–35%.
+
+**Part I. Virtualization and cloud foundations**
+1. The big picture: virtualization, cloud and Linux in modern IT
+2. Virtualization: hypervisors, virtual machines and virtual networking
+3. Containers and Kubernetes fundamentals
+4. Cloud concepts and models: IaaS, PaaS, SaaS, deployment models and shared responsibility
+
+**Part II. Linux administration**
+5. Linux essentials: distributions, boot, the filesystem hierarchy and the shell
+6. Files, storage and filesystems: partitions, LVM and mounts
+7. Packages, services, processes and systemd
+8. Users, groups, permissions and access control
+9. Linux networking and remote access
+10. Linux security: hardening, SELinux and AppArmor, firewalls and SSH keys
+11. Shell scripting, automation and configuration management: Bash, Python, Ansible and Git
+
+**Part III. Building in the cloud**
+12. Cloud networking and storage
+13. Deploying to the cloud: compute, migration and infrastructure as code
+14. Microsoft Azure architecture and core services
+15. Azure management, governance, pricing and support
+
+**Part IV. Operating and securing**
+16. Cloud operations: monitoring, scaling, backup, lifecycle and cost
+17. Cloud security
+18. DevOps fundamentals and CI/CD
+19. Troubleshooting Linux and cloud systems
+20. Exam preparation (Cloud+, Linux+, AZ-900) and careers

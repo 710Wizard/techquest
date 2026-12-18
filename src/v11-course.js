@@ -183,11 +183,58 @@
     `Compliance, Privacy, Audits and Security Awareness|Conformidade, privacidade, auditorias e conscientização|Cumplimiento, privacidad, auditorías y concienciación`,
     `Exam Preparation and Security Careers|Preparação para a prova e carreiras em segurança|Preparación para el examen y carreras en seguridad`,
   ].map(TL);
+  // ---------- Volume 4: Cloud, Linux and Virtualization (Cloud+ CV0-004, Linux+ XK0-006, AZ-900) ----------
+  const CP = ['cld:1', 'cld:2', 'cld:3', 'cld:4', 'cld:5', 'cld:6'], LP = ['lnx:1', 'lnx:2', 'lnx:3', 'lnx:4', 'lnx:5'];
+  const UNITS4 = [
+    { mods: ['cl1', 'cl2'], labs: ['vm', 'linux'], doms: ['cld:1'], kw: /cloud|virtual|linux|hypervisor|datacenter|elastic/i },
+    { mods: ['cl3', 'cl9'], labs: ['vm'], doms: ['cld:1', 'cld:2'], kw: /hypervisor|virtual machine|\bvm\b|snapshot|vswitch|template|clone|passthrough/i },
+    { mods: ['cl8', 'cl11'], labs: ['linux', 'code'], doms: ['cld:1', 'lnx:4'], kw: /container|docker|podman|image|kubernetes|pod|registry|orchestrat/i },
+    { mods: ['cl2', 'cl9', 'az1'], labs: ['azure'], doms: ['cld:1'], kw: /iaas|paas|saas|public|private|hybrid|multi-cloud|shared responsibility|serverless/i },
+    { mods: ['os4', 'lx1'], labs: ['linux'], doms: ['lnx:1'], kw: /distribut|boot|grub|kernel|shell|bash|fhs|directory|terminal/i },
+    { mods: ['lx1'], labs: ['linux', 'drive'], doms: ['lnx:1'], kw: /partition|lvm|filesystem|mount|fstab|ext4|xfs|raid|swap|disk/i },
+    { mods: ['lx1', 'srv4'], labs: ['linux'], doms: ['lnx:1', 'lnx:2'], kw: /package|dnf|apt|rpm|systemd|service|process|unit|journal|cron|timer/i },
+    { mods: ['lx2'], labs: ['linux'], doms: ['lnx:2', 'lnx:3'], kw: /user|group|permission|chmod|chown|sudo|umask|acl|passwd/i },
+    { mods: ['srv4', 'lx2'], labs: ['linux', 'net'], doms: ['lnx:1', 'lnx:2'], kw: /network|ip addr|route|dns|ssh|nmcli|interface|resolv|remote/i },
+    { mods: ['lx2'], labs: ['linux', 'crypto'], doms: ['lnx:3'], kw: /harden|selinux|apparmor|firewall|ssh key|audit|pam|integrity/i },
+    { mods: ['lx3'], labs: ['linux', 'code'], doms: ['lnx:4'], kw: /script|bash|python|ansible|git|automat|variable|loop|regex/i },
+    { mods: ['az2', 'cl12'], labs: ['azure', 'net'], doms: ['cld:1', 'cld:2'], kw: /vpc|vnet|subnet|peering|load balanc|cdn|storage|object|block|file share|tier/i },
+    { mods: ['cl10', 'cl3'], labs: ['azure', 'cloudops'], doms: ['cld:2'], kw: /deploy|migrat|iac|terraform|template|provision|instance|image/i },
+    { mods: ['az1', 'az2'], labs: ['azure'], doms: ['cld:1'], kw: /azure|region|availability zone|subscription|resource group|entra|vnet|blob/i },
+    { mods: ['az1', 'cl9'], labs: ['azure'], doms: ['cld:3'], kw: /policy|lock|tag|cost|pricing|tco|advisor|monitor|support|governance/i },
+    { mods: ['cl12'], labs: ['cloudops'], doms: ['cld:3'], kw: /monitor|scal|backup|lifecycle|cost|alert|metric|log|patch/i },
+    { mods: ['cl12', 'az1'], labs: ['cloudops', 'entra'], doms: ['cld:4'], kw: /security|iam|identity|encrypt|key vault|secret|compliance|vulnerab|waf/i },
+    { mods: ['cl11'], labs: ['code', 'cloudops'], doms: ['cld:5', 'lnx:4'], kw: /devops|ci\/cd|pipeline|git|branch|build|release|artifact/i },
+    { mods: ['lx4', 'cl12'], labs: ['linux', 'logs', 'cloudops'], doms: ['cld:6', 'lnx:5'], kw: /troubleshoot|error|fail|log|latency|permission denied|disk full|outage/i },
+    { mods: [], labs: ['linux', 'azure'], doms: CP.concat(LP), kw: /./ },
+  ];
+  const TITLES4 = [
+    `The Big Picture: Virtualization, Cloud and Linux|O panorama: virtualização, nuvem e Linux|El panorama: virtualización, nube y Linux`,
+    `Virtualization: Hypervisors, Virtual Machines and Virtual Networking|Virtualização: hipervisores, máquinas virtuais e redes virtuais|Virtualización: hipervisores, máquinas virtuales y redes virtuales`,
+    `Containers and Kubernetes Fundamentals|Fundamentos de contêineres e Kubernetes|Fundamentos de contenedores y Kubernetes`,
+    `Cloud Concepts and Models|Conceitos e modelos de nuvem|Conceptos y modelos de nube`,
+    `Linux Essentials|Fundamentos do Linux|Fundamentos de Linux`,
+    `Files, Storage and Filesystems|Arquivos, armazenamento e sistemas de arquivos|Archivos, almacenamiento y sistemas de archivos`,
+    `Packages, Services, Processes and systemd|Pacotes, serviços, processos e systemd|Paquetes, servicios, procesos y systemd`,
+    `Users, Groups, Permissions and Access Control|Usuários, grupos, permissões e controle de acesso|Usuarios, grupos, permisos y control de acceso`,
+    `Linux Networking and Remote Access|Redes no Linux e acesso remoto|Redes en Linux y acceso remoto`,
+    `Linux Security|Segurança no Linux|Seguridad en Linux`,
+    `Shell Scripting, Automation and Configuration Management|Scripts de shell, automação e gerenciamento de configuração|Scripts de shell, automatización y gestión de configuración`,
+    `Cloud Networking and Storage|Redes e armazenamento na nuvem|Redes y almacenamiento en la nube`,
+    `Deploying to the Cloud|Implantando na nuvem|Implementar en la nube`,
+    `Microsoft Azure Architecture and Core Services|Arquitetura e serviços principais do Microsoft Azure|Arquitectura y servicios principales de Microsoft Azure`,
+    `Azure Management, Governance, Pricing and Support|Gerenciamento, governança, preços e suporte no Azure|Administración, gobernanza, precios y soporte en Azure`,
+    `Cloud Operations|Operações na nuvem|Operaciones en la nube`,
+    `Cloud Security|Segurança na nuvem|Seguridad en la nube`,
+    `DevOps Fundamentals and CI/CD|Fundamentos de DevOps e CI/CD|Fundamentos de DevOps y CI/CD`,
+    `Troubleshooting Linux and Cloud Systems|Solução de problemas em Linux e na nuvem|Solución de problemas en Linux y en la nube`,
+    `Exam Preparation and Cloud Careers|Preparação para as provas e carreiras em nuvem|Preparación para los exámenes y carreras en la nube`,
+  ].map(TL);
   // Volumes the reader can open: id, route of its home page, chapter route prefix, label
   const VOLLIST = [
     { v: 'vol1', home: 'course', pfx: 'ch-', l: TL(`Volume 1 · IT Foundations and Support|Volume 1 · Fundamentos e Suporte de TI|Volumen 1 · Fundamentos y Soporte de TI`), units: UNITS1, titles: TITLES1 },
     { v: 'vol2', home: 'vol2', pfx: 'v2ch-', l: TL(`Volume 2 · Networking|Volume 2 · Redes|Volumen 2 · Redes`), units: UNITS2, titles: TITLES2 },
     { v: 'vol3', home: 'vol3', pfx: 'v3ch-', l: TL(`Volume 3 · Security|Volume 3 · Segurança|Volumen 3 · Seguridad`), units: UNITS3, titles: TITLES3 },
+    { v: 'vol4', home: 'vol4', pfx: 'v4ch-', l: TL(`Volume 4 · Cloud, Linux and Virtualization|Volume 4 · Nuvem, Linux e Virtualização|Volumen 4 · Nube, Linux y Virtualización`), units: UNITS4, titles: TITLES4 },
   ];
   let UNITS = UNITS1, TITLES = TITLES1;
   const IDXV = {};

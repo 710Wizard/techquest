@@ -1907,6 +1907,7 @@ FIGS.update({'ch18-domains': ch18_domains, 'ch18-path': ch18_path, 'ch18-plan': 
 # Volume 2 figures live in their own file and share these helpers
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'figures_v2.py'), encoding='utf-8').read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'figures_v3.py'), encoding='utf-8').read())
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'figures_v4.py'), encoding='utf-8').read())
 
 if __name__ == '__main__':
     for L in ('en', 'pt', 'es'):
