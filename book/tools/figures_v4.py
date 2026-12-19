@@ -890,3 +890,99 @@ def v4_ch08_acl(L):
 
 
 FIGS.update({'v4-ch08-accounts': v4_ch08_accounts, 'v4-ch08-perms': v4_ch08_perms, 'v4-ch08-special': v4_ch08_special, 'v4-ch08-sudo': v4_ch08_sudo, 'v4-ch08-acl': v4_ch08_acl})
+
+
+# ---------- Chapter 9: Linux networking and remote access ----------
+def v4_ch09_ipcmds(L):
+    title = T('The ip command and the tools it replaced', 'O comando ip e as ferramentas que ele substituiu', 'El comando ip y las herramientas que sustituyó')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    rows = [('ip addr', 'ip -br addr · ip addr add 192.0.2.10/24 dev eth0', T('addresses', 'endereços', 'direcciones'), 'ifconfig', 'blue'),
+            ('ip link', 'ip link set eth0 up · ip -s link', T('interfaces, state, counters', 'interfaces, estado, contadores', 'interfaces, estado, contadores'), 'ifconfig', 'teal'),
+            ('ip route', 'ip route · ip route get 203.0.113.5', T('routing table, default gateway', 'tabela de rotas, gateway padrão', 'tabla de rutas, puerta de enlace'), 'route, netstat -r', 'violet'),
+            ('ip neigh', 'ip neigh', T('ARP / neighbour cache', 'cache ARP / vizinhos', 'caché ARP / vecinos'), 'arp', 'amber'),
+            ('ss', 'ss -tulpn · ss -tn state established', T('sockets: listening ports, connections', 'sockets: portas em escuta, conexões', 'sockets: puertos a la escucha, conexiones'), 'netstat', 'rose')]
+    b += text(110, 64, T('modern', 'atual', 'actual')[L], 11, 800, MUTED) + text(450, 64, T('examples', 'exemplos', 'ejemplos')[L], 11, 800, MUTED) + text(820, 64, T('old tool (net-tools)', 'ferramenta antiga (net-tools)', 'herramienta antigua (net-tools)')[L], 11, 800, MUTED)
+    for i, (c, ex, d, old, col) in enumerate(rows):
+        y = 76 + i * 62
+        b += box(30, y, 160, 50, col, 10) + text(110, y + 31, c, 15, 800, C[col][1], mono=True)
+        b += text(210, y + 22, ex, 12, 700, INK, anchor='start', mono=True) + text(210, y + 42, d[L], 10, 700, MUTED, anchor='start')
+        b += box(740, y, 160, 50, 'slate', 10) + text(820, y + 31, old, 12, 700, MUTED, mono=True)
+    b += text(W / 2, 400, T('Changes made with ip are lost at reboot: make them permanent in NetworkManager, netplan or systemd-networkd.', 'Mudanças feitas com ip somem no reinício: torne-as permanentes no NetworkManager, netplan ou systemd-networkd.', 'Los cambios con ip se pierden al reiniciar: hazlos permanentes en NetworkManager, netplan o systemd-networkd.')[L], 11, 700, INK)
+    return svg(W, H, b, title)
+
+
+def v4_ch09_config(L):
+    title = T('Who configures the network, and how names are resolved', 'Quem configura a rede e como os nomes são resolvidos', 'Quién configura la red y cómo se resuelven los nombres')[L]
+    W, H = 920, 430; b = text(W / 2, 30, title, 19, 700)
+    b += box(30, 56, 420, 340, 'blue', 12) + text(240, 82, T('Persistent configuration', 'Configuração persistente', 'Configuración persistente')[L], 14, 800, C['blue'][1])
+    items = [('NetworkManager', 'nmcli · nmtui', T('RHEL family, desktops, many servers', 'família RHEL, desktops, muitos servidores', 'familia RHEL, escritorios, muchos servidores')),
+             ('netplan', '/etc/netplan/*.yaml', T('Ubuntu: YAML that drives networkd or NetworkManager', 'Ubuntu: YAML que comanda o networkd ou o NetworkManager', 'Ubuntu: YAML que controla networkd o NetworkManager')),
+             ('systemd-networkd', '/etc/systemd/network/*.network', T('lightweight, common in cloud images and containers', 'leve, comum em imagens de nuvem e contêineres', 'ligero, habitual en imágenes de nube y contenedores')),
+             ('cloud-init', T('first boot', 'primeiro boot', 'primer arranque'), T('cloud VMs: writes the config from metadata', 'VMs de nuvem: grava a config a partir dos metadados', 'VM de nube: escribe la config desde los metadatos'))]
+    for i, (n, f, d) in enumerate(items):
+        y = 104 + i * 70
+        b += box(50, y, 380, 58, 'slate', 10) + text(66, y + 22, n, 13, 800, INK, anchor='start') + text(414, y + 22, f if isinstance(f, str) else f[L], 10, 700, C['blue'][1], anchor='end', mono=isinstance(f, str)) + text(66, y + 44, d[L], 10, 700, MUTED, anchor='start')
+    b += box(470, 56, 420, 340, 'teal', 12) + text(680, 82, T('Resolving www.example.com', 'Resolvendo www.example.com', 'Resolver www.example.com')[L], 14, 800, C['teal'][1])
+    chain = [(T('application (curl, ssh…)', 'aplicação (curl, ssh…)', 'aplicación (curl, ssh…)'), ''),
+             ('/etc/nsswitch.conf', 'hosts: files dns'),
+             ('/etc/hosts', T('static entries first', 'entradas fixas primeiro', 'entradas fijas primero')),
+             ('systemd-resolved', '127.0.0.53 · resolvectl'),
+             (T('DNS server', 'servidor DNS', 'servidor DNS'), '192.168.10.53')]
+    for i, (n, d) in enumerate(chain):
+        y = 100 + i * 56
+        b += box(510, y, 340, 40, 'slate', 10) + text(526, y + 25, n if isinstance(n, str) else n[L], 12, 800, INK, anchor='start', mono=isinstance(n, str) and n.startswith('/')) + text(834, y + 25, d if isinstance(d, str) else d[L], 10, 700, C['teal'][1], anchor='end', mono=isinstance(d, str))
+        if i < 4: b += arrow(680, y + 40, 680, y + 56)
+    b += text(680, 384, T('/etc/resolv.conf often just points to 127.0.0.53', '/etc/resolv.conf muitas vezes só aponta para 127.0.0.53', '/etc/resolv.conf a menudo solo apunta a 127.0.0.53')[L], 10, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v4_ch09_firewall(L):
+    title = T('Linux firewalls: front ends over netfilter', 'Firewalls no Linux: interfaces sobre o netfilter', 'Cortafuegos en Linux: interfaces sobre netfilter')[L]
+    W, H = 920, 400; b = text(W / 2, 30, title, 19, 700)
+    b += box(30, 56, 270, 120, 'blue', 12) + text(165, 84, 'firewalld', 15, 800, C['blue'][1]) + text(165, 108, 'firewall-cmd', 12, 700, INK, mono=True) + text(165, 132, T('zones and services', 'zonas e serviços', 'zonas y servicios')[L], 10, 700, MUTED) + text(165, 152, T('RHEL family, SUSE', 'família RHEL, SUSE', 'familia RHEL, SUSE')[L], 10, 700, MUTED)
+    b += box(325, 56, 270, 120, 'teal', 12) + text(460, 84, 'ufw', 15, 800, C['teal'][1]) + text(460, 108, 'ufw allow 22/tcp', 12, 700, INK, mono=True) + text(460, 132, T('simple rules', 'regras simples', 'reglas sencillas')[L], 10, 700, MUTED) + text(460, 152, 'Ubuntu, Debian', 10, 700, MUTED)
+    b += box(620, 56, 270, 120, 'slate', 12) + text(755, 84, 'iptables', 15, 800, INK) + text(755, 108, 'iptables -L -n -v', 12, 700, INK, mono=True) + text(755, 132, T('legacy syntax', 'sintaxe legada', 'sintaxis heredada')[L], 10, 700, MUTED) + text(755, 152, T('often iptables-nft now', 'hoje muitas vezes iptables-nft', 'hoy a menudo iptables-nft')[L], 10, 700, MUTED)
+    for x in (165, 460, 755): b += arrow(x, 176, x, 206)
+    b += box(30, 206, 860, 64, 'violet', 12) + text(W / 2, 232, 'nftables  ·  nft list ruleset', 15, 800, C['violet'][1], mono=False) + text(W / 2, 254, T('tables → chains (input, forward, output) → rules: match, then accept / drop / reject', 'tabelas → chains (input, forward, output) → regras: casar e então accept / drop / reject', 'tablas → cadenas (input, forward, output) → reglas: coincidir y luego accept / drop / reject')[L], 11, 700, INK)
+    b += arrow(W / 2, 270, W / 2, 296)
+    b += box(30, 296, 860, 56, 'amber', 12) + text(W / 2, 322, T('netfilter in the Linux kernel', 'netfilter no kernel Linux', 'netfilter en el kernel de Linux')[L], 14, 800, C['amber'][1]) + text(W / 2, 342, T('checks every packet against the loaded rules', 'confere cada pacote contra as regras carregadas', 'compara cada paquete con las reglas cargadas')[L], 10, 700, INK)
+    b += text(W / 2, 382, T('Use one front end per server. Runtime changes vanish on reload: use --permanent (firewalld) or save the ruleset.', 'Use uma interface por servidor. Mudanças em tempo de execução somem no reload: use --permanent (firewalld) ou salve as regras.', 'Usa una sola interfaz por servidor. Los cambios en caliente se pierden al recargar: usa --permanent (firewalld) o guarda las reglas.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v4_ch09_ssh(L):
+    title = T('SSH key authentication and server hardening', 'Autenticação por chave SSH e fortalecimento do servidor', 'Autenticación por clave SSH y bastionado del servidor')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    b += box(30, 56, 300, 200, 'blue', 12) + text(180, 82, T('Your computer', 'Seu computador', 'Tu equipo')[L], 14, 800, C['blue'][1])
+    for i, ln in enumerate(['ssh-keygen -t ed25519', '~/.ssh/id_ed25519', '~/.ssh/id_ed25519.pub', '~/.ssh/config']):
+        b += text(50, 114 + i * 26, ln, 12, 700, INK, anchor='start', mono=True)
+    b += text(180, 226, T('private key: never leaves, passphrase-protected', 'chave privada: nunca sai, protegida por senha', 'clave privada: nunca sale, con frase de paso')[L], 9, 700, C['rose'][1], wrapn=40)
+    b += box(590, 56, 300, 200, 'teal', 12) + text(740, 82, T('Server', 'Servidor', 'Servidor')[L], 14, 800, C['teal'][1])
+    for i, ln in enumerate(['~/.ssh/authorized_keys', T('(mode 600, dir 700)', '(modo 600, dir 700)', '(modo 600, dir 700)'), '/etc/ssh/sshd_config', 'sshd -t; systemctl reload ssh']):
+        b += text(610, 114 + i * 26, ln if isinstance(ln, str) else ln[L], 12, 700, INK, anchor='start', mono=isinstance(ln, str))
+    b += arrow(330, 110, 590, 110) + text(460, 102, 'ssh-copy-id user@server', 11, 800, C['violet'][1], mono=True)
+    b += arrow(590, 170, 330, 170) + text(460, 162, T('challenge', 'desafio', 'desafío')[L], 10, 700, MUTED)
+    b += arrow(330, 200, 590, 200) + text(460, 192, T('signed with private key', 'assinado com a chave privada', 'firmado con la clave privada')[L], 10, 700, MUTED)
+    b += box(30, 276, 860, 124, 'green', 12) + text(W / 2, 302, T('sshd_config hardening', 'Fortalecimento do sshd_config', 'Bastionado de sshd_config')[L], 14, 800, C['green'][1])
+    opts = ['PermitRootLogin no', 'PasswordAuthentication no', 'PubkeyAuthentication yes', 'AllowGroups sshusers', 'MaxAuthTries 3', 'X11Forwarding no']
+    for i, o in enumerate(opts):
+        b += text(60 + (i % 3) * 290, 336 + (i // 3) * 30, o, 12, 800, INK, anchor='start', mono=True)
+    return svg(W, H, b, title)
+
+
+def v4_ch09_tunnels(L):
+    title = T('SSH port forwarding and jump hosts', 'Encaminhamento de portas e jump hosts com SSH', 'Reenvío de puertos y hosts de salto con SSH')[L]
+    W, H = 920, 440; b = text(W / 2, 30, title, 19, 700)
+    rows = [('-L', 'ssh -L 5433:db.corp.example.com:5432 admin@bastion.example.com', T('Local: your port 5433 reaches the database behind the bastion', 'Local: sua porta 5433 alcança o banco atrás do bastion', 'Local: tu puerto 5433 llega a la base de datos tras el bastión'), 'blue'),
+            ('-R', 'ssh -R 8080:localhost:3000 user@server.example.com', T('Remote: port 8080 on the server reaches your local app', 'Remoto: a porta 8080 do servidor alcança seu app local', 'Remoto: el puerto 8080 del servidor llega a tu app local'), 'teal'),
+            ('-D', 'ssh -D 1080 user@server.example.com', T('Dynamic: a SOCKS proxy through the server', 'Dinâmico: um proxy SOCKS pelo servidor', 'Dinámico: un proxy SOCKS a través del servidor'), 'violet'),
+            ('-J', 'ssh -J admin@bastion.example.com admin@10.0.2.15', T('Jump: connect through a bastion in one step', 'Salto: conectar por um bastion num passo só', 'Salto: conectar a través de un bastión en un paso'), 'amber')]
+    for i, (f, cmd, d, col) in enumerate(rows):
+        y = 56 + i * 86
+        b += box(30, y, 90, 70, col, 10) + text(75, y + 44, f, 22, 800, C[col][1], mono=True)
+        b += box(136, y, 754, 70, 'slate', 10) + text(156, y + 28, cmd, 13, 800, INK, anchor='start', mono=True) + text(156, y + 52, d[L], 11, 700, MUTED, anchor='start')
+    b += text(W / 2, 420, T('Add -N to forward without opening a shell. Servers can limit forwarding with AllowTcpForwarding.', 'Acrescente -N para encaminhar sem abrir um shell. Servidores limitam isso com AllowTcpForwarding.', 'Añade -N para reenviar sin abrir una shell. Los servidores lo limitan con AllowTcpForwarding.')[L], 11, 700, INK)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v4-ch09-ipcmds': v4_ch09_ipcmds, 'v4-ch09-config': v4_ch09_config, 'v4-ch09-firewall': v4_ch09_firewall, 'v4-ch09-ssh': v4_ch09_ssh, 'v4-ch09-tunnels': v4_ch09_tunnels})
