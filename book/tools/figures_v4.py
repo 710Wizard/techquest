@@ -662,3 +662,113 @@ def v4_ch06_trouble(L):
 
 
 FIGS.update({'v4-ch06-layers': v4_ch06_layers, 'v4-ch06-mbrgpt': v4_ch06_mbrgpt, 'v4-ch06-lvm': v4_ch06_lvm, 'v4-ch06-fstab': v4_ch06_fstab, 'v4-ch06-trouble': v4_ch06_trouble})
+
+
+# ---------------------------------------------------------------- Chapter 7: packages, services, processes
+def v4_ch07_packages(L):
+    title = T('How software gets onto a Linux server', 'Como o software chega a um servidor Linux', 'Cómo llega el software a un servidor Linux')[L]
+    W, H = 920, 460; b = text(W / 2, 30, title, 19, 700)
+    b += box(30, 60, 240, 120, 'slate', 12) + text(150, 88, T('Repositories', 'Repositórios', 'Repositorios')[L], 14, 800, INK) + text(150, 112, T('distribution, vendor,', 'distribuição, fabricante,', 'distribución, fabricante,')[L], 10, 700, MUTED) + text(150, 128, T('internal mirror', 'espelho interno', 'réplica interna')[L], 10, 700, MUTED) + text(150, 158, T('signed with GPG keys', 'assinados com chaves GPG', 'firmados con claves GPG')[L], 10, 800, C['rose'][1])
+    b += box(340, 60, 240, 120, 'blue', 12) + text(460, 88, T('High-level tool', 'Ferramenta de alto nível', 'Herramienta de alto nivel')[L], 14, 800, C['blue'][1]) + text(460, 114, 'apt · dnf · zypper', 12, 800, INK, mono=True) + text(460, 140, T('resolves dependencies,', 'resolve dependências,', 'resuelve dependencias,')[L], 10, 700, MUTED) + text(460, 156, T('downloads, verifies', 'baixa, verifica', 'descarga, verifica')[L], 10, 700, MUTED)
+    b += box(650, 60, 240, 120, 'violet', 12) + text(770, 88, T('Low-level tool', 'Ferramenta de baixo nível', 'Herramienta de bajo nivel')[L], 14, 800, C['violet'][1]) + text(770, 114, 'dpkg · rpm', 12, 800, INK, mono=True) + text(770, 140, T('installs one package file,', 'instala um arquivo de pacote,', 'instala un archivo de paquete,')[L], 10, 700, MUTED) + text(770, 156, T('keeps the database', 'mantém o banco de dados', 'mantiene la base de datos')[L], 10, 700, MUTED)
+    b += arrow(272, 120, 338, 120) + arrow(582, 120, 648, 120)
+    rows = [(T('Task', 'Tarefa', 'Tarea'), 'Debian / Ubuntu', 'RHEL / Rocky / Fedora'),
+            (T('Refresh the package lists', 'Atualizar as listas de pacotes', 'Actualizar las listas de paquetes'), 'apt update', T('(automatic) dnf check-update', '(automático) dnf check-update', '(automático) dnf check-update')),
+            (T('Install / remove', 'Instalar / remover', 'Instalar / quitar'), 'apt install nginx · apt remove', 'dnf install nginx · dnf remove'),
+            (T('Upgrade everything', 'Atualizar tudo', 'Actualizar todo'), 'apt upgrade · apt full-upgrade', 'dnf upgrade'),
+            (T('Search / show details', 'Buscar / ver detalhes', 'Buscar / ver detalles'), 'apt search · apt show', 'dnf search · dnf info'),
+            (T('Which package owns a file?', 'Qual pacote tem o arquivo?', '¿Qué paquete tiene el archivo?'), 'dpkg -S /usr/bin/tail', 'rpm -qf /usr/bin/tail · dnf provides'),
+            (T('List a package\'s files', 'Listar os arquivos de um pacote', 'Listar los archivos de un paquete'), 'dpkg -L coreutils', 'rpm -ql coreutils'),
+            (T('Install a local file', 'Instalar um arquivo local', 'Instalar un archivo local'), 'apt install ./app.deb', 'dnf install ./app.rpm'),
+            (T('Hold a version', 'Fixar uma versão', 'Fijar una versión'), 'apt-mark hold pkg', 'dnf versionlock add pkg')]
+    for i, r in enumerate(rows):
+        y = 210 + i * 28
+        hdr = i == 0
+        if i % 2 == 1: b += f"<rect x='30' y='{y - 18}' width='860' height='28' fill='{C['slate'][0]}'/>"
+        for j, (x, cell) in enumerate(zip((40, 300, 610), r)):
+            s = cell if isinstance(cell, str) else cell[L]
+            b += text(x, y, s, 11 if not hdr else 12, 800 if hdr or j == 0 else 700, INK if j == 0 or hdr else C['blue'][1] if j == 1 else C['violet'][1], anchor='start', mono=(j > 0 and not hdr))
+    return svg(W, H, b, title)
+
+
+def v4_ch07_unit(L):
+    title = T('A systemd service unit and its states', 'Uma unidade de serviço do systemd e seus estados', 'Una unidad de servicio de systemd y sus estados')[L]
+    W, H = 920, 450; b = text(W / 2, 30, title, 19, 700)
+    lines = [('[Unit]', 'violet', ''), ('Description=Shop API', 'violet', T('shown in status output', 'aparece no status', 'aparece en el estado')), ('After=network-online.target', 'violet', T('start order', 'ordem de partida', 'orden de arranque')), ('Wants=network-online.target', 'violet', T('soft dependency', 'dependência fraca', 'dependencia débil')),
+             ('[Service]', 'blue', ''), ('ExecStart=/opt/shop/api --port 8080', 'blue', T('the command', 'o comando', 'el comando')), ('User=shop', 'blue', T('least privilege', 'menor privilégio', 'mínimo privilegio')), ('Restart=on-failure', 'blue', T('self-healing', 'autorrecuperação', 'autorreparación')), ('Environment=APP_ENV=prod', 'blue', ''),
+             ('[Install]', 'green', ''), ('WantedBy=multi-user.target', 'green', T('used by enable', 'usado pelo enable', 'lo usa enable'))]
+    b += f"<rect x='30' y='56' width='480' height='{len(lines) * 30 + 20}' rx='10' fill='#0f172a'/>"
+    for i, (ln, c, note) in enumerate(lines):
+        y = 82 + i * 30
+        b += text(48, y, ln, 12, 700, '#e2e8f0' if not ln.startswith('[') else C[c][0], anchor='start', mono=True)
+        if note: b += text(500, y, '← ' + note[L], 10, 700, C[c][1], anchor='end') if False else text(520, y, note[L], 10, 800, C[c][1], anchor='start')
+    b += text(760, 70, T('Two independent questions', 'Duas perguntas independentes', 'Dos preguntas independientes')[L], 13, 800, INK)
+    b += box(650, 86, 240, 120, 'green', 10) + text(770, 110, T('Running now?', 'Rodando agora?', '¿En marcha ahora?')[L], 13, 800, C['green'][1]) + text(770, 134, 'active / inactive / failed', 10, 800, INK, mono=True) + text(770, 158, 'systemctl start | stop', 10, 700, MUTED, mono=True) + text(770, 176, 'systemctl restart | reload', 10, 700, MUTED, mono=True)
+    b += box(650, 220, 240, 120, 'amber', 10) + text(770, 244, T('Start at boot?', 'Inicia no boot?', '¿Arranca al iniciar?')[L], 13, 800, C['amber'][1]) + text(770, 268, 'enabled / disabled / masked', 10, 800, INK, mono=True) + text(770, 292, 'systemctl enable | disable', 10, 700, MUTED, mono=True) + text(770, 310, 'systemctl enable --now', 10, 700, MUTED, mono=True)
+    b += box(30, 400, 860, 40, 'slate', 8) + text(460, 425, T('Vendor units: /usr/lib/systemd/system · your units and overrides: /etc/systemd/system · after editing: systemctl daemon-reload', 'Unidades do fornecedor: /usr/lib/systemd/system · suas unidades e substituições: /etc/systemd/system · depois de editar: systemctl daemon-reload', 'Unidades del proveedor: /usr/lib/systemd/system · tus unidades y modificaciones: /etc/systemd/system · tras editar: systemctl daemon-reload')[L], 10, 800, INK)
+    b += box(650, 354, 240, 36, 'rose', 8) + text(770, 377, T('mask = cannot start at all', 'mask = não inicia de jeito nenhum', 'mask = no puede arrancar en absoluto')[L], 10, 800, C['rose'][1])
+    return svg(W, H, b, title)
+
+
+def v4_ch07_proc(L):
+    title = T('Process states and common signals', 'Estados de processo e sinais comuns', 'Estados de proceso y señales habituales')[L]
+    W, H = 920, 430; b = text(W / 2, 30, title, 19, 700)
+    st = [('R', 'green', T('Running or ready to run', 'Rodando ou pronto para rodar', 'En ejecución o lista para ejecutarse')), ('S', 'blue', T('Sleeping: waiting for an event (most processes)', 'Dormindo: esperando um evento (a maioria)', 'Durmiendo: esperando un evento (la mayoría)')),
+          ('D', 'amber', T('Uninterruptible sleep: waiting for disk or network I/O; cannot be killed', 'Sono ininterruptível: esperando E/S de disco ou rede; não pode ser morto', 'Sueño ininterrumpible: espera E/S de disco o red; no se puede matar')), ('T', 'violet', T('Stopped (Ctrl+Z or SIGSTOP)', 'Parado (Ctrl+Z ou SIGSTOP)', 'Detenido (Ctrl+Z o SIGSTOP)')),
+          ('Z', 'rose', T('Zombie: finished, waiting for its parent to collect the exit status', 'Zumbi: terminou, esperando o pai recolher o status de saída', 'Zombi: terminó, espera a que su padre recoja el estado de salida'))]
+    b += text(230, 64, T('STAT column in ps / S column in top', 'Coluna STAT no ps / coluna S no top', 'Columna STAT en ps / columna S en top')[L], 12, 800, INK)
+    for i, (s, c, d) in enumerate(st):
+        y = 78 + i * 62
+        b += box(30, y, 52, 50, c, 8) + text(56, y + 33, s, 20, 800, C[c][1], mono=True) + text(96, y + 30, d[L], 11, 700, INK, anchor='start', wrapn=46)
+    b += text(690, 64, T('Signals (kill -SIGNAL PID)', 'Sinais (kill -SINAL PID)', 'Señales (kill -SEÑAL PID)')[L], 12, 800, INK)
+    sg = [('1  SIGHUP', T('reload configuration (many daemons)', 'recarregar a configuração (muitos daemons)', 'recargar la configuración (muchos demonios)')), ('2  SIGINT', T('interrupt (Ctrl+C)', 'interromper (Ctrl+C)', 'interrumpir (Ctrl+C)')), ('9  SIGKILL', T('kill at once; cannot be caught or cleaned up', 'matar na hora; não pode ser tratado', 'matar al instante; no se puede capturar')),
+          ('15 SIGTERM', T('please stop (default); lets the program clean up', 'por favor pare (padrão); deixa o programa se limpar', 'por favor, para (predeterminada); deja que el programa limpie')), ('18 SIGCONT', T('continue a stopped process', 'continuar um processo parado', 'continuar un proceso detenido')), ('19 SIGSTOP', T('pause; cannot be caught', 'pausar; não pode ser tratado', 'pausar; no se puede capturar'))]
+    for i, (s, d) in enumerate(sg):
+        y = 82 + i * 50
+        b += box(480, y, 410, 42, 'slate', 8) + text(494, y + 27, s, 12, 800, C['blue'][1], anchor='start', mono=True) + text(624, y + 27, d[L], 10, 700, INK, anchor='start', wrapn=42)
+    b += text(W / 2, 410, T('Try SIGTERM first and wait; use SIGKILL only if the process ignores it. A zombie disappears when its parent reaps it or exits.', 'Tente o SIGTERM primeiro e espere; use o SIGKILL só se o processo o ignorar. Um zumbi some quando o pai o recolhe ou termina.', 'Prueba primero SIGTERM y espera; usa SIGKILL solo si el proceso lo ignora. Un zombi desaparece cuando su padre lo recoge o termina.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v4_ch07_logs(L):
+    title = T('Where Linux logs go', 'Para onde vão os logs do Linux', 'Adónde van los registros de Linux')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    src = [T('Kernel', 'Kernel', 'Kernel'), T('systemd services (stdout/stderr)', 'Serviços do systemd (stdout/stderr)', 'Servicios de systemd (stdout/stderr)'), T('Programs using syslog()', 'Programas que usam syslog()', 'Programas que usan syslog()')]
+    for i, s in enumerate(src):
+        b += box(30, 70 + i * 70, 230, 54, 'slate', 10) + text(145, 102 + i * 70, s[L], 11, 800, INK, wrapn=26) + arrow(262, 97 + i * 70, 338, 150)
+    b += box(340, 100, 230, 100, 'blue', 12) + text(455, 132, 'systemd-journald', 13, 800, C['blue'][1], mono=True) + text(455, 156, T('structured, indexed journal', 'diário estruturado e indexado', 'diario estructurado e indexado')[L], 10, 700, INK) + text(455, 176, '/var/log/journal', 10, 700, MUTED, mono=True)
+    b += box(340, 250, 230, 80, 'violet', 12) + text(455, 280, 'rsyslog', 13, 800, C['violet'][1], mono=True) + text(455, 304, T('text files, remote forwarding', 'arquivos de texto, envio remoto', 'archivos de texto, reenvío remoto')[L], 10, 700, INK)
+    b += arrow(455, 202, 455, 248)
+    b += box(640, 70, 250, 110, 'teal', 12) + text(765, 98, 'journalctl', 13, 800, C['teal'][1], mono=True)
+    for i, c in enumerate(['-u nginx --since "1 hour ago"', '-p err -b', '-f']):
+        b += text(765, 124 + i * 18, c, 10, 700, INK, mono=True)
+    b += arrow(572, 140, 638, 125)
+    b += box(640, 210, 250, 110, 'amber', 12) + text(765, 236, '/var/log/*', 13, 800, C['amber'][1], mono=True)
+    for i, c in enumerate(['syslog · messages', 'auth.log · secure', T('app logs (nginx/…)', 'logs de apps (nginx/…)', 'registros de apps (nginx/…)')]):
+        b += text(765, 262 + i * 18, c if isinstance(c, str) else c[L], 10, 700, INK, mono=isinstance(c, str))
+    b += arrow(572, 290, 638, 265)
+    b += box(640, 336, 250, 50, 'green', 10) + text(765, 358, 'logrotate', 12, 800, C['green'][1], mono=True) + text(765, 375, T('rotate, compress, delete old', 'rotaciona, comprime, apaga os antigos', 'rota, comprime, borra los antiguos')[L], 10, 700, INK)
+    b += arrow(765, 322, 765, 334)
+    b += text(W / 2, 408, T('Send logs off the server too (to a SIEM or log service): an attacker who gets root can edit local logs.', 'Envie os logs também para fora do servidor (para um SIEM ou serviço de logs): um atacante que vira root pode editar os logs locais.', 'Envía también los registros fuera del servidor (a un SIEM o servicio de registros): un atacante con root puede editar los registros locales.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v4_ch07_sched(L):
+    title = T('Scheduling work: cron, systemd timers and at', 'Agendando tarefas: cron, timers do systemd e at', 'Programar tareas: cron, temporizadores de systemd y at')[L]
+    W, H = 920, 400; b = text(W / 2, 30, title, 19, 700)
+    b += box(30, 60, 420, 180, 'amber', 12) + text(240, 86, 'cron', 15, 800, C['amber'][1], mono=True)
+    b += text(240, 118, '30  2  *  *  1-5   /usr/local/bin/backup.sh', 13, 800, INK, mono=True)
+    for i, (f, d) in enumerate([('30', T('minute', 'minuto', 'minuto')), ('2', T('hour', 'hora', 'hora')), ('*', T('day of month', 'dia do mês', 'día del mes')), ('*', T('month', 'mês', 'mes')), ('1-5', T('weekday (Mon–Fri)', 'dia da semana (seg–sex)', 'día de la semana (lun–vie)'))]):
+        b += text(60 + i * 82, 146, f, 12, 800, C['amber'][1], mono=True) + text(60 + i * 82, 164, d[L], 9, 700, MUTED, wrapn=14)
+    b += text(240, 212, T('crontab -e (per user) · /etc/crontab · /etc/cron.d/ · /etc/cron.daily/', 'crontab -e (por usuário) · /etc/crontab · /etc/cron.d/ · /etc/cron.daily/', 'crontab -e (por usuario) · /etc/crontab · /etc/cron.d/ · /etc/cron.daily/')[L], 10, 700, INK)
+    b += box(470, 60, 420, 180, 'blue', 12) + text(680, 86, T('systemd timer', 'timer do systemd', 'temporizador de systemd')[L], 15, 800, C['blue'][1])
+    for i, ln in enumerate(['[Timer]', 'OnCalendar=Mon..Fri 02:30', 'Persistent=true', 'RandomizedDelaySec=10min']):
+        b += text(500, 116 + i * 20, ln, 12, 700, INK, anchor='start', mono=True)
+    b += text(680, 212, T('runs a .service of the same name · logs in the journal', 'executa um .service com o mesmo nome · logs no journal', 'ejecuta un .service con el mismo nombre · registros en el journal')[L], 10, 700, INK)
+    b += box(30, 262, 420, 80, 'violet', 12) + text(240, 290, 'at  ·  batch', 14, 800, C['violet'][1], mono=True) + text(240, 316, T('once only: echo "reboot" | at 03:00 tomorrow', 'uma vez só: echo "reboot" | at 03:00 tomorrow', 'una sola vez: echo "reboot" | at 03:00 tomorrow')[L], 10, 700, INK, mono=False)
+    b += box(470, 262, 420, 80, 'green', 12) + text(680, 288, T('Why timers?', 'Por que timers?', '¿Por qué temporizadores?')[L], 13, 800, C['green'][1]) + text(680, 312, T('missed runs caught up (Persistent), journal logs,', 'execuções perdidas recuperadas (Persistent), logs no journal,', 'ejecuciones perdidas recuperadas (Persistent), registros en el journal,')[L], 10, 700, INK) + text(680, 328, T('dependencies, resource limits, systemctl list-timers', 'dependências, limites de recursos, systemctl list-timers', 'dependencias, límites de recursos, systemctl list-timers')[L], 10, 700, INK)
+    b += text(W / 2, 376, T('Test calendar expressions with: systemd-analyze calendar "Mon..Fri 02:30"', 'Teste expressões de calendário com: systemd-analyze calendar "Mon..Fri 02:30"', 'Prueba expresiones de calendario con: systemd-analyze calendar "Mon..Fri 02:30"')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v4-ch07-packages': v4_ch07_packages, 'v4-ch07-unit': v4_ch07_unit, 'v4-ch07-proc': v4_ch07_proc, 'v4-ch07-logs': v4_ch07_logs, 'v4-ch07-sched': v4_ch07_sched})
