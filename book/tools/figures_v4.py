@@ -353,3 +353,106 @@ def v4_ch03_netstore(L):
 
 
 FIGS.update({'v4-ch03-layers': v4_ch03_layers, 'v4-ch03-flow': v4_ch03_flow, 'v4-ch03-k8s': v4_ch03_k8s, 'v4-ch03-objects': v4_ch03_objects, 'v4-ch03-netstore': v4_ch03_netstore})
+
+
+# ---------------------------------------------------------------- Chapter 4: cloud concepts and models
+def v4_ch04_spectrum(L):
+    title = T('The "as a service" spectrum: control versus convenience', 'O espectro "como serviço": controle versus conveniência', 'El espectro "como servicio": control frente a comodidad')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    it = [('slate', 'IaaS', T('VMs, disks, networks', 'VMs, discos, redes', 'VM, discos, redes'), T('Lift-and-shift, custom OS needs', 'Migrar como está, SO personalizado', 'Migrar tal cual, SO personalizado')),
+          ('blue', 'CaaS', T('Managed containers or Kubernetes', 'Contêineres ou Kubernetes gerenciados', 'Contenedores o Kubernetes gestionados'), T('Containerized apps at scale', 'Apps em contêineres em escala', 'Apps en contenedores a escala')),
+          ('teal', 'PaaS', T('App platforms, managed runtimes', 'Plataformas de apps, runtimes gerenciados', 'Plataformas de apps, runtimes gestionados'), T('Web apps and APIs you write', 'Apps web e APIs que você escreve', 'Apps web y API que escribes')),
+          ('violet', 'DBaaS', T('Managed databases', 'Bancos de dados gerenciados', 'Bases de datos gestionadas'), T('Data without patching servers', 'Dados sem atualizar servidores', 'Datos sin parchear servidores')),
+          ('amber', 'FaaS', T('Functions run on events', 'Funções executadas por eventos', 'Funciones que corren con eventos'), T('Short tasks, spiky or rare load', 'Tarefas curtas, carga irregular ou rara', 'Tareas cortas, carga irregular o rara')),
+          ('green', 'SaaS', T('Finished applications', 'Aplicações prontas', 'Aplicaciones terminadas'), T('Email, CRM, office, HR', 'E-mail, CRM, escritório, RH', 'Correo, CRM, ofimática, RR. HH.'))]
+    for i, (c, n, d, u) in enumerate(it):
+        x = 20 + i * 150
+        b += box(x, 90, 140, 200, c, 12) + text(x + 70, 124, n, 18, 800, C[c][1] if c != 'slate' else INK) + text(x + 70, 160, d[L], 11, 800, INK, wrapn=18) + text(x + 70, 226, u[L], 10, 700, MUTED, wrapn=19)
+    b += f"<defs><linearGradient id='g4' x1='0' x2='1'><stop offset='0' stop-color='{C['slate'][1]}'/><stop offset='1' stop-color='{C['green'][1]}'/></linearGradient></defs>"
+    b += f"<rect x='20' y='310' width='890' height='12' rx='6' fill='url(#g4)'/>"
+    b += text(20, 350, T('← More control and flexibility; more for you to manage', '← Mais controle e flexibilidade; mais coisas para você gerenciar', '← Más control y flexibilidad; más cosas que gestionar')[L], 12, 800, INK, anchor='start')
+    b += text(910, 350, T('Less to manage; faster to start; less control →', 'Menos para gerenciar; começa mais rápido; menos controle →', 'Menos que gestionar; empiezas antes; menos control →')[L], 12, 800, INK, anchor='end')
+    b += text(W / 2, 72, T('Ordered roughly by how much the provider runs for you', 'Ordenado mais ou menos pelo quanto o provedor opera por você', 'Ordenado más o menos por cuánto opera el proveedor por ti')[L], 11, 700, MUTED)
+    b += text(W / 2, 395, T('XaaS ("anything as a service"): desktops (DaaS), security, backup, AI and more are sold the same way.', 'XaaS ("qualquer coisa como serviço"): desktops (DaaS), segurança, backup, IA e mais são vendidos do mesmo jeito.', 'XaaS ("cualquier cosa como servicio"): escritorios (DaaS), seguridad, copias, IA y más se venden igual.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v4_ch04_deploy(L):
+    title = T('Deployment models and how they connect', 'Modelos de implantação e como se conectam', 'Modelos de implementación y cómo se conectan')[L]
+    W, H = 920, 440; b = text(W / 2, 30, title, 19, 700)
+    b += box(30, 70, 250, 150, 'slate', 12) + text(155, 98, T('On-premises / private cloud', 'Local / nuvem privada', 'Local / nube privada')[L], 13, 800, INK) + text(155, 124, T('Your datacenter or a hosted', 'Seu datacenter ou um ambiente', 'Tu centro de datos o un entorno')[L], 10, 700, MUTED) + text(155, 140, T('environment for you alone', 'hospedado só para você', 'alojado solo para ti')[L], 10, 700, MUTED) + text(155, 180, T('patient records, factory systems', 'prontuários, sistemas de fábrica', 'historias clínicas, sistemas de fábrica')[L], 10, 800, C['slate'][1])
+    b += box(640, 70, 250, 150, 'blue', 12) + text(765, 98, T('Public cloud A', 'Nuvem pública A', 'Nube pública A')[L], 13, 800, C['blue'][1]) + text(765, 124, T('shared, self-service, pay per use', 'compartilhada, autoatendimento, paga pelo uso', 'compartida, autoservicio, pago por uso')[L], 10, 700, MUTED) + text(765, 180, T('website, analytics, burst capacity', 'site, análises, capacidade extra', 'web, análisis, capacidad extra')[L], 10, 800, C['blue'][1])
+    b += box(640, 260, 250, 110, 'violet', 12) + text(765, 290, T('Public cloud B', 'Nuvem pública B', 'Nube pública B')[L], 13, 800, C['violet'][1]) + text(765, 320, T('a best-of-breed service', 'um serviço melhor da categoria', 'un servicio líder en su categoría')[L], 10, 700, MUTED)
+    b += f"<line x1='282' y1='130' x2='638' y2='130' stroke='{C['teal'][1]}' stroke-width='4'/>" + text(460, 116, T('Hybrid: VPN or private circuit', 'Híbrida: VPN ou circuito privado', 'Híbrida: VPN o circuito privado')[L], 11, 800, C['teal'][1]) + text(460, 150, T('one identity, one management plane', 'uma identidade, um plano de gerenciamento', 'una identidad, un plano de gestión')[L], 10, 700, MUTED)
+    b += f"<line x1='765' y1='222' x2='765' y2='258' stroke='{C['amber'][1]}' stroke-width='4' stroke-dasharray='8 5'/>" + text(778, 245, T('Multi-cloud', 'Multinuvem', 'Multinube')[L], 11, 800, C['amber'][1], anchor='start')
+    b += box(30, 260, 250, 110, 'green', 12) + text(155, 290, T('Community cloud', 'Nuvem comunitária', 'Nube comunitaria')[L], 13, 800, C['green'][1]) + text(155, 316, T('shared by organizations with', 'compartilhada por organizações com', 'compartida por organizaciones con')[L], 10, 700, MUTED) + text(155, 332, T('the same rules (agencies, hospitals)', 'as mesmas regras (órgãos, hospitais)', 'las mismas normas (organismos, hospitales)')[L], 10, 700, MUTED)
+    b += box(320, 260, 280, 110, 'rose', 12) + text(460, 290, T('Sovereign cloud', 'Nuvem soberana', 'Nube soberana')[L], 13, 800, C['rose'][1]) + text(460, 316, T('data, operations and support kept', 'dados, operação e suporte mantidos', 'datos, operación y soporte dentro')[L], 10, 700, MUTED) + text(460, 332, T('inside one country or jurisdiction', 'dentro de um país ou jurisdição', 'de un país o jurisdicción')[L], 10, 700, MUTED)
+    b += text(W / 2, 410, T('Most organizations end up hybrid, and many multi-cloud, whether planned or not. Plan identity, networking, security and cost across all of them.', 'A maioria das organizações acaba híbrida, e muitas multinuvem, de forma planejada ou não. Planeje identidade, rede, segurança e custos para todas.', 'La mayoría de las organizaciones acaban siendo híbridas, y muchas multinube, lo planeen o no. Planifica identidad, red, seguridad y costos para todas.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v4_ch04_regions(L):
+    title = T('Regions, availability zones and region pairs', 'Regiões, zonas de disponibilidade e pares de regiões', 'Regiones, zonas de disponibilidad y pares de regiones')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    for k, (x, n) in enumerate([(30, T('Region A (primary)', 'Região A (principal)', 'Región A (principal)')), (500, T('Region B (paired, hundreds of km away)', 'Região B (par, a centenas de km)', 'Región B (par, a cientos de km)'))]):
+        b += f"<rect x='{x}' y='60' width='390' height='270' rx='14' fill='{C['blue'][0]}' stroke='{C['blue'][1]}' stroke-dasharray='6 5'/>" + text(x + 195, 86, n[L], 13, 800, C['blue'][1])
+        for z in range(3):
+            zx = x + 16 + z * 124
+            b += box(zx, 104, 112, 200, 'teal', 10) + text(zx + 56, 128, T('Zone', 'Zona', 'Zona')[L] + f' {z + 1}', 12, 800, C['teal'][1])
+            b += text(zx + 56, 150, T('own power,', 'energia,', 'energía,')[L], 9, 700, MUTED) + text(zx + 56, 164, T('cooling, network', 'refrigeração, rede', 'refrigeración, red')[L], 9, 700, MUTED)
+            if k == 0:
+                b += box(zx + 14, 184, 84, 40, 'green', 8) + text(zx + 56, 209, 'web' + str(z + 1), 11, 800, C['green'][1])
+                if z < 2: b += box(zx + 14, 238, 84, 40, 'violet', 8) + text(zx + 56, 263, 'db' + str(z + 1), 11, 800, C['violet'][1])
+            elif z == 0:
+                b += box(zx + 14, 210, 84, 50, 'amber', 8) + text(zx + 56, 232, T('backup', 'backup', 'copia')[L], 10, 800, C['amber'][1]) + text(zx + 56, 248, T('copy', 'replicado', 'replicada')[L], 9, 700, MUTED)
+    b += arrow(422, 200, 498, 200, True) + text(460, 190, T('replication', 'replicação', 'replicación')[L], 9, 800, MUTED)
+    b += text(W / 2, 360, T('Zones protect against a datacenter failure (spread copies across zones). Regions protect against a regional disaster.', 'As zonas protegem contra a falha de um datacenter (espalhe as cópias entre zonas). As regiões protegem contra um desastre regional.', 'Las zonas protegen del fallo de un centro de datos (reparte las copias entre zonas). Las regiones protegen de un desastre regional.')[L], 11, 800, INK)
+    b += text(W / 2, 384, T('Choose regions by latency to users, data residency laws, service availability and price.', 'Escolha as regiões pela latência até os usuários, leis de residência de dados, disponibilidade de serviços e preço.', 'Elige las regiones por la latencia hacia los usuarios, las leyes de residencia de datos, la disponibilidad de servicios y el precio.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v4_ch04_sla(L):
+    title = T('Composite SLAs: chains multiply, redundancy adds nines', 'SLAs compostos: cadeias multiplicam, redundância soma noves', 'SLA compuestos: las cadenas multiplican, la redundancia suma nueves')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    b += text(240, 70, T('In series (all must work)', 'Em série (todos precisam funcionar)', 'En serie (todos deben funcionar)')[L], 13, 800, INK)
+    for i, (n, s) in enumerate([('Gateway', '99.95%'), ('Web', '99.95%'), ('DB', '99.99%')]):
+        x = 30 + i * 150
+        b += box(x, 90, 120, 60, 'blue', 10) + text(x + 60, 115, n, 12, 800, C['blue'][1]) + text(x + 60, 136, s, 11, 700, INK)
+        if i < 2: b += arrow(x + 122, 120, x + 148, 120)
+    b += text(240, 186, '0.9995 × 0.9995 × 0.9999 = 0.9989', 12, 800, INK, mono=True)
+    b += text(240, 210, T('99.89% ≈ 9.6 hours of downtime a year: lower than any single part', '99,89% ≈ 9,6 horas de parada por ano: menor que qualquer parte', '99,89 % ≈ 9,6 horas de caída al año: menos que cualquier parte')[L], 11, 700, C['rose'][1])
+    b += text(690, 70, T('In parallel (either can serve)', 'Em paralelo (qualquer um atende)', 'En paralelo (cualquiera puede atender)')[L], 13, 800, INK)
+    for i, n in enumerate([T('Region A: 99.89%', 'Região A: 99,89%', 'Región A: 99,89 %'), T('Region B: 99.89%', 'Região B: 99,89%', 'Región B: 99,89 %')]):
+        b += box(560, 90 + i * 70, 260, 52, 'teal', 10) + text(690, 121 + i * 70, n[L], 12, 800, C['teal'][1])
+    b += text(690, 250, '1 − (0.0011 × 0.0011) = 0.9999988', 12, 800, INK, mono=True)
+    b += text(690, 274, T('≈ 1 minute a year, if the failures are independent', '≈ 1 minuto por ano, se as falhas forem independentes', '≈ 1 minuto al año, si los fallos son independientes')[L], 11, 700, C['green'][1])
+    rows = [('99%', T('3.65 days', '3,65 dias', '3,65 días')), ('99.9%', T('8.8 hours', '8,8 horas', '8,8 horas')), ('99.95%', T('4.4 hours', '4,4 horas', '4,4 horas')), ('99.99%', T('53 minutes', '53 minutos', '53 minutos')), ('99.999%', T('5 minutes', '5 minutos', '5 minutos'))]
+    b += text(W / 2, 318, T('Allowed downtime per year', 'Parada permitida por ano', 'Tiempo de caída permitido al año')[L], 12, 800, INK)
+    for i, (p, d) in enumerate(rows):
+        x = 40 + i * 172
+        b += box(x, 332, 160, 56, 'slate', 8) + text(x + 80, 356, p, 14, 800, INK) + text(x + 80, 377, d[L], 11, 700, MUTED)
+    b += text(W / 2, 410, T('An SLA is a promise of credits if missed, not a guarantee of uptime. Design for failure anyway.', 'Um SLA é uma promessa de créditos se não for cumprido, não uma garantia de disponibilidade. Projete pensando na falha mesmo assim.', 'Un SLA es una promesa de créditos si no se cumple, no una garantía de disponibilidad. Diseña pensando en el fallo de todos modos.')[L], 10, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v4_ch04_pricing(L):
+    title = T('Ways to pay for compute', 'Formas de pagar pela computação', 'Formas de pagar el cómputo')[L]
+    W, H = 920, 400; b = text(W / 2, 30, title, 19, 700)
+    it = [('blue', T('Pay-as-you-go', 'Pagamento conforme o uso', 'Pago por uso'), T('Per second or hour, no commitment', 'Por segundo ou hora, sem compromisso', 'Por segundo u hora, sin compromiso'), T('Variable or short-lived work, tests, new projects', 'Cargas variáveis ou curtas, testes, projetos novos', 'Cargas variables o cortas, pruebas, proyectos nuevos'), 100),
+          ('teal', T('Reservations / savings plans', 'Reservas / planos de economia', 'Reservas / planes de ahorro'), T('Commit for 1 or 3 years for a discount', 'Compromisso de 1 ou 3 anos em troca de desconto', 'Compromiso de 1 o 3 años a cambio de descuento'), T('Steady workloads that run all the time', 'Cargas estáveis que rodam o tempo todo', 'Cargas estables que funcionan siempre'), 62),
+          ('amber', T('Spot / preemptible', 'Spot / preemptiva', 'Spot / interrumpible'), T('Spare capacity, deep discount, can be evicted', 'Capacidade sobrando, grande desconto, pode ser retirada', 'Capacidad sobrante, gran descuento, puede retirarse'), T('Batch, rendering, CI jobs that can restart', 'Lotes, renderização, jobs de CI que podem reiniciar', 'Lotes, renderizado, trabajos de CI que pueden reiniciarse'), 20),
+          ('violet', T('Bring your own licence', 'Traga sua própria licença', 'Trae tu propia licencia'), T('Reuse licences you already own', 'Reaproveite licenças que já tem', 'Reutiliza licencias que ya tienes'), T('Windows Server, SQL Server with active rights', 'Windows Server, SQL Server com direitos ativos', 'Windows Server, SQL Server con derechos activos'), 0)]
+    for i, (c, n, d, u, rel) in enumerate(it):
+        x = 20 + i * 225
+        b += box(x, 60, 210, 250, c, 12) + text(x + 105, 92, n[L], 14, 800, C[c][1], wrapn=22) + text(x + 105, 140, d[L], 11, 800, INK, wrapn=26) + text(x + 105, 200, u[L], 10, 700, MUTED, wrapn=28)
+        if rel:
+            b += f"<rect x='{x + 20}' y='262' width='170' height='16' rx='8' fill='#fff' stroke='{LINE}'/><rect x='{x + 20}' y='262' width='{170 * rel / 100}' height='16' rx='8' fill='{C[c][1]}'/>"
+            b += text(x + 105, 298, T('relative price (illustrative)', 'preço relativo (ilustrativo)', 'precio relativo (ilustrativo)')[L], 9, 700, MUTED)
+        else:
+            b += text(x + 105, 276, T('lowers the licence part of the bill', 'reduz a parte de licenças da conta', 'reduce la parte de licencias de la factura')[L], 10, 800, C[c][1], wrapn=26)
+    b += text(W / 2, 342, T('The bill = what you run × how long × the price model. Rightsizing and switching off idle resources often save more than any discount.', 'A conta = o que você roda × por quanto tempo × o modelo de preço. Ajustar o tamanho e desligar o que está ocioso muitas vezes economiza mais que qualquer desconto.', 'La factura = lo que ejecutas × cuánto tiempo × el modelo de precio. Ajustar el tamaño y apagar lo ocioso suele ahorrar más que cualquier descuento.')[L], 11, 800, INK, wrapn=120)
+    b += text(W / 2, 384, T('Also on the bill: storage, data transferred out (egress), public IPs, support plans and licences.', 'Também na conta: armazenamento, dados transferidos para fora (egress), IPs públicos, planos de suporte e licenças.', 'También en la factura: almacenamiento, datos transferidos fuera (egress), IP públicas, planes de soporte y licencias.')[L], 10, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v4-ch04-spectrum': v4_ch04_spectrum, 'v4-ch04-deploy': v4_ch04_deploy, 'v4-ch04-regions': v4_ch04_regions, 'v4-ch04-sla': v4_ch04_sla, 'v4-ch04-pricing': v4_ch04_pricing})
