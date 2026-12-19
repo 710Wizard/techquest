@@ -772,3 +772,121 @@ def v4_ch07_sched(L):
 
 
 FIGS.update({'v4-ch07-packages': v4_ch07_packages, 'v4-ch07-unit': v4_ch07_unit, 'v4-ch07-proc': v4_ch07_proc, 'v4-ch07-logs': v4_ch07_logs, 'v4-ch07-sched': v4_ch07_sched})
+
+
+# ---------- Chapter 8: users, groups, permissions ----------
+def v4_ch08_accounts(L):
+    title = T('Account files: /etc/passwd, /etc/shadow and /etc/group', 'Arquivos de contas: /etc/passwd, /etc/shadow e /etc/group', 'Archivos de cuentas: /etc/passwd, /etc/shadow y /etc/group')[L]
+    W, H = 920, 470; b = text(W / 2, 30, title, 19, 700)
+    rows = [
+        ('/etc/passwd', 'blue', 'ana:x:1001:1001:Ana Lima:/home/ana:/bin/bash',
+         [('ana', T('user name', 'nome do usuário', 'nombre de usuario')), ('x', T('password is in shadow', 'senha fica no shadow', 'contraseña en shadow')), ('1001', 'UID'), ('1001', T('primary GID', 'GID primário', 'GID primario')), ('Ana Lima', T('comment (GECOS)', 'comentário (GECOS)', 'comentario (GECOS)')), ('/home/ana', T('home directory', 'diretório pessoal', 'directorio personal')), ('/bin/bash', T('login shell', 'shell de login', 'shell de inicio'))],
+         T('readable by everyone (644)', 'legível por todos (644)', 'legible por todos (644)')),
+        ('/etc/shadow', 'rose', 'ana:$y$j9T$…:20440:1:90:14:7::',
+         [('ana', T('user name', 'nome do usuário', 'nombre de usuario')), ('$y$…', T('password hash (! or * = locked)', 'hash da senha (! ou * = bloqueada)', 'hash (! o * = bloqueada)')), ('20440', T('last change (days since 1970)', 'última troca (dias desde 1970)', 'último cambio (días desde 1970)')), ('1', T('min days', 'mín. de dias', 'mín. de días')), ('90', T('max days', 'máx. de dias', 'máx. de días')), ('14', T('warn days', 'dias de aviso', 'días de aviso')), ('7', T('inactive days', 'dias de inatividade', 'días de inactividad'))],
+         T('root only (640 or 000) · change with passwd and chage', 'só root (640 ou 000) · mude com passwd e chage', 'solo root (640 o 000) · cambia con passwd y chage')),
+        ('/etc/group', 'teal', 'devs:x:2000:ana,bruno',
+         [('devs', T('group name', 'nome do grupo', 'nombre del grupo')), ('x', T('password (gshadow)', 'senha (gshadow)', 'contraseña (gshadow)')), ('2000', 'GID'), ('ana,bruno', T('supplementary members', 'membros suplementares', 'miembros suplementarios'))],
+         T('a user\'s primary group is set in passwd, not listed here', 'o grupo primário vem do passwd, não aparece aqui', 'el grupo primario viene de passwd, no aparece aquí')),
+    ]
+    y = 56
+    for name, col, line, parts, note in rows:
+        b += box(24, y, 872, 124, col, 12)
+        b += text(40, y + 26, name, 14, 800, C[col][1], anchor='start', mono=True)
+        b += text(880, y + 26, note[L], 10, 700, MUTED, anchor='end')
+        b += text(W / 2, y + 56, line, 14, 800, INK, mono=True)
+        n = len(parts); step = 840 / n
+        for i, (f, d) in enumerate(parts):
+            cx = 40 + step * i + step / 2
+            b += text(cx, y + 84, f, 11, 800, C[col][1], mono=True)
+            b += text(cx, y + 102, d[L] if isinstance(d, dict) else d, 9, 700, INK, wrapn=18)
+        y += 136
+    return svg(W, H, b, title)
+
+
+def v4_ch08_perms(L):
+    title = T('Reading permissions: symbolic and octal', 'Lendo permissões: simbólica e octal', 'Leer permisos: simbólico y octal')[L]
+    W, H = 920, 430; b = text(W / 2, 30, title, 19, 700)
+    b += text(W / 2, 74, '-rwxr-x---  1  ana  devs  4096  report.sh', 18, 800, INK, mono=True)
+    groups = [('-', T('type: - file, d dir, l link', 'tipo: - arquivo, d dir, l link', 'tipo: - archivo, d dir, l enlace'), 'slate', 30, 112),
+              ('rwx', T('owner (u) = 4+2+1 = 7', 'dono (u) = 4+2+1 = 7', 'propietario (u) = 4+2+1 = 7'), 'blue', 152, 190),
+              ('r-x', T('group (g) = 4+0+1 = 5', 'grupo (g) = 4+0+1 = 5', 'grupo (g) = 4+0+1 = 5'), 'teal', 352, 190),
+              ('---', T('others (o) = 0', 'outros (o) = 0', 'otros (o) = 0'), 'amber', 552, 190)]
+    for f, d, col, x, w in groups:
+        b += box(x, 104, w, 90, col, 10) + text(x + w / 2, 140, f, 22, 800, C[col][1], mono=True) + text(x + w / 2, 168, d[L], 10, 700, INK, wrapn=(16 if w < 150 else 34))
+    b += box(752, 104, 138, 90, 'violet', 10) + text(821, 140, '750', 24, 800, C['violet'][1], mono=True) + text(821, 172, T('octal mode', 'modo octal', 'modo octal')[L], 10, 700, INK)
+    b += box(30, 214, 420, 186, 'slate', 12) + text(240, 240, T('What r, w and x mean', 'O que r, w e x significam', 'Qué significan r, w y x')[L], 13, 800, INK)
+    tbl = [('', T('file', 'arquivo', 'archivo'), T('directory', 'diretório', 'directorio')),
+           ('r = 4', T('read contents', 'ler conteúdo', 'leer contenido'), T('list names (ls)', 'listar nomes (ls)', 'listar nombres (ls)')),
+           ('w = 2', T('change contents', 'alterar conteúdo', 'cambiar contenido'), T('create, delete, rename', 'criar, apagar, renomear', 'crear, borrar, renombrar')),
+           ('x = 1', T('run as program', 'executar', 'ejecutar'), T('enter (cd), reach files', 'entrar (cd), acessar arquivos', 'entrar (cd), acceder')),]
+    for i, (k, f, d) in enumerate(tbl):
+        yy = 268 + i * 30
+        b += text(80, yy, k, 11, 800, C['violet'][1], mono=True) + text(210, yy, f[L] if isinstance(f, dict) else f, 10, 700 if i else 800, INK) + text(360, yy, d[L] if isinstance(d, dict) else d, 10, 700 if i else 800, INK)
+    b += box(470, 214, 420, 186, 'green', 12) + text(680, 240, T('Changing them', 'Alterando', 'Cambiarlos')[L], 13, 800, C['green'][1])
+    for i, (c, d) in enumerate([('chmod 750 report.sh', T('set exactly', 'definir exatamente', 'fijar exactamente')), ('chmod g+w,o-r notes.txt', T('add / remove bits', 'somar / tirar bits', 'añadir / quitar bits')), ('chmod -R u=rwX,go= dir/', T('X: x for dirs only', 'X: x só para dirs', 'X: x solo para dirs')), ('chown ana:devs report.sh', T('owner and group', 'dono e grupo', 'propietario y grupo')), ('umask 027 → 640 / 750', T('defaults for new files', 'padrão de novos arquivos', 'valores para archivos nuevos'))]):
+        yy = 270 + i * 26
+        b += text(490, yy, c, 11, 800, INK, anchor='start', mono=True) + text(874, yy, d[L], 9, 700, MUTED, anchor='end')
+    return svg(W, H, b, title)
+
+
+def v4_ch08_special(L):
+    title = T('Special permission bits: SUID, SGID and sticky', 'Bits especiais: SUID, SGID e sticky', 'Bits especiales: SUID, SGID y sticky')[L]
+    W, H = 920, 360; b = text(W / 2, 30, title, 19, 700)
+    cols = [('SUID', '4', 'rose', '-rwsr-xr-x  /usr/bin/passwd', T('On a program: runs with the file owner\'s rights (often root). Audit them: find / -perm -4000', 'Num programa: roda com os direitos do dono do arquivo (muitas vezes root). Audite: find / -perm -4000', 'En un programa: se ejecuta con los derechos del propietario (a menudo root). Audítalos: find / -perm -4000'), 'chmod u+s · chmod 4755'),
+            ('SGID', '2', 'teal', 'drwxrws---  /srv/projects', T('On a directory: new files inherit the directory\'s group, so a team shares files. On a program: runs with the file group.', 'Num diretório: arquivos novos herdam o grupo do diretório, e a equipe compartilha. Num programa: roda com o grupo do arquivo.', 'En un directorio: los archivos nuevos heredan su grupo y el equipo comparte. En un programa: se ejecuta con el grupo del archivo.'), 'chmod g+s · chmod 2770'),
+            ('sticky', '1', 'amber', 'drwxrwxrwt  /tmp', T('On a shared directory: only a file\'s owner (or root) can delete or rename it, even though everyone can write.', 'Num diretório compartilhado: só o dono do arquivo (ou root) pode apagá-lo ou renomeá-lo, mesmo com todos podendo gravar.', 'En un directorio compartido: solo el propietario (o root) puede borrar o renombrar el archivo, aunque todos escriban.'), 'chmod +t · chmod 1777')]
+    for i, (n, o, col, ex, d, cmd) in enumerate(cols):
+        x = 24 + i * 296
+        b += box(x, 56, 280, 250, col, 12)
+        b += text(x + 140, 86, n, 18, 800, C[col][1]) + text(x + 140, 108, T('octal digit', 'dígito octal', 'dígito octal')[L] + ' ' + o, 11, 700, MUTED)
+        b += text(x + 140, 140, ex, 11, 800, INK, mono=True)
+        b += text(x + 140, 176, d[L], 10, 700, INK, wrapn=40)
+        b += text(x + 140, 286, cmd, 11, 800, C[col][1], mono=True)
+    b += text(W / 2, 334, T('Capital S: SUID/SGID set without the matching x, usually a mistake. Capital T: sticky set, others have no x.', 'S maiúsculo: SUID/SGID sem o x correspondente, geralmente um erro. T maiúsculo: sticky ligado, outros sem x.', 'S mayúscula: SUID/SGID sin la x correspondiente, normalmente un error. T mayúscula: sticky activo, otros sin x.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v4_ch08_sudo(L):
+    title = T('sudo: who may run what, as whom', 'sudo: quem pode executar o quê, como quem', 'sudo: quién puede ejecutar qué y como quién')[L]
+    W, H = 920, 380; b = text(W / 2, 30, title, 19, 700)
+    b += text(W / 2, 80, '%webops  ALL=(root)  /usr/bin/systemctl restart nginx', 17, 800, INK, mono=True)
+    parts = [('%webops', T('who: user, or %group', 'quem: usuário ou %grupo', 'quién: usuario o %grupo'), 'blue', 110),
+             ('ALL', T('on which hosts', 'em quais hosts', 'en qué equipos'), 'slate', 290),
+             ('(root)', T('run as which user', 'executar como qual usuário', 'ejecutar como qué usuario'), 'violet', 410),
+             ('/usr/bin/systemctl restart nginx', T('which commands (full paths)', 'quais comandos (caminhos completos)', 'qué comandos (rutas completas)'), 'green', 680)]
+    for f, d, col, cx in parts:
+        b += text(cx, 112, f, 12, 800, C[col][1], mono=True) + text(cx, 132, d[L], 10, 700, INK, wrapn=24)
+    b += box(30, 162, 420, 186, 'teal', 12) + text(240, 188, T('Good practice', 'Boas práticas', 'Buenas prácticas')[L], 13, 800, C['teal'][1])
+    for i, t in enumerate([T('Edit only with visudo (syntax check)', 'Edite só com visudo (verifica a sintaxe)', 'Edita solo con visudo (comprueba la sintaxis)'), T('Drop-in files in /etc/sudoers.d/', 'Arquivos em /etc/sudoers.d/', 'Archivos en /etc/sudoers.d/'), T('Grant groups, not individuals', 'Conceda a grupos, não a pessoas', 'Concede a grupos, no a personas'), T('List exact commands; avoid ALL', 'Liste comandos exatos; evite ALL', 'Lista comandos exactos; evita ALL'), T('sudo -l shows what you may run', 'sudo -l mostra o que você pode executar', 'sudo -l muestra lo que puedes ejecutar'), T('Every use is logged (auth.log / secure)', 'Todo uso fica no log (auth.log / secure)', 'Todo uso queda registrado (auth.log / secure)')]):
+        b += text(50, 216 + i * 22, '• ' + t[L], 11, 700, INK, anchor='start')
+    b += box(470, 162, 420, 186, 'rose', 12) + text(680, 188, T('Watch out', 'Cuidado', 'Cuidado')[L], 13, 800, C['rose'][1])
+    for i, t in enumerate([T('NOPASSWD: anyone at the keyboard is root', 'NOPASSWD: quem estiver no teclado vira root', 'NOPASSWD: quien esté al teclado es root'), T('Editors, less, find, tar can open a shell', 'Editores, less, find, tar abrem um shell', 'Editores, less, find, tar abren una shell'), T('  → use sudoedit for file editing', '  → use sudoedit para editar arquivos', '  → usa sudoedit para editar archivos'), T('Wildcards in commands are easy to abuse', 'Curingas em comandos são fáceis de abusar', 'Los comodines son fáciles de abusar'), T('su - root shares one password: avoid', 'su - root compartilha uma senha: evite', 'su - root comparte una contraseña: evítalo'), T('A broken sudoers file locks everyone out', 'Um sudoers quebrado tranca todo mundo', 'Un sudoers roto deja a todos fuera')]):
+        b += text(490, 216 + i * 22, ('• ' if not t[L].startswith('  ') else '') + t[L], 11, 700, INK, anchor='start')
+    return svg(W, H, b, title)
+
+
+def v4_ch08_acl(L):
+    title = T('How Linux decides: owner, ACLs, group, others', 'Como o Linux decide: dono, ACLs, grupo, outros', 'Cómo decide Linux: propietario, ACL, grupo, otros')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    steps = [(T('root?', 'root?', '¿root?'), T('allowed (almost always)', 'permitido (quase sempre)', 'permitido (casi siempre)'), 'slate'),
+             (T('owner?', 'dono?', '¿propietario?'), T('use owner bits only', 'usa só os bits do dono', 'usa solo los bits del propietario'), 'blue'),
+             (T('named user ACL?', 'ACL de usuário?', '¿ACL de usuario?'), T('that entry ∧ mask', 'essa entrada ∧ máscara', 'esa entrada ∧ máscara'), 'violet'),
+             (T('in owning or ACL group?', 'no grupo dono ou de ACL?', '¿en grupo propietario o de ACL?'), T('group entries ∧ mask', 'entradas de grupo ∧ máscara', 'entradas de grupo ∧ máscara'), 'teal'),
+             (T('everyone else', 'todos os outros', 'todos los demás'), T('use other bits', 'usa os bits de outros', 'usa los bits de otros'), 'amber')]
+    for i, (q, a, col) in enumerate(steps):
+        y = 58 + i * 64
+        b += box(30, y, 230, 48, col, 10) + text(145, y + 29, q[L], 12, 800, C[col][1])
+        b += arrow(262, y + 24, 300, y + 24) + text(306, y + 29, a[L], 11, 700, INK, anchor='start')
+        if i < 4: b += arrow(145, y + 48, 145, y + 64)
+    b += text(145, 400, T('first match wins: checking stops there', 'a primeira correspondência vence', 'gana la primera coincidencia')[L], 10, 700, MUTED)
+    b += box(520, 58, 376, 300, 'slate', 12) + text(708, 84, '$ getfacl report.csv', 12, 800, INK, mono=True)
+    for i, ln in enumerate(['# owner: ana', '# group: finance', 'user::rw-', 'user:bruno:rw-', 'group::r--', 'group:audit:r--', 'mask::rw-', 'other::---']):
+        b += text(550, 116 + i * 22, ln, 12, 700, C['violet'][1] if ':' in ln and not ln.startswith('#') and ('bruno' in ln or 'audit' in ln or 'mask' in ln) else INK, anchor='start', mono=True)
+    b += text(708, 300, 'setfacl -m u:bruno:rw report.csv', 11, 800, C['green'][1], mono=True)
+    b += text(708, 322, T('ls shows a + : -rw-rw----+', 'o ls mostra um + : -rw-rw----+', 'ls muestra un + : -rw-rw----+')[L], 10, 700, MUTED)
+    b += text(708, 342, T('SELinux / AppArmor can still deny after this', 'SELinux / AppArmor ainda podem negar depois', 'SELinux / AppArmor aún pueden denegar después')[L], 10, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v4-ch08-accounts': v4_ch08_accounts, 'v4-ch08-perms': v4_ch08_perms, 'v4-ch08-special': v4_ch08_special, 'v4-ch08-sudo': v4_ch08_sudo, 'v4-ch08-acl': v4_ch08_acl})
