@@ -559,3 +559,106 @@ def v4_ch05_licences(L):
 
 
 FIGS.update({'v4-ch05-boot': v4_ch05_boot, 'v4-ch05-fhs': v4_ch05_fhs, 'v4-ch05-streams': v4_ch05_streams, 'v4-ch05-links': v4_ch05_links, 'v4-ch05-licences': v4_ch05_licences})
+
+
+# ---------------------------------------------------------------- Chapter 6: storage and filesystems
+def v4_ch06_layers(L):
+    title = T('From disk to directory: the storage stack', 'Do disco ao diretório: a pilha de armazenamento', 'Del disco al directorio: la pila de almacenamiento')[L]
+    W, H = 920, 430; b = text(W / 2, 30, title, 19, 700)
+    rows = [('slate', T('Block devices', 'Dispositivos de bloco', 'Dispositivos de bloque'), ['/dev/sda', '/dev/nvme0n1', '/dev/vdb']),
+            ('amber', T('Partitions', 'Partições', 'Particiones'), ['/dev/sda1', '/dev/nvme0n1p2', '/dev/vdb1']),
+            ('violet', T('Optional layers', 'Camadas opcionais', 'Capas opcionales'), ['LUKS', 'LVM', 'RAID (md)']),
+            ('blue', T('Filesystems', 'Sistemas de arquivos', 'Sistemas de archivos'), ['ext4', 'xfs', 'btrfs · vfat · swap']),
+            ('green', T('Mount points', 'Pontos de montagem', 'Puntos de montaje'), ['/', '/boot/efi', '/srv/data'])]
+    for i, (c, n, items) in enumerate(rows):
+        y = 330 - i * 68
+        b += text(130, y + 34, n[L], 13, 800, C[c][1] if c != 'slate' else INK, anchor='end')
+        for j, it in enumerate(items):
+            x = 150 + j * 200
+            b += box(x, y + 8, 186, 48, c, 8) + text(x + 93, y + 38, it, 12, 800, C[c][1] if c != 'slate' else INK, mono=True)
+    b += box(760, 60, 140, 320, 'teal', 12) + text(830, 90, T('See it', 'Veja', 'Míralo')[L], 13, 800, C['teal'][1])
+    for i, cmd in enumerate(['lsblk -f', 'blkid', 'findmnt', 'df -hT', 'pvs · vgs · lvs', 'cat /proc/mdstat', 'swapon --show']):
+        b += text(830, 124 + i * 34, cmd, 11, 800, INK, mono=True)
+    b += text(W / 2, 414, T('Read it bottom-up: a disk is divided into partitions, which may be encrypted or pooled, then formatted and mounted into the tree.', 'Leia de baixo para cima: um disco é dividido em partições, que podem ser criptografadas ou agrupadas, e depois formatadas e montadas na árvore.', 'Léelo de abajo arriba: un disco se divide en particiones, que pueden cifrarse o agruparse, y luego se formatean y se montan en el árbol.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v4_ch06_mbrgpt(L):
+    title = T('MBR and GPT partition tables', 'Tabelas de partição MBR e GPT', 'Tablas de particiones MBR y GPT')[L]
+    W, H = 920, 350; b = text(W / 2, 30, title, 19, 700)
+    b += text(220, 66, 'MBR (msdos)', 15, 800, C['amber'][1]) + text(690, 66, 'GPT', 15, 800, C['blue'][1])
+    segs = [(40, 50, 'slate', 'MBR'), (90, 80, 'amber', 'P1'), (170, 80, 'amber', 'P2'), (250, 80, 'amber', 'P3'), (330, 90, 'rose', T('Extended', 'Estendida', 'Extendida'))]
+    for x, w, c, n in segs:
+        b += f"<rect x='{x}' y='84' width='{w}' height='44' fill='{C[c][0]}' stroke='{C[c][1]}' stroke-width='2'/>" + text(x + w / 2, 111, n if isinstance(n, str) else n[L], 11, 800, C[c][1] if c != 'slate' else INK)
+    b += f"<rect x='336' y='134' width='38' height='26' fill='{C['amber'][0]}' stroke='{C['amber'][1]}'/>" + text(355, 152, 'P5', 10, 800, C['amber'][1]) + f"<rect x='378' y='134' width='38' height='26' fill='{C['amber'][0]}' stroke='{C['amber'][1]}'/>" + text(397, 152, 'P6', 10, 800, C['amber'][1])
+    mb = [T('Up to 4 primary partitions (or 3 + 1 extended holding logical ones)', 'Até 4 partições primárias (ou 3 + 1 estendida com lógicas)', 'Hasta 4 particiones primarias (o 3 + 1 extendida con lógicas)'), T('Disks up to 2 TiB', 'Discos de até 2 TiB', 'Discos de hasta 2 TiB'), T('One copy of the table, no checksum', 'Uma cópia da tabela, sem soma de verificação', 'Una copia de la tabla, sin suma de comprobación'), T('Legacy BIOS boot', 'Boot BIOS legado', 'Arranque BIOS heredado')]
+    gb = [T('128 partitions by default', '128 partições por padrão', '128 particiones por defecto'), T('Disks far beyond 2 TiB', 'Discos muito além de 2 TiB', 'Discos mucho mayores de 2 TiB'), T('Backup table at the end of the disk, with checksums', 'Tabela de reserva no fim do disco, com somas de verificação', 'Tabla de respaldo al final del disco, con sumas de comprobación'), T('Required for UEFI boot; partitions have unique GUIDs', 'Exigida para boot UEFI; partições têm GUIDs únicos', 'Necesaria para el arranque UEFI; las particiones tienen GUID únicos')]
+    gsegs = [(500, 50, 'slate', T('prot. MBR', 'MBR prot.', 'MBR prot.')), (550, 50, 'blue', T('header', 'cabeç.', 'cabec.')), (600, 70, 'blue', 'ESP'), (670, 70, 'blue', 'P2'), (740, 60, 'blue', 'P3…'), (800, 80, 'slate', T('backup', 'reserva', 'respaldo'))]
+    for x, w, c, n in gsegs:
+        b += f"<rect x='{x}' y='84' width='{w}' height='44' fill='{C[c][0]}' stroke='{C[c][1]}' stroke-width='2'/>" + text(x + w / 2, 111, n if isinstance(n, str) else n[L], 10, 800, C[c][1] if c != 'slate' else INK)
+    for i, t in enumerate(mb):
+        b += text(40, 200 + i * 30, '• ' + t[L], 11, 700, INK, anchor='start')
+    for i, t in enumerate(gb):
+        b += text(500, 200 + i * 30, '• ' + t[L], 11, 700, INK, anchor='start')
+    b += text(W / 2, 330, T('Tools: fdisk (both), gdisk (GPT), parted (both, scriptable), sfdisk (scripts). After changes run partprobe or reboot.', 'Ferramentas: fdisk (ambas), gdisk (GPT), parted (ambas, em script), sfdisk (scripts). Depois das mudanças, rode partprobe ou reinicie.', 'Herramientas: fdisk (ambas), gdisk (GPT), parted (ambas, con scripts), sfdisk (scripts). Tras los cambios, ejecuta partprobe o reinicia.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v4_ch06_lvm(L):
+    title = T('LVM: pool disks, then carve flexible volumes', 'LVM: junte discos e recorte volumes flexíveis', 'LVM: agrupa discos y crea volúmenes flexibles')[L]
+    W, H = 920, 440; b = text(W / 2, 30, title, 19, 700)
+    for i, d in enumerate(['/dev/vdb  50G', '/dev/vdc  50G', T('/dev/vdd  50G (added later)', '/dev/vdd  50G (acrescentado depois)', '/dev/vdd  50G (añadido después)')]):
+        x = 60 + i * 280
+        b += box(x, 330, 240, 50, 'slate', 8) + text(x + 120, 360, d if isinstance(d, str) else d[L], 12, 800, INK, mono=True)
+        b += box(x, 264, 240, 44, 'amber', 8) + text(x + 120, 291, 'PV' + (' (pvcreate)' if i == 0 else ''), 12, 800, C['amber'][1])
+        b += arrow(x + 120, 328, x + 120, 310)
+    b += f"<rect x='40' y='170' width='840' height='70' rx='12' fill='{C['violet'][0]}' stroke='{C['violet'][1]}' stroke-width='2'/>" + text(460, 200, T('Volume group data_vg: 150G pool (vgcreate, vgextend)', 'Grupo de volumes data_vg: pool de 150G (vgcreate, vgextend)', 'Grupo de volúmenes data_vg: grupo de 150G (vgcreate, vgextend)')[L], 14, 800, C['violet'][1]) + text(460, 224, T('made of physical extents (4 MiB chunks by default)', 'feito de extents físicos (blocos de 4 MiB por padrão)', 'formado por extents físicos (bloques de 4 MiB por defecto)')[L], 10, 700, INK)
+    for x in (180, 460, 740): b += arrow(x, 262, x, 242)
+    lvs = [(60, 300, 'web_lv  60G → /srv/www'), (380, 260, 'db_lv  50G → /var/lib/db'), (660, 200, T('free  40G', 'livre  40G', 'libre  40G'))]
+    for x, w, n in lvs:
+        free = not isinstance(n, str)
+        b += (f"<rect x='{x}' y='70' width='{w}' height='60' rx='10' fill='#fff' stroke='{LINE}' stroke-dasharray='6 4' stroke-width='2'/>" if free else box(x, 70, w, 60, 'green', 10)) + text(x + w / 2, 105, n if isinstance(n, str) else n[L], 12, 800, MUTED if free else C['green'][1], mono=not free)
+    b += text(160, 62, T('Logical volumes (lvcreate)', 'Volumes lógicos (lvcreate)', 'Volúmenes lógicos (lvcreate)')[L], 12, 800, C['green'][1])
+    b += text(W / 2, 410, T('Grow online: lvextend -r -L +10G /dev/data_vg/web_lv  (-r also grows the filesystem). Snapshots: lvcreate -s.', 'Crescer com o sistema no ar: lvextend -r -L +10G /dev/data_vg/web_lv  (-r também aumenta o sistema de arquivos). Snapshots: lvcreate -s.', 'Crecer en caliente: lvextend -r -L +10G /dev/data_vg/web_lv  (-r también amplía el sistema de archivos). Instantáneas: lvcreate -s.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v4_ch06_fstab(L):
+    title = T('Anatomy of an /etc/fstab line', 'Anatomia de uma linha do /etc/fstab', 'Anatomía de una línea de /etc/fstab')[L]
+    W, H = 920, 360; b = text(W / 2, 30, title, 19, 700)
+    parts = [('UUID=f8cc…d7e2', 'blue', T('What: a UUID or LABEL is stable; /dev/sdX names can change', 'O quê: UUID ou LABEL são estáveis; nomes /dev/sdX podem mudar', 'Qué: un UUID o LABEL es estable; los nombres /dev/sdX pueden cambiar'), 170),
+             ('/srv/data', 'green', T('Where: the mount point (must exist)', 'Onde: o ponto de montagem (precisa existir)', 'Dónde: el punto de montaje (debe existir)'), 120),
+             ('xfs', 'violet', T('Filesystem type', 'Tipo de sistema de arquivos', 'Tipo de sistema de archivos'), 70),
+             ('defaults,noatime,nofail', 'amber', T('Options: noatime, ro, nofail, _netdev, noexec, nosuid…', 'Opções: noatime, ro, nofail, _netdev, noexec, nosuid…', 'Opciones: noatime, ro, nofail, _netdev, noexec, nosuid…'), 230),
+             ('0', 'slate', T('dump (legacy, use 0)', 'dump (legado, use 0)', 'dump (heredado, usa 0)'), 40),
+             ('2', 'rose', T('fsck order: 1 root, 2 others, 0 never', 'ordem do fsck: 1 raiz, 2 outros, 0 nunca', 'orden de fsck: 1 raíz, 2 otros, 0 nunca'), 40)]
+    x = 30
+    for i, (t, c, d, w) in enumerate(parts):
+        b += box(x, 70, w, 46, c, 8) + text(x + w / 2, 99, t, 11, 800, C[c][1] if c != 'slate' else INK, mono=True)
+        yb = 150 + (i % 2) * 70
+        b += f"<line x1='{x + w / 2}' y1='118' x2='{x + w / 2}' y2='{yb - 14}' stroke='{LINE}' stroke-width='1.5'/>"
+        b += text(x + w / 2, yb, d[L], 11, 700, INK, wrapn=26)
+        x += w + 22
+    b += box(30, 270, 860, 70, 'rose', 10)
+    b += text(460, 296, T('Test before you reboot: sudo findmnt --verify, then sudo mount -a. A bad line can stop the system booting.', 'Teste antes de reiniciar: sudo findmnt --verify, depois sudo mount -a. Uma linha errada pode impedir o boot.', 'Prueba antes de reiniciar: sudo findmnt --verify y luego sudo mount -a. Una línea errónea puede impedir el arranque.')[L], 12, 800, C['rose'][1])
+    b += text(460, 320, T('Use nofail for disks that may be missing and _netdev for network filesystems (NFS, SMB).', 'Use nofail para discos que podem faltar e _netdev para sistemas de arquivos de rede (NFS, SMB).', 'Usa nofail para discos que pueden faltar y _netdev para sistemas de archivos de red (NFS, SMB).')[L], 11, 700, INK)
+    return svg(W, H, b, title)
+
+
+def v4_ch06_trouble(L):
+    title = T('"No space left on device": find the real cause', '"No space left on device": encontre a causa real', '"No space left on device": encuentra la causa real')[L]
+    W, H = 920, 440; b = text(W / 2, 30, title, 19, 700)
+    b += box(330, 54, 260, 46, 'rose', 10) + text(460, 82, T('Writes fail: disk full', 'Gravações falham: disco cheio', 'Las escrituras fallan: disco lleno')[L], 13, 800, C['rose'][1])
+    br = [(40, 'amber', 'df -h  100%', T('Blocks used up', 'Blocos esgotados', 'Bloques agotados'), [T('du -xsh /var/* | sort -h', 'du -xsh /var/* | sort -h', 'du -xsh /var/* | sort -h'), T('find big files, rotate logs', 'ache arquivos grandes, rotacione logs', 'busca archivos grandes, rota registros'), T('or extend the volume', 'ou aumente o volume', 'o amplía el volumen')]),
+          (340, 'violet', T('df -h full, du says less', 'df -h cheio, du diz menos', 'df -h lleno, du dice menos'), T('Deleted but still open', 'Apagado mas ainda aberto', 'Borrado pero aún abierto'), [T('lsof +L1', 'lsof +L1', 'lsof +L1'), T('restart or reload the process', 'reinicie ou recarregue o processo', 'reinicia o recarga el proceso'), T('use copytruncate / logrotate', 'use copytruncate / logrotate', 'usa copytruncate / logrotate')]),
+          (640, 'blue', 'df -i  100%', T('Inodes used up', 'Inodes esgotados', 'Inodos agotados'), [T('millions of tiny files', 'milhões de arquivos minúsculos', 'millones de archivos diminutos'), T('find cache or session dirs', 'ache pastas de cache ou sessão', 'busca carpetas de caché o sesiones'), T('clean up; more inodes need mkfs', 'limpe; mais inodes exigem mkfs', 'limpia; más inodos exigen mkfs')])]
+    for x, c, cmd, n, steps in br:
+        b += arrow(460, 102, x + 120, 128)
+        b += box(x, 130, 240, 70, c, 10) + text(x + 120, 158, cmd if isinstance(cmd, str) else cmd[L], 12, 800, C[c][1], mono=isinstance(cmd, str)) + text(x + 120, 182, n[L], 11, 800, INK)
+        for k, s in enumerate(steps):
+            b += box(x + 10, 216 + k * 52, 220, 42, 'slate', 8) + text(x + 120, 242 + k * 52, s[L], 10, 700, INK, mono=(k == 0 and x != 640))
+    b += box(40, 380, 840, 46, 'green', 10) + text(460, 408, T('Also check: filesystem remounted read-only after errors (dmesg, mount | grep ro), and quotas (quota -s).', 'Confira também: sistema remontado como somente leitura após erros (dmesg, mount | grep ro) e cotas (quota -s).', 'Comprueba también: sistema remontado en solo lectura tras errores (dmesg, mount | grep ro) y cuotas (quota -s).')[L], 11, 800, C['green'][1])
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v4-ch06-layers': v4_ch06_layers, 'v4-ch06-mbrgpt': v4_ch06_mbrgpt, 'v4-ch06-lvm': v4_ch06_lvm, 'v4-ch06-fstab': v4_ch06_fstab, 'v4-ch06-trouble': v4_ch06_trouble})
