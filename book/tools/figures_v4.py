@@ -456,3 +456,106 @@ def v4_ch04_pricing(L):
 
 
 FIGS.update({'v4-ch04-spectrum': v4_ch04_spectrum, 'v4-ch04-deploy': v4_ch04_deploy, 'v4-ch04-regions': v4_ch04_regions, 'v4-ch04-sla': v4_ch04_sla, 'v4-ch04-pricing': v4_ch04_pricing})
+
+
+# ---------------------------------------------------------------- Chapter 5: Linux essentials
+def v4_ch05_boot(L):
+    title = T('How Linux boots', 'Como o Linux inicializa', 'Cómo arranca Linux')[L]
+    W, H = 920, 380; b = text(W / 2, 30, title, 19, 700)
+    st = [('slate', T('Firmware', 'Firmware', 'Firmware'), 'UEFI / BIOS', T('tests hardware (POST), finds the boot loader; Secure Boot checks signatures', 'testa o hardware (POST), encontra o carregador; o Secure Boot confere assinaturas', 'prueba el hardware (POST), encuentra el cargador; Secure Boot comprueba firmas')),
+          ('amber', T('Boot loader', 'Carregador', 'Cargador'), 'GRUB2', T('shows the menu, loads the kernel and initramfs with parameters', 'mostra o menu, carrega o kernel e o initramfs com parâmetros', 'muestra el menú, carga el kernel y el initramfs con parámetros')),
+          ('blue', 'Kernel', 'vmlinuz', T('starts hardware drivers, memory and process management', 'inicia drivers, memória e gerência de processos', 'inicia controladores, memoria y gestión de procesos')),
+          ('violet', 'initramfs', T('temporary root', 'raiz temporária', 'raíz temporal'), T('loads drivers needed to find and mount the real root filesystem', 'carrega os drivers para achar e montar a raiz de verdade', 'carga los controladores para encontrar y montar la raíz real')),
+          ('green', 'systemd', T('PID 1', 'PID 1', 'PID 1'), T('starts services and reaches the default target', 'inicia os serviços e chega ao target padrão', 'arranca los servicios y llega al target predeterminado'))]
+    for i, (c, n, sub, d) in enumerate(st):
+        x = 20 + i * 180
+        b += box(x, 70, 164, 190, c, 12) + text(x + 82, 102, n if isinstance(n, str) else n[L], 15, 800, C[c][1] if c != 'slate' else INK) + text(x + 82, 124, sub if isinstance(sub, str) else sub[L], 11, 800, MUTED, mono=isinstance(sub, str))
+        b += text(x + 82, 160, d[L], 10, 700, INK, wrapn=22)
+        if i < 4: b += arrow(x + 166, 165, x + 178, 165)
+    tg = [('multi-user.target', T('text logins, servers', 'logins em texto, servidores', 'inicios de sesión en texto, servidores')), ('graphical.target', T('desktop login', 'login gráfico', 'inicio de sesión gráfico')), ('rescue.target', T('single-user repair', 'reparo em modo monousuário', 'reparación monousuario')), ('emergency.target', T('minimal shell', 'shell mínimo', 'shell mínimo'))]
+    for i, (t, d) in enumerate(tg):
+        x = 20 + i * 225
+        b += box(x, 284, 210, 52, 'green', 8) + text(x + 105, 306, t, 11, 800, C['green'][1], mono=True) + text(x + 105, 325, d[L], 10, 700, INK)
+    b += text(W / 2, 362, T('Files to know: /boot/grub2/grub.cfg or /boot/grub/grub.cfg (generated), /etc/default/grub (edit this), /proc/cmdline (current kernel parameters)', 'Arquivos: /boot/grub2/grub.cfg ou /boot/grub/grub.cfg (gerado), /etc/default/grub (edite este), /proc/cmdline (parâmetros atuais do kernel)', 'Archivos: /boot/grub2/grub.cfg o /boot/grub/grub.cfg (generado), /etc/default/grub (edita este), /proc/cmdline (parámetros actuales del kernel)')[L], 10, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v4_ch05_fhs(L):
+    title = T('The Filesystem Hierarchy Standard: where things live', 'O padrão de hierarquia do sistema de arquivos: onde fica cada coisa', 'El estándar de jerarquía del sistema de archivos: dónde está cada cosa')[L]
+    W, H = 920, 470; b = text(W / 2, 30, title, 19, 700)
+    b += box(400, 52, 120, 40, 'slate', 10) + text(460, 78, '/', 18, 800, INK, mono=True)
+    ds = [('/etc', 'amber', T('configuration files', 'arquivos de configuração', 'archivos de configuración')), ('/home', 'green', T('users\' personal files', 'arquivos pessoais dos usuários', 'archivos personales de los usuarios')), ('/root', 'green', T('root user\'s home', 'pasta pessoal do root', 'carpeta personal de root')),
+          ('/var', 'violet', T('variable data: logs, caches, spools, databases', 'dados variáveis: logs, caches, filas, bancos', 'datos variables: registros, cachés, colas, bases')), ('/usr', 'blue', T('installed programs and libraries (/usr/bin, /usr/lib)', 'programas e bibliotecas instalados (/usr/bin, /usr/lib)', 'programas y bibliotecas instalados (/usr/bin, /usr/lib)')), ('/opt', 'blue', T('add-on software from vendors', 'software adicional de fornecedores', 'software adicional de proveedores')),
+          ('/boot', 'rose', T('kernel, initramfs, boot loader files', 'kernel, initramfs, arquivos do carregador', 'kernel, initramfs, archivos del cargador')), ('/dev', 'teal', T('device files (disks, terminals)', 'arquivos de dispositivo (discos, terminais)', 'archivos de dispositivo (discos, terminales)')), ('/proc · /sys', 'teal', T('live kernel and process information (virtual)', 'informações ao vivo do kernel e processos (virtuais)', 'información en vivo del kernel y procesos (virtual)')),
+          ('/tmp', 'slate', T('temporary files, often cleared at boot', 'arquivos temporários, muitas vezes limpos no boot', 'archivos temporales, a menudo borrados al arrancar')), ('/mnt · /media', 'slate', T('mount points for other filesystems and removable media', 'pontos de montagem para outros sistemas e mídias removíveis', 'puntos de montaje para otros sistemas y medios extraíbles')), ('/srv', 'slate', T('data served by this system (web, FTP)', 'dados servidos pelo sistema (web, FTP)', 'datos que sirve el sistema (web, FTP)'))]
+    for i, (n, c, d) in enumerate(ds):
+        col, row = i % 3, i // 3
+        x, y = 20 + col * 300, 120 + row * 78
+        b += f"<line x1='460' y1='92' x2='{x + 140}' y2='{y}' stroke='{LINE}' stroke-width='1'/>" if row == 0 else ''
+        b += box(x, y, 280, 66, c, 10) + text(x + 14, y + 26, n, 14, 800, C[c][1] if c != 'slate' else INK, anchor='start', mono=True) + text(x + 14, y + 48, d[L], 10, 700, INK, anchor='start', wrapn=46)
+    b += text(W / 2, 450, T('On modern distributions /bin, /sbin and /lib are links into /usr ("usr merge"). Logs: /var/log. Per-user settings: hidden files in each home folder.', 'Nas distribuições modernas, /bin, /sbin e /lib são links para /usr ("usr merge"). Logs: /var/log. Configurações por usuário: arquivos ocultos em cada pasta pessoal.', 'En las distribuciones modernas, /bin, /sbin y /lib son enlaces a /usr ("usr merge"). Registros: /var/log. Ajustes por usuario: archivos ocultos en cada carpeta personal.')[L], 10, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v4_ch05_streams(L):
+    title = T('Standard streams, redirection and pipes', 'Fluxos padrão, redirecionamento e pipes', 'Flujos estándar, redirección y tuberías')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    b += box(360, 110, 200, 90, 'blue', 12) + text(460, 150, T('command', 'comando', 'comando')[L], 15, 800, C['blue'][1]) + text(460, 172, 'grep, sort, ls…', 11, 700, MUTED)
+    b += box(40, 125, 200, 60, 'slate', 10) + text(140, 150, T('stdin (0)', 'stdin (0)', 'stdin (0)')[L], 13, 800, INK) + text(140, 170, T('keyboard, or < file', 'teclado, ou < arquivo', 'teclado, o < archivo')[L], 10, 700, MUTED)
+    b += arrow(242, 155, 358, 155)
+    b += box(680, 70, 210, 60, 'green', 10) + text(785, 95, 'stdout (1)', 13, 800, C['green'][1]) + text(785, 115, T('screen, or > file, or | next', 'tela, ou > arquivo, ou | próximo', 'pantalla, o > archivo, o | siguiente')[L], 10, 700, INK)
+    b += box(680, 180, 210, 60, 'rose', 10) + text(785, 205, 'stderr (2)', 13, 800, C['rose'][1]) + text(785, 225, T('errors: screen, or 2> file', 'erros: tela, ou 2> arquivo', 'errores: pantalla, o 2> archivo')[L], 10, 700, INK)
+    b += arrow(562, 135, 678, 100) + arrow(562, 175, 678, 210)
+    rows = [('cmd > out.txt', T('write stdout to a file (replace)', 'grava a stdout num arquivo (substitui)', 'escribe stdout en un archivo (reemplaza)')),
+            ('cmd >> out.txt', T('append stdout to a file', 'acrescenta a stdout ao arquivo', 'añade stdout al archivo')),
+            ('cmd 2> err.txt', T('write errors to a file', 'grava os erros num arquivo', 'escribe los errores en un archivo')),
+            ('cmd > all.txt 2>&1', T('both streams to one file', 'os dois fluxos num arquivo', 'ambos flujos a un archivo')),
+            ('cmd < in.txt', T('read input from a file', 'lê a entrada de um arquivo', 'lee la entrada de un archivo')),
+            ('cmd1 | cmd2', T('stdout of cmd1 becomes stdin of cmd2', 'a stdout do cmd1 vira a stdin do cmd2', 'la stdout de cmd1 pasa a ser la stdin de cmd2')),
+            ('cmd 2>/dev/null', T('discard errors', 'descarta os erros', 'descarta los errores')),
+            ('cmd | tee log.txt', T('show and save at the same time', 'mostra e salva ao mesmo tempo', 'muestra y guarda a la vez'))]
+    for i, (c, d) in enumerate(rows):
+        col, row = i % 2, i // 2
+        x, y = 40 + col * 430, 262 + row * 36
+        b += text(x, y + 14, c, 12, 800, C['blue'][1], anchor='start', mono=True) + text(x + 190, y + 14, d[L], 11, 700, INK, anchor='start')
+    return svg(W, H, b, title)
+
+
+def v4_ch05_links(L):
+    title = T('Hard links and symbolic links', 'Links físicos e links simbólicos', 'Enlaces duros y enlaces simbólicos')[L]
+    W, H = 920, 400; b = text(W / 2, 30, title, 19, 700)
+    b += text(230, 66, T('Hard link: two names, one inode', 'Link físico: dois nomes, um inode', 'Enlace duro: dos nombres, un inodo')[L], 13, 800, INK)
+    b += box(40, 84, 170, 44, 'blue', 8) + text(125, 111, 'notes.txt', 12, 800, C['blue'][1], mono=True)
+    b += box(250, 84, 170, 44, 'blue', 8) + text(335, 111, 'hard.txt', 12, 800, C['blue'][1], mono=True)
+    b += box(130, 170, 200, 70, 'violet', 10) + text(230, 198, T('inode 1245845', 'inode 1245845', 'inodo 1245845')[L], 12, 800, C['violet'][1]) + text(230, 220, T('data, owner, permissions', 'dados, dono, permissões', 'datos, propietario, permisos')[L], 10, 700, INK)
+    b += arrow(125, 128, 200, 168) + arrow(335, 128, 260, 168)
+    for i, t in enumerate([T('Delete one name: the data stays until the last name is gone', 'Apague um nome: os dados ficam até o último nome sumir', 'Borra un nombre: los datos siguen hasta que desaparece el último'), T('Same filesystem only; not for directories', 'Só no mesmo sistema de arquivos; não para diretórios', 'Solo en el mismo sistema de archivos; no para directorios'), T('Create: ln notes.txt hard.txt', 'Criar: ln notes.txt hard.txt', 'Crear: ln notes.txt hard.txt')]):
+        b += text(230, 272 + i * 24, t[L], 11, 700, INK)
+    b += text(690, 66, T('Symbolic link: a pointer to a path', 'Link simbólico: um ponteiro para um caminho', 'Enlace simbólico: un puntero a una ruta')[L], 13, 800, INK)
+    b += box(500, 84, 170, 44, 'teal', 8) + text(585, 111, 'soft.txt', 12, 800, C['teal'][1], mono=True)
+    b += box(710, 84, 170, 44, 'blue', 8) + text(795, 111, 'notes.txt', 12, 800, C['blue'][1], mono=True)
+    b += arrow(672, 106, 708, 106, True)
+    b += box(700, 170, 190, 70, 'violet', 10) + text(795, 198, T('inode 1245845', 'inode 1245845', 'inodo 1245845')[L], 12, 800, C['violet'][1]) + text(795, 220, T('the data', 'os dados', 'los datos')[L], 10, 700, INK)
+    b += arrow(795, 128, 795, 168)
+    for i, t in enumerate([T('Delete the target: the link breaks (dangling)', 'Apague o alvo: o link quebra (fica pendente)', 'Borra el destino: el enlace se rompe (queda colgando)'), T('Works across filesystems and for directories', 'Funciona entre sistemas de arquivos e para diretórios', 'Funciona entre sistemas de archivos y con directorios'), T('Create: ln -s notes.txt soft.txt', 'Criar: ln -s notes.txt soft.txt', 'Crear: ln -s notes.txt soft.txt')]):
+        b += text(690, 272 + i * 24, t[L], 11, 700, INK)
+    b += text(W / 2, 370, T('ls -li shows inode numbers and link counts; ls -l shows symlinks as name -> target.', 'ls -li mostra números de inode e contagem de links; ls -l mostra symlinks como nome -> alvo.', 'ls -li muestra los números de inodo y el número de enlaces; ls -l muestra los symlinks como nombre -> destino.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v4_ch05_licences(L):
+    title = T('Software licences you will meet on Linux', 'Licenças de software que você vai encontrar no Linux', 'Licencias de software que encontrarás en Linux')[L]
+    W, H = 920, 340; b = text(W / 2, 30, title, 19, 700)
+    it = [('green', T('Copyleft (free software)', 'Copyleft (software livre)', 'Copyleft (software libre)'), 'GPL · LGPL · AGPL', T('Use, study, change and share freely. If you distribute a changed version, you must share its source under the same licence.', 'Use, estude, modifique e compartilhe livremente. Se distribuir uma versão modificada, precisa compartilhar o código sob a mesma licença.', 'Usa, estudia, modifica y comparte libremente. Si distribuyes una versión modificada, debes compartir su código con la misma licencia.'), T('Linux kernel (GPLv2), many GNU tools', 'Kernel Linux (GPLv2), muitas ferramentas GNU', 'Kernel Linux (GPLv2), muchas herramientas GNU')),
+          ('blue', T('Permissive open source', 'Código aberto permissivo', 'Código abierto permisivo'), 'MIT · BSD · Apache 2.0', T('Use and change freely, even inside closed products. Keep the copyright notice (Apache adds patent terms).', 'Use e modifique livremente, até dentro de produtos fechados. Mantenha o aviso de copyright (a Apache acrescenta termos de patentes).', 'Usa y modifica libremente, incluso dentro de productos cerrados. Conserva el aviso de copyright (Apache añade términos de patentes).'), T('Kubernetes (Apache), many libraries', 'Kubernetes (Apache), muitas bibliotecas', 'Kubernetes (Apache), muchas bibliotecas')),
+          ('amber', T('Proprietary', 'Proprietário', 'Propietario'), T('commercial licences', 'licenças comerciais', 'licencias comerciales'), T('Source not available; use is limited by the licence agreement and often paid per user, core or server.', 'Código não disponível; o uso é limitado pelo contrato de licença e muitas vezes pago por usuário, núcleo ou servidor.', 'Código no disponible; el uso está limitado por el contrato de licencia y a menudo se paga por usuario, núcleo o servidor.'), T('Some drivers, databases, backup agents', 'Alguns drivers, bancos de dados, agentes de backup', 'Algunos controladores, bases de datos, agentes de copias'))]
+    for i, (c, n, ex, d, w) in enumerate(it):
+        x = 20 + i * 300
+        b += box(x, 60, 280, 210, c, 12) + text(x + 140, 92, n[L], 14, 800, C[c][1]) + text(x + 140, 116, ex if isinstance(ex, str) else ex[L], 11, 800, MUTED, mono=isinstance(ex, str))
+        b += text(x + 140, 156, d[L], 11, 700, INK, wrapn=38) + text(x + 140, 250, w[L], 10, 800, C[c][1], wrapn=40)
+    b += text(W / 2, 302, T('"Free software" is about freedom (to run, study, change, share), not price. "Open source" describes the same practical freedoms.', '"Software livre" fala de liberdade (executar, estudar, modificar, compartilhar), não de preço. "Código aberto" descreve as mesmas liberdades práticas.', '"Software libre" habla de libertad (ejecutar, estudiar, modificar, compartir), no de precio. "Código abierto" describe las mismas libertades prácticas.')[L], 11, 700, INK)
+    b += text(W / 2, 324, T('Enterprise distributions are free to download but sell support subscriptions and certifications.', 'Distribuições corporativas são grátis para baixar, mas vendem assinaturas de suporte e certificações.', 'Las distribuciones empresariales se descargan gratis, pero venden suscripciones de soporte y certificaciones.')[L], 10, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v4-ch05-boot': v4_ch05_boot, 'v4-ch05-fhs': v4_ch05_fhs, 'v4-ch05-streams': v4_ch05_streams, 'v4-ch05-links': v4_ch05_links, 'v4-ch05-licences': v4_ch05_licences})
