@@ -1722,3 +1722,82 @@ def v5_ch19_sync(L):
 
 
 FIGS.update({'v5-ch19-layers': v5_ch19_layers, 'v5-ch19-ca': v5_ch19_ca, 'v5-ch19-win': v5_ch19_win, 'v5-ch19-comp': v5_ch19_comp, 'v5-ch19-sync': v5_ch19_sync})
+
+
+def v5_ch20_exams(L):
+    title = T('The four exams this volume prepares you for', 'As quatro provas para as quais este volume prepara', 'Los cuatro exámenes para los que prepara este volumen')[L]
+    W, H = 920, 360; b = text(W / 2, 30, title, 19, 700)
+    cols = [('blue', 'MD-102', T('Endpoint Administrator\nAssociate\n\n100 minutes\npass mark 700 of 1000\nrenew yearly, free\nonline assessment', 'Endpoint Administrator\nAssociate\n\n100 minutos\nnota 700 de 1000\nrenovação anual gratuita\npor avaliação on-line', 'Endpoint Administrator\nAssociate\n\n100 minutos\naprobado 700 de 1000\nrenovación anual gratuita\ncon evaluación en línea')),
+            ('violet', 'SC-300', T('Identity and Access\nAdministrator Associate\n\n100 minutes\npass mark 700 of 1000\nrenew yearly, free\nonline assessment', 'Identity and Access\nAdministrator Associate\n\n100 minutos\nnota 700 de 1000\nrenovação anual gratuita\npor avaliação on-line', 'Identity and Access\nAdministrator Associate\n\n100 minutos\naprobado 700 de 1000\nrenovación anual gratuita\ncon evaluación en línea')),
+            ('green', 'Apple Device Support', T('Apple Certified\nSupport Professional\n\nabout 2 hours\nabout 80 scored questions\nbased on iOS 27, iPadOS 27\nand macOS Golden Gate', 'Apple Certified\nSupport Professional\n\ncerca de 2 horas\ncerca de 80 questões\nbaseada no iOS 27, iPadOS 27\ne macOS Golden Gate', 'Apple Certified\nSupport Professional\n\nunas 2 horas\nunas 80 preguntas\nbasado en iOS 27, iPadOS 27\ny macOS Golden Gate')),
+            ('amber', 'Apple Deployment\nand Management', T('Apple Certified\nIT Professional\n\nabout 2 hours\nbuilds on Device Support\nsame OS versions;\nlocalized from 28 Jan 2027', 'Apple Certified\nIT Professional\n\ncerca de 2 horas\nparte do Device Support\nmesmas versões; traduzida\na partir de 28/01/2027', 'Apple Certified\nIT Professional\n\nunas 2 horas\nparte de Device Support\nmismas versiones; traducido\ndesde el 28/01/2027'))]
+    for i, (col, n, d) in enumerate(cols):
+        x = 30 + i * 220
+        b += box(x, 60, 200, 250, col, 12) + text(x + 100, 92, n, 14, 800, C[col][1]) + text(x + 100, 176, d[L], 11, 700, INK)
+    b += text(W / 2, 340, T('Details change: always check the official exam page and objectives before you book.', 'Os detalhes mudam: sempre confira a página oficial e os objetivos antes de agendar.', 'Los detalles cambian: compruebe siempre la página oficial y los objetivos antes de reservar.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v5_ch20_map(L):
+    title = T('Which chapters cover each exam', 'Que capítulos cobrem cada prova', 'Qué capítulos cubren cada examen')[L]
+    W, H = 920, 330; b = text(W / 2, 30, title, 19, 700)
+    rows = [('blue', 'MD-102', T('chapters 1, 6-11 (enrollment, Windows, configuration, compliance, updates, apps), the Intune parts of 12-15, 18 and 19', 'capítulos 1, 6-11 (inscrição, Windows, configuração, conformidade, atualizações, apps), partes do Intune dos 12-15, 18 e 19', 'capítulos 1, 6-11 (inscripción, Windows, configuración, cumplimiento, actualizaciones, apps), partes de Intune de 12-15, 18 y 19')),
+            ('violet', 'SC-300', T('chapters 2-5 (tenant, hybrid, authentication, Conditional Access, GSA), 16, 17, 18 and 19', 'capítulos 2-5 (locatário, híbrido, autenticação, Acesso Condicional, GSA), 16, 17, 18 e 19', 'capítulos 2-5 (inquilino, híbrido, autenticación, acceso condicional, GSA), 16, 17, 18 y 19')),
+            ('green', 'Apple Device Support', T('chapters 12 and 14 (Apple platforms, support and troubleshooting), with 13 for context', 'capítulos 12 e 14 (plataformas Apple, suporte e solução de problemas), com o 13 de contexto', 'capítulos 12 y 14 (plataformas Apple, soporte y resolución de problemas), con el 13 de contexto')),
+            ('amber', T('Apple Deployment and Management', 'Apple Deployment and Management', 'Apple Deployment and Management'), T('chapters 12 and 13 (Apple Business, ADE, apps, lifecycle), with 14 and the Apple parts of 6, 9 and 10', 'capítulos 12 e 13 (Apple Business, ADE, apps, ciclo de vida), com o 14 e as partes Apple dos 6, 9 e 10', 'capítulos 12 y 13 (Apple Business, ADE, apps, ciclo de vida), con el 14 y las partes Apple de 6, 9 y 10'))]
+    for i, (col, n, d) in enumerate(rows):
+        y = 52 + i * 62
+        b += box(30, y, 860, 54, col, 8) + text(46, y + 23, n if isinstance(n, str) else n[L], 13, 800, C[col][1], anchor='start') + text(46, y + 43, d[L], 10, 700, INK, anchor='start')
+    b += text(W / 2, 314, T('Chapter 20 and the review questions of every chapter apply to all four.', 'O capítulo 20 e as questões de revisão de todos os capítulos valem para as quatro.', 'El capítulo 20 y las preguntas de repaso de todos los capítulos sirven para los cuatro.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v5_ch20_plan(L):
+    title = T('A ten-week plan per exam', 'Um plano de dez semanas por prova', 'Un plan de diez semanas por examen')[L]
+    W, H = 920, 380; b = text(W / 2, 30, title, 19, 700)
+    steps = [('blue', T('Weeks 1-4: learn', 'Semanas 1-4: aprender', 'Semanas 1-4: aprender'), T('read the chapters for\nthe exam, do every\nlab, make flash cards', 'ler os capítulos da\nprova, fazer todos os\nlabs, criar flashcards', 'leer los capítulos del\nexamen, hacer todos los\nlabs, crear tarjetas')),
+             ('green', T('Weeks 5-7: practise', 'Semanas 5-7: praticar', 'Semanas 5-7: practicar'), T('a lab tenant and test\ndevices; redo labs from\nmemory; break and fix', 'um locatário de teste e\ndispositivos; refazer\nlabs de memória', 'un inquilino de prueba y\ndispositivos; rehacer\nlabs de memoria')),
+             ('amber', T('Weeks 8-9: test', 'Semanas 8-9: testar', 'Semanas 8-9: evaluar'), T('timed practice exams;\nmistake log; study the\nweak, heavy domains', 'simulados com tempo;\nlog de erros; estudar\nos domínios fracos', 'exámenes cronometrados;\nregistro de errores;\nestudiar lo débil')),
+             ('violet', T('Week 10: exam', 'Semana 10: prova', 'Semana 10: examen'), T('light review of the\nmistake log; check\nID and booking; sleep', 'revisão leve do log de\nerros; conferir ID e\nagendamento; dormir', 'repaso ligero del\nregistro; comprobar\nID y reserva; dormir'))]
+    for i, (col, n, d) in enumerate(steps):
+        x = 30 + i * 222
+        b += box(x, 60, 200, 210, col, 12) + text(x + 100, 94, n[L], 13, 800, C[col][1], wrapn=22) + text(x + 100, 160, d[L], 11, 700, INK)
+        if i < 3:
+            b += arrow(x + 200, 165, x + 222, 165)
+    b += box(30, 292, 860, 64, 'slate', 12) + text(W / 2, 330, T('Ready when you score 85% or more on practice questions you have never seen, and can explain every wrong option.', 'Pronto quando tirar 85% ou mais em questões nunca vistas e souber explicar cada opção errada.', 'Listo cuando saque un 85 % o más en preguntas nunca vistas y sepa explicar cada opción incorrecta.')[L], 11, 700, INK)
+    return svg(W, H, b, title)
+
+
+def v5_ch20_day(L):
+    title = T('Question types and how to handle them', 'Tipos de questão e como lidar com eles', 'Tipos de pregunta y cómo afrontarlos')[L]
+    W, H = 920, 430; b = text(W / 2, 30, title, 19, 700)
+    rows = [('blue', T('Multiple choice', 'Múltipla escolha', 'Opción múltiple'), T('read the last sentence first; watch for BEST, FIRST, LEAST and "minimize administrative effort"', 'leia a última frase primeiro; atenção a MELHOR, PRIMEIRO, MENOS e "minimizar o esforço"', 'lea primero la última frase; atención a MEJOR, PRIMERO, MENOS y "minimizar el esfuerzo"')),
+            ('violet', T('Multiple select', 'Seleção múltipla', 'Selección múltiple'), T('the question says how many to choose; each must be true on its own', 'a questão diz quantas escolher; cada uma precisa ser verdadeira sozinha', 'la pregunta dice cuántas elegir; cada una debe ser cierta por sí sola')),
+            ('green', T('Drag and drop, ordering', 'Arrastar e soltar, ordenar', 'Arrastrar y soltar, ordenar'), T('steps in the right order, settings to the right place; not every option is used', 'passos na ordem certa, configurações no lugar certo; nem toda opção é usada', 'pasos en el orden correcto, ajustes en su sitio; no se usan todas las opciones')),
+            ('amber', T('Case studies', 'Estudos de caso', 'Casos prácticos'), T('read the requirements and constraints tabs first; answers must fit this company', 'leia primeiro as abas de requisitos e restrições; as respostas devem servir a esta empresa', 'lea primero las pestañas de requisitos y restricciones; las respuestas deben encajar en esta empresa')),
+            ('rose', T('Series that lock', 'Séries que travam', 'Series que se bloquean'), T('"does this solution meet the goal?" items can\'t be revisited: decide before moving on', 'itens "esta solução atende ao objetivo?" não podem ser revistos: decida antes de seguir', 'las preguntas "¿cumple la solución el objetivo?" no se pueden revisar: decida antes de seguir')),
+            ('slate', T('Time', 'Tempo', 'Tiempo'), T('about a minute per question; flag and move on; never leave one blank', 'cerca de um minuto por questão; marque e siga; nunca deixe em branco', 'un minuto por pregunta aproximadamente; marque y siga; nunca deje una en blanco'))]
+    for i, (col, n, d) in enumerate(rows):
+        y = 52 + i * 62
+        b += box(30, y, 860, 54, col, 8) + text(46, y + 23, n[L], 13, 800, C[col][1], anchor='start') + text(46, y + 43, d[L], 10, 700, INK, anchor='start')
+    return svg(W, H, b, title)
+
+
+def v5_ch20_careers(L):
+    title = T('Modern workplace career paths', 'Carreiras em modern workplace', 'Carreras en modern workplace')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    items = [('blue', T('Endpoint administrator', 'Administrador de endpoints', 'Administrador de endpoints'), T('Intune, Autopilot, updates,\napps; next: modern workplace\nengineer, MS-102', 'Intune, Autopilot, atualizações,\napps; depois: engenheiro de\nmodern workplace, MS-102', 'Intune, Autopilot, actualizaciones,\napps; después: ingeniero de\nmodern workplace, MS-102')),
+             ('violet', T('Identity administrator', 'Administrador de identidade', 'Administrador de identidades'), T('Entra, Conditional Access,\ngovernance; next: IAM\nengineer, SC-100', 'Entra, Acesso Condicional,\ngovernança; depois:\nengenheiro de IAM, SC-100', 'Entra, acceso condicional,\ngobernanza; después:\ningeniero de IAM, SC-100')),
+             ('green', T('Apple and Mac administrator', 'Administrador Apple e Mac', 'Administrador de Apple y Mac'), T('Apple Business, ADE, macOS,\niOS; next: Apple Certified IT\nProfessional, Jamf or Intune', 'Apple Business, ADE, macOS,\niOS; depois: Apple Certified IT\nProfessional, Jamf ou Intune', 'Apple Business, ADE, macOS,\niOS; después: Apple Certified IT\nProfessional, Jamf o Intune')),
+             ('amber', T('Modern workplace engineer', 'Engenheiro de modern workplace', 'Ingeniero de modern workplace'), T('designs and automates\ndevices, identity and\nMicrosoft 365 together', 'desenha e automatiza\ndispositivos, identidade\ne Microsoft 365 juntos', 'diseña y automatiza\ndispositivos, identidad\ny Microsoft 365 juntos')),
+             ('rose', T('Security operations', 'Operações de segurança', 'Operaciones de seguridad'), T('Defender, Sentinel, incident\nresponse; next: SC-200,\nthen Volume 3 topics', 'Defender, Sentinel, resposta\na incidentes; depois: SC-200,\ntemas do Volume 3', 'Defender, Sentinel, respuesta\na incidentes; después: SC-200,\ntemas del Volumen 3')),
+             ('slate', T('Architect', 'Arquiteto', 'Arquitecto'), T('end-to-end design across\nidentity, devices, cloud\nand security (Volume 7)', 'desenho ponta a ponta de\nidentidade, dispositivos,\nnuvem e segurança (Volume 7)', 'diseño integral de\nidentidad, dispositivos,\nnube y seguridad (Volumen 7)'))]
+    for i, (col, n, d) in enumerate(items):
+        r, c = divmod(i, 3)
+        x = 30 + c * 296; y = 60 + r * 170
+        b += box(x, y, 268, 150, col, 12) + text(x + 134, y + 34, n[L], 13, 800, C[col][1], wrapn=30) + text(x + 134, y + 80, d[L], 11, 700, INK)
+    b += text(W / 2, 404, T('Most people start at the service desk; the labs in this book are your first portfolio.', 'A maioria começa no service desk; os labs deste livro são o seu primeiro portfólio.', 'La mayoría empieza en el service desk; los labs de este libro son su primer portafolio.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v5-ch20-exams': v5_ch20_exams, 'v5-ch20-map': v5_ch20_map, 'v5-ch20-plan': v5_ch20_plan, 'v5-ch20-day': v5_ch20_day, 'v5-ch20-careers': v5_ch20_careers})
