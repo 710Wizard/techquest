@@ -667,3 +667,78 @@ def v6_ch08_kcs(L):
 
 
 FIGS.update({'v6-ch08-phases': v6_ch08_phases, 'v6-ch08-fishbone': v6_ch08_fishbone, 'v6-ch08-pareto': v6_ch08_pareto, 'v6-ch08-dikw': v6_ch08_dikw, 'v6-ch08-kcs': v6_ch08_kcs})
+
+
+# ---------------------------------------------------------------- Chapter 9: change, release, deployment
+def v6_ch09_types(L):
+    title = T('Three types of change', 'Três tipos de mudança', 'Tres tipos de cambio')[L]
+    W, H = 920, 340; b = text(W / 2, 30, title, 19, 700)
+    items = [('green', T('Standard', 'Padrão', 'Estándar'), T('low risk, well understood,\nfully documented;\npre-authorized: no\nfurther approval each time\n\nadd a user to a group,\nmonthly patch to test PCs', 'baixo risco, bem conhecida,\ntoda documentada;\npré-autorizada: sem nova\naprovação a cada vez\n\nincluir usuário num grupo,\npatch mensal em PCs de teste', 'bajo riesgo, bien conocido,\ntotalmente documentado;\nautorizado de antemano: sin\nnueva aprobación cada vez\n\nañadir un usuario a un grupo,\nparche mensual en PC de prueba')),
+             ('blue', T('Normal', 'Normal', 'Normal'), T('assessed and authorized\nbefore it happens, by an\nauthority that matches\nits risk\n\nnew database version,\nfirewall rule change', 'avaliada e autorizada\nantes de acontecer, por uma\nautoridade proporcional\nao risco\n\nnova versão de banco,\nmudança de regra de firewall', 'evaluado y autorizado\nantes de ocurrir, por una\nautoridad acorde con\nsu riesgo\n\nnueva versión de base de datos,\ncambio de regla de cortafuegos')),
+             ('rose', T('Emergency', 'Emergencial', 'De emergencia'), T('must happen as soon as\npossible (an incident or\nsecurity threat); fast,\nlighter process, but still\nrecorded and reviewed\n\npatch an exploited flaw', 'precisa acontecer o quanto\nantes (incidente ou ameaça\nde segurança); processo\nrápido e leve, mas registrado\ne revisado\n\ncorrigir falha explorada', 'debe ocurrir cuanto antes\n(un incidente o una amenaza\nde seguridad); proceso rápido\ny ligero, pero registrado\ny revisado\n\nparchear un fallo explotado'))]
+    for i, (col, n, d) in enumerate(items):
+        x = 30 + i * 296
+        b += box(x, 60, 268, 230, col, 12) + text(x + 134, 92, n[L], 16, 800, C[col][1]) + text(x + 134, 140, d[L], 11, 700, INK)
+    b += text(W / 2, 318, T('A healthy mix has many standard changes and few emergencies.', 'Uma combinação saudável tem muitas mudanças padrão e poucas emergenciais.', 'Una mezcla sana tiene muchos cambios estándar y pocas emergencias.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v6_ch09_authority(L):
+    title = T('Matching change authority to risk', 'Autoridade de mudança proporcional ao risco', 'Autoridad de cambio acorde con el riesgo')[L]
+    W, H = 920, 400; b = text(W / 2, 30, title, 19, 700)
+    rows = [('green', T('Standard change', 'Mudança padrão', 'Cambio estándar'), T('pre-authorized model: the team just does it and records it', 'modelo pré-autorizado: a equipe faz e registra', 'modelo autorizado de antemano: el equipo lo hace y lo registra')),
+            ('blue', T('Low risk', 'Risco baixo', 'Riesgo bajo'), T('peer review or automated checks in the pipeline', 'revisão por um colega ou verificações automáticas no pipeline', 'revisión por un compañero o comprobaciones automáticas en el pipeline')),
+            ('amber', T('Medium risk', 'Risco médio', 'Riesgo medio'), T('team lead or service owner approves', 'o líder da equipe ou o dono do serviço aprova', 'aprueba el jefe del equipo o el responsable del servicio')),
+            ('rose', T('High risk', 'Risco alto', 'Riesgo alto'), T('review by the people affected (a change board, if one exists), business sign-off', 'revisão pelas pessoas afetadas (um comitê, se existir), aceite do negócio', 'revisión por los afectados (un comité, si existe), aprobación del negocio')),
+            ('slate', T('Emergency', 'Emergencial', 'Emergencia'), T('a small, named group decides fast; full record and review afterwards', 'um grupo pequeno e nomeado decide rápido; registro e revisão depois', 'un grupo pequeño y nombrado decide rápido; registro y revisión después'))]
+    b = _rows6(b, rows, L)
+    b += text(W / 2, 376, T('Decide as close to the work as is safe. Most changes should never need a meeting.', 'Decida o mais perto do trabalho que for seguro. A maioria das mudanças nunca deveria precisar de reunião.', 'Decida lo más cerca del trabajo que sea seguro. La mayoría de los cambios nunca deberían necesitar una reunión.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v6_ch09_schedule(L):
+    title = T('The change schedule', 'O calendário de mudanças', 'El calendario de cambios')[L]
+    W, H = 920, 346; b = text(W / 2, 30, title, 19, 700)
+    days = [T('Mon', 'Seg', 'Lun'), T('Tue', 'Ter', 'Mar'), T('Wed', 'Qua', 'Mié'), T('Thu', 'Qui', 'Jue'), T('Fri', 'Sex', 'Vie'), T('Sat', 'Sáb', 'Sáb'), T('Sun', 'Dom', 'Dom')]
+    for i, d in enumerate(days):
+        x = 60 + i * 120
+        b += text(x + 55, 70, d[L], 12, 800, INK)
+        b += f'<rect x="{x}" y="82" width="110" height="190" fill="#fff" stroke="{LINE}" stroke-width="2" rx="6"/>'
+    ev = [(0, 0, 'blue', T('DB patch\n22:00', 'patch BD\n22h', 'parche BD\n22:00')), (1, 1, 'green', T('std: user\ngroups', 'padrão:\ngrupos', 'estándar:\ngrupos')), (2, 0, 'amber', T('firewall\nrule', 'regra de\nfirewall', 'regla de\ncortafuegos')), (2, 1, 'amber', T('firewall\nclash!', 'conflito de\nfirewall!', '¡choque de\ncortafuegos!')), (5, 0, 'violet', T('app\nrelease', 'liberação\ndo app', 'versión\nde la app'))]
+    for d, slot, col, t in ev:
+        x = 64 + d * 120; y = 92 + slot * 60
+        b += box(x, y, 102, 50, col, 6) + text(x + 51, y + 20, t[L], 10, 800, C[col][1])
+    b += f'<rect x="{60 + 4 * 120}" y="82" width="110" height="190" fill="{C["rose"][0]}" opacity="0.6" stroke="{C["rose"][1]}" stroke-width="2" rx="6"/>' + text(60 + 4 * 120 + 55, 180, T('FREEZE\nmonth-end\nbilling', 'CONGELA-\nMENTO\nfechamento', 'CONGELA-\nCIÓN\ncierre de mes')[L], 11, 800, C['rose'][1])
+    b += text(W / 2, 306, T('One shared calendar shows planned changes, clashes on the same service, and freeze periods.', 'Um calendário compartilhado mostra as mudanças planejadas, os conflitos no mesmo serviço e os períodos de congelamento.', 'Un calendario compartido muestra los cambios previstos, los choques en el mismo servicio y los periodos de congelación.')[L], 11, 700, MUTED)
+    b += text(W / 2, 330, T('Users and the service desk should see it too, so they know what might cause trouble.', 'Usuários e a central de serviços também devem vê-lo, para saber o que pode causar problema.', 'Los usuarios y la mesa de servicio también deben verlo, para saber qué podría causar problemas.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v6_ch09_relvsdep(L):
+    title = T('Deployment and release are different', 'Implantação e liberação são diferentes', 'Implementación y publicación son distintas')[L]
+    W, H = 920, 380; b = text(W / 2, 30, title, 19, 700)
+    steps = [('amber', T('Build and test', 'Construir e testar', 'Construir y probar'), T('code, configuration,\ndocumentation,\ntraining', 'código, configuração,\ndocumentação,\ntreinamento', 'código, configuración,\ndocumentación,\nformación')),
+             ('blue', T('Deploy', 'Implantar', 'Implementar'), T('move components to\nthe live environment\n(may be hidden)', 'mover componentes ao\nambiente de produção\n(pode ficar oculto)', 'mover componentes al\nentorno de producción\n(puede estar oculto)')),
+             ('violet', T('Release', 'Liberar', 'Publicar'), T('make the new feature\navailable to users,\nall or some', 'disponibilizar a nova\nfunção aos usuários,\ntodos ou alguns', 'poner la nueva función\na disposición de todos\no algunos usuarios')),
+             ('green', T('Early life support', 'Suporte inicial', 'Soporte inicial'), T('watch closely, extra\nhelp, quick fixes,\nthen normal support', 'acompanhar de perto,\najuda extra, correções\nrápidas, depois o normal', 'vigilancia estrecha,\nayuda extra, correcciones\nrápidas, luego lo normal'))]
+    b = _flow6(b, steps, L, h=170)
+    b += box(30, 250, 860, 108, 'slate', 12) + text(W / 2, 278, T('Why separate them?', 'Por que separar?', '¿Por qué separarlas?')[L], 13, 800, C['slate'][1])
+    b += text(W / 2, 306, T('code can be deployed on Tuesday night and released to users on Thursday with a feature flag,\nwhen support is ready and marketing is live. If something goes wrong, switch the feature off\ninstead of rolling back the deployment.', 'o código pode ser implantado na terça à noite e liberado aos usuários na quinta com um feature flag,\nquando o suporte estiver pronto e o marketing no ar. Se algo der errado, desligue a função\nem vez de desfazer a implantação.', 'el código puede implementarse el martes por la noche y publicarse el jueves con un interruptor de funciones,\ncuando el soporte esté listo y el marketing en marcha. Si algo falla, se apaga la función\nen lugar de revertir la implementación.')[L], 11, 700, INK)
+    return svg(W, H, b, title)
+
+
+def v6_ch09_strategies(L):
+    title = T('Ways to deploy and release', 'Formas de implantar e liberar', 'Formas de implementar y publicar')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    items = [('rose', T('Big bang', 'Big bang', 'Big bang'), T('everyone at once;\nsimple, but every\nproblem hits everybody', 'todos de uma vez;\nsimples, mas todo\nproblema atinge todos', 'todos a la vez;\nsencillo, pero cada\nproblema afecta a todos')),
+             ('blue', T('Phased', 'Em fases', 'Por fases'), T('site by site or group\nby group; learn and\nadjust between phases', 'local por local ou grupo\npor grupo; aprender e\najustar entre as fases', 'sede a sede o grupo\na grupo; aprender y\najustar entre fases')),
+             ('amber', T('Canary', 'Canário', 'Canario'), T('a small share of users\nfirst (say 5%); watch\nerrors, then widen', 'uma pequena parte dos\nusuários primeiro (5%);\nobservar erros, ampliar', 'una pequeña parte de\nlos usuarios primero (5 %);\nvigilar errores, ampliar')),
+             ('green', T('Blue-green', 'Azul-verde', 'Azul-verde'), T('two identical environments;\nswitch traffic to the new\none, switch back if needed', 'dois ambientes idênticos;\npassar o tráfego para o novo,\nvoltar se preciso', 'dos entornos idénticos;\npasar el tráfico al nuevo,\nvolver si hace falta')),
+             ('violet', T('Feature flags', 'Feature flags', 'Interruptores de funciones'), T('code is deployed but off;\nturn features on for\nchosen users', 'código implantado, mas\ndesligado; ligar a função\npara usuários escolhidos', 'código implementado pero\napagado; encender la función\npara usuarios elegidos')),
+             ('slate', T('Back-out plan', 'Plano de reversão', 'Plan de marcha atrás'), T('always: how to undo,\nhow long it takes, and\nwho decides to use it', 'sempre: como desfazer,\nquanto tempo leva e\nquem decide usá-lo', 'siempre: cómo deshacer,\ncuánto tarda y\nquién decide usarlo'))]
+    b = _grid6(b, items, L)
+    b += text(W / 2, 404, T('Smaller, reversible steps reduce the risk of each change: one reason frequent releases can be safer.', 'Passos menores e reversíveis reduzem o risco de cada mudança: um motivo pelo qual liberações frequentes podem ser mais seguras.', 'Pasos más pequeños y reversibles reducen el riesgo de cada cambio: una razón por la que publicar a menudo puede ser más seguro.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v6-ch09-types': v6_ch09_types, 'v6-ch09-authority': v6_ch09_authority, 'v6-ch09-schedule': v6_ch09_schedule, 'v6-ch09-relvsdep': v6_ch09_relvsdep, 'v6-ch09-strategies': v6_ch09_strategies})
