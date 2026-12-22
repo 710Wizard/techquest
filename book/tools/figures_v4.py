@@ -1549,3 +1549,113 @@ def v4_ch14_security(L):
 
 
 FIGS.update({'v4-ch14-hierarchy': v4_ch14_hierarchy, 'v4-ch14-geo': v4_ch14_geo, 'v4-ch14-vm': v4_ch14_vm, 'v4-ch14-identity': v4_ch14_identity, 'v4-ch14-security': v4_ch14_security})
+
+
+# ---------- Chapter 15: Azure management, governance and cost ----------
+def v4_ch15_cost(L):
+    title = T('What drives an Azure bill, and how to lower it', 'O que define a conta do Azure e como reduzi-la', 'Qué determina la factura de Azure y cómo reducirla')[L]
+    W, H = 920, 450; b = text(W / 2, 30, title, 19, 700)
+    b += box(30, 52, 420, 372, 'rose', 12) + text(240, 78, T('Cost factors', 'Fatores de custo', 'Factores de coste')[L], 13, 800, C['rose'][1])
+    fac = [(T('Resource type and size', 'Tipo e tamanho do recurso', 'Tipo y tamaño del recurso'), T('VM series, storage tier, SKU', 'série de VM, camada, SKU', 'serie de VM, nivel, SKU')),
+           (T('Consumption', 'Consumo', 'Consumo'), T('hours, GB, transactions, executions', 'horas, GB, transações, execuções', 'horas, GB, transacciones, ejecuciones')),
+           (T('Region', 'Região', 'Región'), T('the same service costs differently', 'o mesmo serviço custa diferente', 'el mismo servicio cuesta distinto')),
+           (T('Network traffic', 'Tráfego de rede', 'Tráfico de red'), T('data out and between regions is billed', 'saída e entre regiões são cobradas', 'la salida y entre regiones se cobran')),
+           (T('Subscription and offer', 'Assinatura e oferta', 'Suscripción y oferta'), T('free, pay-as-you-go, EA, CSP', 'gratuita, pay-as-you-go, EA, CSP', 'gratuita, pago por uso, EA, CSP')),
+           (T('Maintenance and sprawl', 'Manutenção e sobras', 'Mantenimiento y restos'), T('orphaned disks, IPs, snapshots', 'discos, IPs e snapshots órfãos', 'discos, IP e instantáneas huérfanos'))]
+    for i, (n, d) in enumerate(fac):
+        y = 96 + i * 54
+        b += box(48, y, 384, 46, 'slate', 8) + text(62, y + 20, n[L], 11, 800, INK, anchor='start') + text(62, y + 37, d[L], 10, 700, MUTED, anchor='start')
+    b += box(470, 52, 420, 372, 'green', 12) + text(680, 78, T('Ways to save', 'Formas de economizar', 'Formas de ahorrar')[L], 13, 800, C['green'][1])
+    sav = [(T('Right-size and shut down', 'Dimensionar e desligar', 'Ajustar tamaño y apagar'), T('Advisor finds idle resources', 'o Advisor acha recursos ociosos', 'Advisor detecta recursos inactivos')),
+           (T('Reservations', 'Reservas', 'Reservas'), T('1 or 3 years for steady workloads', '1 ou 3 anos para cargas estáveis', '1 o 3 años para cargas estables')),
+           (T('Savings plans', 'Savings plans', 'Planes de ahorro'), T('hourly commitment, flexible', 'compromisso por hora, flexível', 'compromiso por hora, flexible')),
+           (T('Spot VMs', 'VMs spot', 'VM de acceso puntual'), T('spare capacity; can be evicted', 'capacidade ociosa; podem ser removidas', 'capacidad sobrante; pueden desalojarse')),
+           (T('Azure Hybrid Benefit', 'Azure Hybrid Benefit', 'Ventaja híbrida de Azure'), T('reuse Windows Server and SQL licences', 'reusar licenças Windows Server e SQL', 'reutilizar licencias Windows Server y SQL')),
+           (T('Budgets and tags', 'Orçamentos e tags', 'Presupuestos y etiquetas'), T('see who spends and get alerts', 'ver quem gasta e receber alertas', 'ver quién gasta y recibir alertas'))]
+    for i, (n, d) in enumerate(sav):
+        y = 96 + i * 54
+        b += box(488, y, 384, 46, 'slate', 8) + text(502, y + 20, n[L], 11, 800, INK, anchor='start') + text(502, y + 37, d[L], 10, 700, MUTED, anchor='start')
+    return svg(W, H, b, title)
+
+
+def v4_ch15_budget(L):
+    title = T('Cost Management: budgets, forecasts and alerts', 'Cost Management: orçamentos, previsões e alertas', 'Cost Management: presupuestos, previsiones y alertas')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    x0, y0, w, h = 90, 60, 560, 290
+    b += f'<line x1="{x0}" y1="{y0 + h}" x2="{x0 + w}" y2="{y0 + h}" stroke="{INK}" stroke-width="1.5"/><line x1="{x0}" y1="{y0}" x2="{x0}" y2="{y0 + h}" stroke="{INK}" stroke-width="1.5"/>'
+    sc = lambda v: y0 + h - v / 1300 * h
+    for v in (500, 800, 1000):
+        col = {500: C['teal'][1], 800: C['amber'][1], 1000: C['rose'][1]}[v]
+        b += f'<line x1="{x0}" y1="{sc(v):.0f}" x2="{x0 + w}" y2="{sc(v):.0f}" stroke="{col}" stroke-dasharray="6 4" stroke-width="1.5"/>'
+        b += text(x0 - 8, sc(v) + 4, str(v), 10, 700, col, anchor='end')
+    b += text(x0 + 300, sc(1000) - 8, T('budget 1000', 'orçamento 1000', 'presupuesto 1000')[L], 10, 800, C['rose'][1], anchor='end')
+    daily = [28, 30, 31, 29, 33, 35, 52, 55, 58, 60]; cum = []; s = 0
+    for d in daily: s += d; cum.append(s)
+    px = lambda d: x0 + d / 30 * w
+    pts = ' '.join(f'{px(i + 1):.0f},{sc(v):.0f}' for i, v in enumerate(cum))
+    b += f'<polyline points="{px(0):.0f},{sc(0):.0f} {pts}" fill="none" stroke="{C["blue"][1]}" stroke-width="3"/>'
+    b += f'<line x1="{px(10):.0f}" y1="{sc(cum[-1]):.0f}" x2="{px(30):.0f}" y2="{sc(cum[-1] / 10 * 30):.0f}" stroke="{C["blue"][1]}" stroke-dasharray="4 4" stroke-width="2"/>'
+    b += text(px(30) - 4, sc(1233) - 8, T('forecast 1233', 'previsão 1233', 'previsión 1233')[L], 10, 800, C['blue'][1], anchor='end')
+    b += text(px(10) + 6, sc(cum[-1]) + 18, T('spent 411 by day 10', 'gasto 411 até o dia 10', 'gastado 411 al día 10')[L], 10, 800, INK, anchor='start')
+    b += text(x0 + w / 2, y0 + h + 30, T('day of the month (1–30)', 'dia do mês (1–30)', 'día del mes (1–30)')[L], 11, 700, MUTED)
+    b += box(680, 60, 210, 290, 'slate', 12) + text(785, 86, T('Alert types', 'Tipos de alerta', 'Tipos de alerta')[L], 13, 800, INK)
+    for i, (n, d) in enumerate([(T('Budget: actual', 'Orçamento: real', 'Presupuesto: real'), T('spent passed 50/80/100%', 'gasto passou de 50/80/100%', 'gasto superó 50/80/100 %')), (T('Budget: forecast', 'Orçamento: previsão', 'Presupuesto: previsión'), T('heading over the budget', 'caminhando para estourar', 'camino de superarlo')), (T('Credit', 'Crédito', 'Crédito'), T('Azure credit running low', 'crédito do Azure acabando', 'crédito de Azure agotándose')), (T('Anomaly', 'Anomalia', 'Anomalía'), T('unusual daily spend', 'gasto diário incomum', 'gasto diario inusual'))]):
+        b += text(700, 122 + i * 56, n[L], 11, 800, INK, anchor='start') + text(700, 142 + i * 56, d[L], 10, 700, MUTED, anchor='start')
+    return svg(W, H, b, title)
+
+
+def v4_ch15_govern(L):
+    title = T('Governance tools: who, what and how', 'Ferramentas de governança: quem, o quê e como', 'Herramientas de gobernanza: quién, qué y cómo')[L]
+    W, H = 920, 440; b = text(W / 2, 30, title, 19, 700)
+    cols = [('blue', 'Azure RBAC', T('WHO can do which actions', 'QUEM pode fazer quais ações', 'QUIÉN puede hacer qué acciones'), [T('roles at a scope', 'funções em um escopo', 'roles en un ámbito'), T('Contributor can create a VM…', 'Contributor pode criar uma VM…', 'Contributor puede crear una VM…')]),
+            ('violet', 'Azure Policy', T('WHAT may exist, and how', 'O QUE pode existir, e como', 'QUÉ puede existir, y cómo'), [T('…but only in allowed regions', '…mas só em regiões permitidas', '…pero solo en regiones permitidas'), T('deny · audit · modify · deploy', 'deny · audit · modify · deploy', 'deny · audit · modify · deploy')]),
+            ('amber', T('Resource locks', 'Bloqueios', 'Bloqueos')[L], T('PROTECT from delete or change', 'PROTEGER de exclusão ou alteração', 'PROTEGER de borrado o cambio'), [T('CanNotDelete · ReadOnly', 'CanNotDelete · ReadOnly', 'CanNotDelete · ReadOnly'), T('apply even to Owners', 'valem até para Owners', 'se aplican incluso a Owner')])]
+    for i, (col, n, d, rows) in enumerate(cols):
+        x = 30 + i * 290
+        b += box(x, 52, 270, 210, col, 12) + text(x + 135, 82, n, 14, 800, C[col][1]) + text(x + 135, 108, d[L], 10, 800, INK)
+        for j, r in enumerate(rows):
+            b += text(x + 135, 150 + j * 30, r[L], 11, 700, INK)
+        b += text(x + 135, 236, T('inherited downwards', 'herdado para baixo', 'se hereda hacia abajo')[L], 10, 700, MUTED)
+    b += box(30, 280, 860, 136, 'teal', 12) + text(W / 2, 306, 'Microsoft Purview', 14, 800, C['teal'][1])
+    b += text(W / 2, 330, T('data governance, risk and compliance across Azure, Microsoft 365, on-premises and other clouds', 'governança de dados, risco e conformidade no Azure, Microsoft 365, local e outras nuvens', 'gobernanza de datos, riesgo y cumplimiento en Azure, Microsoft 365, local y otras nubes')[L], 11, 700, INK)
+    for i, t in enumerate([T('discover and classify data', 'descobrir e classificar dados', 'descubrir y clasificar datos'), T('data map and catalogue', 'mapa e catálogo de dados', 'mapa y catálogo de datos'), T('protect sensitive data', 'proteger dados sensíveis', 'proteger datos sensibles'), T('compliance management', 'gestão de conformidade', 'gestión del cumplimiento')]):
+        x = 130 + i * 220
+        b += box(x - 95, 352, 190, 44, 'slate', 8) + text(x, 379, t[L], 10, 800, INK)
+    return svg(W, H, b, title)
+
+
+def v4_ch15_tools(L):
+    title = T('Every tool talks to Azure Resource Manager', 'Toda ferramenta conversa com o Azure Resource Manager', 'Todas las herramientas hablan con Azure Resource Manager')[L]
+    W, H = 920, 430; b = text(W / 2, 30, title, 19, 700)
+    tools = [(T('Azure portal', 'Portal do Azure', 'Portal de Azure'), T('web GUI', 'interface web', 'interfaz web')), ('Cloud Shell', T('browser shell, Bash or PowerShell', 'shell no navegador, Bash ou PowerShell', 'shell en el navegador, Bash o PowerShell')), ('Azure CLI', 'az vm create …'), ('Azure PowerShell', 'New-AzVM …'), (T('IaC templates', 'Templates IaC', 'Plantillas IaC'), 'ARM JSON · Bicep · Terraform'), ('SDKs / REST', T('code and pipelines', 'código e pipelines', 'código y canalizaciones'))]
+    for i, (n, d) in enumerate(tools):
+        x = 30 + (i % 3) * 290; y = 52 + (i // 3) * 74
+        b += box(x, y, 270, 62, 'blue', 10) + text(x + 135, y + 26, n if isinstance(n, str) else n[L], 12, 800, C['blue'][1]) + text(x + 135, y + 48, d if isinstance(d, str) else d[L], 10, 700, INK, mono=isinstance(d, str))
+    b += arrow(460, 202, 460, 226)
+    b += box(30, 228, 860, 70, 'violet', 12) + text(W / 2, 256, 'Azure Resource Manager (ARM)', 14, 800, C['violet'][1]) + text(W / 2, 280, T('authenticates · checks RBAC, Policy and locks · sends the request to the resource provider', 'autentica · verifica RBAC, Policy e bloqueios · envia a requisição ao provedor de recursos', 'autentica · comprueba RBAC, Policy y bloqueos · envía la solicitud al proveedor de recursos')[L], 11, 700, INK)
+    b += arrow(300, 298, 250, 322) + arrow(620, 298, 670, 322)
+    b += box(30, 324, 420, 86, 'teal', 12) + text(240, 352, T('Azure resources', 'Recursos do Azure', 'Recursos de Azure')[L], 13, 800, C['teal'][1]) + text(240, 378, T('VMs, networks, storage, databases…', 'VMs, redes, armazenamento, bancos…', 'VM, redes, almacenamiento, bases de datos…')[L], 10, 700, INK)
+    b += box(470, 324, 420, 86, 'amber', 12) + text(680, 352, T('Azure Arc: resources outside Azure', 'Azure Arc: recursos fora do Azure', 'Azure Arc: recursos fuera de Azure')[L], 13, 800, C['amber'][1]) + text(680, 378, T('servers, Kubernetes, SQL on-premises or in other clouds', 'servidores, Kubernetes, SQL locais ou em outras nuvens', 'servidores, Kubernetes y SQL locales o en otras nubes')[L], 10, 700, INK)
+    return svg(W, H, b, title)
+
+
+def v4_ch15_monitor(L):
+    title = T('Monitoring tools in Azure', 'Ferramentas de monitoramento do Azure', 'Herramientas de supervisión de Azure')[L]
+    W, H = 920, 450; b = text(W / 2, 30, title, 19, 700)
+    b += box(30, 52, 270, 372, 'green', 12) + text(165, 80, 'Azure Advisor', 14, 800, C['green'][1]) + text(165, 102, T('personalised recommendations', 'recomendações personalizadas', 'recomendaciones personalizadas')[L], 10, 700, INK)
+    for i, t in enumerate([T('Reliability', 'Confiabilidade', 'Confiabilidad'), T('Security', 'Segurança', 'Seguridad'), T('Performance', 'Desempenho', 'Rendimiento'), T('Cost', 'Custo', 'Coste'), T('Operational excellence', 'Excelência operacional', 'Excelencia operativa')]):
+        b += box(50, 124 + i * 56, 230, 44, 'slate', 8) + text(165, 151 + i * 56, t[L], 11, 800, INK)
+    b += box(320, 52, 270, 372, 'amber', 12) + text(455, 80, 'Azure Service Health', 14, 800, C['amber'][1])
+    for i, (n, d) in enumerate([(T('Azure status', 'Azure status', 'Estado de Azure'), T('global view, all regions', 'visão global, todas as regiões', 'vista global, todas las regiones')), (T('Service health', 'Service health', 'Estado del servicio'), T('the services and regions you use', 'os serviços e regiões que você usa', 'los servicios y regiones que usas')), (T('Resource health', 'Resource health', 'Estado de los recursos'), T('one VM, one database…', 'uma VM, um banco…', 'una VM, una base de datos…'))]):
+        w = 230 - i * 30
+        b += box(455 - w / 2, 108 + i * 96, w, 80, 'slate', 10) + text(455, 140 + i * 96, n[L], 12, 800, INK) + text(455, 164 + i * 96, d[L], 10, 700, MUTED)
+    b += text(455, 404, T('outages, maintenance, advisories', 'interrupções, manutenções, avisos', 'interrupciones, mantenimiento, avisos')[L], 10, 700, INK)
+    b += box(610, 52, 280, 372, 'blue', 12) + text(750, 80, 'Azure Monitor', 14, 800, C['blue'][1])
+    for i, (n, d) in enumerate([(T('Collect', 'Coletar', 'Recopilar'), T('metrics · logs · traces', 'métricas · logs · traces', 'métricas · registros · trazas')), ('Log Analytics', T('query logs with KQL', 'consultar logs com KQL', 'consultar registros con KQL')), (T('Alerts', 'Alertas', 'Alertas'), T('rule → action group', 'regra → grupo de ações', 'regla → grupo de acciones')), ('Application Insights', T('app performance and failures', 'desempenho e falhas do app', 'rendimiento y errores de la app'))]):
+        y = 104 + i * 76
+        b += box(630, y, 240, 62, 'slate', 10) + text(750, y + 26, n if isinstance(n, str) else n[L], 12, 800, INK) + text(750, y + 48, d[L], 10, 700, MUTED)
+        if i < 3: b += arrow(750, y + 62, 750, y + 76)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v4-ch15-cost': v4_ch15_cost, 'v4-ch15-budget': v4_ch15_budget, 'v4-ch15-govern': v4_ch15_govern, 'v4-ch15-tools': v4_ch15_tools, 'v4-ch15-monitor': v4_ch15_monitor})
