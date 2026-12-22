@@ -8,8 +8,9 @@ def _t6(v, L):
 
 def _rows6(b, rows, L, y0=52, step=62):
     for i, (col, n, d) in enumerate(rows):
-        y = y0 + i * step
-        b += box(30, y, 860, 54, col, 8) + text(46, y + 23, _t6(n, L), 13, 800, C[col][1], anchor='start') + text(46, y + 43, _t6(d, L), 10, 700, INK, anchor='start')
+        y = y0 + i * step; nn, dd = _t6(n, L), _t6(d, L)
+        ind = 40 if nn.startswith('   ') else 0
+        b += box(30 + ind, y, 860 - ind, 54, col, 8) + text(46 + ind, y + 23, nn.strip(), 13, 800, C[col][1], anchor='start') + text(46 + ind, y + 43, dd.strip(), 10, 700, INK, anchor='start')
     return b
 
 
@@ -109,3 +110,80 @@ def v6_ch01_ops(L):
 
 
 FIGS.update({'v6-ch01-what': v6_ch01_what, 'v6-ch01-types': v6_ch01_types, 'v6-ch01-history': v6_ch01_history, 'v6-ch01-frameworks': v6_ch01_frameworks, 'v6-ch01-ops': v6_ch01_ops})
+
+
+# ---------------------------------------------------------------- Chapter 2: value, products and services
+def v6_ch02_value(L):
+    title = T('What value means to a service consumer', 'O que valor significa para quem consome um serviço', 'Qué significa el valor para quien consume un servicio')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    items = [('green', T('Outcomes supported', 'Resultados apoiados', 'Resultados facilitados'), T('what the consumer wants to\nachieve: register for classes\nfrom a phone in two minutes', 'o que o consumidor quer\nalcançar: fazer matrícula pelo\ncelular em dois minutos', 'lo que el consumidor quiere\nconseguir: matricularse desde\nel móvil en dos minutos')),
+             ('blue', T('Costs removed', 'Custos removidos', 'Costes eliminados'), T('no queues at the office,\nno printed forms, fewer\nstaff hours at peak', 'sem filas na secretaria,\nsem formulários impressos,\nmenos horas de equipe no pico', 'sin colas en secretaría,\nsin formularios impresos,\nmenos horas de personal')),
+             ('violet', T('Risks removed', 'Riscos removidos', 'Riesgos eliminados'), T('lost paper forms,\ntyping errors, missed\ndeadlines', 'formulários perdidos,\nerros de digitação,\nprazos perdidos', 'formularios perdidos,\nerrores al teclear,\nplazos incumplidos')),
+             ('amber', T('Costs imposed', 'Custos impostos', 'Costes impuestos'), T('a subscription, a phone\nwith data, time to learn\nthe app', 'uma assinatura, celular\ncom internet, tempo para\naprender o app', 'una suscripción, un móvil\ncon datos, tiempo para\naprender la app')),
+             ('rose', T('Risks imposed', 'Riscos impostos', 'Riesgos impuestos'), T('outage on the last day,\npersonal data exposed,\ndependence on one supplier', 'queda no último dia,\ndados pessoais expostos,\ndependência de um fornecedor', 'caída el último día,\ndatos personales expuestos,\ndependencia de un proveedor')),
+             ('slate', T('The consumer decides', 'Quem consome decide', 'Quien consume decide'), T('value exists when outcomes\nare worth more than the\ncosts and risks that remain', 'há valor quando os resultados\nvalem mais que os custos\ne riscos que sobram', 'hay valor cuando los resultados\nvalen más que los costes\ny riesgos que quedan'))]
+    b = _grid6(b, items, L)
+    b += text(W / 2, 404, T('Value is always judged by the people who receive the service, not by the provider.', 'O valor é sempre julgado por quem recebe o serviço, não pelo provedor.', 'El valor siempre lo juzga quien recibe el servicio, no el proveedor.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v6_ch02_uw(L):
+    title = T('Utility and warranty', 'Utilidade e garantia', 'Utilidad y garantía')[L]
+    W, H = 920, 400; b = text(W / 2, 30, title, 19, 700)
+    b += box(30, 60, 400, 230, 'green', 12) + text(230, 92, T('Utility: fit for purpose', 'Utilidade: adequado ao propósito', 'Utilidad: apto para el propósito')[L], 15, 800, C['green'][1])
+    b += text(230, 150, T('what the service does\n\nfeatures that support the outcome\nor remove a constraint:\n"students can enrol, pay and\nsee their timetable"', 'o que o serviço faz\n\nfuncionalidades que apoiam o\nresultado ou removem uma restrição:\n"alunos fazem matrícula, pagam\ne veem a grade"', 'lo que hace el servicio\n\nfunciones que apoyan el resultado\no quitan una restricción:\n"los estudiantes se matriculan,\npagan y ven su horario"')[L], 11, 700, INK)
+    b += text(W / 2, 180, '+', 34, 800, MUTED)
+    b += box(490, 60, 400, 230, 'blue', 12) + text(690, 92, T('Warranty: fit for use', 'Garantia: adequado ao uso', 'Garantía: apto para el uso')[L], 15, 800, C['blue'][1])
+    b += text(690, 150, T('how well it does it\n\navailability, capacity, security,\ncontinuity and performance that\nmeet the agreed levels:\n"works for 8,000 students at once"', 'o quão bem ele faz\n\ndisponibilidade, capacidade,\nsegurança, continuidade e desempenho\nnos níveis combinados:\n"funciona com 8.000 alunos ao mesmo tempo"', 'lo bien que lo hace\n\ndisponibilidad, capacidad, seguridad,\ncontinuidad y rendimiento en\nlos niveles acordados:\n"funciona con 8000 estudiantes a la vez"')[L], 11, 700, INK)
+    b += box(30, 310, 860, 70, 'amber', 12) + text(W / 2, 340, T('Both are needed: a service with great features that fails on enrolment day creates no value,', 'Os dois são necessários: um serviço cheio de funções que cai no dia da matrícula não cria valor,', 'Hacen falta ambas: un servicio con grandes funciones que cae el día de la matrícula no crea valor,')[L], 11, 700, INK)
+    b += text(W / 2, 360, T('and a very reliable service that does the wrong thing creates none either.', 'e um serviço muito confiável que faz a coisa errada também não cria.', 'y un servicio muy fiable que hace lo equivocado tampoco lo crea.')[L], 11, 700, INK)
+    return svg(W, H, b, title)
+
+
+def v6_ch02_offer(L):
+    title = T('From resources to a service offering', 'Dos recursos a uma oferta de serviço', 'De los recursos a una oferta de servicio')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    b += box(30, 60, 250, 250, 'slate', 12) + text(155, 90, T('Resources', 'Recursos', 'Recursos')[L], 14, 800, C['slate'][1])
+    b += text(155, 160, T('people, software,\nservers, network,\ndata, suppliers,\nbudget', 'pessoas, software,\nservidores, rede,\ndados, fornecedores,\norçamento', 'personas, software,\nservidores, red,\ndatos, proveedores,\npresupuesto')[L], 11, 700, INK)
+    b += arrow(280, 185, 330, 185)
+    b += box(330, 60, 250, 250, 'violet', 12) + text(455, 90, T('Product', 'Produto', 'Producto')[L], 14, 800, C['violet'][1])
+    b += text(455, 160, T('resources configured\nto offer value:\n"the student\nmobile platform"', 'recursos configurados\npara oferecer valor:\n"a plataforma móvel\ndo aluno"', 'recursos configurados\npara ofrecer valor:\n"la plataforma móvil\ndel estudiante"')[L], 11, 700, INK)
+    b += arrow(580, 185, 630, 185)
+    b += box(630, 60, 260, 250, 'blue', 12) + text(760, 90, T('Service offering', 'Oferta de serviço', 'Oferta de servicio')[L], 14, 800, C['blue'][1])
+    b += text(760, 130, T('for a target group:', 'para um público-alvo:', 'para un público objetivo:')[L], 11, 700, MUTED)
+    b += text(760, 160, T('goods (ownership passes:\na loaned tablet kept by graduates)', 'bens (a posse passa:\num tablet que o formando fica)', 'bienes (la propiedad pasa:\nuna tableta que se queda el graduado)')[L], 10, 700, INK)
+    b += text(760, 210, T('access to resources\n(an account on the platform)', 'acesso a recursos\n(uma conta na plataforma)', 'acceso a recursos\n(una cuenta en la plataforma)')[L], 10, 700, INK)
+    b += text(760, 255, T('service actions (help desk,\nresetting access, training)', 'ações de serviço (suporte,\nredefinir acesso, treinamento)', 'acciones de servicio (soporte,\nrestablecer acceso, formación)')[L], 10, 700, INK)
+    b += box(30, 330, 860, 70, 'green', 12) + text(W / 2, 358, T('One product can support several offerings: "students", "staff" and "visiting researchers"', 'Um produto pode sustentar várias ofertas: "alunos", "funcionários" e "pesquisadores visitantes"', 'Un producto puede sostener varias ofertas: "estudiantes", "personal" e "investigadores visitantes"')[L], 11, 700, INK)
+    b += text(W / 2, 378, T('get different access, support hours and prices from the same platform.', 'recebem acessos, horários de suporte e preços diferentes da mesma plataforma.', 'reciben accesos, horarios de soporte y precios distintos de la misma plataforma.')[L], 11, 700, INK)
+    return svg(W, H, b, title)
+
+
+def v6_ch02_roles(L):
+    title = T('Who is who in a service relationship', 'Quem é quem em uma relação de serviço', 'Quién es quién en una relación de servicio')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    rows = [('blue', T('Service provider', 'Provedor de serviço', 'Proveedor de servicio'), T('the organization that provides the service: an internal IT team or an external company', 'a organização que fornece o serviço: uma equipe interna de TI ou uma empresa externa', 'la organización que presta el servicio: un equipo interno de TI o una empresa externa')),
+            ('green', T('Service consumer', 'Consumidor de serviço', 'Consumidor de servicio'), T('the organization that receives it; inside it, three roles:', 'a organização que o recebe; dentro dela, três papéis:', 'la organización que lo recibe; dentro de ella, tres papeles:')),
+            ('green', T('   Customer', '   Cliente', '   Cliente'), T('   defines requirements and is responsible for the outcomes: the dean of students', '   define requisitos e responde pelos resultados: a pró-reitoria de graduação', '   define requisitos y responde de los resultados: el vicerrectorado de estudiantes')),
+            ('green', T('   User', '   Usuário', '   Usuario'), T('   uses the service: students and the enrolment office staff', '   usa o serviço: os alunos e a equipe da secretaria', '   usa el servicio: los estudiantes y el personal de secretaría')),
+            ('green', T('   Sponsor', '   Patrocinador', '   Patrocinador'), T('   authorizes the budget: the university\'s finance director', '   autoriza o orçamento: o diretor financeiro da universidade', '   autoriza el presupuesto: el director financiero de la universidad')),
+            ('slate', T('Other stakeholders', 'Outras partes interessadas', 'Otras partes interesadas'), T('suppliers, regulators, parents, the community, employees of the provider', 'fornecedores, reguladores, pais, a comunidade, os funcionários do provedor', 'proveedores, reguladores, familias, la comunidad, los empleados del proveedor'))]
+    b = _rows6(b, rows, L)
+    return svg(W, H, b, title)
+
+
+def v6_ch02_journey(L):
+    title = T('The service relationship and the user journey', 'A relação de serviço e a jornada do usuário', 'La relación de servicio y el recorrido del usuario')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    steps = [('slate', T('Explore', 'Explorar', 'Explorar'), T('learn the service\nexists and what\nit offers', 'saber que o serviço\nexiste e o que\nele oferece', 'saber que el servicio\nexiste y qué\nofrece')),
+             ('blue', T('Engage', 'Engajar', 'Implicarse'), T('agree what is\nneeded: an order,\nan agreement', 'combinar o que é\npreciso: um pedido,\num acordo', 'acordar lo que se\nnecesita: un pedido,\nun acuerdo')),
+             ('violet', T('Onboard', 'Integrar', 'Incorporarse'), T('get access,\nsettings and\ntraining', 'receber acesso,\nconfigurações e\ntreinamento', 'recibir acceso,\najustes y\nformación')),
+             ('green', T('Use and get help', 'Usar e pedir ajuda', 'Usar y pedir ayuda'), T('daily use, requests,\nincidents, feedback\n(service actions)', 'uso diário, pedidos,\nincidentes, feedback\n(ações de serviço)', 'uso diario, peticiones,\nincidentes, opiniones\n(acciones de servicio)')),
+             ('amber', T('Offboard', 'Desligar', 'Salir'), T('leave cleanly:\naccess removed,\ndata returned', 'sair sem pendências:\nacesso removido,\ndados devolvidos', 'salir limpiamente:\nacceso retirado,\ndatos devueltos'))]
+    b = _flow6(b, steps, L)
+    b += box(30, 288, 860, 104, 'rose', 12) + text(W / 2, 316, T('Service provision + service consumption + service relationship management', 'Fornecimento do serviço + consumo do serviço + gestão do relacionamento', 'Prestación del servicio + consumo del servicio + gestión de la relación')[L], 13, 800, C['rose'][1])
+    b += text(W / 2, 346, T('Each touchpoint is an interaction. The sum of interactions is the experience: one bad step,\nsuch as a lost onboarding email, can spoil the whole journey.', 'Cada ponto de contato é uma interação. A soma das interações é a experiência: um passo ruim,\ncomo um e-mail de boas-vindas perdido, pode estragar a jornada inteira.', 'Cada punto de contacto es una interacción. La suma de interacciones es la experiencia: un mal paso,\ncomo un correo de bienvenida perdido, puede estropear todo el recorrido.')[L], 11, 700, INK)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v6-ch02-value': v6_ch02_value, 'v6-ch02-uw': v6_ch02_uw, 'v6-ch02-offer': v6_ch02_offer, 'v6-ch02-roles': v6_ch02_roles, 'v6-ch02-journey': v6_ch02_journey})
