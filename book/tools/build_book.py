@@ -27,12 +27,30 @@ def chapters(vol, lang):
 
 SUMMARY_RE = re.compile(r'^## (Chapter summary|Resumo do capítulo|Resumen del capítulo)\s*$', re.M)
 
+CODE_LINE = re.compile(r'^( {2,})`([^`]+)`[ \t]*$')
+
+def code_lines(md):
+    """Lab code is written one command per line as `code` under a list item. Turn each run of such
+    lines into a fenced code block so indentation survives and readers can copy it as-is."""
+    lines, out, i = md.split('\n'), [], 0
+    while i < len(lines):
+        m = CODE_LINE.match(lines[i])
+        if not m:
+            out.append(lines[i]); i += 1; continue
+        ind, block = m.group(1), []
+        while i < len(lines):
+            mm = CODE_LINE.match(lines[i])
+            if not mm or mm.group(1) != ind: break
+            block.append(mm.group(2)); i += 1
+        out += ['', ind + '```', *[ind + b for b in block], ind + '```', '']
+    return '\n'.join(out)
+
 def with_practice(md, f):
     """Merge practice/<chNN>.md (extra labs and scenarios) just before the chapter summary."""
     pf = os.path.join(os.path.dirname(f), 'practice', os.path.basename(f))
     if not os.path.exists(pf): return md
     # wrapped in a .practice div: shown in the book and the app, but not narrated (keeps the recorded chapter audio valid)
-    extra = '::: {.practice}\n' + open(pf).read().strip() + '\n:::\n\n'
+    extra = '::: {.practice}\n' + code_lines(open(pf).read().strip()) + '\n:::\n\n'
     m = SUMMARY_RE.search(md)
     return md[:m.start()] + extra + md[m.start():] if m else md + '\n\n' + extra
 

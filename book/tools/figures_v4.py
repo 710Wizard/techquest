@@ -1107,3 +1107,121 @@ def v4_ch10_kernel(L):
 
 
 FIGS.update({'v4-ch10-layers': v4_ch10_layers, 'v4-ch10-selinux': v4_ch10_selinux, 'v4-ch10-audit': v4_ch10_audit, 'v4-ch10-crypto': v4_ch10_crypto, 'v4-ch10-kernel': v4_ch10_kernel})
+
+
+# ---------- Chapter 11: scripting, automation, configuration management ----------
+def v4_ch11_script(L):
+    title = T('Anatomy of a safe Bash script', 'Anatomia de um script Bash seguro', 'Anatomía de un script Bash seguro')[L]
+    W, H = 920, 470; b = text(W / 2, 30, title, 19, 700)
+    lines = [('#!/usr/bin/env bash', T('shebang: which interpreter runs the file', 'shebang: qual interpretador roda o arquivo', 'shebang: qué intérprete ejecuta el archivo'), 'slate'),
+             ('set -euo pipefail', T('stop on errors, unset variables, failed pipes', 'para em erros, variáveis não definidas, pipes que falham', 'parar ante errores, variables sin definir, tuberías que fallan'), 'rose'),
+             ('LIMIT="${1:-80}"', T('argument with a default value', 'argumento com valor padrão', 'argumento con valor predeterminado'), 'blue'),
+             ('log() { echo "$(date +%F) $*"; }', T('function', 'função', 'función'), 'violet'),
+             ('for fs in "${MOUNTS[@]}"; do', T('loop over an array, always quote', 'laço sobre um array, sempre com aspas', 'bucle sobre un array, siempre entre comillas'), 'teal'),
+             ('  if [[ "$use" -ge "$LIMIT" ]]; then', T('test: numeric comparison', 'teste: comparação numérica', 'prueba: comparación numérica'), 'amber'),
+             ('    log "WARN $fs $use%"; status=1', T('remember the problem', 'guarda o problema', 'recuerda el problema'), 'amber'),
+             ('  fi', '', 'amber'),
+             ('done', '', 'teal'),
+             ('exit "$status"', T('0 = success, anything else = failure', '0 = sucesso, outro valor = falha', '0 = éxito, cualquier otro = fallo'), 'green')]
+    b += box(30, 52, 860, 386, 'slate', 12)
+    for i, (code, note, col) in enumerate(lines):
+        y = 84 + i * 36
+        ind = (len(code) - len(code.lstrip(' '))) * 8.4
+        b += text(56 + ind, y, code.lstrip(' '), 14, 800, C[col][1], anchor='start', mono=True)
+        if note: b += text(870, y, note if isinstance(note, str) else note[L], 10, 700, MUTED, anchor='end')
+    b += text(W / 2, 458, T('Check before running: bash -n script.sh · shellcheck script.sh', 'Confira antes de rodar: bash -n script.sh · shellcheck script.sh', 'Comprueba antes de ejecutar: bash -n script.sh · shellcheck script.sh')[L], 11, 700, INK)
+    return svg(W, H, b, title)
+
+
+def v4_ch11_tests(L):
+    title = T('Bash tests, exit codes and decisions', 'Testes, códigos de saída e decisões no Bash', 'Pruebas, códigos de salida y decisiones en Bash')[L]
+    W, H = 920, 440; b = text(W / 2, 30, title, 19, 700)
+    cols = [(T('Files', 'Arquivos', 'Archivos'), 'blue', [('-e path', T('exists', 'existe', 'existe')), ('-f path', T('regular file', 'arquivo comum', 'archivo normal')), ('-d path', T('directory', 'diretório', 'directorio')), ('-r / -w / -x', T('readable / writable / executable', 'legível / gravável / executável', 'legible / escribible / ejecutable')), ('-s path', T('not empty', 'não vazio', 'no vacío'))]),
+            (T('Strings', 'Textos', 'Cadenas'), 'teal', [('-z "$s"', T('empty', 'vazio', 'vacía')), ('-n "$s"', T('not empty', 'não vazio', 'no vacía')), ('"$a" == "$b"', T('equal', 'igual', 'igual')), ('"$a" != "$b"', T('different', 'diferente', 'distinta')), ('"$s" =~ ^web', T('regex match', 'casa com regex', 'coincide con regex'))]),
+            (T('Numbers', 'Números', 'Números'), 'violet', [('-eq / -ne', '= / ≠'), ('-lt / -le', '< / ≤'), ('-gt / -ge', '> / ≥'), ('(( n > 5 ))', T('arithmetic test', 'teste aritmético', 'prueba aritmética')), ('$(( a + b ))', T('arithmetic value', 'valor aritmético', 'valor aritmético'))])]
+    for i, (n, col, rows) in enumerate(cols):
+        x = 24 + i * 296
+        b += box(x, 54, 280, 230, col, 12) + text(x + 140, 80, n[L], 14, 800, C[col][1])
+        for j, (c, d) in enumerate(rows):
+            y = 112 + j * 34
+            b += text(x + 16, y, c, 12, 800, INK, anchor='start', mono=True) + text(x + 266, y, d if isinstance(d, str) else d[L], 10, 700, MUTED, anchor='end')
+    b += box(30, 302, 860, 116, 'green', 12) + text(W / 2, 326, T('Every command returns an exit code in $?', 'Todo comando devolve um código de saída em $?', 'Cada comando devuelve un código de salida en $?')[L], 13, 800, C['green'][1])
+    ex = [('grep -q root /etc/passwd && echo found', T('&& runs only if the first succeeded (0)', '&& roda só se o primeiro deu certo (0)', '&& solo se ejecuta si el primero tuvo éxito (0)')),
+          ('mkdir /backup || exit 1', T('|| runs only if the first failed (non-zero)', '|| roda só se o primeiro falhou (não zero)', '|| solo se ejecuta si el primero falló (no cero)')),
+          ('if systemctl is-active --quiet nginx; then …', T('if tests a command, not only [[ ]]', 'o if testa um comando, não só [[ ]]', 'if prueba un comando, no solo [[ ]]'))]
+    for j, (c, d) in enumerate(ex):
+        y = 354 + j * 24
+        b += text(56, y, c, 12, 800, INK, anchor='start', mono=True) + text(870, y, d[L], 10, 700, MUTED, anchor='end')
+    return svg(W, H, b, title)
+
+
+def v4_ch11_git(L):
+    title = T('Git: from your edits to the shared repository', 'Git: das suas edições ao repositório compartilhado', 'Git: de tus cambios al repositorio compartido')[L]
+    W, H = 920, 400; b = text(W / 2, 30, title, 19, 700)
+    st = [(T('Working tree', 'Diretório de trabalho', 'Directorio de trabajo'), T('files you edit', 'arquivos que você edita', 'archivos que editas'), 'slate'),
+          (T('Staging area', 'Área de preparação', 'Área de preparación'), T('changes chosen for the next commit', 'mudanças escolhidas para o próximo commit', 'cambios elegidos para el próximo commit'), 'amber'),
+          (T('Local repository', 'Repositório local', 'Repositorio local'), T('history of commits', 'histórico de commits', 'historial de commits'), 'blue'),
+          (T('Remote', 'Remoto', 'Remoto'), T('GitHub, GitLab, Azure Repos', 'GitHub, GitLab, Azure Repos', 'GitHub, GitLab, Azure Repos'), 'teal')]
+    for i, (n, d, col) in enumerate(st):
+        x = 24 + i * 222
+        b += box(x, 60, 200, 90, col, 12) + text(x + 100, 96, n[L], 13, 800, C[col][1]) + text(x + 100, 124, d[L], 10, 700, INK, wrapn=26)
+    arrs = [(124, 346, 'git add', 172), (346, 568, 'git commit', 172), (568, 790, 'git push', 172), (790, 124, 'git pull / clone', 240)]
+    for x1, x2, lab, y in arrs:
+        if x1 < x2:
+            b += arrow(x1 + 80, y - 10, x2 - 80, y - 10) + text((x1 + x2) / 2, y + 8, lab, 12, 800, C['violet'][1], mono=True)
+        else:
+            b += arrow(x1, y, x2, y) + text((x1 + x2) / 2, y + 18, lab, 12, 800, C['violet'][1], mono=True)
+    b += box(30, 280, 860, 100, 'slate', 12)
+    cmds = [('git status · git diff', T('what changed?', 'o que mudou?', '¿qué cambió?')), ('git log --oneline', T('history', 'histórico', 'historial')),
+            ('git switch -c fix-cron', T('new branch for a change', 'novo branch para a mudança', 'nueva rama para un cambio')), ('git merge fix-cron', T('bring it into main', 'trazer para o main', 'llevarla a main')),
+            ('.gitignore', T('never commit secrets', 'nunca faça commit de segredos', 'nunca hagas commit de secretos')), ('git revert <commit>', T('undo safely', 'desfazer com segurança', 'deshacer con seguridad'))]
+    for i, (c, d) in enumerate(cmds):
+        x = 56 + (i % 3) * 286; y = 314 + (i // 3) * 36
+        b += text(x, y, c, 12, 800, INK, anchor='start', mono=True) + text(x, y + 16, d[L], 10, 700, MUTED, anchor='start')
+    return svg(W, H, b, title)
+
+
+def v4_ch11_cm(L):
+    title = T('Configuration management: describe the state, let the tool converge', 'Gerenciamento de configuração: descreva o estado e deixe a ferramenta convergir', 'Gestión de la configuración: describe el estado y deja que la herramienta converja')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 17, 700)
+    b += box(30, 56, 420, 250, 'blue', 12) + text(240, 82, T('Push (agentless)', 'Push (sem agente)', 'Push (sin agente)')[L], 14, 800, C['blue'][1])
+    b += box(150, 98, 180, 46, 'slate', 10) + text(240, 126, T('control node: Ansible', 'nó de controle: Ansible', 'nodo de control: Ansible')[L], 11, 800, INK)
+    for i in range(3):
+        x = 60 + i * 130
+        b += arrow(240, 144, x + 55, 206) + box(x, 206, 110, 40, 'slate', 10) + text(x + 55, 231, 'web%d' % (i + 1), 12, 700, INK, mono=True)
+    b += text(240, 272, T('connects over SSH when you run it', 'conecta por SSH quando você o executa', 'se conecta por SSH cuando lo ejecutas')[L], 10, 700, MUTED)
+    b += text(240, 290, T('no agent to install on servers', 'nenhum agente a instalar nos servidores', 'sin agente que instalar en los servidores')[L], 10, 700, MUTED)
+    b += box(470, 56, 420, 250, 'violet', 12) + text(680, 82, T('Pull (agent-based)', 'Pull (com agente)', 'Pull (con agente)')[L], 14, 800, C['violet'][1])
+    b += box(590, 98, 180, 46, 'slate', 10) + text(680, 126, T('server: Puppet, Chef, Salt', 'servidor: Puppet, Chef, Salt', 'servidor: Puppet, Chef, Salt')[L], 11, 800, INK)
+    for i in range(3):
+        x = 500 + i * 130
+        b += arrow(x + 55, 206, 680, 144) + box(x, 206, 110, 40, 'slate', 10) + text(x + 55, 231, T('agent', 'agente', 'agente')[L], 12, 700, INK)
+    b += text(680, 272, T('agents check in on a schedule', 'agentes consultam num intervalo', 'los agentes consultan cada cierto tiempo')[L], 10, 700, MUTED)
+    b += text(680, 290, T('and fix drift automatically', 'e corrigem desvios sozinhos', 'y corrigen las desviaciones solos')[L], 10, 700, MUTED)
+    b += box(30, 322, 860, 80, 'green', 12) + text(W / 2, 348, T('Idempotent: running it again changes nothing if the server is already right', 'Idempotente: rodar de novo não muda nada se o servidor já está certo', 'Idempotente: ejecutarlo otra vez no cambia nada si el servidor ya está bien')[L], 13, 800, C['green'][1])
+    b += text(W / 2, 376, T('declarative ("nginx installed, port 443 open") instead of a list of commands', 'declarativo ("nginx instalado, porta 443 aberta") em vez de uma lista de comandos', 'declarativo ("nginx instalado, puerto 443 abierto") en lugar de una lista de comandos')[L], 11, 700, INK)
+    return svg(W, H, b, title)
+
+
+def v4_ch11_ansible(L):
+    title = T('Ansible building blocks', 'Blocos de construção do Ansible', 'Piezas básicas de Ansible')[L]
+    W, H = 920, 450; b = text(W / 2, 30, title, 19, 700)
+    b += box(30, 54, 280, 370, 'slate', 12) + text(170, 80, T('Inventory', 'Inventário', 'Inventario')[L], 14, 800, INK)
+    inv = ['[web]', 'web1.corp.example.com', 'web2.corp.example.com', '', '[db]', 'db1.corp.example.com', '', '[web:vars]', 'http_port=443']
+    for i, ln in enumerate(inv):
+        b += text(50, 112 + i * 26, ln, 12, 700, C['blue'][1] if ln.startswith('[') else INK, anchor='start', mono=True)
+    b += box(330, 54, 560, 370, 'teal', 12) + text(610, 80, T('Playbook (YAML)', 'Playbook (YAML)', 'Playbook (YAML)')[L], 14, 800, C['teal'][1])
+    pb = [('- name: Web servers', T('play', 'play', 'play')), ('  hosts: web', T('which inventory group', 'qual grupo do inventário', 'qué grupo del inventario')), ('  become: true', T('use sudo', 'usar sudo', 'usar sudo')),
+          ('  tasks:', ''), ('    - name: Install nginx', T('task', 'tarefa', 'tarea')), ('      ansible.builtin.package:', T('module', 'módulo', 'módulo')),
+          ('        name: nginx', ''), ('        state: present', T('desired state', 'estado desejado', 'estado deseado')), ('      notify: restart nginx', T('handler on change', 'handler se mudar', 'handler si cambia'))]
+    for i, (ln, d) in enumerate(pb):
+        y = 112 + i * 30
+        ind = (len(ln) - len(ln.lstrip(' '))) * 7.2
+        b += text(350 + ind, y, ln.lstrip(' '), 12, 700, INK, anchor='start', mono=True)
+        if d: b += text(874, y, d if isinstance(d, str) else d[L], 10, 700, MUTED, anchor='end')
+    b += text(610, 398, 'ansible-playbook -i inventory site.yml --check --diff', 11, 800, C['teal'][1], mono=True)
+    b += text(W / 2, 442, T('Roles bundle tasks, templates, variables and handlers for reuse.', 'Roles agrupam tarefas, templates, variáveis e handlers para reutilizar.', 'Los roles agrupan tareas, plantillas, variables y handlers para reutilizarlos.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v4-ch11-script': v4_ch11_script, 'v4-ch11-tests': v4_ch11_tests, 'v4-ch11-git': v4_ch11_git, 'v4-ch11-cm': v4_ch11_cm, 'v4-ch11-ansible': v4_ch11_ansible})
