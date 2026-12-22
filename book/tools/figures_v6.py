@@ -1521,3 +1521,77 @@ def v6_ch19_comms(L):
 
 
 FIGS.update({'v6-ch19-teams': v6_ch19_teams, 'v6-ch19-oncall': v6_ch19_oncall, 'v6-ch19-handover': v6_ch19_handover, 'v6-ch19-roles': v6_ch19_roles, 'v6-ch19-comms': v6_ch19_comms})
+
+
+# ---------------------------------------------------------------- Chapter 20: exam preparation and careers
+def v6_ch20_scheme(L):
+    title = T('The ITIL (Version 5) qualification path', 'O caminho de certificação do ITIL (versão 5)', 'La ruta de certificación de ITIL (versión 5)')[L]
+    W, H = 920, 440; b = text(W / 2, 30, title, 19, 700)
+    b += box(330, 52, 260, 62, 'blue', 12) + text(460, 78, T('ITIL Foundation', 'ITIL Foundation', 'ITIL Foundation')[L], 14, 800, C['blue'][1]) + text(460, 100, T('entry point (ITIL 4 Foundation also accepted)', 'porta de entrada (ITIL 4 Foundation também vale)', 'punto de entrada (también vale ITIL 4 Foundation)')[L], 10, 700, INK)
+    des = [(150, 'green', T('Practice Manager', 'Practice Manager', 'Practice Manager'), T('one Practice Manager\nmodule of your choice\n+ Transformation', 'um módulo Practice\nManager à escolha\n+ Transformation', 'un módulo Practice\nManager a elegir\n+ Transformation')),
+           (460, 'violet', T('Managing Professional', 'Managing Professional', 'Managing Professional'), T('Product, Service,\nExperience\n+ Transformation', 'Product, Service,\nExperience\n+ Transformation', 'Product, Service,\nExperience\n+ Transformation')),
+           (770, 'amber', T('Strategic Leader', 'Strategic Leader', 'Strategic Leader'), T('Strategy\n+ Transformation', 'Strategy\n+ Transformation', 'Strategy\n+ Transformation'))]
+    for x, col, n, d in des:
+        b += arrow(460, 114, x, 160) + box(x - 130, 160, 260, 110, col, 12) + text(x, 186, n[L], 14, 800, C[col][1]) + text(x, 222, d[L], 11, 700, INK)
+        b += arrow(x, 270, 460, 316)
+    b += box(330, 316, 260, 56, 'rose', 12) + text(460, 340, T('ITIL Master', 'ITIL Master', 'ITIL Master')[L], 14, 800, C['rose'][1]) + text(460, 360, T('all three designations', 'as três designações', 'las tres designaciones')[L], 10, 700, INK)
+    b += box(640, 316, 250, 56, 'slate', 12) + text(765, 340, T('AI Governance', 'AI Governance', 'AI Governance')[L], 13, 800, C['slate'][1]) + text(765, 360, T('extension module', 'módulo de extensão', 'módulo de extensión')[L], 10, 700, INK)
+    b += text(W / 2, 410, T('Check the current scheme and exam rules with PeopleCert or an accredited training organization.', 'Confira o esquema e as regras atuais com a PeopleCert ou um centro de treinamento credenciado.', 'Compruebe el esquema y las reglas actuales con PeopleCert o un centro de formación acreditado.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v6_ch20_plan(L):
+    title = T('A study plan for the Foundation exam', 'Um plano de estudos para a prova Foundation', 'Un plan de estudio para el examen Foundation')[L]
+    W, H = 920, 330; b = text(W / 2, 30, title, 19, 700)
+    steps = [('slate', T('Map', 'Mapear', 'Mapear'), T('read the official\nsyllabus; list\nthe topics', 'ler o programa\noficial; listar\nos temas', 'leer el programa\noficial; listar\nlos temas')),
+             ('blue', T('Learn', 'Aprender', 'Aprender'), T('one topic a day;\nexplain it in\nyour own words', 'um tema por dia;\nexplicar com\nsuas palavras', 'un tema al día;\nexplicarlo con\nsus palabras')),
+             ('violet', T('Practise', 'Praticar', 'Practicar'), T('flashcards and\nshort quizzes,\nevery day', 'flashcards e\nquestionários curtos,\ntodos os dias', 'tarjetas y\ncuestionarios breves,\ncada día')),
+             ('amber', T('Mock exams', 'Simulados', 'Simulacros'), T('timed, closed book;\nscore by topic', 'cronometrados, sem\nconsulta; nota\npor tema', 'cronometrados, sin\nconsulta; nota\npor tema')),
+             ('green', T('Close gaps', 'Fechar lacunas', 'Cerrar brechas'), T('revisit weak topics,\nthen another\nmock', 'rever os temas\nfracos, depois\noutro simulado', 'repasar los temas\ndébiles y hacer\notro simulacro'))]
+    b = _flow6(b, steps, L, h=200)
+    b += text(W / 2, 300, T('Short daily sessions beat one long night before the exam.', 'Sessões curtas todos os dias valem mais que uma noite longa antes da prova.', 'Sesiones cortas cada día valen más que una noche larga antes del examen.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v6_ch20_tips(L):
+    title = T('Exam technique for multiple-choice questions', 'Técnica de prova para questões de múltipla escolha', 'Técnica de examen para preguntas de opción múltiple')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    items = [('blue', T('Read twice', 'Leia duas vezes', 'Lea dos veces'), T('find the question:\nwhat exactly is it\nasking?', 'encontre a pergunta:\no que exatamente\nela pede?', 'encuentre la pregunta:\n¿qué pide\nexactamente?')),
+             ('rose', T('Watch the small words', 'Atenção às palavras pequenas', 'Atención a las palabras pequeñas'), T('NOT, BEST, MOST,\nFIRST, PRIMARY change\nthe answer', 'NÃO, MELHOR, MAIS,\nPRIMEIRO, PRINCIPAL\nmudam a resposta', 'NO, MEJOR, MÁS,\nPRIMERO, PRINCIPAL\ncambian la respuesta')),
+             ('green', T('Eliminate', 'Elimine', 'Descarte'), T('cross out wrong\noptions; choose\namong the rest', 'risque as opções\nerradas; escolha\nentre as restantes', 'tache las opciones\nerróneas; elija\nentre las demás')),
+             ('violet', T('Think ITIL', 'Pense como o ITIL', 'Piense como ITIL'), T('answer by the\nguidance, not by\nhow your job works', 'responda pela\norientação, não pelo\nque faz no trabalho', 'responda según la\nguía, no según su\ntrabajo actual')),
+             ('amber', T('Pace yourself', 'Controle o tempo', 'Controle el tiempo'), T('about 1.5 minutes\na question; flag and\nmove on', 'cerca de 1,5 minuto\npor questão; marque\ne siga em frente', 'unos 1,5 minutos\npor pregunta; marque\ny siga')),
+             ('slate', T('Answer everything', 'Responda tudo', 'Responda todo'), T('a blank is always\nwrong; review flags\nat the end', 'em branco é sempre\nerrado; reveja as\nmarcadas no fim', 'en blanco siempre\nes error; revise las\nmarcadas al final'))]
+    b = _grid6(b, items, L, hh=150, dy=84)
+    b += text(W / 2, 404, T('Rest the night before: a tired brain misreads NOT.', 'Descanse na véspera: um cérebro cansado lê errado o NÃO.', 'Descanse la noche anterior: un cerebro cansado lee mal el NO.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v6_ch20_paths(L):
+    title = T('Career paths in IT service management', 'Carreiras em gestão de serviços de TI', 'Carreras en gestión de servicios de TI')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    rows = [('blue', T('Service desk and support', 'Central de serviços e suporte', 'Mesa de servicio y soporte'), T('analyst → senior → team lead → service desk manager; field and end-user services', 'analista → sênior → líder de equipe → gerente da central; atendimento de campo e ao usuário', 'analista → sénior → jefe de equipo → gerente de la mesa; campo y servicios al usuario')),
+            ('violet', T('Practice specialists', 'Especialistas em práticas', 'Especialistas en prácticas'), T('incident, problem, change, configuration, asset and licence, service level, supplier', 'incidentes, problemas, mudanças, configuração, ativos e licenças, nível de serviço, fornecedores', 'incidentes, problemas, cambios, configuración, activos y licencias, nivel de servicio, proveedores')),
+            ('green', T('Engineering and reliability', 'Engenharia e confiabilidade', 'Ingeniería y fiabilidad'), T('operations engineer → SRE or platform engineer → reliability lead', 'engenheiro de operações → SRE ou engenheiro de plataforma → líder de confiabilidade', 'ingeniero de operaciones → SRE o ingeniero de plataforma → líder de fiabilidad')),
+            ('amber', T('Tools, data and automation', 'Ferramentas, dados e automação', 'Herramientas, datos y automatización'), T('ITSM platform administrator or developer, reporting analyst, automation and AI specialist', 'administrador ou desenvolvedor da plataforma de ITSM, analista de relatórios, especialista em automação e IA', 'administrador o desarrollador de la plataforma de ITSM, analista de informes, especialista en automatización e IA')),
+            ('rose', T('Leadership and business', 'Liderança e negócio', 'Liderazgo y negocio'), T('service owner, relationship manager, operations manager, head of IT services, CIO', 'dono de serviço, gerente de relacionamento, gerente de operações, chefe de serviços de TI, CIO', 'responsable de servicio, gestor de relaciones, gerente de operaciones, jefe de servicios de TI, CIO'))]
+    b = _rows6(b, rows, L, y0=52, step=66)
+    b += text(W / 2, 400, T('Paths cross: many leaders started on the service desk.', 'Os caminhos se cruzam: muitos líderes começaram na central de serviços.', 'Los caminos se cruzan: muchos líderes empezaron en la mesa de servicio.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v6_ch20_skills(L):
+    title = T('Skills that grow an ITSM career', 'Habilidades que fazem crescer uma carreira em ITSM', 'Habilidades que hacen crecer una carrera en ITSM')[L]
+    W, H = 920, 400; b = text(W / 2, 30, title, 19, 700)
+    items = [('blue', T('Technical', 'Técnicas', 'Técnicas'), T('networks, cloud, devices,\nsecurity: Volumes 1–5', 'redes, nuvem, dispositivos,\nsegurança: Volumes 1 a 5', 'redes, nube, dispositivos,\nseguridad: Volúmenes 1 a 5')),
+             ('violet', T('Service management', 'Gestão de serviços', 'Gestión de servicios'), T('practices, value streams,\nITIL, ISO/IEC 20000', 'práticas, cadeias de valor,\nITIL, ISO/IEC 20000', 'prácticas, flujos de valor,\nITIL, ISO/IEC 20000')),
+             ('green', T('Communication', 'Comunicação', 'Comunicación'), T('clear writing, listening,\nexplaining to non-experts', 'escrita clara, escuta,\nexplicar a leigos', 'escritura clara, escucha,\nexplicar a no expertos')),
+             ('amber', T('Data and analysis', 'Dados e análise', 'Datos y análisis'), T('measures, variation,\nreports, a little Python', 'medidas, variação,\nrelatórios, um pouco de Python', 'medidas, variación,\ninformes, algo de Python')),
+             ('rose', T('Business sense', 'Visão de negócio', 'Visión de negocio'), T('value, cost, risk,\ncustomers, priorities', 'valor, custo, risco,\nclientes, prioridades', 'valor, coste, riesgo,\nclientes, prioridades')),
+             ('slate', T('AI literacy', 'Letramento em IA', 'Alfabetización en IA'), T('using AI tools well,\nand knowing their limits', 'usar bem as ferramentas\nde IA e conhecer os limites', 'usar bien las herramientas\nde IA y conocer sus límites'))]
+    b = _grid6(b, items, L, hh=130, dy=76)
+    b += text(W / 2, 360, T('Deep in one area, broad enough to work with all the others.', 'Profundo numa área, amplo o bastante para trabalhar com todas as outras.', 'Profundo en un área y lo bastante amplio para trabajar con todas las demás.')[L], 12, 800, INK)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v6-ch20-scheme': v6_ch20_scheme, 'v6-ch20-plan': v6_ch20_plan, 'v6-ch20-tips': v6_ch20_tips, 'v6-ch20-paths': v6_ch20_paths, 'v6-ch20-skills': v6_ch20_skills})
