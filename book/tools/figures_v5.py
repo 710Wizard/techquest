@@ -1205,3 +1205,84 @@ def v5_ch13_life(L):
 
 
 FIGS.update({'v5-ch13-flow': v5_ch13_flow, 'v5-ch13-ab': v5_ch13_ab, 'v5-ch13-paths': v5_ch13_paths, 'v5-ch13-shared': v5_ch13_shared, 'v5-ch13-life': v5_ch13_life})
+
+
+def v5_ch14_ladder(L):
+    title = T('A support ladder for Apple devices', 'Uma escada de suporte para dispositivos Apple', 'Una escalera de soporte para dispositivos Apple')[L]
+    W, H = 920, 430; b = text(W / 2, 30, title, 19, 700)
+    rows = [('slate', T('1. Ask and reproduce', '1. Perguntar e reproduzir', '1. Preguntar y reproducir'), T('what changed, who is affected, can you see it happen? Check Intune and Apple service status', 'o que mudou, quem é afetado, dá para ver acontecer? Veja o Intune e o status dos serviços Apple', 'qué cambió, a quién afecta, puede verlo ocurrir? Revise Intune y el estado de los servicios de Apple')),
+            ('blue', T('2. Quick fixes', '2. Correções rápidas', '2. Arreglos rápidos'), T('restart, update the OS and apps, check network and storage, sync with Intune', 'reiniciar, atualizar sistema e apps, conferir rede e espaço, sincronizar com o Intune', 'reiniciar, actualizar sistema y apps, revisar red y espacio, sincronizar con Intune')),
+            ('violet', T('3. Logs and diagnostics', '3. Logs e diagnósticos', '3. Registros y diagnósticos'), T('sysdiagnose, Console, System Information, Apple Diagnostics, Company Portal logs', 'sysdiagnose, Console, Informações do Sistema, Apple Diagnostics, logs do Portal da Empresa', 'sysdiagnose, Consola, Información del sistema, Apple Diagnostics, registros del Portal de empresa')),
+            ('amber', T('4. Recover', '4. Recuperar', '4. Recuperar')
+             , T('Safe Mode, macOS Recovery, reinstall without erasing, revive firmware', 'Modo Seguro, Recuperação do macOS, reinstalar sem apagar, reviver o firmware', 'Modo seguro, Recuperación de macOS, reinstalar sin borrar, revivir el firmware')),
+            ('rose', T('5. Restore', '5. Restaurar', '5. Restaurar'), T('back up, then erase and restore; ADE re-enrolls the device', 'fazer backup, depois apagar e restaurar; o ADE registra o dispositivo de novo', 'hacer copia, después borrar y restaurar; ADE vuelve a inscribir el dispositivo')),
+            ('green', T('6. Repair or escalate', '6. Reparar ou escalar', '6. Reparar o escalar'), T('hardware fault: AppleCare, Apple or an authorised service provider; Find My off first', 'falha de hardware: AppleCare, Apple ou assistência autorizada; desligue o Buscar antes', 'fallo de hardware: AppleCare, Apple o un proveedor autorizado; desactive Encontrar antes'))]
+    for i, (col, n, d) in enumerate(rows):
+        y = 52 + i * 62
+        b += box(30, y, 860, 54, col, 8) + text(46, y + 23, n[L], 13, 800, C[col][1], anchor='start') + text(46, y + 43, d[L], 10, 700, INK, anchor='start')
+    return svg(W, H, b, title)
+
+
+def v5_ch14_mac(L):
+    title = T('Mac with Apple silicon: startup and recovery tools', 'Mac com Apple silicon: ferramentas de inicialização e recuperação', 'Mac con Apple silicon: herramientas de arranque y recuperación')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    items = [('blue', T('Startup Options', 'Opções de Inicialização', 'Opciones de arranque'), T('press and hold the power\nbutton until "Loading\nstartup options" appears', 'mantenha o botão liga/desliga\npressionado até aparecer\n"Carregando opções"', 'mantenga pulsado el botón\nde encendido hasta ver\n"Cargando opciones"')),
+             ('green', T('Safe Mode', 'Modo Seguro', 'Modo seguro'), T('select the disk, hold Shift,\nchoose Continue in Safe Mode;\nskips login items and extensions', 'selecione o disco, segure Shift\ne escolha Continuar no Modo\nSeguro; ignora itens e extensões', 'seleccione el disco, mantenga\nMayúsculas y elija Continuar en\nmodo seguro; omite ítems y extensiones')),
+             ('violet', T('macOS Recovery', 'Recuperação do macOS', 'Recuperación de macOS'), T('choose Options: reinstall macOS,\nDisk Utility, Terminal, Startup\nSecurity Utility, Safari', 'escolha Opções: reinstalar o\nmacOS, Utilitário de Disco, Terminal,\nUtilitário de Segurança, Safari', 'elija Opciones: reinstalar macOS,\nUtilidad de Discos, Terminal,\nUtilidad de Seguridad, Safari')),
+             ('amber', T('Apple Diagnostics', 'Apple Diagnostics', 'Apple Diagnostics'), T('from Startup Options press\nCommand-D; tests hardware\nand gives reference codes', 'nas Opções pressione\nCommand-D; testa o hardware\ne mostra códigos de referência', 'en las Opciones pulse\nComando-D; prueba el hardware\ny da códigos de referencia')),
+             ('slate', T('Recovery Lock', 'Recovery Lock', 'Recovery Lock'), T('an MDM command sets a\npassword so only IT can\nuse recoveryOS', 'um comando MDM define\numa senha para só a TI\nusar o recoveryOS', 'un comando MDM fija una\ncontraseña para que solo\nTI use recoveryOS')),
+             ('rose', T('Revive or restore (DFU)', 'Reviver ou restaurar (DFU)', 'Revivir o restaurar (DFU)'), T('another Mac with Apple\nConfigurator: revive keeps\ndata, restore erases it', 'outro Mac com o Apple\nConfigurator: reviver mantém\nos dados, restaurar apaga', 'otro Mac con Apple\nConfigurator: revivir conserva\nlos datos, restaurar los borra'))]
+    for i, (col, n, d) in enumerate(items):
+        r, c = divmod(i, 3)
+        x = 30 + c * 296; y = 60 + r * 170
+        b += box(x, y, 268, 150, col, 12) + text(x + 134, y + 34, n[L], 14, 800, C[col][1]) + text(x + 134, y + 76, d[L], 11, 700, INK)
+    b += text(W / 2, 404, T('Try the gentlest tool first; erase only after the data is safe.', 'Tente primeiro a ferramenta mais suave; apague só com os dados seguros.', 'Pruebe primero la herramienta más suave; borre solo con los datos a salvo.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v5_ch14_ios(L):
+    title = T('iPhone and iPad: from gentle to drastic', 'iPhone e iPad: do mais suave ao mais drástico', 'iPhone y iPad: de lo más suave a lo más drástico')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    steps = [('green', T('1. Restart', '1. Reiniciar', '1. Reiniciar'), T('turn off and on;\nclose the stuck app;\ncheck storage', 'desligar e ligar;\nfechar o app travado;\nconferir o espaço', 'apagar y encender;\ncerrar la app bloqueada;\nrevisar el espacio')),
+             ('blue', T('2. Force restart', '2. Forçar', '2. Forzar'), T('volume up, volume\ndown, then hold the\nside button', 'volume para cima, para\nbaixo, depois segurar\no botão lateral', 'subir volumen, bajar\nvolumen y mantener el\nbotón lateral')),
+             ('violet', T('3. Update', '3. Atualizar', '3. Actualizar'), T('recovery mode with a\nMac: Update reinstalls\nthe OS, keeps data', 'modo de recuperação com\num Mac: Atualizar reinstala\no sistema, mantém dados', 'modo de recuperación con\nun Mac: Actualizar reinstala\nel sistema, conserva datos')),
+             ('amber', T('4. Restore', '4. Restaurar', '4. Restaurar'), T('erase and reinstall;\nrestore from backup;\nADE re-enrolls', 'apagar e reinstalar;\nrestaurar do backup;\no ADE registra de novo', 'borrar y reinstalar;\nrestaurar la copia;\nADE vuelve a inscribir')),
+             ('rose', T('5. DFU restore', '5. Restaurar DFU', '5. Restaurar DFU'), T('last resort: reloads\nfirmware and OS;\nerases everything', 'último recurso: recarrega\nfirmware e sistema;\napaga tudo', 'último recurso: recarga\nfirmware y sistema;\nlo borra todo'))]
+    for i, (col, n, d) in enumerate(steps):
+        x = 30 + i * 176
+        b += box(x, 60, 160, 200, col, 12) + text(x + 80, 92, n[L], 14, 800, C[col][1]) + text(x + 80, 146, d[L], 10, 700, INK)
+        if i < 4:
+            b += arrow(x + 160, 160, x + 176, 160)
+    b += box(30, 288, 860, 104, 'slate', 12) + text(W / 2, 318, T('Before you erase', 'Antes de apagar', 'Antes de borrar')[L], 13, 800, C['slate'][1])
+    b += text(W / 2, 344, T('check the backup (iCloud or an encrypted Finder backup), and that Activation Lock can be\ncleared (Intune bypass code on supervised devices) so the device can be set up again', 'confira o backup (iCloud ou backup criptografado no Finder) e se o Bloqueio de Ativação\npode ser liberado (código de desvio do Intune em supervisionados) para configurar de novo', 'compruebe la copia (iCloud o una copia cifrada en el Finder) y que el Bloqueo de activación\npuede liberarse (código de omisión de Intune en supervisados) para configurarlo de nuevo')[L], 11, 700, INK)
+    return svg(W, H, b, title)
+
+
+def v5_ch14_net(L):
+    title = T('What Apple devices need from the network', 'O que os dispositivos Apple precisam da rede', 'Qué necesitan los dispositivos Apple de la red')[L]
+    W, H = 920, 430; b = text(W / 2, 30, title, 19, 700)
+    rows = [('blue', T('Push notifications (APNs)', 'Notificações push (APNs)', 'Notificaciones push (APNs)'), T('device → *.push.apple.com on TCP 5223; TCP 443 at activation and as fallback', 'dispositivo → *.push.apple.com na TCP 5223; TCP 443 na ativação e como alternativa', 'dispositivo → *.push.apple.com en TCP 5223; TCP 443 en la activación y como respaldo')),
+            ('violet', T('MDM service to APNs', 'Serviço MDM para o APNs', 'Servicio MDM a APNs'), T('Intune → APNs on TCP 443 or 2197 to wake the device so it checks in', 'Intune → APNs na TCP 443 ou 2197 para acordar o dispositivo e ele fazer check-in', 'Intune → APNs en TCP 443 o 2197 para despertar al dispositivo y que se registre')),
+            ('green', T('Activation and enrollment', 'Ativação e registro', 'Activación e inscripción'), T('albert.apple.com (activation), deviceenrollment.apple.com (ADE), TCP 443', 'albert.apple.com (ativação), deviceenrollment.apple.com (ADE), TCP 443', 'albert.apple.com (activación), deviceenrollment.apple.com (ADE), TCP 443')),
+            ('amber', T('Software updates', 'Atualizações', 'Actualizaciones'), T('gdmf.apple.com lists available updates; downloads from Apple or a content cache', 'gdmf.apple.com lista as atualizações; downloads da Apple ou de um cache de conteúdo', 'gdmf.apple.com lista las actualizaciones; descargas de Apple o de una caché de contenido')),
+            ('slate', T('Address block', 'Bloco de endereços', 'Bloque de direcciones'), T('allow traffic to Apple\'s 17.0.0.0/8 network, directly or through a proxy', 'permitir o tráfego para a rede 17.0.0.0/8 da Apple, direto ou por proxy', 'permitir el tráfico a la red 17.0.0.0/8 de Apple, directo o por proxy')),
+            ('rose', T('No TLS inspection', 'Sem inspeção TLS', 'Sin inspección TLS'), T('decrypting or rerouting APNs traffic makes the device treat it as compromised', 'descriptografar ou desviar o tráfego do APNs faz o dispositivo tratá-lo como comprometido', 'descifrar o desviar el tráfico de APNs hace que el dispositivo lo trate como comprometido'))]
+    for i, (col, n, d) in enumerate(rows):
+        y = 52 + i * 62
+        b += box(30, y, 860, 54, col, 8) + text(46, y + 23, n[L], 13, 800, C[col][1], anchor='start') + text(46, y + 43, d[L], 10, 700, INK, anchor='start')
+    return svg(W, H, b, title)
+
+
+def v5_ch14_tools(L):
+    title = T('Where to look: support tools by place', 'Onde olhar: ferramentas de suporte por lugar', 'Dónde mirar: herramientas de soporte por lugar')[L]
+    W, H = 920, 290; b = text(W / 2, 30, title, 19, 700)
+    cols = [('blue', T('On the Mac', 'No Mac', 'En el Mac'), T('System Information\nConsole and log show\nActivity Monitor, Disk Utility\nsysdiagnose, networkQuality\nprofiles, app-sso platform -s', 'Informações do Sistema\nConsole e log show\nMonitor de Atividade, Utilitário\nde Disco, sysdiagnose, networkQuality\nprofiles, app-sso platform -s', 'Información del sistema\nConsola y log show\nMonitor de Actividad, Utilidad\nde Discos, sysdiagnose, networkQuality\nprofiles, app-sso platform -s')),
+            ('green', T('On iPhone and iPad', 'No iPhone e iPad', 'En iPhone y iPad'), T('Settings › General ›\nVPN & Device Management\nsysdiagnose (buttons)\nAnalytics data\nCompany Portal logs', 'Ajustes › Geral ›\nVPN e Gerenciamento\nsysdiagnose (botões)\nDados de análise\nlogs do Portal da Empresa', 'Ajustes › General ›\nVPN y gestión de dispositivos\nsysdiagnose (botones)\nDatos de análisis\nregistros del Portal de empresa')),
+            ('violet', T('In Intune', 'No Intune', 'En Intune'), T('device: last check-in, OS,\nsupervised, compliance\nprofile and app status\nSync, recovery keys,\nActivation Lock bypass code', 'dispositivo: último check-in,\nsistema, supervisão, conformidade\nstatus de perfis e apps\nSincronizar, chaves de\nrecuperação, código de desvio', 'dispositivo: último registro,\nsistema, supervisión, cumplimiento\nestado de perfiles y apps\nSincronizar, claves de\nrecuperación, código de omisión'))]
+    for i, (col, n, d) in enumerate(cols):
+        x = 30 + i * 296
+        b += box(x, 60, 268, 200, col, 12) + text(x + 134, 94, n[L], 14, 800, C[col][1]) + text(x + 134, 150, d[L], 11, 700, INK)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v5-ch14-ladder': v5_ch14_ladder, 'v5-ch14-mac': v5_ch14_mac, 'v5-ch14-ios': v5_ch14_ios, 'v5-ch14-net': v5_ch14_net, 'v5-ch14-tools': v5_ch14_tools})
