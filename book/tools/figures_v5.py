@@ -590,3 +590,105 @@ def v5_ch06_restrict(L):
 
 
 FIGS.update({'v5-ch06-joins': v5_ch06_joins, 'v5-ch06-windows': v5_ch06_windows, 'v5-ch06-apple': v5_ch06_apple, 'v5-ch06-android': v5_ch06_android, 'v5-ch06-restrict': v5_ch06_restrict})
+
+
+# ---------------- Chapter 7: Deploying Windows ----------------
+def v5_ch07_flow(L):
+    title = T('A user-driven Windows Autopilot deployment', 'Uma implantação do Windows Autopilot pelo usuário', 'Una implementación de Windows Autopilot por el usuario')[L]
+    W, H = 920, 470; b = text(W / 2, 30, title, 19, 700)
+    steps = [('slate', T('1. Register', '1. Registrar', '1. Registrar'), T('OEM, reseller or IT uploads\nthe hardware hash', 'OEM, revenda ou TI envia\no hash de hardware', 'OEM, distribuidor o TI sube\nel hash de hardware')),
+             ('violet', T('2. Assign', '2. Atribuir', '2. Asignar'), T('device group (group tag)\ngets a deployment profile', 'grupo de dispositivos (group tag)\nrecebe um perfil de implantação', 'grupo de dispositivos (group tag)\nrecibe un perfil de implementación')),
+             ('blue', T('3. Power on', '3. Ligar', '3. Encender'), T('device connects to the internet\nand downloads its profile', 'o dispositivo acessa a internet\ne baixa o seu perfil', 'el dispositivo se conecta a internet\ny descarga su perfil')),
+             ('blue', T('4. Sign in', '4. Entrar', '4. Iniciar sesión'), T('branded sign-in page;\nuser signs in with MFA', 'página de entrada da empresa;\no usuário entra com MFA', 'página de inicio con la marca;\nel usuario entra con MFA')),
+             ('green', T('5. Join and enroll', '5. Ingressar e registrar', '5. Unir e inscribir'), T('Entra join (or hybrid)\nand automatic Intune enrollment', 'ingresso no Entra (ou híbrido)\ne registro automático no Intune', 'unión a Entra (o híbrida)\ne inscripción automática en Intune')),
+             ('amber', T('6. ESP', '6. ESP', '6. ESP'), T('Enrollment Status Page holds\nuntil required apps and\npolicies are in place', 'a Página de Status do Registro\nsegura até chegarem os apps\ne as políticas exigidos', 'la página de estado de\ninscripción espera hasta que\nllegan apps y directivas')),
+             ('green', T('7. Desktop', '7. Área de trabalho', '7. Escritorio'), T('ready to work; the rest\ninstalls in the background', 'pronto para trabalhar; o resto\ninstala em segundo plano', 'listo para trabajar; el resto\nse instala en segundo plano'))]
+    for i, (col, n, d) in enumerate(steps):
+        r, c = divmod(i, 4)
+        x = 30 + c * 222 + (111 if r else 0); y = 66 + r * 190
+        b += box(x, y, 198, 150, col, 12) + text(x + 99, y + 34, n[L], 14, 800, C[col][1]) + text(x + 99, y + 80, d[L], 11, 700, INK)
+        if c < 3 and i < 6 and not (r == 0 and c == 3):
+            b += arrow(x + 198, y + 75, x + 222, y + 75)
+    b += arrow(30 + 3 * 222 + 99, 216, 30 + 2 * 222 + 111 + 99 + 60, 256)
+    b += text(W / 2, 448, T('No image to build: the device keeps the OEM\'s Windows and Intune adds the organisation\'s apps and settings.', 'Sem imagem para criar: o dispositivo mantém o Windows do OEM e o Intune adiciona apps e configurações.', 'Sin imagen que crear: el dispositivo conserva el Windows del OEM e Intune añade apps y configuración.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v5_ch07_modes(L):
+    title = T('Autopilot scenarios and device preparation', 'Cenários do Autopilot e preparação de dispositivos', 'Escenarios de Autopilot y preparación de dispositivos')[L]
+    W, H = 920, 484; b = text(W / 2, 30, title, 19, 700)
+    rows = [('blue', T('User-driven', 'Pelo usuário', 'Por el usuario'), T('the user unboxes and signs in; Entra or hybrid join', 'o usuário desembala e entra; ingresso no Entra ou híbrido', 'el usuario desembala e inicia sesión; unión a Entra o híbrida'), T('most single-user PCs', 'maioria dos PCs de um usuário', 'la mayoría de PC de un usuario')),
+            ('violet', T('Pre-provisioned', 'Pré-provisionado', 'Preaprovisionado'), T('IT or reseller runs the device phase (Windows key ×5); user finishes', 'TI ou revenda faz a fase do dispositivo (tecla Windows ×5); o usuário termina', 'TI o el distribuidor hace la fase de dispositivo (tecla Windows ×5); el usuario termina'), T('big app sets, slow links', 'muitos apps, links lentos', 'muchas apps, enlaces lentos')),
+            ('amber', T('Self-deploying', 'Autoimplantável', 'Autoimplementable'), T('no user at all; needs TPM 2.0 attestation; Entra join only', 'nenhum usuário; exige atestado TPM 2.0; só ingresso no Entra', 'sin usuario; requiere atestación TPM 2.0; solo unión a Entra'), T('kiosks, shared devices', 'quiosques, compartilhados', 'quioscos, compartidos')),
+            ('slate', T('Existing devices', 'Dispositivos existentes', 'Dispositivos existentes'), T('Configuration Manager task sequence puts a JSON profile on a PC', 'sequência de tarefas do Configuration Manager grava um perfil JSON', 'una secuencia de tareas de Configuration Manager deja un perfil JSON'), T('reimage old PCs', 'recriar PCs antigos', 'recrear PC antiguos')),
+            ('rose', T('Autopilot Reset', 'Autopilot Reset', 'Autopilot Reset'), T('local (Ctrl+Win+R) or remote; keeps enrollment and Entra join', 'local (Ctrl+Win+R) ou remoto; mantém registro e ingresso', 'local (Ctrl+Win+R) o remoto; conserva inscripción y unión'), T('hand a PC to a new user', 'passar PC a outro usuário', 'pasar un PC a otro usuario')),
+            ('green', T('Device preparation', 'Preparação de dispositivos', 'Preparación de dispositivos'), T('no hash registration; device group + policy; no ESP; user-driven and Windows 365', 'sem registro de hash; grupo + política; sem ESP; pelo usuário e Windows 365', 'sin registro de hash; grupo + directiva; sin ESP; por el usuario y Windows 365'), T('simpler, faster reports', 'mais simples, relatórios rápidos', 'más simple, informes rápidos'))]
+    for i, (col, n, d, u) in enumerate(rows):
+        y = 52 + i * 66
+        b += box(30, y, 860, 58, col, 8) + text(46, y + 24, n[L], 13, 800, C[col][1], anchor='start') + text(46, y + 45, d[L], 10, 700, INK, anchor='start') + text(874, y + 34, u[L], 11, 800, C[col][1], anchor='end')
+    b += text(W / 2, 466, T('If a device has both, the Windows Autopilot profile wins over a device preparation policy.', 'Se um dispositivo tiver os dois, o perfil do Windows Autopilot vence a política de preparação.', 'Si un dispositivo tiene ambos, el perfil de Windows Autopilot gana a la directiva de preparación.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v5_ch07_esp(L):
+    title = T('The Enrollment Status Page', 'A Página de Status do Registro (ESP)', 'La página de estado de inscripción (ESP)')[L]
+    W, H = 920, 410; b = text(W / 2, 30, title, 19, 700)
+    ph = [('slate', T('Device preparation', 'Preparação do dispositivo', 'Preparación del dispositivo'), T('TPM attestation, Entra join,\nIntune enrollment, IME install', 'atestado TPM, ingresso no Entra,\nregistro no Intune, instalar IME', 'atestación TPM, unión a Entra,\ninscripción en Intune, instalar IME')),
+          ('blue', T('Device setup', 'Configuração do dispositivo', 'Configuración del dispositivo'), T('device-targeted policies,\ncertificates, network, apps', 'políticas para o dispositivo,\ncertificados, rede, apps', 'directivas de dispositivo,\ncertificados, red, apps')),
+          ('green', T('Account setup', 'Configuração da conta', 'Configuración de la cuenta'), T('user-targeted policies\nand apps after sign-in', 'políticas e apps para o\nusuário após a entrada', 'directivas y apps del\nusuario tras iniciar sesión'))]
+    for i, (col, n, d) in enumerate(ph):
+        x = 30 + i * 296
+        b += box(x, 60, 268, 140, col, 12) + text(x + 134, 94, n[L], 14, 800, C[col][1]) + text(x + 134, 140, d[L], 11, 700, INK)
+        if i < 2:
+            b += arrow(x + 268, 130, x + 296, 130)
+    sets = [T('Show app and profile progress: Yes', 'Mostrar progresso de apps e perfis: Sim', 'Mostrar progreso de apps y perfiles: Sí'),
+            T('Time limit (default 60 minutes) and custom error message', 'Limite de tempo (padrão 60 minutos) e mensagem de erro', 'Límite de tiempo (60 minutos por defecto) y mensaje de error'),
+            T('Block device use until required apps install: all or selected', 'Bloquear o uso até instalar os apps exigidos: todos ou selecionados', 'Bloquear el uso hasta instalar las apps requeridas: todas o seleccionadas'),
+            T('Allow users to reset or use the device if an error occurs', 'Permitir redefinir ou usar o dispositivo se houver erro', 'Permitir restablecer o usar el dispositivo si hay un error'),
+            T('Collect logs; only show to Autopilot devices (OOBE)', 'Coletar logs; mostrar só para dispositivos Autopilot (OOBE)', 'Recopilar registros; mostrar solo a dispositivos Autopilot (OOBE)'),
+            T('Install Windows quality updates (might restart the device)', 'Instalar atualizações de qualidade (pode reiniciar)', 'Instalar actualizaciones de calidad (puede reiniciar)')]
+    b += box(30, 222, 860, 166, 'amber', 12) + text(W / 2, 250, T('Profile settings that matter', 'Configurações do perfil que importam', 'Ajustes del perfil que importan')[L], 13, 800, C['amber'][1])
+    for j, s in enumerate(sets):
+        c, r = divmod(j, 3)
+        b += text(52 + c * 430, 284 + r * 44, '• ' + s[L], 11, 700, INK, anchor='start')
+    return svg(W, H, b, title)
+
+
+def v5_ch07_upgrade(L):
+    title = T('Getting the fleet to a supported Windows 11', 'Levando o parque a um Windows 11 suportado', 'Llevar el parque a un Windows 11 compatible')[L]
+    W, H = 920, 470; b = text(W / 2, 30, title, 19, 700)
+    b += box(30, 54, 400, 390, 'slate', 12) + text(230, 84, T('Hardware readiness', 'Prontidão do hardware', 'Preparación del hardware')[L], 14, 800, INK)
+    req = [T('TPM 2.0', 'TPM 2.0', 'TPM 2.0'), T('UEFI with Secure Boot', 'UEFI com Inicialização Segura', 'UEFI con arranque seguro'), T('supported 64-bit CPU, 2+ cores, 1 GHz', 'CPU 64 bits suportada, 2+ núcleos, 1 GHz', 'CPU de 64 bits compatible, 2+ núcleos, 1 GHz'), T('4 GB RAM, 64 GB storage', '4 GB de RAM, 64 GB de armazenamento', '4 GB de RAM, 64 GB de almacenamiento'), T('check: Endpoint analytics or\nAutopatch readiness reports', 'verifique: relatórios de prontidão\ndo Endpoint analytics ou Autopatch', 'compruebe: informes de preparación\nde Endpoint analytics o Autopatch')]
+    for j, r in enumerate(req):
+        b += text(230, 124 + j * 52 + (8 if j == 4 else 0), r[L], 12, 700, INK)
+    paths = [('blue', T('In-place upgrade', 'Atualização in-place', 'Actualización en contexto'), T('Intune feature update policy; keeps\napps and data; Windows 10 → 11', 'política de atualização de recursos do\nIntune; mantém apps e dados', 'directiva de actualizaciones de\ncaracterísticas; conserva apps y datos')),
+             ('green', T('Enablement package', 'Pacote de habilitação', 'Paquete de habilitación'), T('24H2 / 25H2 → 26H2 with\na single restart', '24H2 / 25H2 → 26H2 com\num único reinício', '24H2 / 25H2 → 26H2 con\nun solo reinicio')),
+             ('violet', T('Replace or reset', 'Trocar ou redefinir', 'Sustituir o restablecer'), T('new hardware with Autopilot, or\nwipe and redeploy unsupported PCs', 'hardware novo com Autopilot, ou\napagar e reimplantar PCs incompatíveis', 'hardware nuevo con Autopilot, o\nborrar y reimplementar PC no compatibles')),
+             ('rose', T('Windows 10 ESU', 'ESU do Windows 10', 'ESU de Windows 10'), T('paid security updates for up to\nthree years after Oct 2025', 'atualizações de segurança pagas por\naté três anos após out. 2025', 'actualizaciones de seguridad de pago\nhasta tres años tras oct. 2025'))]
+    for i, (col, n, d) in enumerate(paths):
+        y = 54 + i * 100
+        b += box(456, y, 434, 88, col, 10) + text(476, y + 28, n[L], 13, 800, C[col][1], anchor='start') + text(673, y + 60, d[L], 11, 700, INK)
+    return svg(W, H, b, title)
+
+
+def v5_ch07_w365(L):
+    title = T('Windows 365: Cloud PCs managed by Intune', 'Windows 365: Cloud PCs gerenciados pelo Intune', 'Windows 365: Cloud PC administrados por Intune')[L]
+    W, H = 920, 470; b = text(W / 2, 30, title, 19, 700)
+    b += box(30, 56, 420, 250, 'blue', 12) + text(240, 86, T('Provisioning policy', 'Política de provisionamento', 'Directiva de aprovisionamiento')[L], 14, 800, C['blue'][1])
+    pp = [T('join type: Entra or hybrid', 'tipo de ingresso: Entra ou híbrido', 'tipo de unión: Entra o híbrida'), T('network: Microsoft-hosted or\nAzure network connection', 'rede: hospedada pela Microsoft ou\nconexão de rede do Azure', 'red: hospedada por Microsoft o\nconexión de red de Azure'), T('image: gallery or custom', 'imagem: galeria ou personalizada', 'imagen: galería o personalizada'), T('region, language, naming,\nassigned user groups', 'região, idioma, nomenclatura,\ngrupos de usuários atribuídos', 'región, idioma, nomenclatura,\ngrupos de usuarios asignados')]
+    for j, p in enumerate(pp):
+        b += text(240, [124, 166, 222, 262][j], p[L], 11, 700, INK)
+    b += arrow(450, 180, 486, 180)
+    b += box(486, 56, 404, 250, 'green', 12) + text(688, 86, T('Cloud PC', 'Cloud PC', 'Cloud PC')[L], 14, 800, C['green'][1])
+    cp = [T('a full Windows 11 PC in Azure,\nenrolled in Intune automatically', 'um PC Windows 11 completo no Azure,\nregistrado automaticamente no Intune', 'un PC Windows 11 completo en Azure,\ninscrito automáticamente en Intune'), T('same policies, apps, compliance\nand Conditional Access', 'mesmas políticas, apps, conformidade\ne Acesso Condicional', 'mismas directivas, apps, cumplimiento\ny acceso condicional'), T('reached from the Windows app,\na browser or Windows 365 Link', 'acessado pelo app Windows,\nnavegador ou Windows 365 Link', 'accesible desde la app Windows,\nun navegador o Windows 365 Link')]
+    for j, p in enumerate(cp):
+        b += text(688, 130 + j * 58, p[L], 11, 700, INK)
+    eds = [('blue', 'Enterprise', T('one user, one Cloud PC', 'um usuário, um Cloud PC', 'un usuario, un Cloud PC')), ('slate', 'Business', T('up to 300 users, simple setup', 'até 300 usuários, simples', 'hasta 300 usuarios, sencillo')), ('violet', 'Flex', T('shift workers: dedicated or shared', 'turnos: dedicado ou compartilhado', 'turnos: dedicado o compartido')), ('amber', 'Reserve', T('temporary PC during an outage', 'PC temporário numa falha', 'PC temporal durante una caída'))]
+    for i, (col, n, d) in enumerate(eds):
+        x = 30 + i * 218
+        b += box(x, 330, 202, 100, col, 10) + text(x + 101, 364, n, 14, 800, C[col][1]) + text(x + 101, 396, d[L], 10, 700, INK)
+    b += text(W / 2, 455, T('Windows 365 Frontline is now called Windows 365 Flex; Cloud Apps run on Flex in shared mode.', 'O Windows 365 Frontline agora se chama Windows 365 Flex; os Cloud Apps rodam no Flex compartilhado.', 'Windows 365 Frontline ahora se llama Windows 365 Flex; Cloud Apps se ejecuta en Flex compartido.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v5-ch07-flow': v5_ch07_flow, 'v5-ch07-modes': v5_ch07_modes, 'v5-ch07-esp': v5_ch07_esp, 'v5-ch07-upgrade': v5_ch07_upgrade, 'v5-ch07-w365': v5_ch07_w365})
