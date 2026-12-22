@@ -187,3 +187,85 @@ def v6_ch02_journey(L):
 
 
 FIGS.update({'v6-ch02-value': v6_ch02_value, 'v6-ch02-uw': v6_ch02_uw, 'v6-ch02-offer': v6_ch02_offer, 'v6-ch02-roles': v6_ch02_roles, 'v6-ch02-journey': v6_ch02_journey})
+
+
+# ---------------------------------------------------------------- Chapter 3: value system and guiding principles
+def v6_ch03_vs(L):
+    title = T('The ITIL value system', 'O sistema de valor do ITIL', 'El sistema de valor de ITIL')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    b += box(30, 150, 140, 120, 'slate', 12) + text(100, 190, T('Opportunity\nand demand', 'Oportunidade\ne demanda', 'Oportunidad\ny demanda')[L], 13, 800, C['slate'][1])
+    b += arrow(170, 210, 200, 210)
+    b += box(200, 56, 520, 312, 'blue', 14)
+    b += box(220, 76, 480, 46, 'violet', 8) + text(460, 104, T('Guiding principles', 'Princípios orientadores', 'Principios guía')[L], 13, 800, C['violet'][1])
+    b += box(220, 132, 480, 46, 'slate', 8) + text(460, 160, T('Governance', 'Governança', 'Gobierno')[L], 13, 800, C['slate'][1])
+    b += box(220, 188, 480, 66, 'green', 8) + text(460, 212, T('Value chain: the 8 lifecycle activities', 'Cadeia de valor: as 8 atividades do ciclo de vida', 'Cadena de valor: las 8 actividades del ciclo de vida')[L], 13, 800, C['green'][1])
+    b += text(460, 236, T('discover · design · acquire · build · transition · operate · deliver · support', 'descobrir · desenhar · adquirir · construir · transição · operar · entregar · suportar', 'descubrir · diseñar · adquirir · construir · transición · operar · entregar · soporte')[L], 10, 700, INK)
+    b += box(220, 264, 480, 46, 'amber', 8) + text(460, 292, T('Practices (34)', 'Práticas (34)', 'Prácticas (34)')[L], 13, 800, C['amber'][1])
+    b += box(220, 316, 480, 40, 'rose', 8) + text(460, 341, T('Continual improvement', 'Melhoria contínua', 'Mejora continua')[L], 13, 800, C['rose'][1])
+    b += arrow(720, 210, 750, 210)
+    b += box(750, 150, 140, 120, 'green', 12) + text(820, 200, T('Value', 'Valor', 'Valor')[L], 15, 800, C['green'][1])
+    b += text(W / 2, 400, T('The components work as one system: none of them creates value on its own.', 'Os componentes funcionam como um sistema: nenhum deles cria valor sozinho.', 'Los componentes funcionan como un sistema: ninguno crea valor por sí solo.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v6_ch03_principles(L):
+    title = T('The seven guiding principles', 'Os sete princípios orientadores', 'Los siete principios guía')[L]
+    W, H = 920, 500; b = text(W / 2, 30, title, 19, 700)
+    rows = [('green', T('1  Focus on value', '1  Foque no valor', '1  Enfocarse en el valor'), T('everything should link back to value for stakeholders; know who the consumer is and what they value', 'tudo deve se ligar ao valor para as partes interessadas; saiba quem é o consumidor e o que ele valoriza', 'todo debe enlazar con el valor para las partes interesadas; sepa quién es el consumidor y qué valora')),
+            ('blue', T('2  Start where you are', '2  Comece de onde você está', '2  Empezar donde se está'), T('look at what exists and works before building anew; observe directly, measure honestly', 'veja o que existe e funciona antes de construir do zero; observe diretamente, meça com honestidade', 'mire lo que existe y funciona antes de construir de nuevo; observe directamente, mida con honestidad')),
+            ('violet', T('3  Progress iteratively with feedback', '3  Progrida iterativamente com feedback', '3  Avanzar de forma iterativa con retroalimentación'), T('small, manageable steps; collect feedback at each one and adjust', 'passos pequenos e gerenciáveis; colete feedback em cada um e ajuste', 'pasos pequeños y manejables; recoja opiniones en cada uno y ajuste')),
+            ('amber', T('4  Collaborate and promote visibility', '4  Colabore e promova a visibilidade', '4  Colaborar y promover la visibilidad'), T('involve the right people; make work, decisions and problems visible', 'envolva as pessoas certas; torne visíveis o trabalho, as decisões e os problemas', 'implique a las personas adecuadas; haga visibles el trabajo, las decisiones y los problemas')),
+            ('slate', T('5  Think and work holistically', '5  Pense e trabalhe de forma holística', '5  Pensar y trabajar de forma holística'), T('no part works alone; consider the whole system and all four dimensions', 'nenhuma parte funciona sozinha; considere o sistema inteiro e as quatro dimensões', 'ninguna parte funciona sola; considere todo el sistema y las cuatro dimensiones')),
+            ('rose', T('6  Keep it simple and practical', '6  Mantenha simples e prático', '6  Mantenerlo simple y práctico'), T('use the fewest steps that achieve the objective; remove what adds no value', 'use o mínimo de passos que alcança o objetivo; tire o que não agrega valor', 'use los mínimos pasos que logran el objetivo; quite lo que no aporta valor')),
+            ('green', T('7  Optimize and automate', '7  Otimize e automatize', '7  Optimizar y automatizar'), T('first simplify and improve the work, then automate it; keep people for what needs judgement', 'primeiro simplifique e melhore o trabalho, depois automatize; deixe as pessoas para o que exige julgamento', 'primero simplifique y mejore el trabajo, luego automatice; deje a las personas lo que requiere criterio'))]
+    b = _rows6(b, rows, L, y0=50, step=62)
+    return svg(W, H, b, title)
+
+
+def v6_ch03_gov(L):
+    title = T('Governance: evaluate, direct, monitor', 'Governança: avaliar, dirigir, monitorar', 'Gobierno: evaluar, dirigir, supervisar')[L]
+    W, H = 920, 400; b = text(W / 2, 30, title, 19, 700)
+    steps = [('violet', T('Evaluate', 'Avaliar', 'Evaluar'), T('the organization, its\nstrategy, portfolio and\nrelationships, as\nneeds change', 'a organização, sua\nestratégia, portfólio e\nrelações, conforme as\nnecessidades mudam', 'la organización, su\nestrategia, cartera y\nrelaciones, según\ncambian las necesidades')),
+             ('blue', T('Direct', 'Dirigir', 'Dirigir'), T('assign responsibility\nfor strategy and\npolicies; set\nrisk appetite', 'atribuir responsabilidade\npela estratégia e\npolíticas; definir\no apetite a risco', 'asignar responsabilidad\nde la estrategia y\npolíticas; fijar el\napetito de riesgo')),
+             ('green', T('Monitor', 'Monitorar', 'Supervisar'), T('performance and\ncompliance against\nthe strategy and\npolicies', 'desempenho e\nconformidade frente\nà estratégia e\nàs políticas', 'rendimiento y\ncumplimiento frente\na la estrategia y\nlas políticas'))]
+    b = _flow6(b, steps, L, h=180)
+    b += box(30, 268, 860, 110, 'amber', 12) + text(W / 2, 296, T('Governing body vs management', 'Órgão de governança x gestão', 'Órgano de gobierno frente a gestión')[L], 13, 800, C['amber'][1])
+    b += text(W / 2, 326, T('The governing body (board, owners, council) is accountable and sets direction.\nManagement plans and runs the work within that direction and reports back.\nIn a small company the same people may do both, but the two activities are different.', 'O órgão de governança (conselho, donos, diretoria) responde e define a direção.\nA gestão planeja e executa o trabalho dentro dessa direção e presta contas.\nEm uma empresa pequena, as mesmas pessoas podem fazer os dois, mas as atividades são diferentes.', 'El órgano de gobierno (consejo, propietarios, junta) rinde cuentas y fija la dirección.\nLa gestión planifica y ejecuta el trabajo dentro de esa dirección e informa.\nEn una empresa pequeña las mismas personas pueden hacer ambas cosas, pero son actividades distintas.')[L], 11, 700, INK)
+    return svg(W, H, b, title)
+
+
+def v6_ch03_practices(L):
+    title = T('The 34 practices in two groups', 'As 34 práticas em dois grupos', 'Las 34 prácticas en dos grupos')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    ps = T('availability · business analysis · capacity and performance · change enablement\ndeployment · incident · information security · infrastructure and platform\nIT asset · monitoring and event · problem · release · service catalog\nservice configuration · service continuity · service design · service desk\nservice financial · service level · service request · service validation and testing\nsoftware development and management',
+           'disponibilidade · análise de negócio · capacidade e desempenho · habilitação de mudanças\nimplantação · incidentes · segurança da informação · infraestrutura e plataforma\nativos de TI · monitoramento e eventos · problemas · liberação · catálogo de serviços\nconfiguração de serviço · continuidade de serviço · desenho de serviço · central de serviços\nfinanças de serviço · nível de serviço · requisições de serviço · validação e teste\ndesenvolvimento e gestão de software',
+           'disponibilidad · análisis de negocio · capacidad y rendimiento · habilitación de cambios\nimplementación · incidentes · seguridad de la información · infraestructura y plataforma\nactivos de TI · supervisión y eventos · problemas · versiones · catálogo de servicios\nconfiguración del servicio · continuidad del servicio · diseño del servicio · mesa de servicio\nfinanzas del servicio · nivel de servicio · solicitudes de servicio · validación y pruebas\ndesarrollo y gestión de software')[L]
+    gs = T('architecture · continual improvement · knowledge · measurement and reporting\norganizational change · portfolio · project · relationship\nrisk · strategy · supplier · workforce and talent',
+           'arquitetura · melhoria contínua · conhecimento · medição e relatórios\nmudança organizacional · portfólio · projetos · relacionamento\nrisco · estratégia · fornecedores · força de trabalho e talentos',
+           'arquitectura · mejora continua · conocimiento · medición e informes\ncambio organizativo · cartera · proyectos · relaciones\nriesgos · estrategia · proveedores · personal y talento')[L]
+    b += box(30, 56, 860, 176, 'blue', 12) + text(W / 2, 84, T('Product and service management practices (22)', 'Práticas de gestão de produtos e serviços (22)', 'Prácticas de gestión de productos y servicios (22)')[L], 14, 800, C['blue'][1])
+    b += text(W / 2, 116, ps, 12, 700, INK)
+    b += box(30, 246, 860, 116, 'green', 12) + text(W / 2, 274, T('General management practices (12)', 'Práticas de gestão geral (12)', 'Prácticas de gestión general (12)')[L], 14, 800, C['green'][1])
+    b += text(W / 2, 306, gs, 12, 700, INK)
+    b += text(W / 2, 386, T('Most official names add "management" (incident management). A practice is a set of resources for a type of work, not a department or a single process.', 'A maioria dos nomes oficiais leva "gestão" (gestão de incidentes). Uma prática é um conjunto de recursos para um tipo de trabalho, não um departamento nem um único processo.', 'La mayoría de los nombres oficiales llevan "gestión" (gestión de incidentes). Una práctica es un conjunto de recursos para un tipo de trabajo, no un departamento ni un único proceso.')[L], 10, 700, MUTED, wrapn=130)
+    return svg(W, H, b, title)
+
+
+def v6_ch03_ci(L):
+    title = T('The continual improvement model', 'O modelo de melhoria contínua', 'El modelo de mejora continua')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    steps = [('violet', T('1 What is the vision?', '1 Qual é a visão?', '1 ¿Cuál es la visión?'), T('link to goals', 'ligar aos objetivos', 'enlazar con objetivos')),
+             ('blue', T('2 Where are we now?', '2 Onde estamos agora?', '2 ¿Dónde estamos?'), T('baseline', 'linha de base', 'línea base')),
+             ('slate', T('3 Where do we want to be?', '3 Onde queremos estar?', '3 ¿Dónde queremos estar?'), T('measurable target', 'meta mensurável', 'objetivo medible')),
+             ('amber', T('4 How do we get there?', '4 Como chegamos lá?', '4 ¿Cómo llegamos?'), T('plan, small steps', 'plano, passos curtos', 'plan, pasos cortos'))]
+    b = _flow6(b, steps, L, y=56, h=130, ty=96, dy=146)
+    steps2 = [('green', T('5 Take action', '5 Agir', '5 Actuar'), T('do it, iteratively', 'fazer, iterativamente', 'hacerlo, iterativamente')),
+              ('rose', T('6 Did we get there?', '6 Chegamos lá?', '6 ¿Llegamos?'), T('measure vs target', 'medir x meta', 'medir frente al objetivo')),
+              ('violet', T('7 How do we keep the momentum going?', '7 Como manter o ritmo?', '7 ¿Cómo mantener el impulso?'), T('embed, share, repeat', 'consolidar, divulgar, repetir', 'consolidar, difundir, repetir'))]
+    b = _flow6(b, steps2, L, y=206, h=130, ty=96, dy=146)
+    b += text(W / 2, 370, T('Steps can loop back: if the measures in step 6 miss the target, return to step 4 or even step 2.', 'Os passos podem voltar: se as medidas do passo 6 não atingirem a meta, volte ao passo 4 ou até ao 2.', 'Los pasos pueden volver atrás: si las medidas del paso 6 no alcanzan el objetivo, vuelva al paso 4 o incluso al 2.')[L], 11, 700, MUTED)
+    b += text(W / 2, 394, T('Ideas are kept in a continual improvement register and prioritized by value and effort.', 'As ideias ficam em um registro de melhoria contínua e são priorizadas por valor e esforço.', 'Las ideas se guardan en un registro de mejora continua y se priorizan por valor y esfuerzo.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v6-ch03-vs': v6_ch03_vs, 'v6-ch03-principles': v6_ch03_principles, 'v6-ch03-gov': v6_ch03_gov, 'v6-ch03-practices': v6_ch03_practices, 'v6-ch03-ci': v6_ch03_ci})
