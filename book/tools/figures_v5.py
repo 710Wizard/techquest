@@ -1286,3 +1286,85 @@ def v5_ch14_tools(L):
 
 
 FIGS.update({'v5-ch14-ladder': v5_ch14_ladder, 'v5-ch14-mac': v5_ch14_mac, 'v5-ch14-ios': v5_ch14_ios, 'v5-ch14-net': v5_ch14_net, 'v5-ch14-tools': v5_ch14_tools})
+
+
+def v5_ch15_modes(L):
+    title = T('Android management modes in Intune', 'Modos de gerenciamento Android no Intune', 'Modos de administración de Android en Intune')[L]
+    W, H = 920, 380; b = text(W / 2, 30, title, 19, 700)
+    rows = [('green', T('Personally owned work profile (BYOD)', 'Perfil de trabalho pessoal (BYOD)', 'Perfil de trabajo personal (BYOD)'), T('the user\'s phone; IT manages only the work profile; personal side stays private', 'o celular do usuário; a TI gerencia só o perfil de trabalho; o lado pessoal fica privado', 'el móvil del usuario; TI administra solo el perfil de trabajo; lo personal sigue privado')),
+            ('blue', T('Corporate-owned work profile (COPE)', 'Perfil de trabalho corporativo (COPE)', 'Perfil de trabajo corporativo (COPE)'), T('company device with personal use allowed; IT controls the device and the work profile', 'dispositivo da empresa com uso pessoal; a TI controla o dispositivo e o perfil de trabalho', 'dispositivo de la empresa con uso personal; TI controla el dispositivo y el perfil de trabajo')),
+            ('violet', T('Fully managed (COBO)', 'Totalmente gerenciado (COBO)', 'Totalmente administrado (COBO)'), T('company device for work only, one user; IT controls everything', 'dispositivo da empresa só para trabalho, um usuário; a TI controla tudo', 'dispositivo de la empresa solo para trabajo, un usuario; TI lo controla todo')),
+            ('amber', T('Dedicated (COSU)', 'Dedicado (COSU)', 'Dedicado (COSU)'), T('kiosks and shared devices: one app or Managed Home Screen; optional shared device mode', 'quiosques e compartilhados: um app ou Managed Home Screen; modo de dispositivo compartilhado', 'quioscos y compartidos: una app o Managed Home Screen; modo de dispositivo compartido')),
+            ('slate', T('AOSP (no Google services)', 'AOSP (sem serviços Google)', 'AOSP (sin servicios de Google)'), T('headsets, Teams devices and others from supported makers; user-associated or userless', 'headsets, dispositivos Teams e outros de fabricantes suportados; com usuário ou sem usuário', 'visores, dispositivos de Teams y otros de fabricantes admitidos; con usuario o sin usuario'))]
+    for i, (col, n, d) in enumerate(rows):
+        y = 52 + i * 62
+        b += box(30, y, 860, 54, col, 8) + text(46, y + 23, n[L], 13, 800, C[col][1], anchor='start') + text(46, y + 43, d[L], 10, 700, INK, anchor='start')
+    b += text(W / 2, 370, T('Android device administrator is no longer supported on devices with Google services.', 'O administrador de dispositivos Android não é mais suportado em dispositivos com serviços Google.', 'El administrador de dispositivos Android ya no se admite en dispositivos con servicios de Google.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v5_ch15_enroll(L):
+    title = T('Enrolling corporate Android devices', 'Registrando dispositivos Android corporativos', 'Inscribir dispositivos Android corporativos')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    items = [('blue', T('Zero-touch', 'Zero-touch', 'Inscripción sin contacto'), T('reseller links devices to\nyour Google portal; device\nenrolls at first boot', 'a revenda vincula os aparelhos\nao seu portal Google; o\naparelho se registra ao ligar', 'el distribuidor vincula los equipos\na su portal de Google; se\ninscriben al encenderlos')),
+             ('violet', T('Knox Mobile Enrollment', 'Knox Mobile Enrollment', 'Knox Mobile Enrollment'), T('the same idea for\nSamsung devices, through\nthe Knox portal', 'a mesma ideia para\ndispositivos Samsung, pelo\nportal Knox', 'la misma idea para\ndispositivos Samsung, mediante\nel portal Knox')),
+             ('green', T('QR code', 'Código QR', 'Código QR'), T('tap the welcome screen\nsix times, connect to\nWi-Fi, scan the code', 'toque seis vezes na tela\nde boas-vindas, conecte ao\nWi-Fi, leia o código', 'toque seis veces la pantalla\nde bienvenida, conéctese al\nwifi, escanee el código')),
+             ('amber', T('NFC', 'NFC', 'NFC'), T('bump the new device\nagainst a programmed\nNFC tag or device', 'encoste o aparelho novo\nnuma etiqueta ou aparelho\nNFC programado', 'acerque el equipo nuevo\na una etiqueta o equipo\nNFC programado')),
+             ('slate', T('Token (afw#setup)', 'Token (afw#setup)', 'Token (afw#setup)'), T('type afw#setup at the\nGoogle sign-in, then\nenter the token', 'digite afw#setup no\nlogin do Google e depois\nindique o token', 'escriba afw#setup en el\ninicio de sesión de Google\ny después el token')),
+             ('rose', T('Personal devices', 'Dispositivos pessoais', 'Dispositivos personales'), T('the user starts from the\nweb or Company Portal;\na work profile is created', 'o usuário começa pela web\nou pelo Portal da Empresa;\num perfil de trabalho é criado', 'el usuario empieza en la web\no en el Portal de empresa;\nse crea un perfil de trabajo'))]
+    for i, (col, n, d) in enumerate(items):
+        r, c = divmod(i, 3)
+        x = 30 + c * 296; y = 60 + r * 170
+        b += box(x, y, 268, 150, col, 12) + text(x + 134, y + 34, n[L], 14, 800, C[col][1]) + text(x + 134, y + 76, d[L], 11, 700, INK)
+    b += text(W / 2, 404, T('Zero-touch and Knox scale best; QR, NFC and tokens suit devices bought elsewhere.', 'Zero-touch e Knox escalam melhor; QR, NFC e tokens servem para aparelhos comprados em outro lugar.', 'La inscripción sin contacto y Knox escalan mejor; QR, NFC y tokens sirven para equipos comprados en otro sitio.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v5_ch15_wp(L):
+    title = T('The work profile: two sides of one phone', 'O perfil de trabalho: dois lados de um celular', 'El perfil de trabajo: dos lados de un móvil')[L]
+    W, H = 920, 360; b = text(W / 2, 30, title, 19, 700)
+    b += box(30, 60, 420, 220, 'green', 14) + text(240, 92, T('Personal side', 'Lado pessoal', 'Lado personal')[L], 15, 800, C['green'][1])
+    b += text(240, 160, T('personal apps, photos, messages\nand accounts\n\nIT can\'t see or wipe them', 'apps, fotos, mensagens\ne contas pessoais\n\na TI não os vê nem apaga', 'apps, fotos, mensajes\ny cuentas personales\n\nTI no puede verlos ni borrarlos')[L], 12, 700, INK)
+    b += box(470, 60, 420, 220, 'blue', 14) + text(680, 92, T('Work profile', 'Perfil de trabalho', 'Perfil de trabajo')[L], 15, 800, C['blue'][1])
+    b += text(680, 160, T('work apps with a briefcase badge,\nfrom managed Google Play\n\nIT sets policies, deploys apps\nand can remove the profile', 'apps de trabalho com uma maleta,\ndo Google Play gerenciado\n\na TI define políticas, instala apps\ne pode remover o perfil', 'apps de trabajo con un maletín,\ndesde Google Play administrado\n\nTI fija directivas, instala apps\ny puede quitar el perfil')[L], 12, 700, INK)
+    b += text(W / 2, 312, T('Data sharing between the sides is controlled by policy (copy and paste, contacts, files).', 'O compartilhamento entre os lados é controlado por política (copiar e colar, contatos, arquivos).', 'El intercambio entre los lados se controla por directiva (copiar y pegar, contactos, archivos).')[L], 11, 700, MUTED)
+    b += text(W / 2, 334, T('COPE adds device-level controls on a company-owned phone.', 'O COPE acrescenta controles do dispositivo num celular da empresa.', 'COPE añade controles del dispositivo en un móvil de la empresa.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v5_ch15_shared(L):
+    title = T('A shared device through one shift', 'Um dispositivo compartilhado num turno', 'Un dispositivo compartido durante un turno')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    steps = [('slate', T('1. Pick up', '1. Pegar', '1. Recoger'), T('device in the charger,\nManaged Home Screen\nwaiting for sign-in', 'aparelho no carregador,\nManaged Home Screen\nesperando o login', 'equipo en el cargador,\nManaged Home Screen\nesperando el inicio')),
+             ('blue', T('2. Sign in', '2. Entrar', '2. Iniciar sesión'), T('worker signs in once\nwith Entra ID (shared\ndevice mode)', 'o funcionário entra uma\nvez com o Entra ID (modo\ncompartilhado)', 'el empleado inicia sesión\nuna vez con Entra ID\n(modo compartido)')),
+             ('green', T('3. Work', '3. Trabalhar', '3. Trabajar'), T('Teams, the scanner app\nand others open already\nsigned in', 'o Teams, o app de leitura\ne outros abrem já\nautenticados', 'Teams, la app de escaneo\ny otras abren ya\ncon la sesión iniciada')),
+             ('amber', T('4. Sign out', '4. Sair', '4. Cerrar sesión'), T('one sign-out signs out\nof every app and clears\nthe user\'s data', 'uma saída encerra a\nsessão em todos os apps\ne limpa os dados', 'un cierre de sesión sale\nde todas las apps y\nborra los datos')),
+             ('violet', T('5. Next worker', '5. Próximo', '5. Siguiente'), T('back in the charger,\nready for the next\nshift', 'de volta ao carregador,\npronto para o próximo\nturno', 'de vuelta al cargador,\nlisto para el siguiente\nturno'))]
+    for i, (col, n, d) in enumerate(steps):
+        x = 30 + i * 176
+        b += box(x, 60, 160, 200, col, 12) + text(x + 80, 92, n[L], 14, 800, C[col][1]) + text(x + 80, 146, d[L], 10, 700, INK)
+        if i < 4:
+            b += arrow(x + 160, 160, x + 176, 160)
+    b += box(30, 288, 860, 104, 'rose', 12) + text(W / 2, 318, T('What it needs', 'O que é preciso', 'Qué necesita')[L], 13, 800, C['rose'][1])
+    b += text(W / 2, 344, T('a dedicated device enrolled with the Entra shared device mode token, Microsoft Authenticator,\nManaged Home Screen with sign-in turned on, and apps that support shared device mode', 'um dispositivo dedicado registrado com o token do modo compartilhado do Entra, o Microsoft\nAuthenticator, o Managed Home Screen com login ligado e apps que suportem o modo compartilhado', 'un dispositivo dedicado inscrito con el token del modo compartido de Entra, Microsoft\nAuthenticator, Managed Home Screen con inicio de sesión activado y apps compatibles con el modo')[L], 11, 700, INK)
+    return svg(W, H, b, title)
+
+
+def v5_ch15_special(L):
+    title = T('Specialty devices and how to manage them', 'Dispositivos especiais e como gerenciá-los', 'Dispositivos especiales y cómo administrarlos')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    items = [('blue', T('Rugged devices', 'Dispositivos robustos', 'Dispositivos robustos'), T('scanners and handhelds:\nOEMConfig for vendor settings,\nvendor firmware services', 'leitores e coletores:\nOEMConfig para ajustes do\nfabricante, firmware do fabricante', 'lectores y terminales:\nOEMConfig para ajustes del\nfabricante, firmware del fabricante')),
+             ('violet', T('Teams devices', 'Dispositivos Teams', 'Dispositivos de Teams'), T('Teams Rooms on Android,\nphones and panels:\nmanaged as AOSP devices', 'Teams Rooms em Android,\ntelefones e painéis:\ngerenciados como AOSP', 'Teams Rooms en Android,\nteléfonos y paneles:\nadministrados como AOSP')),
+             ('green', T('AR and VR headsets', 'Headsets de RA e RV', 'Visores de RA y RV'), T('no Google services:\nAOSP enrollment with\na QR code', 'sem serviços Google:\nregistro AOSP com\num código QR', 'sin servicios de Google:\ninscripción AOSP con\nun código QR')),
+             ('amber', T('Windows kiosks', 'Quiosques Windows', 'Quioscos Windows'), T('Assigned Access: one app\nor a few apps for a\nlocal or Entra account', 'Acesso Atribuído: um app\nou alguns apps para uma\nconta local ou do Entra', 'Acceso asignado: una app\no unas pocas para una\ncuenta local o de Entra')),
+             ('slate', T('Cloud PC devices', 'Dispositivos de Cloud PC', 'Dispositivos de Cloud PC'), T('Windows 365 Link:\nboots straight to the\nuser\'s Cloud PC', 'Windows 365 Link:\ninicia direto no\nCloud PC do usuário', 'Windows 365 Link:\narranca directamente en\nel Cloud PC del usuario')),
+             ('rose', T('Signage and displays', 'Sinalização e telas', 'Cartelería y pantallas'), T('dedicated Android or\nWindows kiosk, locked to\none app, scheduled restarts', 'Android dedicado ou\nquiosque Windows num app,\ncom reinícios agendados', 'Android dedicado o\nquiosco Windows en una app,\ncon reinicios programados'))]
+    for i, (col, n, d) in enumerate(items):
+        r, c = divmod(i, 3)
+        x = 30 + c * 296; y = 60 + r * 170
+        b += box(x, y, 268, 150, col, 12) + text(x + 134, y + 34, n[L], 14, 800, C[col][1]) + text(x + 134, y + 76, d[L], 11, 700, INK)
+    b += text(W / 2, 404, T('Decide who owns it, who uses it and whether it has Google services, then pick the mode.', 'Decida quem é o dono, quem usa e se tem serviços Google; depois escolha o modo.', 'Decida de quién es, quién lo usa y si tiene servicios de Google; después elija el modo.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v5-ch15-modes': v5_ch15_modes, 'v5-ch15-enroll': v5_ch15_enroll, 'v5-ch15-wp': v5_ch15_wp, 'v5-ch15-shared': v5_ch15_shared, 'v5-ch15-special': v5_ch15_special})
