@@ -46,7 +46,7 @@
     writing: TL(`Coming soon|Em breve|Próximamente`), soon: TL(`This chapter is coming soon.|Este capítulo estará disponível em breve.|Este capítulo estará disponible próximamente.`),
     gbH: TL(`Gradebook|Boletim|Calificaciones`), read: TL(`Read|Leitura|Lectura`), review: TL(`Review|Revisão|Repaso`), quiz: TL(`Quiz|Quiz|Cuestionario`), practice: TL(`Practice|Prática|Práctica`), status: TL(`Status|Situação|Estado`),
     done: TL(`Complete|Concluída|Completada`), inprog: TL(`In progress|Em andamento|En curso`), todo: TL(`Not started|Não iniciada|Sin empezar`),
-    libraryH: TL(`TechQuest Library|Biblioteca TechQuest|Biblioteca TechQuest`), libraryP: TL(`This course is Volume 1 of the TechQuest Library. The library also includes Networking, Security, Cloud, Linux and Virtualization, and Modern Device Management, with IT Service Management and Architecture and Project Leadership coming soon.|Este curso é o Volume 1 da Biblioteca TechQuest. A biblioteca também inclui Redes, Segurança, Nuvem, Linux e Virtualização, e Gerenciamento Moderno de Dispositivos, com Gestão de Serviços de TI e Arquitetura e Liderança de Projetos em breve.|Este curso es el Volumen 1 de la Biblioteca TechQuest. La biblioteca también incluye Redes, Seguridad, Nube, Linux y Virtualización, y Gestión Moderna de Dispositivos, con Gestión de Servicios de TI y Arquitectura y Liderazgo de Proyectos próximamente.`),
+    libraryH: TL(`TechQuest Library|Biblioteca TechQuest|Biblioteca TechQuest`), libraryP: TL(`This course is Volume 1 of the TechQuest Library. The library also includes Networking, Security, Cloud, Linux and Virtualization, Modern Device Management, and IT Service Management and Operations, with Architecture and Project Leadership coming soon.|Este curso é o Volume 1 da Biblioteca TechQuest. A biblioteca também inclui Redes, Segurança, Nuvem, Linux e Virtualização, Gerenciamento Moderno de Dispositivos, e Gestão de Serviços de TI e Operações, com Arquitetura e Liderança de Projetos em breve.|Este curso es el Volumen 1 de la Biblioteca TechQuest. La biblioteca también incluye Redes, Seguridad, Nube, Linux y Virtualización, Gestión Moderna de Dispositivos, y Gestión de Servicios de TI y Operaciones, con Arquitectura y Liderazgo de Proyectos próximamente.`),
     // unit page
     tabRead: TL(`Read & listen|Ler e ouvir|Leer y escuchar`), tabRev: TL(`Review questions|Questões de revisão|Preguntas de repaso`), tabQuiz: TL(`Quiz|Quiz|Cuestionario`), tabPrac: TL(`Labs & lessons|Laboratórios e lições|Laboratorios y lecciones`),
     listen: TL(`Listen|Ouvir|Escuchar`), pause: TL(`Pause|Pausar|Pausar`), contents: TL(`Sections|Seções|Índice`), size: TL(`Text size|Tamanho do texto|Tamaño del texto`), speed: TL(`Speed|Velocidade|Velocidad`),
@@ -274,6 +274,51 @@
     `Troubleshooting Devices and Identity|Solução de problemas em dispositivos e identidades|Resolución de problemas de dispositivos e identidades`,
     `Exam Preparation and Modern Workplace Careers|Preparação para as provas e carreiras em modern workplace|Preparación de exámenes y carreras en modern workplace`,
   ].map(TL);
+  const IP = ['itil:1', 'itil:2', 'itil:3', 'itil:4'];
+  const UNITS6 = [
+    { mods: ['itsm1', 'hd1'], labs: ['itsm', 'desk'], doms: ['itil:1'], kw: /service management|itil|operations|service desk|framework|cobit|20000/i },
+    { mods: ['itsm1'], labs: ['itsm'], doms: ['itil:1'], kw: /value|outcome|output|cost|risk|utility|warranty|customer|user|sponsor|product|offering|relationship/i },
+    { mods: ['itsm1', 'itsm2'], labs: ['itsm'], doms: ['itil:2'], kw: /value system|guiding principle|governance|continual improvement|start where|holistic|iterativ/i },
+    { mods: ['itsm2'], labs: ['itsm'], doms: ['itil:2'], kw: /dimension|lifecycle|discover|design|acquire|build|transition|operate|deliver|value stream/i },
+    { mods: ['ai5', 'ai6'], labs: ['itsm', 'code'], doms: ['itil:4'], kw: /\bai\b|automation|chatbot|machine learning|agent|aiops|generative/i },
+    { mods: ['hd1', 'hd2', 'itsm1'], labs: ['desk', 'itsm'], doms: ['itil:3'], kw: /service desk|request|catalog|ticket|channel|self-service|fulfil/i },
+    { mods: ['hd4', 'itsm1'], labs: ['itsm', 'desk'], doms: ['itil:3'], kw: /incident|priority|impact|urgency|major incident|escalat|swarm/i },
+    { mods: ['itsm2', 'hd3'], labs: ['itsm'], doms: ['itil:3'], kw: /problem|root cause|known error|workaround|knowledge|article/i },
+    { mods: ['itsm2'], labs: ['itsm', 'code'], doms: ['itil:3'], kw: /change|cab|standard change|normal change|emergency change|release|deploy/i },
+    { mods: ['itsm2'], labs: ['itsm'], doms: ['itil:3'], kw: /service level|sla|ola|xla|relationship|experience|satisfaction|customer/i },
+    { mods: ['itam1', 'itsm2'], labs: ['itsm', 'rma'], doms: ['itil:3'], kw: /configuration|cmdb|\bci\b|asset|licen|inventory|disposal/i },
+    { mods: ['ops1'], labs: ['logs', 'net'], doms: ['itil:3'], kw: /monitor|event|alert|threshold|observab|log|metric|dashboard/i },
+    { mods: ['ops1', 'cl12'], labs: ['cloudops', 'logs'], doms: ['itil:3'], kw: /availability|capacity|continuity|disaster|backup|slo|error budget|resilien/i },
+    { mods: ['sec1', 'itim1'], labs: ['itsm'], doms: ['itil:3'], kw: /supplier|vendor|contract|security|risk|compliance|audit/i },
+    { mods: ['prn1'], labs: ['printer'], doms: ['itil:3'], kw: /printer|print|toner|queue|driver|universal print|managed print|fleet/i },
+    { mods: ['sup4', 'sup5', 'itam1'], labs: ['rma', 'desk'], doms: ['itil:3'], kw: /onboard|offboard|imac|field|refresh|repair|rma|logistics|lifecycle/i },
+    { mods: ['itsm2', 'hd4'], labs: ['itsm', 'code'], doms: ['itil:4'], kw: /tool|platform|workflow|integration|api|automation|portal|glpi/i },
+    { mods: ['itsm2'], labs: ['itsm'], doms: ['itil:4'], kw: /measure|metric|kpi|report|improvement|register|baseline|survey/i },
+    { mods: ['job1', 'job2', 'job3'], labs: ['desk', 'itsm'], doms: ['itil:3', 'itil:4'], kw: /team|shift|on-call|handover|communicat|status page|stakeholder|culture/i },
+    { mods: [], labs: ['itsm', 'desk'], doms: IP, kw: /./ },
+  ];
+  const TITLES6 = [
+    `The Big Picture: IT Service Management and Operations|O panorama: gestão de serviços de TI e operações|El panorama: gestión de servicios de TI y operaciones`,
+    `Value, Products and Services|Valor, produtos e serviços|Valor, productos y servicios`,
+    `The ITIL Value System and Guiding Principles|O sistema de valor do ITIL e os princípios orientadores|El sistema de valor de ITIL y los principios guía`,
+    `The Four Dimensions and the Product and Service Lifecycle|As quatro dimensões e o ciclo de vida de produtos e serviços|Las cuatro dimensiones y el ciclo de vida de productos y servicios`,
+    `AI and Automation in Service Management|IA e automação no gerenciamento de serviços|IA y automatización en la gestión de servicios`,
+    `The Service Desk and Service Requests|A central de serviços e as requisições|La mesa de servicio y las solicitudes de servicio`,
+    `Incident Management and Major Incidents|Gestão de incidentes e incidentes graves|Gestión de incidentes e incidentes mayores`,
+    `Problem and Knowledge Management|Gestão de problemas e do conhecimento|Gestión de problemas y del conocimiento`,
+    `Change Enablement, Release and Deployment|Habilitação de mudanças, liberação e implantação|Habilitación de cambios, versiones e implementación`,
+    `Service Levels, Relationships and Experience|Níveis de serviço, relacionamentos e experiência|Niveles de servicio, relaciones y experiencia`,
+    `Configuration and IT Asset Management|Gestão de configuração e de ativos de TI|Gestión de la configuración y de activos de TI`,
+    `Monitoring and Event Management|Monitoramento e gestão de eventos|Supervisión y gestión de eventos`,
+    `Availability, Capacity and Continuity|Disponibilidade, capacidade e continuidade|Disponibilidad, capacidad y continuidad`,
+    `Suppliers, Security and Risk in Operations|Fornecedores, segurança e risco nas operações|Proveedores, seguridad y riesgo en las operaciones`,
+    `Printers and Print Fleet Management|Impressoras e gestão do parque de impressão|Impresoras y gestión del parque de impresión`,
+    `The End-User Device Lifecycle and Field Services|O ciclo de vida dos dispositivos dos usuários e o atendimento de campo|El ciclo de vida de los dispositivos de usuario y los servicios de campo`,
+    `ITSM Tools, Workflows and Integrations|Ferramentas de ITSM, fluxos de trabalho e integrações|Herramientas de ITSM, flujos de trabajo e integraciones`,
+    `Measurement, Reporting and Continual Improvement|Medição, relatórios e melhoria contínua|Medición, informes y mejora continua`,
+    `Running IT Operations: Teams, On-Call and Communication|Operando a TI: equipes, plantão e comunicação|Operar la TI: equipos, guardias y comunicación`,
+    `Exam Preparation and IT Service Management Careers|Preparação para a prova e carreiras em gestão de serviços de TI|Preparación del examen y carreras en gestión de servicios de TI`,
+  ].map(TL);
   // Volumes the reader can open: id, route of its home page, chapter route prefix, label
   const VOLLIST = [
     { v: 'vol1', home: 'course', pfx: 'ch-', l: TL(`Volume 1 · IT Foundations and Support|Volume 1 · Fundamentos e Suporte de TI|Volumen 1 · Fundamentos y Soporte de TI`), units: UNITS1, titles: TITLES1 },
@@ -281,6 +326,7 @@
     { v: 'vol3', home: 'vol3', pfx: 'v3ch-', l: TL(`Volume 3 · Security|Volume 3 · Segurança|Volumen 3 · Seguridad`), units: UNITS3, titles: TITLES3 },
     { v: 'vol4', home: 'vol4', pfx: 'v4ch-', l: TL(`Volume 4 · Cloud, Linux and Virtualization|Volume 4 · Nuvem, Linux e Virtualização|Volumen 4 · Nube, Linux y Virtualización`), units: UNITS4, titles: TITLES4 },
     { v: 'vol5', home: 'vol5', pfx: 'v5ch-', l: TL(`Volume 5 · Modern Device Management|Volume 5 · Gerenciamento Moderno de Dispositivos|Volumen 5 · Gestión Moderna de Dispositivos`), units: UNITS5, titles: TITLES5 },
+    { v: 'vol6', home: 'vol6', pfx: 'v6ch-', l: TL(`Volume 6 · IT Service Management and Operations|Volume 6 · Gestão de Serviços de TI e Operações|Volumen 6 · Gestión de Servicios de TI y Operaciones`), units: UNITS6, titles: TITLES6 },
   ];
   let UNITS = UNITS1, TITLES = TITLES1;
   const IDXV = {};

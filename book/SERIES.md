@@ -193,3 +193,36 @@ SC-300 domains: User identities 20–25% · Authentication and access management
 18. Monitoring, automation and reporting: logs, KQL, Graph, Endpoint analytics and remediations
 19. Troubleshooting devices and identity
 20. Exam preparation (MD-102, SC-300, Apple) and careers
+
+## Volume 6 outline: IT Service Management and Operations
+Targets **ITIL Foundation (Version 5)** from PeopleCert (ITIL Version 5 released in early 2026; Foundation exam: 40 multiple-choice questions,
+60 minutes, closed book, pass mark 65%; ITIL 4 Foundation certificates remain valid), plus the day-to-day operations work of support teams:
+monitoring, assets, printers and end-user devices. ITIL text is never copied; all explanations are original.
+
+**Part I. Service management foundations**
+1. The big picture: IT service management and operations
+2. Value, products and services
+3. The ITIL value system and guiding principles
+4. The four dimensions and the product and service lifecycle
+5. AI and automation in service management
+
+**Part II. Practices for support and delivery**
+6. The service desk and service requests
+7. Incident management and major incidents
+8. Problem and knowledge management
+9. Change enablement, release and deployment
+10. Service levels, relationships and experience
+11. Configuration and IT asset management
+
+**Part III. Operations**
+12. Monitoring and event management
+13. Availability, capacity and continuity
+14. Suppliers, security and risk in operations
+15. Printers and print fleet management
+16. The end-user device lifecycle and field services
+17. ITSM tools, workflows and integrations
+
+**Part IV. Improvement and career**
+18. Measurement, reporting and continual improvement
+19. Running IT operations: teams, on-call and communication
+20. Exam preparation (ITIL Foundation Version 5) and IT service management careers

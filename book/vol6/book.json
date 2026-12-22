@@ -1,0 +1,38 @@
+{
+  "short": "Vol6",
+  "series": {
+    "en": "TechQuest Library",
+    "pt": "Biblioteca TechQuest",
+    "es": "Biblioteca TechQuest"
+  },
+  "volume": {
+    "en": "Volume 6",
+    "pt": "Volume 6",
+    "es": "Volumen 6"
+  },
+  "title": {
+    "en": "IT Service Management and Operations",
+    "pt": "Gestão de Serviços de TI e Operações",
+    "es": "Gestión de Servicios de TI y Operaciones"
+  },
+  "subtitle": {
+    "en": "The service desk, incidents, problems, changes, service levels, assets, monitoring, continuity, printers and end-user devices, with AI and automation. Prepares for ITIL Foundation (Version 5).",
+    "pt": "Central de serviços, incidentes, problemas, mudanças, níveis de serviço, ativos, monitoramento, continuidade, impressoras e dispositivos dos usuários, com IA e automação. Prepara para o ITIL Foundation (Version 5).",
+    "es": "Mesa de servicio, incidentes, problemas, cambios, niveles de servicio, activos, supervisión, continuidad, impresoras y dispositivos de usuario, con IA y automatización. Prepara para ITIL Foundation (Version 5)."
+  },
+  "edition": {
+    "en": "Preview edition · December 2026",
+    "pt": "Edição de prévia · dezembro de 2026",
+    "es": "Edición de vista previa · diciembre de 2026"
+  },
+  "legal": {
+    "en": "© 2026 TechQuest. All rights reserved. ITIL® is a registered trademark of PeopleCert; COBIT® is a registered trademark of ISACA; Microsoft, ServiceNow, Jira, GLPI, Zabbix and other names are trademarks of their owners. This book is independent, is not endorsed by them and doesn't reproduce ITIL publications: all explanations are original. Exam details were checked in December 2026; always confirm the current syllabus with PeopleCert.",
+    "pt": "© 2026 TechQuest. Todos os direitos reservados. ITIL® é marca registrada da PeopleCert; COBIT® é marca registrada da ISACA; Microsoft, ServiceNow, Jira, GLPI, Zabbix e outros nomes são marcas de seus donos. Este livro é independente, não é endossado por eles e não reproduz publicações do ITIL: todas as explicações são originais. Os detalhes da prova foram conferidos em dezembro de 2026; confirme sempre o programa atual com a PeopleCert.",
+    "es": "© 2026 TechQuest. Todos los derechos reservados. ITIL® es una marca registrada de PeopleCert; COBIT® es una marca registrada de ISACA; Microsoft, ServiceNow, Jira, GLPI, Zabbix y otros nombres son marcas de sus dueños. Este libro es independiente, no está avalado por ellos y no reproduce publicaciones de ITIL: todas las explicaciones son originales. Los detalles del examen se revisaron en diciembre de 2026; confirma siempre el programa actual con PeopleCert."
+  },
+  "chapters": [
+    {
+      "file": "ch01.md"
+    }
+  ]
+}
