@@ -1280,3 +1280,89 @@ def v6_ch16_dex(L):
 
 
 FIGS.update({'v6-ch16-life': v6_ch16_life, 'v6-ch16-personas': v6_ch16_personas, 'v6-ch16-dispatch': v6_ch16_dispatch, 'v6-ch16-tiers': v6_ch16_tiers, 'v6-ch16-dex': v6_ch16_dex})
+
+
+# ---------------------------------------------------------------- Chapter 17: ITSM tools, workflows and integrations
+def v6_ch17_caps(L):
+    title = T('What an ITSM platform usually provides', 'O que uma plataforma de ITSM costuma oferecer', 'Qué suele ofrecer una plataforma de ITSM')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    items = [('blue', T('Records and workflow', 'Registros e fluxos', 'Registros y flujos'), T('incidents, requests,\nproblems, changes;\nstates, rules, approvals', 'incidentes, solicitações,\nproblemas, mudanças;\nestados, regras, aprovações', 'incidentes, solicitudes,\nproblemas, cambios;\nestados, reglas, aprobaciones')),
+             ('green', T('Portal and catalogue', 'Portal e catálogo', 'Portal y catálogo'), T('self-service, request\nforms, status, chat\nand virtual agent', 'autoatendimento,\nformulários, status,\nchat e agente virtual', 'autoservicio,\nformularios, estado,\nchat y agente virtual')),
+             ('violet', T('Knowledge', 'Conhecimento', 'Conocimiento'), T('articles, search,\nfeedback, linked\nto tickets', 'artigos, busca,\navaliação, ligados\naos chamados', 'artículos, búsqueda,\nvaloración, ligados\na los tickets')),
+             ('amber', T('CMDB and assets', 'CMDB e ativos', 'CMDB y activos'), T('CIs, relationships,\nlicences, discovery\nconnectors', 'ICs, relacionamentos,\nlicenças, conectores\nde descoberta', 'CI, relaciones,\nlicencias, conectores\nde descubrimiento')),
+             ('rose', T('SLAs and reporting', 'SLAs e relatórios', 'SLA e informes'), T('timers, targets,\ndashboards,\nanalytics', 'cronômetros, metas,\npainéis,\nanálises', 'temporizadores,\nobjetivos, paneles,\nanálisis')),
+             ('slate', T('Automation and APIs', 'Automação e APIs', 'Automatización y API'), T('rules, scripts,\nintegrations,\nAI assistance', 'regras, scripts,\nintegrações,\nassistência de IA', 'reglas, scripts,\nintegraciones,\nasistencia de IA'))]
+    b = _grid6(b, items, L, hh=150, dy=84)
+    b += text(W / 2, 404, T('Start from the practices and value streams you need, then match features, not the other way round.', 'Comece pelas práticas e cadeias de valor de que precisa e depois compare funcionalidades, não o contrário.', 'Empiece por las prácticas y flujos de valor que necesita y luego compare funciones, no al revés.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v6_ch17_states(L):
+    title = T('A simple incident workflow', 'Um fluxo simples de incidente', 'Un flujo sencillo de incidente')[L]
+    W, H = 920, 380; b = text(W / 2, 30, title, 19, 700)
+    pos = {'new': (90, 110), 'assigned': (260, 110), 'progress': (450, 110), 'resolved': (650, 110), 'closed': (830, 110), 'hold': (450, 260), 'reopened': (650, 260)}
+    lab = {'new': T('New', 'Novo', 'Nuevo'), 'assigned': T('Assigned', 'Atribuído', 'Asignado'), 'progress': T('In progress', 'Em andamento', 'En curso'), 'resolved': T('Resolved', 'Resolvido', 'Resuelto'), 'closed': T('Closed', 'Fechado', 'Cerrado'), 'hold': T('On hold', 'Em espera', 'En espera'), 'reopened': T('Reopened', 'Reaberto', 'Reabierto')}
+    col = {'new': 'slate', 'assigned': 'blue', 'progress': 'violet', 'resolved': 'green', 'closed': 'slate', 'hold': 'amber', 'reopened': 'rose'}
+    for k, (x, y) in pos.items():
+        b += box(x - 70, y - 26, 140, 52, col[k], 12) + text(x, y + 6, lab[k][L], 13, 800, C[col[k]][1])
+    for a, c in [('new', 'assigned'), ('assigned', 'progress'), ('progress', 'resolved'), ('resolved', 'closed')]:
+        (x1, y1), (x2, y2) = pos[a], pos[c]
+        b += arrow(x1 + 70, y1, x2 - 70, y2)
+    b += arrow(430, 136, 430, 234) + arrow(470, 234, 470, 136)
+    b += arrow(650, 136, 650, 234) + arrow(580, 260, 520, 145)
+    b += text(W / 2, 330, T('Each transition can trigger rules: notify the user, start or pause the SLA clock, ask for confirmation.', 'Cada transição pode disparar regras: avisar o usuário, iniciar ou pausar o relógio do SLA, pedir confirmação.', 'Cada transición puede activar reglas: avisar al usuario, iniciar o pausar el reloj del SLA, pedir confirmación.')[L], 11, 700, MUTED, wrapn=120)
+    b += text(W / 2, 352, T('Keep states few and meaningful; every extra state is a place for tickets to get lost.', 'Mantenha poucos estados e com significado; cada estado a mais é um lugar onde chamados se perdem.', 'Mantenga pocos estados y con sentido; cada estado extra es un lugar donde se pierden tickets.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v6_ch17_hub(L):
+    title = T('The ITSM platform as an integration hub', 'A plataforma de ITSM como centro de integrações', 'La plataforma de ITSM como centro de integraciones')[L]
+    W, H = 920, 496; b = text(W / 2, 30, title, 19, 700)
+    import math
+    cx, cy = 460, 250
+    b += box(cx - 110, cy - 40, 220, 80, 'blue', 14) + text(cx, cy - 6, T('ITSM platform', 'Plataforma de ITSM', 'Plataforma de ITSM')[L], 15, 800, C['blue'][1]) + text(cx, cy + 18, T('records, workflow, data', 'registros, fluxos, dados', 'registros, flujos, datos')[L], 11, 700, INK)
+    spokes = [('rose', T('Monitoring', 'Monitoramento', 'Supervisión'), T('alerts → incidents', 'alertas → incidentes', 'alertas → incidentes')),
+              ('amber', T('Discovery and MDM', 'Descoberta e MDM', 'Descubrimiento y MDM'), T('devices → CMDB', 'dispositivos → CMDB', 'dispositivos → CMDB')),
+              ('green', T('HR system', 'Sistema de RH', 'Sistema de RR. HH.'), T('joiners, movers, leavers', 'admissões, mudanças, saídas', 'altas, cambios, bajas')),
+              ('violet', T('Identity', 'Identidade', 'Identidad'), T('accounts, groups, access', 'contas, grupos, acessos', 'cuentas, grupos, accesos')),
+              ('blue', T('DevOps pipelines', 'Pipelines DevOps', 'Pipelines DevOps'), T('deployments → changes', 'implantações → mudanças', 'despliegues → cambios')),
+              ('slate', T('Chat and email', 'Chat e e-mail', 'Chat y correo'), T('conversations → tickets', 'conversas → chamados', 'conversaciones → tickets')),
+              ('amber', T('Suppliers', 'Fornecedores', 'Proveedores'), T('ticket exchange', 'troca de chamados', 'intercambio de tickets')),
+              ('green', T('Finance and purchasing', 'Financeiro e compras', 'Finanzas y compras'), T('orders, costs, invoices', 'pedidos, custos, faturas', 'pedidos, costes, facturas'))]
+    for i, (col, n, d) in enumerate(spokes):
+        a = -math.pi / 2 + 2 * math.pi * i / len(spokes)
+        x, y = cx + 340 * math.cos(a), cy + 170 * math.sin(a)
+        b += box(x - 105, y - 30, 210, 60, col, 10) + text(x, y - 6, n[L], 12, 800, C[col][1]) + text(x, y + 14, d[L], 10, 700, INK)
+        sx, sy = cx + 112 * math.cos(a), cy + 42 * math.sin(a)
+        ex, ey = x - 100 * math.cos(a), y - 30 * math.sin(a)
+        b += f'<line x1="{sx:.0f}" y1="{sy:.0f}" x2="{ex:.0f}" y2="{ey:.0f}" stroke="{LINE}" stroke-width="2"/>'
+    b += text(W / 2, 482, T('One trusted source per piece of data; the platform connects, it does not copy everything.', 'Uma fonte confiável para cada dado; a plataforma conecta, não copia tudo.', 'Una fuente fiable para cada dato; la plataforma conecta, no lo copia todo.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v6_ch17_auto(L):
+    title = T('Levels of automation in a workflow', 'Níveis de automação num fluxo', 'Niveles de automatización en un flujo')[L]
+    W, H = 920, 380; b = text(W / 2, 30, title, 19, 700)
+    rows = [('slate', T('Manual', 'Manual', 'Manual'), T('people do every step; the tool only records it', 'as pessoas fazem cada passo; a ferramenta só registra', 'las personas hacen cada paso; la herramienta solo lo registra')),
+            ('blue', T('   Assisted', '   Assistido', '   Asistido'), T('the tool suggests: category, assignment group, knowledge article, draft reply', 'a ferramenta sugere: categoria, grupo, artigo de conhecimento, rascunho de resposta', 'la herramienta sugiere: categoría, grupo, artículo, borrador de respuesta')),
+            ('violet', T('   Partly automated', '   Parcialmente automatizado', '   Parcialmente automatizado'), T('routine steps run alone; people approve and handle exceptions', 'passos de rotina rodam sozinhos; pessoas aprovam e tratam exceções', 'los pasos rutinarios se ejecutan solos; las personas aprueban y tratan excepciones')),
+            ('green', T('   Fully automated', '   Totalmente automatizado', '   Totalmente automatizado'), T('end to end without people: password reset, standard access, licence assignment', 'de ponta a ponta sem pessoas: troca de senha, acessos padrão, atribuição de licença', 'de extremo a extremo sin personas: cambio de contraseña, accesos estándar, licencias')),
+            ('amber', T('Always', 'Sempre', 'Siempre'), T('simplify first, log every automated action, measure, and keep a human route for exceptions', 'simplifique antes, registre cada ação automática, meça, e mantenha um caminho humano para exceções', 'simplifique antes, registre cada acción automática, mida y mantenga una vía humana para excepciones'))]
+    b = _rows6(b, rows, L, y0=52, step=62)
+    return svg(W, H, b, title)
+
+
+def v6_ch17_select(L):
+    title = T('Choosing and implementing a tool', 'Escolhendo e implantando uma ferramenta', 'Elegir e implantar una herramienta')[L]
+    W, H = 920, 330; b = text(W / 2, 30, title, 19, 700)
+    steps = [('slate', T('Understand', 'Entender', 'Entender'), T('value streams,\npractices, pain\npoints, data', 'cadeias de valor,\npráticas, dores,\ndados', 'flujos de valor,\nprácticas, puntos\nde dolor, datos')),
+             ('blue', T('Require', 'Requisitar', 'Requerir'), T('must-haves,\nintegrations,\nLGPD, budget', 'obrigatórios,\nintegrações,\nLGPD, orçamento', 'imprescindibles,\nintegraciones,\nLGPD, presupuesto')),
+             ('violet', T('Try', 'Experimentar', 'Probar'), T('demos with\nyour scenarios,\npilot, references', 'demonstrações com\nseus cenários,\npiloto, referências', 'demostraciones con\nsus escenarios,\npiloto, referencias')),
+             ('green', T('Configure', 'Configurar', 'Configurar'), T('adopt standard\nfeatures; adapt\nonly with reason', 'adotar recursos\npadrão; adaptar\nsó com motivo', 'adoptar funciones\nestándar; adaptar\nsolo con motivo')),
+             ('amber', T('Migrate and launch', 'Migrar e lançar', 'Migrar y lanzar'), T('clean data,\nphased roll-out,\ntraining, measure', 'dados limpos,\nimplantação em fases,\ntreinamento, medição', 'datos limpios,\ndespliegue por fases,\nformación, medición'))]
+    b = _flow6(b, steps, L, h=200)
+    b += text(W / 2, 300, T('A tool amplifies the way you work: fix the process first, or you will automate the mess.', 'Uma ferramenta amplifica o seu jeito de trabalhar: corrija o processo antes, ou vai automatizar a bagunça.', 'Una herramienta amplifica su forma de trabajar: corrija el proceso antes o automatizará el desorden.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v6-ch17-caps': v6_ch17_caps, 'v6-ch17-states': v6_ch17_states, 'v6-ch17-hub': v6_ch17_hub, 'v6-ch17-auto': v6_ch17_auto, 'v6-ch17-select': v6_ch17_select})
