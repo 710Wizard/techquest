@@ -775,3 +775,97 @@ def v5_ch08_remed(L):
 
 
 FIGS.update({'v5-ch08-types': v5_ch08_types, 'v5-ch08-assign': v5_ch08_assign, 'v5-ch08-conflict': v5_ch08_conflict, 'v5-ch08-rbac': v5_ch08_rbac, 'v5-ch08-remed': v5_ch08_remed})
+
+
+# ---------------- Chapter 9: Compliance and endpoint security ----------------
+def v5_ch09_flow(L):
+    title = T('From compliance policy to access decision', 'Da política de conformidade à decisão de acesso', 'De la directiva de cumplimiento a la decisión de acceso')[L]
+    W, H = 920, 350; b = text(W / 2, 30, title, 19, 700)
+    steps = [('blue', T('Compliance policy', 'Política de conformidade', 'Directiva de cumplimiento'), T('rules: OS version, encryption,\npassword, Secure Boot,\nrisk score, jailbreak', 'regras: versão do sistema,\ncriptografia, senha, Inicialização\nSegura, risco, jailbreak', 'reglas: versión del sistema,\ncifrado, contraseña, arranque\nseguro, riesgo, jailbreak')),
+             ('violet', T('Device evaluates', 'Dispositivo avalia', 'El dispositivo evalúa'), T('at check-in; result sent\nto Intune: Compliant,\nNot compliant, In grace', 'no check-in; resultado\nvai ao Intune: Em conformidade,\nNão conforme, Em carência', 'al sincronizar; resultado\na Intune: Conforme,\nNo conforme, En gracia')),
+             ('amber', T('Entra device object', 'Objeto do dispositivo no Entra', 'Objeto de dispositivo en Entra'), T('Intune writes the\nisCompliant flag on\nthe device object', 'o Intune grava o\nindicador isCompliant\nno objeto do dispositivo', 'Intune escribe el\nindicador isCompliant\nen el objeto')),
+             ('green', T('Conditional Access', 'Acesso Condicional', 'Acceso condicional'), T('"Require device to be\nmarked as compliant":\ngrant or block', '"Exigir que o dispositivo\nseja marcado em conformidade":\nconceder ou bloquear', '"Requerir que el dispositivo\nesté marcado como conforme":\nconceder o bloquear'))]
+    for i, (col, n, d) in enumerate(steps):
+        x = 30 + i * 222
+        b += box(x, 60, 198, 150, col, 12) + text(x + 99, 96, n[L], 13, 800, C[col][1]) + text(x + 99, 144, d[L], 11, 700, INK)
+        if i < 3:
+            b += arrow(x + 198, 135, x + 222, 135)
+    b += box(30, 230, 860, 96, 'rose', 12) + text(W / 2, 260, T('When blocked', 'Quando bloqueado', 'Si se bloquea')[L], 13, 800, C['rose'][1]) + text(W / 2, 294, T('the user sees why in the Company Portal, fixes it (update, encrypt, set a PIN), syncs, and is allowed again', 'o usuário vê o motivo no Portal da Empresa, corrige (atualiza, criptografa, define PIN), sincroniza e volta a ter acesso', 'el usuario ve el motivo en el Portal de empresa, lo corrige (actualiza, cifra, pone un PIN), sincroniza y vuelve a tener acceso')[L], 11, 700, INK)
+    return svg(W, H, b, title)
+
+
+def v5_ch09_actions(L):
+    title = T('Actions for noncompliance: a timeline', 'Ações para não conformidade: uma linha do tempo', 'Acciones por incumplimiento: una línea de tiempo')[L]
+    W, H = 920, 360; b = text(W / 2, 30, title, 19, 700)
+    b += f'<line x1="60" y1="110" x2="860" y2="110" stroke="{LINE}" stroke-width="4"/>'
+    ev = [(60, 'rose', T('Day 0', 'Dia 0', 'Día 0'), T('mark noncompliant\n(or start grace)', 'marcar não conforme\n(ou iniciar carência)', 'marcar no conforme\n(o iniciar gracia)')),
+          (220, 'amber', T('Day 0', 'Dia 0', 'Día 0'), T('email the user\n(message template)', 'e-mail ao usuário\n(modelo de mensagem)', 'correo al usuario\n(plantilla de mensaje)')),
+          (380, 'amber', T('Day 2', 'Dia 2', 'Día 2'), T('push notification\n(Company Portal)', 'notificação push\n(Portal da Empresa)', 'notificación push\n(Portal de empresa)')),
+          (540, 'violet', T('Day 3', 'Dia 3', 'Día 3'), T('grace ends: access\nblocked by CA', 'fim da carência: acesso\nbloqueado pelo AC', 'fin de la gracia: acceso\nbloqueado por AC')),
+          (700, 'slate', T('Day 14', 'Dia 14', 'Día 14'), T('remote lock\n(mobile devices)', 'bloqueio remoto\n(dispositivos móveis)', 'bloqueo remoto\n(móviles)')),
+          (860, 'rose', T('Day 60', 'Dia 60', 'Día 60'), T('retire the\ndevice', 'desativar o\ndispositivo', 'retirar el\ndispositivo'))]
+    for x, col, d, t in ev:
+        b += f'<circle cx="{x}" cy="110" r="12" fill="{C[col][0]}" stroke="{C[col][1]}" stroke-width="3"/>'
+        b += text(x, 78, d[L], 13, 800, C[col][1]) + text(x, 146, t[L], 10, 700, INK)
+    b += box(30, 200, 860, 140, 'blue', 12) + text(W / 2, 230, T('Tenant-wide compliance settings', 'Configurações de conformidade do locatário', 'Configuración de cumplimiento del inquilino')[L], 13, 800, C['blue'][1])
+    tl = [T('Mark devices with no compliance policy assigned as: Not compliant (safer than the default, Compliant)', 'Marcar dispositivos sem política atribuída como: Não conforme (mais seguro que o padrão, Em conformidade)', 'Marcar dispositivos sin directiva asignada como: No conforme (más seguro que el valor predeterminado, Conforme)'),
+          T('Compliance status validity period: devices that stop reporting become noncompliant (default 30 days)', 'Período de validade do status: dispositivos que param de relatar ficam não conformes (padrão 30 dias)', 'Periodo de validez del estado: los dispositivos que dejan de informar pasan a no conformes (30 días por defecto)'),
+          T('Example schedule only: choose days that fit your users and risk', 'Agenda só de exemplo: escolha dias que sirvam aos seus usuários e riscos', 'Calendario solo de ejemplo: elija días adecuados a sus usuarios y riesgos')]
+    for j, t in enumerate(tl):
+        b += text(W / 2, 264 + j * 28, t[L], 11, 700, INK if j < 2 else MUTED)
+    return svg(W, H, b, title)
+
+
+def v5_ch09_epsec(L):
+    title = T('Endpoint security policies in Intune', 'Políticas de segurança de endpoints no Intune', 'Directivas de seguridad de puntos de conexión en Intune')[L]
+    W, H = 920, 460; b = text(W / 2, 30, title, 19, 700)
+    items = [('blue', T('Antivirus', 'Antivírus', 'Antivirus'), T('Defender AV settings,\nexclusions, tamper protection', 'configurações do Defender AV,\nexclusões, proteção contra adulteração', 'ajustes de Defender AV,\nexclusiones, protección contra alteraciones')),
+             ('violet', T('Disk encryption', 'Criptografia de disco', 'Cifrado de disco'), T('BitLocker (Windows),\nFileVault (macOS); keys escrowed', 'BitLocker (Windows),\nFileVault (macOS); chaves guardadas', 'BitLocker (Windows),\nFileVault (macOS); claves custodiadas')),
+             ('green', T('Firewall', 'Firewall', 'Firewall'), T('profiles and rules for\nWindows and macOS', 'perfis e regras para\nWindows e macOS', 'perfiles y reglas para\nWindows y macOS')),
+             ('rose', T('Endpoint detection and response', 'Detecção e resposta (EDR)', 'Detección y respuesta (EDR)'), T('onboard devices to\nDefender for Endpoint', 'integrar dispositivos ao\nDefender for Endpoint', 'incorporar dispositivos a\nDefender for Endpoint')),
+             ('amber', T('Attack surface reduction', 'Redução da superfície de ataque', 'Reducción de la superficie de ataque'), T('ASR rules, device control,\nApp Control for Business', 'regras ASR, controle de dispositivos,\nApp Control for Business', 'reglas ASR, control de dispositivos,\nApp Control for Business')),
+             ('slate', T('Account protection', 'Proteção de conta', 'Protección de cuentas'), T('Windows Hello for Business,\nLAPS, Credential Guard', 'Windows Hello para Empresas,\nLAPS, Credential Guard', 'Windows Hello para empresas,\nLAPS, Credential Guard')),
+             ('blue', T('Endpoint Privilege Management', 'Endpoint Privilege Management', 'Endpoint Privilege Management'), T('standard users elevate\napproved apps only', 'usuários padrão elevam\nsó apps aprovados', 'usuarios estándar elevan\nsolo apps aprobadas')),
+             ('green', T('Security baselines', 'Linhas de base de segurança', 'Líneas base de seguridad'), T('Microsoft-recommended sets:\nWindows, Defender, Edge, 365', 'conjuntos recomendados:\nWindows, Defender, Edge, 365', 'conjuntos recomendados:\nWindows, Defender, Edge, 365'))]
+    for i, (col, n, d) in enumerate(items):
+        r, c = divmod(i, 4)
+        x = 30 + c * 218; y = 60 + r * 190
+        b += box(x, y, 202, 170, col, 12) + text(x + 101, y + 32, n[L], 12, 800, C[col][1], wrapn=22) + text(x + 101, y + 100, d[L], 10, 700, INK)
+    return svg(W, H, b, title)
+
+
+def v5_ch09_mde(L):
+    title = T('Intune and Microsoft Defender for Endpoint', 'Intune e Microsoft Defender for Endpoint', 'Intune y Microsoft Defender for Endpoint')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    b += box(30, 60, 300, 300, 'blue', 12) + text(180, 92, 'Intune', 16, 800, C['blue'][1])
+    li = [T('EDR policy onboards devices', 'política EDR integra dispositivos', 'directiva EDR incorpora equipos'), T('compliance: machine risk score\nat or under Clear/Low/Medium/High', 'conformidade: risco do dispositivo\naté Limpo/Baixo/Médio/Alto', 'cumplimiento: riesgo del equipo\nhasta Limpio/Bajo/Medio/Alto'), T('security tasks from Defender\nfixed by IT (update, configure)', 'tarefas de segurança do Defender\nresolvidas pela TI', 'tareas de seguridad de Defender\nresueltas por TI')]
+    for j, t in enumerate(li):
+        b += text(180, 140 + j * 72, t[L], 11, 700, INK)
+    b += box(590, 60, 300, 300, 'rose', 12) + text(740, 92, 'Defender for Endpoint', 16, 800, C['rose'][1])
+    ri = [T('sensors detect threats\nand calculate risk', 'sensores detectam ameaças\ne calculam o risco', 'los sensores detectan amenazas\ny calculan el riesgo'), T('vulnerability management\ncreates recommendations', 'gerenciamento de vulnerabilidades\ncria recomendações', 'la gestión de vulnerabilidades\ncrea recomendaciones'), T('security settings management\nfor devices not in Intune', 'gerenciamento de configurações\nde segurança fora do Intune', 'administración de configuración\nde seguridad fuera de Intune')]
+    for j, t in enumerate(ri):
+        b += text(740, 140 + j * 72, t[L], 11, 700, INK)
+    b += arrow(330, 140, 590, 140) + text(460, 128, T('onboarding', 'integração', 'incorporación')[L], 11, 800, MUTED)
+    b += arrow(590, 220, 330, 220) + text(460, 208, T('risk level', 'nível de risco', 'nivel de riesgo')[L], 11, 800, MUTED)
+    b += arrow(590, 300, 330, 300) + text(460, 288, T('security tasks', 'tarefas de segurança', 'tareas de seguridad')[L], 11, 800, MUTED)
+    b += text(W / 2, 396, T('Connect both services in Endpoint security › Microsoft Defender for Endpoint, then use risk in compliance and Conditional Access.', 'Conecte os dois serviços em Segurança de endpoints › Microsoft Defender for Endpoint e use o risco na conformidade e no AC.', 'Conecte ambos servicios en Seguridad de puntos de conexión › Microsoft Defender for Endpoint y use el riesgo en cumplimiento y AC.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v5_ch09_laps(L):
+    title = T('Windows LAPS with Intune and Entra ID', 'Windows LAPS com Intune e Entra ID', 'Windows LAPS con Intune y Entra ID')[L]
+    W, H = 920, 400; b = text(W / 2, 30, title, 19, 700)
+    steps = [('blue', T('LAPS policy', 'Política de LAPS', 'Directiva de LAPS'), T('account protection:\nbackup to Entra ID,\nage, length, complexity', 'proteção de conta:\nbackup no Entra ID,\nidade, tamanho, complexidade', 'protección de cuentas:\ncopia en Entra ID,\nedad, longitud, complejidad')),
+             ('violet', T('Device', 'Dispositivo', 'Dispositivo'), T('sets a unique random\npassword for the local\nadmin account', 'define uma senha aleatória\núnica para a conta de\nadministrador local', 'pone una contraseña aleatoria\núnica a la cuenta de\nadministrador local')),
+             ('green', T('Entra ID', 'Entra ID', 'Entra ID'), T('stores the password\nwith the device object\n(encrypted)', 'guarda a senha com o\nobjeto do dispositivo\n(criptografada)', 'guarda la contraseña con\nel objeto de dispositivo\n(cifrada)')),
+             ('amber', T('Admin', 'Administrador', 'Administrador'), T('with permission: view\nor rotate; every read\nis audited', 'com permissão: ver\nou girar; cada leitura\né auditada', 'con permiso: ver\no rotar; cada lectura\nse audita'))]
+    for i, (col, n, d) in enumerate(steps):
+        x = 30 + i * 222
+        b += box(x, 60, 198, 180, col, 12) + text(x + 99, 96, n[L], 14, 800, C[col][1]) + text(x + 99, 144, d[L], 11, 700, INK)
+        if i < 3:
+            b += arrow(x + 198, 150, x + 222, 150)
+    b += box(30, 266, 860, 104, 'rose', 12) + text(W / 2, 296, T('After the password is used', 'Depois que a senha é usada', 'Después de usar la contraseña')[L], 13, 800, C['rose'][1]) + text(W / 2, 332, T('post-authentication actions: reset the password and sign out (or restart) after a grace period, so a shared password never stays valid', 'ações pós-autenticação: redefinir a senha e sair (ou reiniciar) após uma carência, para que uma senha compartilhada não continue válida', 'acciones posautenticación: restablecer la contraseña y cerrar sesión (o reiniciar) tras un periodo de gracia, para que una contraseña compartida no siga válida')[L], 11, 700, INK)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v5-ch09-flow': v5_ch09_flow, 'v5-ch09-actions': v5_ch09_actions, 'v5-ch09-epsec': v5_ch09_epsec, 'v5-ch09-mde': v5_ch09_mde, 'v5-ch09-laps': v5_ch09_laps})
