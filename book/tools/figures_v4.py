@@ -986,3 +986,124 @@ def v4_ch09_tunnels(L):
 
 
 FIGS.update({'v4-ch09-ipcmds': v4_ch09_ipcmds, 'v4-ch09-config': v4_ch09_config, 'v4-ch09-firewall': v4_ch09_firewall, 'v4-ch09-ssh': v4_ch09_ssh, 'v4-ch09-tunnels': v4_ch09_tunnels})
+
+
+# ---------- Chapter 10: Linux security ----------
+def v4_ch10_layers(L):
+    title = T('Defence in depth on a Linux server', 'Defesa em profundidade num servidor Linux', 'Defensa en profundidad en un servidor Linux')[L]
+    W, H = 920, 460; b = text(W / 2, 30, title, 19, 700)
+    rows = [(T('Baseline', 'Linha de base', 'Línea base'), T('minimal install · patches · unused services off · CIS benchmark', 'instalação mínima · patches · serviços sem uso desligados · CIS', 'instalación mínima · parches · servicios sin uso apagados · CIS'), 'slate'),
+            (T('Identity', 'Identidade', 'Identidad'), T('personal accounts · sudo rules · SSH keys · MFA (Ch. 8–9)', 'contas pessoais · regras de sudo · chaves SSH · MFA (Cap. 8–9)', 'cuentas personales · reglas sudo · claves SSH · MFA (cap. 8–9)'), 'blue'),
+            (T('Network', 'Rede', 'Red'), T('host firewall · only needed ports · fail2ban (Ch. 9)', 'firewall do host · só as portas necessárias · fail2ban (Cap. 9)', 'cortafuegos · solo los puertos necesarios · fail2ban (cap. 9)'), 'teal'),
+            (T('Mandatory access control', 'Controle de acesso obrigatório', 'Control de acceso obligatorio'), T('SELinux or AppArmor confine each service', 'SELinux ou AppArmor confinam cada serviço', 'SELinux o AppArmor confinan cada servicio'), 'violet'),
+            (T('Kernel and file system', 'Kernel e sistema de arquivos', 'Kernel y sistema de archivos'), T('sysctl settings · noexec, nosuid, nodev · Secure Boot', 'sysctl · noexec, nosuid, nodev · Secure Boot', 'sysctl · noexec, nosuid, nodev · Secure Boot'), 'amber'),
+            (T('Data', 'Dados', 'Datos'), T('LUKS at rest · TLS in transit · GPG for files', 'LUKS em repouso · TLS em trânsito · GPG para arquivos', 'LUKS en reposo · TLS en tránsito · GPG para archivos'), 'green'),
+            (T('Detect and respond', 'Detectar e responder', 'Detectar y responder'), T('auditd · AIDE · central logs / SIEM · OpenSCAP scans', 'auditd · AIDE · logs centrais / SIEM · varreduras OpenSCAP', 'auditd · AIDE · registros centrales / SIEM · OpenSCAP'), 'rose')]
+    for i, (n, d, col) in enumerate(rows):
+        y = 52 + i * 56; x = 30 + i * 10; w = 860 - i * 20
+        b += box(x, y, w, 46, col, 10) + text(x + 18, y + 29, n[L], 13, 800, C[col][1], anchor='start') + text(x + w - 18, y + 29, d[L], 11, 700, INK, anchor='end')
+    b += text(W / 2, 446, T('Each layer assumes the one above it might fail.', 'Cada camada supõe que a de cima pode falhar.', 'Cada capa supone que la de arriba puede fallar.')[L], 12, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v4_ch10_selinux(L):
+    title = T('SELinux: labels decide what a confined process may touch', 'SELinux: rótulos decidem o que um processo confinado pode tocar', 'SELinux: las etiquetas deciden qué puede tocar un proceso confinado')[L]
+    W, H = 920, 450; b = text(W / 2, 30, title, 19, 700)
+    b += text(W / 2, 66, 'system_u : object_r : httpd_sys_content_t : s0', 16, 800, INK, mono=True)
+    for cx, lab in [(250, T('user', 'usuário', 'usuario')), (370, T('role', 'papel', 'rol')), (520, T('type (what policy uses)', 'tipo (o que a política usa)', 'tipo (lo que usa la política)')), (690, T('level', 'nível', 'nivel'))]:
+        b += text(cx, 88, lab[L], 10, 700, MUTED)
+    b += box(30, 110, 230, 70, 'blue', 12) + text(145, 138, 'httpd', 14, 800, C['blue'][1]) + text(145, 162, 'httpd_t', 12, 700, INK, mono=True)
+    ok = [('/var/www/html/index.html', 'httpd_sys_content_t', 'green', T('allowed', 'permitido', 'permitido'), 120),
+          ('/home/ana/site/index.html', 'user_home_t', 'rose', T('denied (AVC)', 'negado (AVC)', 'denegado (AVC)'), 200)]
+    for f, t, col, verdict, y in ok:
+        b += arrow(260, 145, 500, y + 25)
+        b += box(500, y, 390, 56, col, 10) + text(516, y + 22, f, 11, 800, INK, anchor='start', mono=True) + text(516, y + 44, t, 11, 700, C[col][1], anchor='start', mono=True) + text(874, y + 44, verdict[L], 11, 800, C[col][1], anchor='end')
+    b += box(30, 280, 420, 140, 'slate', 12) + text(240, 304, T('Check', 'Verificar', 'Comprobar')[L], 13, 800, INK)
+    for i, c in enumerate(['getenforce · sestatus', 'ls -Z · ps -eZ', 'ausearch -m AVC -ts recent', 'audit2why < audit.log']):
+        b += text(50, 334 + i * 24, c, 12, 700, INK, anchor='start', mono=True)
+    b += box(470, 280, 420, 140, 'green', 12) + text(680, 304, T('Fix the label, not the mode', 'Corrija o rótulo, não o modo', 'Corrige la etiqueta, no el modo')[L], 13, 800, C['green'][1])
+    for i, c in enumerate(['restorecon -Rv /var/www', 'semanage fcontext -a -t … "/srv/web(/.*)?"', 'semanage port -a -t http_port_t -p tcp 8081', 'setsebool -P httpd_can_network_connect on']):
+        b += text(490, 334 + i * 24, c, 11, 700, INK, anchor='start', mono=True)
+    return svg(W, H, b, title)
+
+
+def v4_ch10_audit(L):
+    title = T('From kernel event to evidence: the Linux audit system', 'Do evento no kernel à evidência: o sistema de auditoria', 'Del evento en el kernel a la evidencia: el sistema de auditoría')[L]
+    W, H = 920, 400; b = text(W / 2, 30, title, 19, 700)
+    steps = [(T('kernel audit', 'auditoria do kernel', 'auditoría del kernel'), T('syscalls, file watches', 'syscalls, observação de arquivos', 'syscalls, vigilancia de archivos'), 'slate'),
+             ('auditd', T('rules in /etc/audit/rules.d', 'regras em /etc/audit/rules.d', 'reglas en /etc/audit/rules.d'), 'blue'),
+             ('/var/log/audit/audit.log', T('root-only, raw records', 'só root, registros brutos', 'solo root, registros en bruto'), 'violet'),
+             ('ausearch · aureport', T('find and summarise', 'buscar e resumir', 'buscar y resumir'), 'teal'),
+             ('SIEM', T('forward off the server', 'enviar para fora do servidor', 'enviar fuera del servidor'), 'rose')]
+    for i, (n, d, col) in enumerate(steps):
+        x = 24 + i * 180
+        b += box(x, 70, 164, 96, col, 12) + text(x + 82, 106, n if isinstance(n, str) else n[L], 12 if i != 2 else 9, 800, C[col][1], mono=isinstance(n, str) and i in (2, 3)) + text(x + 82, 140, d[L], 10, 700, INK, wrapn=22)
+        if i < 4: b += arrow(x + 164, 118, x + 180, 118)
+    b += box(30, 196, 860, 170, 'slate', 12) + text(W / 2, 222, T('Example rules and queries', 'Exemplos de regras e consultas', 'Ejemplos de reglas y consultas')[L], 13, 800, INK)
+    ex = [('-w /etc/passwd -p wa -k identity', T('watch writes and attribute changes', 'observa gravações e mudanças de atributos', 'vigila escrituras y cambios de atributos')),
+          ('-w /etc/sudoers.d/ -p wa -k privilege', T('changes to sudo rules', 'mudanças nas regras de sudo', 'cambios en las reglas de sudo')),
+          ('ausearch -k identity -i', T('show matching events, readable', 'mostra os eventos, legíveis', 'muestra los eventos, legibles')),
+          ('aureport --auth --summary', T('summary of logins', 'resumo dos logins', 'resumen de inicios de sesión'))]
+    for i, (c, d) in enumerate(ex):
+        y = 254 + i * 28
+        b += text(56, y, c, 12, 800, C['blue'][1], anchor='start', mono=True) + text(864, y, d[L], 10, 700, MUTED, anchor='end')
+    b += text(W / 2, 388, T('The -k key ties rules to searches. Load rules with augenrules --load.', 'A chave -k liga regras a buscas. Carregue as regras com augenrules --load.', 'La clave -k une reglas y búsquedas. Carga las reglas con augenrules --load.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v4_ch10_crypto(L):
+    title = T('Encryption at rest with LUKS, in transit with TLS', 'Criptografia em repouso com LUKS, em trânsito com TLS', 'Cifrado en reposo con LUKS y en tránsito con TLS')[L]
+    W, H = 920, 440; b = text(W / 2, 30, title, 19, 700)
+    b += box(30, 54, 420, 360, 'violet', 12) + text(240, 80, T('LUKS (at rest)', 'LUKS (em repouso)', 'LUKS (en reposo)')[L], 14, 800, C['violet'][1])
+    st = [('/dev/sdb1', T('encrypted partition + LUKS header', 'partição criptografada + cabeçalho LUKS', 'partición cifrada + cabecera LUKS')),
+          ('cryptsetup open … data', T('passphrase or key file unlocks', 'senha ou arquivo de chave desbloqueia', 'frase o archivo de clave desbloquea')),
+          ('/dev/mapper/data', T('decrypted view (dm-crypt)', 'visão decifrada (dm-crypt)', 'vista descifrada (dm-crypt)')),
+          ('mkfs.ext4 · mount', T('normal file system on top', 'sistema de arquivos normal por cima', 'sistema de archivos normal encima')),
+          ('/etc/crypttab', T('unlock at boot, then /etc/fstab', 'desbloqueio no boot, depois /etc/fstab', 'desbloqueo al arrancar, luego /etc/fstab'))]
+    for i, (c, d) in enumerate(st):
+        y = 98 + i * 62
+        b += box(50, y, 380, 50, 'slate', 10) + text(240, y + 22, c, 12, 800, INK, mono=True) + text(240, y + 40, d[L], 10, 700, MUTED)
+        if i < 4: b += arrow(240, y + 50, 240, y + 62)
+    b += box(470, 54, 420, 360, 'teal', 12) + text(680, 80, T('TLS (in transit)', 'TLS (em trânsito)', 'TLS (en tránsito)')[L], 14, 800, C['teal'][1])
+    ch = [(T('Root CA', 'CA raiz', 'CA raíz'), T('in the trust store', 'no repositório de confiança', 'en el almacén de confianza')),
+          (T('Intermediate CA', 'CA intermediária', 'CA intermedia'), T('sent by the server', 'enviada pelo servidor', 'la envía el servidor')),
+          ('www.example.com', T('server certificate: name (SAN), dates, key', 'certificado do servidor: nome (SAN), datas, chave', 'certificado del servidor: nombre (SAN), fechas, clave'))]
+    for i, (n, d) in enumerate(ch):
+        y = 98 + i * 76
+        b += box(510, y, 340, 58, 'slate', 10) + text(680, y + 24, n if isinstance(n, str) else n[L], 13, 800, INK, mono=isinstance(n, str)) + text(680, y + 44, d[L], 10, 700, MUTED)
+        if i < 2: b += arrow(680, y + 58, 680, y + 76) + text(690, y + 70, T('signs', 'assina', 'firma')[L], 9, 700, MUTED, anchor='start')
+    for i, c in enumerate(['openssl s_client -connect host:443', 'openssl x509 -noout -dates -ext subjectAltName', 'update-ca-certificates · update-ca-trust']):
+        b += text(680, 344 + i * 22, c, 10, 700, C['teal'][1], mono=True)
+    return svg(W, H, b, title)
+
+
+def v4_ch10_kernel(L):
+    title = T('Kernel and mount hardening settings', 'Configurações de fortalecimento do kernel e das montagens', 'Ajustes de bastionado del kernel y de los montajes')[L]
+    W, H = 920, 430; b = text(W / 2, 30, title, 19, 700)
+    b += box(30, 54, 520, 350, 'amber', 12) + text(290, 80, T('sysctl (/etc/sysctl.d/*.conf)', 'sysctl (/etc/sysctl.d/*.conf)', 'sysctl (/etc/sysctl.d/*.conf)')[L], 13, 800, C['amber'][1])
+    rows = [('kernel.randomize_va_space = 2', T('full ASLR', 'ASLR completo', 'ASLR completo')),
+            ('net.ipv4.ip_forward = 0', T('not a router', 'não é roteador', 'no es router')),
+            ('net.ipv4.conf.all.accept_redirects = 0', T('ignore ICMP redirects', 'ignorar redirects ICMP', 'ignorar redirects ICMP')),
+            ('net.ipv4.conf.all.rp_filter = 1', T('drop spoofed sources', 'descartar origens falsas', 'descartar orígenes falsos')),
+            ('net.ipv4.tcp_syncookies = 1', T('resist SYN floods', 'resistir a SYN floods', 'resistir SYN floods')),
+            ('kernel.kptr_restrict = 2', T('hide kernel addresses', 'esconder endereços do kernel', 'ocultar direcciones del kernel')),
+            ('kernel.dmesg_restrict = 1', T('dmesg for root only', 'dmesg só para root', 'dmesg solo para root')),
+            ('fs.suid_dumpable = 0', T('no core dumps from SUID', 'sem core dumps de SUID', 'sin volcados de SUID'))]
+    for i, (k, d) in enumerate(rows):
+        y = 112 + i * 34
+        b += text(48, y, k, 11, 800, INK, anchor='start', mono=True) + text(532, y, d[L], 10, 700, MUTED, anchor='end')
+    b += text(290, 392, 'sysctl --system', 11, 800, C['amber'][1], mono=True)
+    b += box(570, 54, 320, 350, 'blue', 12) + text(730, 80, T('Mount options (/etc/fstab)', 'Opções de montagem (/etc/fstab)', 'Opciones de montaje (/etc/fstab)')[L], 13, 800, C['blue'][1])
+    mo = [('noexec', T('programs cannot run from here', 'programas não rodam daqui', 'no se ejecutan programas')),
+          ('nosuid', T('SUID/SGID bits ignored', 'bits SUID/SGID ignorados', 'bits SUID/SGID ignorados')),
+          ('nodev', T('device files ignored', 'arquivos de dispositivo ignorados', 'archivos de dispositivo ignorados'))]
+    for i, (o, d) in enumerate(mo):
+        y = 104 + i * 62
+        b += box(590, y, 280, 50, 'slate', 10) + text(606, y + 22, o, 14, 800, C['blue'][1], anchor='start', mono=True) + text(606, y + 40, d[L], 10, 700, INK, anchor='start')
+    b += text(730, 312, T('Typical: /tmp, /var/tmp, /dev/shm,', 'Típico: /tmp, /var/tmp, /dev/shm,', 'Típico: /tmp, /var/tmp, /dev/shm,')[L], 10, 700, MUTED)
+    b += text(730, 330, T('/home, removable media', '/home, mídias removíveis', '/home, medios extraíbles')[L], 10, 700, MUTED)
+    b += text(730, 362, 'findmnt -o TARGET,OPTIONS', 11, 800, C['blue'][1], mono=True)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v4-ch10-layers': v4_ch10_layers, 'v4-ch10-selinux': v4_ch10_selinux, 'v4-ch10-audit': v4_ch10_audit, 'v4-ch10-crypto': v4_ch10_crypto, 'v4-ch10-kernel': v4_ch10_kernel})
