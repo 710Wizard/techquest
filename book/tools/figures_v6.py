@@ -887,3 +887,74 @@ def v6_ch11_sam(L):
 
 
 FIGS.update({'v6-ch11-map': v6_ch11_map, 'v6-ch11-two': v6_ch11_two, 'v6-ch11-sources': v6_ch11_sources, 'v6-ch11-life': v6_ch11_life, 'v6-ch11-sam': v6_ch11_sam})
+
+
+# ---------------------------------------------------------------- Chapter 12: monitoring and event management
+def v6_ch12_types(L):
+    title = T('Three kinds of event', 'Três tipos de evento', 'Tres tipos de evento')[L]
+    W, H = 920, 330; b = text(W / 2, 30, title, 19, 700)
+    items = [('blue', T('Informational', 'Informativo', 'Informativo'), T('normal operation:\nbackup finished,\nuser signed in,\njob started', 'operação normal:\nbackup concluído,\nusuário entrou,\nrotina iniciada', 'funcionamiento normal:\ncopia terminada,\nusuario conectado,\ntarea iniciada')),
+             ('amber', T('Warning', 'Aviso', 'Advertencia'), T('unusual but not yet\nfailing: disk 85% full,\nresponse time rising,\ncertificate expires in 14 days', 'incomum, mas ainda sem\nfalha: disco 85% cheio,\ntempo de resposta subindo,\ncertificado vence em 14 dias', 'inusual pero aún sin\nfallo: disco al 85 %,\ntiempo de respuesta subiendo,\ncertificado caduca en 14 días')),
+             ('rose', T('Exception', 'Exceção', 'Excepción'), T('something is wrong:\nservice down, link lost,\nerror rate above limit,\nunauthorized access', 'algo está errado:\nserviço fora, link caído,\ntaxa de erro acima do limite,\nacesso não autorizado', 'algo va mal:\nservicio caído, enlace perdido,\ntasa de errores sobre el límite,\nacceso no autorizado'))]
+    b = _grid6(b, items, L, hh=180, dy=96)
+    b += text(W / 2, 286, T('Only some events need action, and only some of those are incidents.', 'Só alguns eventos exigem ação, e só alguns desses são incidentes.', 'Solo algunos eventos requieren acción, y solo algunos de ellos son incidentes.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v6_ch12_flow(L):
+    title = T('From signal to action', 'Do sinal à ação', 'De la señal a la acción')[L]
+    W, H = 920, 330; b = text(W / 2, 30, title, 19, 700)
+    steps = [('blue', T('Detect', 'Detectar', 'Detectar'), T('agents, probes,\nlogs, metrics,\ntraces, synthetic\ntests', 'agentes, sondas,\nlogs, métricas,\nrastros, testes\nsintéticos', 'agentes, sondas,\nregistros, métricas,\ntrazas, pruebas\nsintéticas')),
+             ('slate', T('Filter', 'Filtrar', 'Filtrar'), T('drop noise,\nremove\nduplicates', 'descartar ruído,\nremover\nduplicados', 'descartar ruido,\neliminar\nduplicados')),
+             ('violet', T('Correlate', 'Correlacionar', 'Correlacionar'), T('group related\nevents; find the\ncause using the\nservice map', 'agrupar eventos\nrelacionados; achar\na causa com o\nmapa de serviços', 'agrupar eventos\nrelacionados; hallar\nla causa con el\nmapa de servicios')),
+             ('amber', T('Decide', 'Decidir', 'Decidir'), T('ignore, record,\nauto-fix, raise an\nincident or a\nrequest', 'ignorar, registrar,\ncorrigir sozinho,\nabrir incidente\nou solicitação', 'ignorar, registrar,\ncorregir solo,\nabrir incidente\no solicitud')),
+             ('green', T('Respond and review', 'Responder e revisar', 'Responder y revisar'), T('act, close,\nthen tune the\nrules that\nmisfired', 'agir, fechar,\ne ajustar as\nregras que\nfalharam', 'actuar, cerrar\ny ajustar las\nreglas que\nfallaron'))]
+    b = _flow6(b, steps, L, h=200)
+    b += text(W / 2, 300, T('The goal is not more alerts: it is the right people knowing the right things in time.', 'O objetivo não é ter mais alertas: é as pessoas certas saberem as coisas certas a tempo.', 'El objetivo no es tener más alertas: es que las personas adecuadas sepan lo adecuado a tiempo.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v6_ch12_layers(L):
+    title = T('What to monitor, from the user down', 'O que monitorar, do usuário para baixo', 'Qué supervisar, del usuario hacia abajo')[L]
+    W, H = 920, 400; b = text(W / 2, 30, title, 19, 700)
+    rows = [('green', T('Business outcomes', 'Resultados do negócio', 'Resultados del negocio'), T('units produced per hour, orders taken, payments completed', 'unidades produzidas por hora, pedidos recebidos, pagamentos concluídos', 'unidades producidas por hora, pedidos recibidos, pagos completados')),
+            ('blue', T('   User experience', '   Experiência do usuário', '   Experiencia del usuario'), T('synthetic transactions, real-user timing, error pages seen', 'transações sintéticas, tempos de usuários reais, páginas de erro vistas', 'transacciones sintéticas, tiempos de usuarios reales, páginas de error vistas')),
+            ('violet', T('   Applications', '   Aplicações', '   Aplicaciones'), T('latency, traffic, errors, saturation; logs and traces', 'latência, tráfego, erros, saturação; logs e rastros', 'latencia, tráfico, errores, saturación; registros y trazas')),
+            ('amber', T('   Platforms and data', '   Plataformas e dados', '   Plataformas y datos'), T('databases, queues, containers, backups, certificates', 'bancos de dados, filas, contêineres, backups, certificados', 'bases de datos, colas, contenedores, copias, certificados')),
+            ('slate', T('   Infrastructure and facilities', '   Infraestrutura e instalações', '   Infraestructura e instalaciones'), T('CPU, memory, disk, network links, power, cooling, printers', 'CPU, memória, disco, links de rede, energia, refrigeração, impressoras', 'CPU, memoria, disco, enlaces de red, energía, refrigeración, impresoras'))]
+    b = _rows6(b, rows, L, y0=52, step=62)
+    b += text(W / 2, 382, T('Start from the top: if users and outcomes are fine, a busy CPU may not need anyone at 3 a.m.', 'Comece pelo topo: se usuários e resultados estão bem, uma CPU ocupada pode não precisar de ninguém às 3h.', 'Empiece por arriba: si usuarios y resultados están bien, una CPU ocupada quizá no necesite a nadie a las 3:00.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v6_ch12_funnel(L):
+    title = T('Turning noise into signal', 'Transformando ruído em sinal', 'Convertir el ruido en señal')[L]
+    W, H = 920, 400; b = text(W / 2, 30, title, 19, 700)
+    lv = [('slate', 860, T('4,000 events a day', '4.000 eventos por dia', '4000 eventos al día'), T('everything the tools report', 'tudo o que as ferramentas informam', 'todo lo que informan las herramientas')),
+          ('blue', 680, T('600 after filtering', '600 depois de filtrar', '600 tras filtrar'), T('duplicates and informational events removed', 'duplicados e eventos informativos removidos', 'duplicados e informativos eliminados')),
+          ('violet', 500, T('60 correlated alerts', '60 alertas correlacionados', '60 alertas correlacionadas')), ('amber', 340, T('12 need a person', '12 exigem uma pessoa', '12 requieren una persona')), ('rose', 200, T('3 incidents', '3 incidentes', '3 incidentes'))]
+    for i, item in enumerate(lv):
+        col, w, n = item[0], item[1], item[2]
+        y = 56 + i * 62; x = 460 - w / 2
+        b += box(x, y, w, 52, col, 10)
+        if len(item) > 3:
+            b += text(460, y + 22, n[L], 13, 800, C[col][1]) + text(460, y + 41, item[3][L], 10, 700, INK)
+        else:
+            b += text(460, y + 31, n[L], 13, 800, C[col][1])
+    b += text(W / 2, 382, T('Every alert that wakes someone should be real, urgent and need a human decision.', 'Todo alerta que acorda alguém deve ser real, urgente e exigir uma decisão humana.', 'Toda alerta que despierta a alguien debe ser real, urgente y requerir una decisión humana.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v6_ch12_obs(L):
+    title = T('Monitoring and observability', 'Monitoramento e observabilidade', 'Supervisión y observabilidad')[L]
+    W, H = 920, 360; b = text(W / 2, 30, title, 19, 700)
+    items = [('blue', T('Metrics', 'Métricas', 'Métricas'), T('numbers over time:\nresponse time, error\nrate, queue length.\nCheap, good for\ntrends and alerts', 'números ao longo do tempo:\ntempo de resposta, taxa\nde erro, tamanho da fila.\nBaratas, boas para\ntendências e alertas', 'números en el tiempo:\ntiempo de respuesta,\ntasa de error, cola.\nBaratas, buenas para\ntendencias y alertas')),
+             ('violet', T('Logs', 'Logs', 'Registros'), T('time-stamped records\nof what happened, with\ndetail. Good for\ninvestigation; can be\nlarge and noisy', 'registros com data e hora\ndo que aconteceu, com\ndetalhes. Bons para\ninvestigar; podem ser\ngrandes e ruidosos', 'registros con fecha y hora\nde lo ocurrido, con\ndetalle. Buenos para\ninvestigar; pueden ser\ngrandes y ruidosos')),
+             ('green', T('Traces', 'Rastros', 'Trazas'), T('the path of one request\nthrough many services,\nwith time spent in each.\nFind where slowness\nor errors start', 'o caminho de uma requisição\npor vários serviços, com\no tempo gasto em cada um.\nMostram onde começam\nlentidão ou erros', 'el recorrido de una petición\npor varios servicios, con\nel tiempo en cada uno.\nMuestran dónde empiezan\nla lentitud o los errores'))]
+    b = _grid6(b, items, L, hh=200, dy=100)
+    b += text(W / 2, 300, T('Monitoring watches for known failure conditions.', 'O monitoramento vigia condições de falha conhecidas.', 'La supervisión vigila condiciones de fallo conocidas.')[L], 12, 800, INK)
+    b += text(W / 2, 324, T('Observability lets you ask new questions about failures nobody predicted.', 'A observabilidade permite fazer perguntas novas sobre falhas que ninguém previu.', 'La observabilidad permite hacer preguntas nuevas sobre fallos que nadie previó.')[L], 12, 800, INK)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v6-ch12-types': v6_ch12_types, 'v6-ch12-flow': v6_ch12_flow, 'v6-ch12-layers': v6_ch12_layers, 'v6-ch12-funnel': v6_ch12_funnel, 'v6-ch12-obs': v6_ch12_obs})
