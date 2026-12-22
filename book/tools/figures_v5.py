@@ -213,3 +213,96 @@ def v5_ch02_effective(L):
 
 
 FIGS.update({'v5-ch02-tenant': v5_ch02_tenant, 'v5-ch02-groups': v5_ch02_groups, 'v5-ch02-roles': v5_ch02_roles, 'v5-ch02-au': v5_ch02_au, 'v5-ch02-effective': v5_ch02_effective})
+
+
+# ---------------------------------------------------------------- Chapter 3: hybrid identity
+def v5_ch03_hybrid(L):
+    title = T('Hybrid identity: one person, two directories, one sign-in', 'Identidade híbrida: uma pessoa, dois diretórios, uma entrada', 'Identidad híbrida: una persona, dos directorios, un inicio de sesión')[L]
+    W, H = 920, 440; b = text(W / 2, 30, title, 19, 700)
+    b += box(30, 70, 260, 280, 'slate', 14) + text(160, 98, T('On-premises', 'Local', 'Local')[L], 14, 800, INK)
+    for i, t in enumerate([T('Active Directory DS', 'Active Directory DS', 'Active Directory DS'), T('domain controllers', 'controladores de domínio', 'controladores de dominio'), T('users · groups · computers', 'usuários · grupos · computadores', 'usuarios · grupos · equipos'), T('file servers, old apps', 'servidores de arquivos, apps antigos', 'servidores de archivos, apps antiguas')]):
+        b += box(50, 116 + i * 56, 220, 44, 'slate', 8) + text(160, 143 + i * 56, t[L], 11, 700, INK)
+    b += box(330, 130, 260, 160, 'amber', 14) + text(460, 160, T('Sync', 'Sincronização', 'Sincronización')[L], 14, 800, C['amber'][1])
+    b += text(460, 192, T('Entra Connect Sync (server)', 'Entra Connect Sync (servidor)', 'Entra Connect Sync (servidor)')[L], 11, 700, INK) + text(460, 214, T('or Entra Cloud Sync (agents)', 'ou Entra Cloud Sync (agentes)', 'o Entra Cloud Sync (agentes)')[L], 11, 700, INK)
+    b += text(460, 246, T('objects every 30 min (Connect)', 'objetos a cada 30 min (Connect)', 'objetos cada 30 min (Connect)')[L], 10, 700, MUTED) + text(460, 266, T('password hashes every 2 min', 'hashes de senha a cada 2 min', 'hashes de contraseña cada 2 min')[L], 10, 700, MUTED)
+    b += arrow(290, 210, 330, 210) + arrow(590, 210, 630, 210)
+    b += box(630, 70, 260, 280, 'violet', 14) + text(760, 98, 'Microsoft Entra ID', 14, 800, C['violet'][1])
+    for i, t in enumerate([T('synchronised users', 'usuários sincronizados', 'usuarios sincronizados'), T('groups and devices', 'grupos e dispositivos', 'grupos y dispositivos'), T('Microsoft 365, SaaS apps', 'Microsoft 365, apps SaaS', 'Microsoft 365, apps SaaS'), T('Conditional Access, MFA', 'Acesso Condicional, MFA', 'acceso condicional, MFA')]):
+        b += box(650, 116 + i * 56, 220, 44, 'violet', 8) + text(760, 143 + i * 56, t[L], 11, 700, INK)
+    b += box(30, 370, 860, 50, 'blue', 10) + text(460, 400, T('Sign-in: password hash sync (cloud checks) · pass-through auth (agent asks AD) · federation (AD FS decides)', 'Entrada: sincronização de hash (a nuvem confere) · autenticação de passagem (o agente pergunta ao AD) · federação (o AD FS decide)', 'Inicio de sesión: sincronización de hash (la nube comprueba) · autenticación de paso a través (el agente pregunta al AD) · federación (AD FS decide)')[L], 11, 800, C['blue'][1])
+    return svg(W, H, b, title)
+
+
+def v5_ch03_auth(L):
+    title = T('Three ways to check a hybrid user\'s password', 'Três maneiras de conferir a senha de um usuário híbrido', 'Tres formas de comprobar la contraseña de un usuario híbrido')[L]
+    W, H = 920, 470; b = text(W / 2, 30, title, 19, 700)
+    cols = [('green', T('Password hash sync', 'Sincronização de hash', 'Sincronización de hash'), T('Recommended default', 'Padrão recomendado', 'Opción recomendada'),
+             [T('hash of the hash sent to Entra ID', 'hash do hash enviado ao Entra ID', 'hash del hash enviado a Entra ID'), T('Entra ID checks the password', 'o Entra ID confere a senha', 'Entra ID comprueba la contraseña'), T('works if on-premises is down', 'funciona se o local cair', 'funciona si cae lo local'), T('enables leaked credential detection', 'permite detectar credenciais vazadas', 'permite detectar credenciales filtradas'), T('no extra servers', 'sem servidores extras', 'sin servidores extra')]),
+            ('blue', T('Pass-through auth', 'Autenticação de passagem', 'Autenticación de paso a través'), T('Password checked on-premises', 'Senha conferida no local', 'Contraseña comprobada en local'),
+             [T('agents make outbound calls only', 'agentes só fazem chamadas de saída', 'los agentes solo hacen llamadas salientes'), T('a DC validates each sign-in', 'um DC valida cada entrada', 'un DC valida cada inicio'), T('AD lockout and logon hours apply at once', 'bloqueio e horários do AD valem na hora', 'bloqueo y horarios de AD al instante'), T('3+ agents for availability', '3+ agentes para disponibilidade', '3+ agentes para disponibilidad'), T('fails if all agents or DCs fail', 'falha se todos os agentes ou DCs caírem', 'falla si caen todos los agentes o DC')]),
+            ('amber', T('Federation (AD FS)', 'Federação (AD FS)', 'Federación (AD FS)'), T('Legacy: migrate away', 'Legado: migre para fora', 'Heredado: migra fuera'),
+             [T('Entra ID redirects to AD FS', 'o Entra ID redireciona ao AD FS', 'Entra ID redirige a AD FS'), T('AD FS farm, WAP, certificates', 'farm de AD FS, WAP, certificados', 'granja AD FS, WAP, certificados'), T('smart cards, third-party MFA', 'smart cards, MFA de terceiros', 'tarjetas inteligentes, MFA de terceros'), T('outage = nobody signs in', 'queda = ninguém entra', 'caída = nadie entra'), T('PHS can be a backup', 'a sincronização de hash serve de reserva', 'la sincronización de hash sirve de respaldo')])]
+    for i, (col, n, sub, items) in enumerate(cols):
+        x = 30 + i * 290
+        b += box(x, 56, 270, 380, col, 14) + text(x + 135, 86, n[L], 14, 800, C[col][1]) + text(x + 135, 108, sub[L], 11, 700, MUTED)
+        for j, it in enumerate(items):
+            b += box(x + 14, 126 + j * 60, 242, 48, col, 8) + text(x + 135, 155 + j * 60, it[L], 10, 700, INK, wrapn=34)
+    b += text(W / 2, 458, T('Seamless SSO can be added to PHS or PTA for domain-joined PCs on the corporate network.', 'O SSO contínuo pode ser somado à sincronização de hash ou à PTA para PCs no domínio dentro da rede.', 'El SSO de conexión directa se puede añadir a PHS o PTA para PC del dominio en la red corporativa.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v5_ch03_sync(L):
+    title = T('Connect Sync or Cloud Sync?', 'Connect Sync ou Cloud Sync?', '¿Connect Sync o Cloud Sync?')[L]
+    W, H = 920, 460; b = text(W / 2, 30, title, 19, 700)
+    cols = [('amber', 'Microsoft Entra Connect Sync', T('sync engine on a Windows server\n(one active, one in staging mode)', 'motor de sincronização num servidor Windows\n(um ativo, um em modo de preparo)', 'motor de sincronización en un servidor Windows\n(uno activo, otro en modo de ensayo)'),
+             [T('advanced sync rules and filters', 'regras e filtros avançados', 'reglas y filtros avanzados'), T('very large directories, big groups', 'diretórios muito grandes, grupos grandes', 'directorios muy grandes, grupos grandes'), T('configures PTA and AD FS', 'configura PTA e AD FS', 'configura PTA y AD FS'), T('device writeback, merged attributes', 'write-back de dispositivos, atributos mesclados', 'escritura diferida de dispositivos, atributos combinados'), T('2.6.84.0+ and app-based auth by 7 Apr 2027', '2.6.84.0+ e autenticação por app até 7 abr. 2027', '2.6.84.0+ y autenticación por app antes del 7 abr. 2027')]),
+            ('teal', 'Microsoft Entra Cloud Sync', T('lightweight agents; the sync engine\nruns in Microsoft\'s cloud', 'agentes leves; o motor de sincronização\nroda na nuvem da Microsoft', 'agentes ligeros; el motor de sincronización\nse ejecuta en la nube de Microsoft'),
+             [T('several active agents = high availability', 'vários agentes ativos = alta disponibilidade', 'varios agentes activos = alta disponibilidad'), T('disconnected forests (mergers)', 'florestas desconectadas (fusões)', 'bosques desconectados (fusiones)'), T('configured in the Entra admin center', 'configurado no centro de administração', 'configurado en el centro de administración'), T('on-demand provisioning to test', 'provisionamento sob demanda para testar', 'aprovisionamiento a petición para probar'), T('group provisioning to AD', 'provisionamento de grupos para o AD', 'aprovisionamiento de grupos a AD')])]
+    for i, (col, n, d, items) in enumerate(cols):
+        x = 30 + i * 440
+        b += box(x, 56, 420, 370, col, 14) + text(x + 210, 86, n, 14, 800, C[col][1]) + text(x + 210, 112, d[L], 11, 700, INK)
+        for j, it in enumerate(items):
+            b += box(x + 20, 150 + j * 54, 380, 42, col, 8) + text(x + 210, 176 + j * 54, it[L], 11, 700, INK)
+    b += text(W / 2, 448, T('Both: password hash sync, password writeback, Exchange hybrid, seamless SSO. They can run side by side.', 'Os dois: sincronização de hash, write-back de senha, Exchange híbrido, SSO contínuo. Podem rodar lado a lado.', 'Ambos: sincronización de hash, escritura diferida de contraseñas, Exchange híbrido, SSO de conexión directa. Pueden convivir.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v5_ch03_match(L):
+    title = T('One sync cycle: import, match, filter, protect, export', 'Um ciclo de sincronização: importar, combinar, filtrar, proteger, exportar', 'Un ciclo de sincronización: importar, emparejar, filtrar, proteger, exportar')[L]
+    W, H = 920, 430; b = text(W / 2, 30, title, 19, 700)
+    steps = [('slate', T('Import', 'Importar', 'Importar'), T('read changes from\nAD and Entra ID', 'ler mudanças do\nAD e do Entra ID', 'leer cambios de\nAD y Entra ID')),
+             ('blue', T('Filter', 'Filtrar', 'Filtrar'), T('domains, OUs,\ngroup, attributes', 'domínios, UOs,\ngrupo, atributos', 'dominios, UO,\ngrupo, atributos')),
+             ('violet', T('Match', 'Combinar', 'Emparejar'), T('hard match: sourceAnchor\nsoft match: UPN / SMTP', 'hard match: sourceAnchor\nsoft match: UPN / SMTP', 'hard match: sourceAnchor\nsoft match: UPN / SMTP')),
+             ('rose', T('Protect', 'Proteger', 'Proteger'), T('stop if deletes exceed\nthe threshold (500)', 'parar se exclusões\npassarem do limite (500)', 'parar si las eliminaciones\nsuperan el umbral (500)')),
+             ('green', T('Export', 'Exportar', 'Exportar'), T('create, update, delete\nin Entra ID', 'criar, atualizar, excluir\nno Entra ID', 'crear, actualizar, eliminar\nen Entra ID'))]
+    for i, (col, n, d) in enumerate(steps):
+        x = 24 + i * 180
+        b += box(x, 70, 160, 130, col, 12) + text(x + 80, 100, n[L], 14, 800, C[col][1]) + text(x + 80, 136, d[L], 10, 700, INK)
+        if i < 4:
+            b += arrow(x + 160, 135, x + 180, 135)
+    b += box(30, 236, 420, 160, 'violet', 12) + text(240, 262, T('Source anchor', 'Âncora de origem', 'Delimitador de origen')[L], 13, 800, C['violet'][1])
+    for j, t in enumerate([T('ms-DS-ConsistencyGuid ↔ immutableId', 'ms-DS-ConsistencyGuid ↔ immutableId', 'ms-DS-ConsistencyGuid ↔ immutableId'), T('never changes for the life of the object', 'nunca muda durante a vida do objeto', 'nunca cambia en la vida del objeto'), T('lets a user move OU or forest safely', 'permite mover o usuário de UO ou floresta', 'permite mover al usuario de UO o bosque')]):
+        b += text(240, 292 + j * 30, '• ' + t[L], 11, 700, INK)
+    b += box(470, 236, 420, 160, 'rose', 12) + text(680, 262, T('Classic accidents', 'Acidentes clássicos', 'Accidentes clásicos')[L], 13, 800, C['rose'][1])
+    for j, t in enumerate([T('OU moved out of scope → mass delete', 'UO movida para fora do escopo → exclusão em massa', 'UO fuera del ámbito → eliminación masiva'), T('duplicate UPN or proxy address → error', 'UPN ou endereço proxy duplicado → erro', 'UPN o dirección proxy duplicada → error'), T('.local UPN suffix → user@tenant.onmicrosoft.com', 'sufixo UPN .local → user@tenant.onmicrosoft.com', 'sufijo UPN .local → user@tenant.onmicrosoft.com')]):
+        b += text(680, 292 + j * 30, '• ' + t[L], 11, 700, INK)
+    return svg(W, H, b, title)
+
+
+def v5_ch03_adfs(L):
+    title = T('Leaving AD FS: move authentication to the cloud in stages', 'Saindo do AD FS: leve a autenticação para a nuvem em etapas', 'Salir de AD FS: llevar la autenticación a la nube por etapas')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    steps = [('slate', T('1 Inventory', '1 Inventário', '1 Inventario'), T('relying parties,\nclaims, MFA, apps', 'terceiras partes,\ndeclarações, MFA, apps', 'usuarios de confianza,\nnotificaciones, MFA, apps')),
+             ('blue', T('2 Move apps', '2 Mover apps', '2 Mover apps'), T('SAML/OIDC apps to\nEntra enterprise apps', 'apps SAML/OIDC para\napps empresariais do Entra', 'apps SAML/OIDC a\napps empresariales de Entra')),
+             ('green', T('3 Enable PHS', '3 Ativar PHS', '3 Activar PHS'), T('sync hashes now;\nbackup from day one', 'sincronize os hashes já;\nreserva desde o 1º dia', 'sincroniza los hashes ya;\nrespaldo desde el día 1')),
+             ('violet', T('4 Staged rollout', '4 Distribuição em etapas', '4 Lanzamiento por fases'), T('pilot groups use cloud\nauth; others stay federated', 'grupos piloto usam a nuvem;\nos outros seguem federados', 'grupos piloto usan la nube;\nel resto sigue federado')),
+             ('amber', T('5 Convert domain', '5 Converter domínio', '5 Convertir dominio'), T('federated → managed\nfor everyone', 'federado → gerenciado\npara todos', 'federado → administrado\npara todos')),
+             ('rose', T('6 Decommission', '6 Desativar', '6 Retirar'), T('watch logs, then\nremove AD FS and WAP', 'observe os logs, depois\nremova AD FS e WAP', 'vigila registros y luego\nquita AD FS y WAP'))]
+    for i, (col, n, d) in enumerate(steps):
+        x = 24 + (i % 3) * 296; y = 64 + (i // 3) * 150
+        b += box(x, y, 276, 124, col, 12) + text(x + 138, y + 34, n[L], 14, 800, C[col][1]) + text(x + 138, y + 70, d[L], 11, 700, INK)
+    b += text(W / 2, 390, T('Staged rollout lets you test cloud authentication with groups before switching the whole domain.', 'A distribuição em etapas testa a autenticação na nuvem com grupos antes de trocar o domínio inteiro.', 'El lanzamiento por fases prueba la autenticación en la nube con grupos antes de cambiar todo el dominio.')[L], 12, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v5-ch03-hybrid': v5_ch03_hybrid, 'v5-ch03-auth': v5_ch03_auth, 'v5-ch03-sync': v5_ch03_sync, 'v5-ch03-match': v5_ch03_match, 'v5-ch03-adfs': v5_ch03_adfs})
