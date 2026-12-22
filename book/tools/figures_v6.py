@@ -1193,3 +1193,90 @@ def v6_ch15_sec(L):
 
 
 FIGS.update({'v6-ch15-types': v6_ch15_types, 'v6-ch15-paths': v6_ch15_paths, 'v6-ch15-pull': v6_ch15_pull, 'v6-ch15-mps': v6_ch15_mps, 'v6-ch15-sec': v6_ch15_sec})
+
+
+# ---------------------------------------------------------------- Chapter 16: end-user devices and field services
+def v6_ch16_life(L):
+    title = T('The end-user device lifecycle', 'O ciclo de vida dos dispositivos dos usuários', 'El ciclo de vida de los dispositivos de usuario')[L]
+    W, H = 920, 470; b = text(W / 2, 30, title, 19, 700)
+    import math
+    steps = [('slate', T('Plan', 'Planejar', 'Planificar'), T('personas,\nstandards', 'perfis,\npadrões', 'perfiles,\nestándares')),
+             ('blue', T('Procure', 'Adquirir', 'Adquirir'), T('catalogue,\nlead times', 'catálogo,\nprazos', 'catálogo,\nplazos')),
+             ('violet', T('Provision', 'Provisionar', 'Aprovisionar'), T('zero-touch\nenrolment', 'registro\nautomático', 'registro\nautomático')),
+             ('green', T('Deploy', 'Entregar', 'Entregar'), T('handover,\ndata, training', 'entrega,\ndados, orientação', 'entrega,\ndatos, formación')),
+             ('amber', T('Support', 'Suportar', 'Dar soporte'), T('incidents,\nrepairs, warranty', 'incidentes,\nreparos, garantia', 'incidentes,\nreparaciones, garantía')),
+             ('rose', T('Refresh', 'Renovar', 'Renovar'), T('by health,\nnot only age', 'pela saúde,\nnão só idade', 'por salud,\nno solo edad')),
+             ('slate', T('Retire', 'Desativar', 'Retirar'), T('wipe, reuse,\nrecycle', 'apagar, reusar,\nreciclar', 'borrar, reutilizar,\nreciclar'))]
+    cx, cy, rr = 460, 250, 160
+    n = len(steps)
+    pts = []
+    for i in range(n):
+        a = -math.pi / 2 + 2 * math.pi * i / n
+        pts.append((cx + rr * 1.55 * math.cos(a), cy + rr * math.sin(a)))
+    for i, (col, nm, d) in enumerate(steps):
+        x, y = pts[i]
+        b += box(x - 85, y - 40, 170, 80, col, 12) + text(x, y - 12, nm[L], 13, 800, C[col][1]) + text(x, y + 10, d[L], 10, 700, INK)
+    for i in range(n):
+        x1, y1 = pts[i]; x2, y2 = pts[(i + 1) % n]
+        dx, dy = x2 - x1, y2 - y1; dist = math.hypot(dx, dy)
+        ux, uy = dx / dist, dy / dist
+        b += arrow(x1 + ux * 95, y1 + uy * 48, x2 - ux * 95, y2 - uy * 48)
+    b += text(cx, cy - 6, T('Records follow the device', 'O registro acompanha o dispositivo', 'El registro sigue al dispositivo')[L], 12, 800, MUTED)
+    b += text(cx, cy + 14, T('asset, user, warranty, health', 'ativo, usuário, garantia, saúde', 'activo, usuario, garantía, salud')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v6_ch16_personas(L):
+    title = T('Device personas: match the kit to the work', 'Perfis de dispositivo: o equipamento certo para cada trabalho', 'Perfiles de dispositivo: el equipo adecuado para cada trabajo')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    items = [('blue', T('Office worker', 'Escritório', 'Oficina'), T('standard laptop, dock,\nmonitor, headset;\nmostly cloud apps', 'notebook padrão, dock,\nmonitor, headset;\nmais apps em nuvem', 'portátil estándar, base,\nmonitor, auriculares;\nsobre todo apps en la nube')),
+             ('green', T('Field worker', 'Campo', 'Campo'), T('rugged tablet or phone,\noffline apps, long\nbattery, mobile data', 'tablet ou celular robusto,\napps offline, bateria\nlonga, dados móveis', 'tableta o móvil robusto,\napps sin conexión, batería\nlarga, datos móviles')),
+             ('violet', T('Power user', 'Usuário avançado', 'Usuario avanzado'), T('more memory and GPU:\nengineering, data,\ndesign, video', 'mais memória e GPU:\nengenharia, dados,\ndesign, vídeo', 'más memoria y GPU:\ningeniería, datos,\ndiseño, vídeo')),
+             ('amber', T('Shared or kiosk', 'Compartilhado ou quiosque', 'Compartido o quiosco'), T('locked-down device,\nquick sign-in, no\nlocal data', 'dispositivo travado,\nlogin rápido, sem\ndados locais', 'dispositivo bloqueado,\ninicio rápido, sin\ndatos locales')),
+             ('rose', T('Front-line retail', 'Linha de frente', 'Primera línea'), T('handheld scanner or\nshared phone per shift;\nsingle-app mode', 'coletor ou celular\ncompartilhado por turno;\nmodo de app único', 'lector o móvil\ncompartido por turno;\nmodo de una sola app')),
+             ('slate', T('Contractor or BYOD', 'Prestador ou BYOD', 'Contratista o BYOD'), T('own device with app\nprotection or virtual\ndesktop', 'aparelho próprio com\nproteção de apps ou\ndesktop virtual', 'dispositivo propio con\nprotección de apps o\nescritorio virtual'))]
+    b = _grid6(b, items, L, hh=150, dy=84)
+    b += text(W / 2, 404, T('A few personas, each with a standard bundle, make buying, building and supporting predictable.', 'Poucos perfis, cada um com um pacote padrão, tornam previsíveis a compra, a montagem e o suporte.', 'Pocos perfiles, cada uno con un paquete estándar, hacen previsibles la compra, la preparación y el soporte.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v6_ch16_dispatch(L):
+    title = T('Remote first, then the right visit', 'Remoto primeiro, depois a visita certa', 'Remoto primero, después la visita adecuada')[L]
+    W, H = 920, 330; b = text(W / 2, 30, title, 19, 700)
+    steps = [('blue', T('Diagnose remotely', 'Diagnosticar remoto', 'Diagnosticar en remoto'), T('remote tools,\nhealth data,\nguided checks', 'ferramentas remotas,\ndados de saúde,\ntestes guiados', 'herramientas remotas,\ndatos de salud,\npruebas guiadas')),
+             ('green', T('Fix or swap', 'Corrigir ou trocar', 'Corregir o cambiar'), T('remote fix, or\nswap from the\nlocal spare pool', 'correção remota,\nou troca pelo\nestoque local', 'corrección remota,\no cambio desde\nla reserva local')),
+             ('violet', T('Plan the visit', 'Planejar a visita', 'Planificar la visita'), T('skills, parts,\naccess, user\navailability', 'habilidades, peças,\nacesso, usuário\ndisponível', 'habilidades, piezas,\nacceso, usuario\ndisponible')),
+             ('amber', T('Route and dispatch', 'Rotear e despachar', 'Enrutar y despachar'), T('group nearby jobs,\nmobile work order,\nETA to the user', 'agrupar chamados\npróximos, ordem no\ncelular, previsão', 'agrupar avisos\ncercanos, orden en\nel móvil, hora prevista')),
+             ('slate', T('Fix and close', 'Corrigir e fechar', 'Reparar y cerrar'), T('confirm with user,\nupdate asset\nand knowledge', 'confirmar com o\nusuário, atualizar\nativo e conhecimento', 'confirmar con el\nusuario, actualizar\nactivo y conocimiento'))]
+    b = _flow6(b, steps, L, h=200)
+    b += text(W / 2, 300, T('The most expensive visit is the second one: arrive with the right part and the right skills.', 'A visita mais cara é a segunda: chegue com a peça certa e as habilidades certas.', 'La visita más cara es la segunda: llegue con la pieza y las habilidades adecuadas.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v6_ch16_tiers(L):
+    title = T('Support models by location', 'Modelos de suporte por localidade', 'Modelos de soporte por ubicación')[L]
+    W, H = 920, 380; b = text(W / 2, 30, title, 19, 700)
+    rows = [('green', T('Head office or large site', 'Sede ou unidade grande', 'Sede o centro grande'), T('walk-up tech bar, on-site technicians, spare pool, same-day swaps', 'balcão de atendimento presencial, técnicos no local, estoque de reserva, troca no mesmo dia', 'mostrador presencial, técnicos en el sitio, reserva de equipos, cambios el mismo día')),
+            ('blue', T('Regional site', 'Unidade regional', 'Centro regional'), T('scheduled visits, small spare pool, local key user, next-day repair', 'visitas programadas, pequeno estoque, usuário-chave local, reparo no dia seguinte', 'visitas programadas, pequeña reserva, usuario clave local, reparación al día siguiente')),
+            ('amber', T('Remote site', 'Unidade remota', 'Centro remoto'), T('swap by courier, rugged devices, offline-capable apps, satellite or 4G backup link', 'troca por transportadora, equipamentos robustos, apps offline, link reserva por satélite ou 4G', 'cambio por mensajería, equipos robustos, apps sin conexión, enlace de respaldo satélite o 4G')),
+            ('violet', T('Home worker', 'Trabalho em casa', 'Teletrabajo'), T('remote support, advance replacement by courier, self-service guides', 'suporte remoto, troca antecipada por transportadora, guias de autoatendimento', 'soporte remoto, sustitución anticipada por mensajería, guías de autoservicio')),
+            ('slate', T('Partner or smart hands', 'Parceiro local', 'Socio local'), T('contracted local technicians follow your runbooks for simple tasks', 'técnicos locais contratados seguem seus runbooks em tarefas simples', 'técnicos locales contratados siguen sus runbooks en tareas sencillas'))]
+    b = _rows6(b, rows, L, y0=52, step=62)
+    return svg(W, H, b, title)
+
+
+def v6_ch16_dex(L):
+    title = T('Measuring the device experience', 'Medindo a experiência com os dispositivos', 'Medir la experiencia con los dispositivos')[L]
+    W, H = 920, 424; b = text(W / 2, 30, title, 19, 700)
+    items = [('blue', T('Performance', 'Desempenho', 'Rendimiento'), T('boot and sign-in time,\napp start time,\nCPU and memory pressure', 'tempo de inicialização\ne login, abertura de apps,\npressão de CPU e memória', 'tiempo de arranque e\ninicio de sesión, apertura\nde apps, presión de CPU')),
+             ('rose', T('Reliability', 'Confiabilidade', 'Fiabilidad'), T('crashes, app hangs,\nblue screens,\nunexpected restarts', 'travamentos, apps\ncongelados, telas azuis,\nreinícios inesperados', 'bloqueos, apps\ncolgadas, pantallas azules,\nreinicios inesperados')),
+             ('green', T('Hardware health', 'Saúde do hardware', 'Salud del hardware'), T('battery capacity,\ndisk health and space,\nage, warranty', 'capacidade da bateria,\nsaúde e espaço do disco,\nidade, garantia', 'capacidad de batería,\nsalud y espacio del disco,\nedad, garantía')),
+             ('amber', T('Connectivity', 'Conectividade', 'Conectividad'), T('Wi-Fi quality,\nVPN drops,\ncall quality', 'qualidade do Wi-Fi,\nquedas de VPN,\nqualidade das chamadas', 'calidad del wifi,\ncaídas de VPN,\ncalidad de llamadas')),
+             ('violet', T('Compliance', 'Conformidade', 'Cumplimiento'), T('patches, encryption,\nprotection active,\nsupported OS', 'atualizações, criptografia,\nproteção ativa,\nsistema suportado', 'parches, cifrado,\nprotección activa,\nsistema con soporte')),
+             ('slate', T('Sentiment', 'Percepção', 'Percepción'), T('short surveys, tickets\nper device, what\nusers say', 'pesquisas curtas,\nchamados por aparelho,\no que os usuários dizem', 'encuestas breves,\ntickets por equipo,\nlo que dicen los usuarios'))]
+    b = _grid6(b, items, L, hh=150, dy=84)
+    b += text(W / 2, 408, T('Fix problems before users call: the best ticket is the one nobody had to open.', 'Corrija problemas antes que os usuários liguem: o melhor chamado é o que ninguém precisou abrir.', 'Corrija los problemas antes de que llamen los usuarios: el mejor ticket es el que nadie tuvo que abrir.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v6-ch16-life': v6_ch16_life, 'v6-ch16-personas': v6_ch16_personas, 'v6-ch16-dispatch': v6_ch16_dispatch, 'v6-ch16-tiers': v6_ch16_tiers, 'v6-ch16-dex': v6_ch16_dex})
