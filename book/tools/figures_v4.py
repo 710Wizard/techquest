@@ -1441,3 +1441,111 @@ def v4_ch13_phases(L):
 
 
 FIGS.update({'v4-ch13-rs': v4_ch13_rs, 'v4-ch13-compute': v4_ch13_compute, 'v4-ch13-iac': v4_ch13_iac, 'v4-ch13-deploy': v4_ch13_deploy, 'v4-ch13-phases': v4_ch13_phases})
+
+
+# ---------- Chapter 14: Azure architecture and core services ----------
+def v4_ch14_hierarchy(L):
+    title = T('The Azure resource hierarchy', 'A hierarquia de recursos do Azure', 'La jerarquía de recursos de Azure')[L]
+    W, H = 920, 470; b = text(W / 2, 30, title, 19, 700)
+    lv = [(T('Tenant root management group', 'Management group raiz do tenant', 'Grupo de administración raíz del tenant'), T('one per Microsoft Entra tenant', 'um por tenant do Microsoft Entra', 'uno por tenant de Microsoft Entra'), 'slate', 1),
+          (T('Management groups', 'Management groups', 'Grupos de administración'), T('up to six levels below the root', 'até seis níveis abaixo da raiz', 'hasta seis niveles bajo la raíz'), 'violet', 2),
+          (T('Subscriptions', 'Assinaturas', 'Suscripciones'), T('billing and access boundary', 'limite de cobrança e de acesso', 'límite de facturación y de acceso'), 'blue', 3),
+          (T('Resource groups', 'Grupos de recursos', 'Grupos de recursos'), T('lifecycle container; not nested', 'contêiner de ciclo de vida; sem aninhar', 'contenedor del ciclo de vida; sin anidar'), 'teal', 4),
+          (T('Resources', 'Recursos', 'Recursos'), T('VMs, VNets, storage accounts, databases…', 'VMs, VNets, contas de armazenamento, bancos…', 'VM, VNet, cuentas de almacenamiento, bases de datos…'), 'green', 5)]
+    for i, (n, d, col, k) in enumerate(lv):
+        y = 54 + i * 78; w = 520 - i * 40; x = 40 + i * 20
+        b += box(x, y, w, 62, col, 12) + text(x + 18, y + 26, n[L], 13, 800, C[col][1], anchor='start') + text(x + 18, y + 48, d[L], 10, 700, INK, anchor='start')
+        if i < 4: b += arrow(x + 60, y + 62, x + 80, y + 78)
+    b += box(620, 54, 270, 374, 'amber', 12) + text(755, 80, T('Inherited downwards', 'Herdado para baixo', 'Se hereda hacia abajo')[L], 13, 800, C['amber'][1])
+    for i, t in enumerate([T('Azure Policy assignments', 'Atribuições do Azure Policy', 'Asignaciones de Azure Policy'), T('RBAC role assignments', 'Atribuições de funções RBAC', 'Asignaciones de roles RBAC'), T('Resource locks', 'Bloqueios de recursos', 'Bloqueos de recursos'), T('Budgets (scope)', 'Orçamentos (escopo)', 'Presupuestos (ámbito)')]):
+        b += text(640, 116 + i * 28, '• ' + t[L], 11, 700, INK, anchor='start')
+    b += text(755, 250, T('Rules', 'Regras', 'Reglas')[L], 13, 800, C['amber'][1])
+    for i, t in enumerate([T('a resource is in one group', 'um recurso fica em um grupo', 'un recurso está en un grupo'), T('deleting a group deletes', 'apagar um grupo apaga', 'borrar un grupo borra'), T('  everything in it', '  tudo o que está nele', '  todo lo que contiene'), T('resources can move', 'recursos podem ser movidos', 'los recursos se pueden mover'), T('each child has one parent', 'cada filho tem um pai', 'cada hijo tiene un padre')]):
+        b += text(640, 280 + i * 26, ('• ' if not t[L].startswith('  ') else '  ') + t[L].strip(), 11, 700, INK, anchor='start')
+    return svg(W, H, b, title)
+
+
+def v4_ch14_geo(L):
+    title = T('Azure physical infrastructure', 'A infraestrutura física do Azure', 'La infraestructura física de Azure')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    b += box(30, 52, 860, 270, 'slate', 14) + text(50, 76, T('Geography (for example Brazil, Europe, United States)', 'Geografia (por exemplo Brasil, Europa, Estados Unidos)', 'Geografía (por ejemplo Brasil, Europa, Estados Unidos)')[L], 12, 800, INK, anchor='start')
+    for j, rn in enumerate([T('Region A', 'Região A', 'Región A'), T('Region B (pair)', 'Região B (par)', 'Región B (par)')]):
+        x = 50 + j * 430
+        b += box(x, 92, 390, 210, 'blue', 12) + text(x + 195, 116, rn[L], 13, 800, C['blue'][1])
+        for k in range(3):
+            xx = x + 16 + k * 124
+            b += box(xx, 132, 110, 120, 'teal', 10) + text(xx + 55, 154, T('Zone %d', 'Zona %d', 'Zona %d')[L] % (k + 1), 12, 800, C['teal'][1])
+            for m in range(2):
+                b += box(xx + 14, 168 + m * 38, 82, 28, 'slate', 6) + text(xx + 55, 187 + m * 38, T('datacentre', 'datacenter', 'centro de datos')[L], 9, 700, INK)
+        b += text(x + 195, 284, T('own power, cooling, network per zone', 'energia, refrigeração e rede próprias por zona', 'energía, refrigeración y red propias por zona')[L], 10, 700, MUTED)
+    b += arrow(440, 196, 480, 196) + arrow(480, 210, 440, 210)
+    b += box(30, 336, 420, 66, 'amber', 12) + text(240, 362, T('Region pairs', 'Pares de regiões', 'Pares de regiones')[L], 12, 800, C['amber'][1]) + text(240, 384, T('replication, staggered updates, recovery priority', 'replicação, atualizações escalonadas, prioridade de recuperação', 'replicación, actualizaciones escalonadas, prioridad de recuperación')[L], 10, 700, INK)
+    b += box(470, 336, 420, 66, 'violet', 12) + text(680, 362, T('Sovereign regions', 'Regiões soberanas', 'Regiones soberanas')[L], 12, 800, C['violet'][1]) + text(680, 384, T('Azure Government · Azure in China (21Vianet)', 'Azure Government · Azure na China (21Vianet)', 'Azure Government · Azure en China (21Vianet)')[L], 10, 700, INK)
+    return svg(W, H, b, title)
+
+
+def v4_ch14_vm(L):
+    title = T('What a VM needs, and how to keep it available', 'Do que uma VM precisa e como mantê-la disponível', 'Lo que necesita una VM y cómo mantenerla disponible')[L]
+    W, H = 920, 440; b = text(W / 2, 30, title, 19, 700)
+    b += box(30, 52, 400, 360, 'blue', 12) + text(230, 78, T('Resources created with a VM', 'Recursos criados com uma VM', 'Recursos que se crean con una VM')[L], 13, 800, C['blue'][1])
+    res = [(T('Size', 'Tamanho', 'Tamaño'), 'Standard_B2s · D4s_v5…'), (T('OS disk + data disks', 'Disco do SO + discos de dados', 'Disco del SO + discos de datos'), T('managed disks', 'discos gerenciados', 'discos administrados')), (T('Network interface (NIC)', 'Interface de rede (NIC)', 'Interfaz de red (NIC)'), T('private IP', 'IP privado', 'IP privada')), (T('Virtual network + subnet', 'Rede virtual + sub-rede', 'Red virtual + subred'), '10.20.2.0/24'), (T('Network security group', 'Grupo de segurança de rede', 'Grupo de seguridad de red'), T('filter rules', 'regras de filtro', 'reglas de filtrado')), (T('Public IP (optional)', 'IP público (opcional)', 'IP pública (opcional)'), T('prefer Bastion', 'prefira o Bastion', 'mejor Bastion'))]
+    for i, (n, d) in enumerate(res):
+        y = 100 + i * 50
+        b += box(50, y, 360, 40, 'slate', 8) + text(66, y + 25, n[L], 11, 800, INK, anchor='start') + text(396, y + 25, d if isinstance(d, str) else d[L], 10, 700, MUTED, anchor='end', mono=isinstance(d, str))
+    b += box(450, 52, 440, 360, 'teal', 12) + text(670, 78, T('Availability options', 'Opções de disponibilidade', 'Opciones de disponibilidad')[L], 13, 800, C['teal'][1])
+    av = [(T('Single VM', 'VM única', 'VM única'), T('premium SSD disks', 'discos SSD premium', 'discos SSD premium'), '99.9%'),
+          (T('Availability set', 'Availability set', 'Conjunto de disponibilidad'), T('up to 3 fault domains, 20 update domains', 'até 3 fault domains, 20 update domains', 'hasta 3 dominios de error y 20 de actualización'), '99.95%'),
+          (T('Availability zones', 'Zonas de disponibilidad', 'Zonas de disponibilidad'), T('VMs in two or more zones', 'VMs em duas ou mais zonas', 'VM en dos o más zonas'), '99.99%'),
+          (T('Scale set', 'Scale set', 'Scale set'), T('identical VMs, autoscale, zones', 'VMs idênticas, autoescala, zonas', 'VM idénticas, autoescalado, zonas'), T('up to 99.99%', 'até 99,99%', 'hasta 99,99 %'))]
+    for i, (n, d, s) in enumerate(av):
+        y = 100 + i * 74
+        b += box(470, y, 400, 62, 'slate', 10) + text(486, y + 26, n[L], 12, 800, INK, anchor='start') + text(486, y + 48, d[L], 10, 700, MUTED, anchor='start') + text(856, y + 36, s if isinstance(s, str) else s[L], 14, 800, C['teal'][1], anchor='end')
+    b += text(670, 402, T('VM uptime SLAs; check the current SLA terms', 'SLAs de disponibilidade de VM; confira os termos atuais', 'SLA de disponibilidad de VM; consulta los términos actuales')[L], 10, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v4_ch14_identity(L):
+    title = T('Microsoft Entra: identity for Azure and beyond', 'Microsoft Entra: identidade para o Azure e além', 'Microsoft Entra: identidad para Azure y más allá')[L]
+    W, H = 920, 450; b = text(W / 2, 30, title, 19, 700)
+    b += box(330, 52, 260, 90, 'blue', 14) + text(460, 84, 'Microsoft Entra ID', 15, 800, C['blue'][1]) + text(460, 108, T('users · groups · apps · devices', 'usuários · grupos · apps · dispositivos', 'usuarios · grupos · apps · dispositivos')[L], 10, 700, INK) + text(460, 126, T('cloud identity provider', 'provedor de identidade na nuvem', 'proveedor de identidad en la nube')[L], 10, 700, MUTED)
+    items = [(30, 52, T('Single sign-on', 'Single sign-on', 'Inicio de sesión único')[L], T('one identity, many apps', 'uma identidade, muitos apps', 'una identidad, muchas apps')[L], 'teal'),
+             (30, 152, T('MFA and passwordless', 'MFA e sem senha', 'MFA y sin contraseña')[L], T('Authenticator, passkeys, Hello', 'Authenticator, passkeys, Hello', 'Authenticator, passkeys, Hello')[L], 'teal'),
+             (630, 52, 'External ID', T('B2B guests · customer apps', 'convidados B2B · apps de clientes', 'invitados B2B · apps de clientes')[L], 'violet'),
+             (630, 152, 'Entra Domain Services', T('managed LDAP, Kerberos, GPO', 'LDAP, Kerberos, GPO gerenciados', 'LDAP, Kerberos y GPO administrados')[L], 'violet')]
+    for x, y, n, d, col in items:
+        b += box(x, y, 260, 80, col, 12) + text(x + 130, y + 32, n, 13, 800, C[col][1]) + text(x + 130, y + 56, d, 10, 700, INK)
+    b += arrow(290, 92, 330, 97) + arrow(290, 192, 330, 120) + arrow(630, 92, 590, 97) + arrow(630, 192, 590, 120)
+    b += box(30, 252, 860, 172, 'amber', 12) + text(W / 2, 278, T('Conditional Access: if this, then that', 'Conditional Access: se isto, então aquilo', 'Acceso condicional: si esto, entonces aquello')[L], 13, 800, C['amber'][1])
+    cols = [(T('Signals', 'Sinais', 'Señales'), [T('user and group', 'usuário e grupo', 'usuario y grupo'), T('location / IP', 'local / IP', 'ubicación / IP'), T('device state', 'estado do dispositivo', 'estado del dispositivo'), T('app · sign-in risk', 'app · risco do login', 'app · riesgo del inicio')]),
+            (T('Decision', 'Decisão', 'Decisión'), [T('allow', 'permitir', 'permitir'), T('require MFA', 'exigir MFA', 'exigir MFA'), T('require compliant device', 'exigir dispositivo em conformidade', 'exigir dispositivo conforme'), T('block', 'bloquear', 'bloquear')]),
+            (T('Enforcement', 'Aplicação', 'Aplicación'), [T('access granted', 'acesso concedido', 'acceso concedido'), T('or extra proof', 'ou prova extra', 'o prueba adicional'), T('or denied', 'ou negado', 'o denegado'), ''])]
+    for i, (n, rows) in enumerate(cols):
+        x = 60 + i * 290
+        b += text(x + 110, 306, n[L], 12, 800, INK)
+        for j, r in enumerate(rows):
+            if r: b += text(x + 110, 330 + j * 22, r[L], 10, 700, INK)
+        if i < 2: b += arrow(x + 230, 360, x + 270, 360)
+    return svg(W, H, b, title)
+
+
+def v4_ch14_security(L):
+    title = T('Access control, Zero Trust and defence in depth', 'Controle de acesso, Zero Trust e defesa em profundidade', 'Control de acceso, Zero Trust y defensa en profundidad')[L]
+    W, H = 920, 450; b = text(W / 2, 30, title, 19, 700)
+    b += box(30, 52, 860, 110, 'blue', 12) + text(W / 2, 78, T('Azure RBAC role assignment', 'Atribuição de função do Azure RBAC', 'Asignación de roles de Azure RBAC')[L], 13, 800, C['blue'][1])
+    parts = [(T('Security principal', 'Entidade de segurança', 'Entidad de seguridad'), T('user, group, managed identity', 'usuário, grupo, identidade gerenciada', 'usuario, grupo, identidad administrada')), ('+', ''), (T('Role definition', 'Definição de função', 'Definición de rol'), 'Owner · Contributor · Reader'), ('+', ''), (T('Scope', 'Escopo', 'Ámbito'), T('MG, subscription, RG, resource', 'MG, assinatura, RG, recurso', 'MG, suscripción, RG, recurso'))]
+    xs = [140, 290, 450, 610, 760]
+    for (n, d), x in zip(parts, xs):
+        if n == '+': b += text(x, 128, '+', 22, 800, C['blue'][1]); continue
+        b += text(x, 112, n[L], 12, 800, INK) + text(x, 136, d if isinstance(d, str) else d[L], 10, 700, MUTED)
+    b += box(30, 180, 420, 244, 'teal', 12) + text(240, 206, T('Zero Trust principles', 'Princípios do Zero Trust', 'Principios de Zero Trust')[L], 13, 800, C['teal'][1])
+    for i, (n, d) in enumerate([(T('Verify explicitly', 'Verificar explicitamente', 'Verificar explícitamente'), T('check identity, device, location every time', 'conferir identidade, dispositivo e local sempre', 'comprobar identidad, dispositivo y ubicación siempre')), (T('Use least privilege', 'Usar o menor privilégio', 'Usar el mínimo privilegio'), T('just enough, just in time', 'só o necessário, só quando necessário', 'lo justo, solo cuando hace falta')), (T('Assume breach', 'Supor violação', 'Suponer brecha'), T('segment, encrypt, monitor', 'segmentar, criptografar, monitorar', 'segmentar, cifrar, supervisar'))]):
+        b += text(50, 246 + i * 58, n[L], 12, 800, INK, anchor='start') + text(50, 268 + i * 58, d[L], 10, 700, MUTED, anchor='start')
+    b += box(470, 180, 420, 244, 'slate', 12) + text(680, 206, T('Defence-in-depth layers', 'Camadas da defesa em profundidade', 'Capas de defensa en profundidad')[L], 13, 800, INK)
+    layers = [T('Physical security', 'Segurança física', 'Seguridad física'), T('Identity and access', 'Identidade e acesso', 'Identidad y acceso'), T('Perimeter', 'Perímetro', 'Perímetro'), T('Network', 'Rede', 'Red'), T('Compute', 'Computação', 'Proceso'), T('Application', 'Aplicação', 'Aplicación'), T('Data', 'Dados', 'Datos')]
+    for i, l in enumerate(layers):
+        w = 380 - i * 30; x = 680 - w / 2
+        b += box(x, 220 + i * 28, w, 24, ['slate', 'blue', 'amber', 'teal', 'violet', 'green', 'rose'][i], 6) + text(680, 237 + i * 28, l[L], 10, 800, INK)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v4-ch14-hierarchy': v4_ch14_hierarchy, 'v4-ch14-geo': v4_ch14_geo, 'v4-ch14-vm': v4_ch14_vm, 'v4-ch14-identity': v4_ch14_identity, 'v4-ch14-security': v4_ch14_security})
