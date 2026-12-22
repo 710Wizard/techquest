@@ -1547,3 +1547,96 @@ def v5_ch17_lcw(L):
 
 
 FIGS.update({'v5-ch17-pillars': v5_ch17_pillars, 'v5-ch17-package': v5_ch17_package, 'v5-ch17-review': v5_ch17_review, 'v5-ch17-pim': v5_ch17_pim, 'v5-ch17-lcw': v5_ch17_lcw})
+
+
+def v5_ch18_sources(L):
+    title = T('Where identity and device data comes from, and where it can go', 'De onde vêm os dados de identidade e dispositivos, e para onde podem ir', 'De dónde salen los datos de identidad y dispositivos, y adónde pueden ir')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    srcs = [('blue', T('Microsoft Entra', 'Microsoft Entra', 'Microsoft Entra'), T('sign-ins (4 kinds), audit,\nprovisioning, risk', 'entradas (4 tipos), auditoria,\nprovisionamento, risco', 'inicios de sesión (4 tipos),\nauditoría, aprovisionamiento, riesgo')),
+            ('green', T('Microsoft Intune', 'Microsoft Intune', 'Microsoft Intune'), T('audit and operational logs,\ndevices, compliance', 'logs de auditoria e operação,\ndispositivos, conformidade', 'registros de auditoría y\noperación, dispositivos, cumplimiento')),
+            ('violet', T('Endpoint analytics', 'Análise de ponto de extremidade', 'Análisis de puntos de conexión'), T('startup, app reliability,\nbattery, anomalies', 'inicialização, confiabilidade\nde apps, bateria, anomalias', 'arranque, fiabilidad de apps,\nbatería, anomalías'))]
+    for i, (col, n, d) in enumerate(srcs):
+        y = 60 + i * 110
+        b += box(30, y, 300, 94, col, 10) + text(180, y + 30, n[L], 13, 800, C[col][1]) + text(180, y + 58, d[L], 10, 700, INK)
+    b += box(370, 150, 180, 110, 'amber', 12) + text(460, 190, T('Diagnostic\nsettings', 'Configurações\nde diagnóstico', 'Configuración\nde diagnóstico')[L], 13, 800, C['amber'][1])
+    for i in range(3):
+        b += arrow(330, 107 + i * 110, 370, 205)
+    dst = [('slate', T('Log Analytics', 'Log Analytics', 'Log Analytics'), T('KQL, workbooks, alerts,\nMicrosoft Sentinel', 'KQL, pastas de trabalho,\nalertas, Microsoft Sentinel', 'KQL, libros, alertas,\nMicrosoft Sentinel')),
+           ('rose', T('Storage account', 'Conta de armazenamento', 'Cuenta de almacenamiento'), T('cheap long-term\narchive for audits', 'arquivo barato de\nlongo prazo', 'archivo barato a\nlargo plazo')),
+           ('blue', T('Event Hubs', 'Hubs de Eventos', 'Event Hubs'), T('stream to another\nSIEM or tool', 'enviar a outro\nSIEM ou ferramenta', 'enviar a otro\nSIEM o herramienta'))]
+    for i, (col, n, d) in enumerate(dst):
+        y = 60 + i * 110
+        b += arrow(550, 205, 590, 107 + i * 110)
+        b += box(590, y, 300, 94, col, 10) + text(740, y + 30, n[L], 13, 800, C[col][1]) + text(740, y + 58, d[L], 10, 700, INK)
+    b += text(W / 2, 404, T('In the portals, Entra keeps logs for 7 days (free) or 30 days (P1/P2): export what you need to keep.', 'Nos portais, o Entra guarda os logs por 7 dias (gratuito) ou 30 dias (P1/P2): exporte o que precisa guardar.', 'En los portales, Entra guarda los registros 7 días (gratis) o 30 días (P1/P2): exporte lo que deba conservar.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v5_ch18_kql(L):
+    title = T('Reading a KQL query', 'Lendo uma consulta KQL', 'Leer una consulta KQL')[L]
+    W, H = 920, 380; b = text(W / 2, 30, title, 19, 700)
+    steps = [('slate', 'SigninLogs', T('start from a table', 'comece por uma tabela', 'empiece por una tabla')),
+             ('blue', '| where', T('keep the rows you\nwant (time, result)', 'fique com as linhas\nque quer (tempo, resultado)', 'quédese con las filas\nque quiere (tiempo, resultado)')),
+             ('green', '| summarize', T('count or group\n(by user, app, code)', 'conte ou agrupe\n(por usuário, app, código)', 'cuente o agrupe\n(por usuario, app, código)')),
+             ('amber', '| order by', T('sort, biggest first', 'ordene, maiores primeiro', 'ordene, primero lo mayor')),
+             ('violet', '| render', T('chart it, or pin it\nto a workbook', 'faça um gráfico ou fixe\nnuma pasta de trabalho', 'haga un gráfico o fíjelo\nen un libro'))]
+    for i, (col, n, d) in enumerate(steps):
+        x = 30 + i * 176
+        b += box(x, 60, 160, 160, col, 12) + text(x + 80, 96, n, 14, 800, C[col][1], mono=True) + text(x + 80, 146, d[L], 10, 700, INK)
+        if i < 4:
+            b += arrow(x + 160, 140, x + 176, 140)
+    b += box(30, 246, 860, 110, 'slate', 12)
+    q = ['SigninLogs', '| where TimeGenerated > ago(1d) and ResultType != "0"', '| summarize Failures = count() by UserPrincipalName, ResultType', '| order by Failures desc']
+    for i, line in enumerate(q):
+        b += text(50, 276 + i * 22, line, 12, 700, INK, mono=True, anchor='start')
+    return svg(W, H, b, title)
+
+
+def v5_ch18_analytics(L):
+    title = T('Endpoint analytics: measuring the user experience', 'Análise de ponto de extremidade: medindo a experiência do usuário', 'Análisis de puntos de conexión: medir la experiencia del usuario')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    items = [('blue', T('Startup performance', 'Desempenho da inicialização', 'Rendimiento de arranque'), T('boot and sign-in times;\nstartup processes and\nGroup Policy delays', 'tempos de inicialização e\nlogin; processos de início\ne atrasos de GPO', 'tiempos de arranque e\ninicio de sesión; procesos\nde inicio y retrasos de GPO')),
+             ('green', T('App reliability', 'Confiabilidade de apps', 'Fiabilidad de apps'), T('app crashes and hangs\nby app, version, model\nand OS', 'travamentos e falhas por\napp, versão, modelo\ne sistema', 'bloqueos y cierres por\napp, versión, modelo\ny sistema')),
+             ('violet', T('Work from anywhere', 'Trabalho em qualquer lugar', 'Trabajo desde cualquier lugar'), T('readiness for cloud\nmanagement, identity,\nprovisioning and Windows', 'prontidão para gestão na\nnuvem, identidade,\nprovisionamento e Windows', 'preparación para gestión en\nla nube, identidad,\naprovisionamiento y Windows')),
+             ('amber', T('Battery health', 'Saúde da bateria', 'Estado de la batería'), T('capacity and runtime;\nfind laptops whose\nbatteries need replacing', 'capacidade e autonomia;\nnotebooks cuja bateria\nprecisa de troca', 'capacidad y autonomía;\nportátiles cuya batería\nhay que cambiar')),
+             ('slate', T('Resource performance', 'Desempenho de recursos', 'Rendimiento de recursos'), T('CPU and memory pressure;\ndevices that need an\nupgrade', 'pressão de CPU e memória;\ndispositivos que precisam\nde upgrade', 'presión de CPU y memoria;\ndispositivos que necesitan\nmejora')),
+             ('rose', T('Anomalies and queries', 'Anomalias e consultas', 'Anomalías y consultas'), T('spikes after a change;\ndevice and multi-device\nqueries in real time', 'picos depois de uma mudança;\nconsultas de dispositivo e\nde vários em tempo real', 'picos tras un cambio;\nconsultas de dispositivo y\nde varios en tiempo real'))]
+    for i, (col, n, d) in enumerate(items):
+        r, c = divmod(i, 3)
+        x = 30 + c * 296; y = 60 + r * 170
+        b += box(x, y, 268, 150, col, 12) + text(x + 134, y + 34, n[L], 13, 800, C[col][1], wrapn=30) + text(x + 134, y + 80, d[L], 11, 700, INK)
+    b += text(W / 2, 404, T('Scores compare your devices with a baseline; the details show which models, apps or settings to fix.', 'As pontuações comparam os seus dispositivos com uma linha de base; os detalhes mostram o que corrigir.', 'Las puntuaciones comparan sus dispositivos con una línea base; los detalles muestran qué corregir.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v5_ch18_reports(L):
+    title = T('Intune reports for daily operations', 'Relatórios do Intune para a operação diária', 'Informes de Intune para la operación diaria')[L]
+    W, H = 920, 430; b = text(W / 2, 30, title, 19, 700)
+    rows = [('green', T('Device compliance', 'Conformidade', 'Cumplimiento'), T('noncompliant devices and the settings that fail; devices without a compliance policy', 'dispositivos fora de conformidade e as configurações que falham; dispositivos sem política', 'dispositivos no conformes y los ajustes que fallan; dispositivos sin directiva')),
+            ('blue', T('Configuration', 'Configuração', 'Configuración'), T('profile status per device and per setting: succeeded, error, conflict, not applicable', 'status por dispositivo e por configuração: êxito, erro, conflito, não aplicável', 'estado por dispositivo y por ajuste: correcto, error, conflicto, no aplicable')),
+            ('violet', T('Apps', 'Apps', 'Apps'), T('install status per app, device and user, with error codes', 'status de instalação por app, dispositivo e usuário, com códigos de erro', 'estado de instalación por app, dispositivo y usuario, con códigos de error')),
+            ('amber', T('Updates', 'Atualizações', 'Actualizaciones'), T('Windows quality and feature update status, Autopatch reports, Apple and Android updates', 'status das atualizações do Windows, relatórios do Autopatch, atualizações Apple e Android', 'estado de actualizaciones de Windows, informes de Autopatch, actualizaciones Apple y Android')),
+            ('rose', T('Endpoint security', 'Segurança', 'Seguridad'), T('antivirus, firewall, encryption, attack surface reduction and Defender onboarding', 'antivírus, firewall, criptografia, redução da superfície de ataque e integração do Defender', 'antivirus, firewall, cifrado, reducción de la superficie de ataque e incorporación a Defender')),
+            ('slate', T('Audit', 'Auditoria', 'Auditoría'), T('who changed which policy, assignment or device action, and when', 'quem mudou qual política, atribuição ou ação de dispositivo, e quando', 'quién cambió qué directiva, asignación o acción de dispositivo, y cuándo'))]
+    for i, (col, n, d) in enumerate(rows):
+        y = 52 + i * 62
+        b += box(30, y, 860, 54, col, 8) + text(46, y + 23, n[L], 13, 800, C[col][1], anchor='start') + text(46, y + 43, d[L], 10, 700, INK, anchor='start')
+    return svg(W, H, b, title)
+
+
+def v5_ch18_auto(L):
+    title = T('Ways to automate identity and device work', 'Formas de automatizar o trabalho com identidades e dispositivos', 'Formas de automatizar el trabajo con identidades y dispositivos')[L]
+    W, H = 920, 430; b = text(W / 2, 30, title, 19, 700)
+    rows = [('blue', T('Microsoft Graph', 'Microsoft Graph', 'Microsoft Graph'), T('one API for Entra, Intune and Microsoft 365; paging with @odata.nextLink; least-privilege permissions', 'uma API para Entra, Intune e Microsoft 365; paginação com @odata.nextLink; permissões mínimas', 'una API para Entra, Intune y Microsoft 365; paginación con @odata.nextLink; permisos mínimos')),
+            ('violet', T('Graph PowerShell SDK', 'Graph PowerShell SDK', 'Graph PowerShell SDK'), T('the Microsoft.Graph modules replace the retired AzureAD and MSOnline modules', 'os módulos Microsoft.Graph substituem os módulos AzureAD e MSOnline aposentados', 'los módulos Microsoft.Graph sustituyen a los módulos AzureAD y MSOnline retirados')),
+            ('green', T('Azure Automation and Functions', 'Azure Automation e Functions', 'Azure Automation y Functions'), T('scheduled runbooks and functions with a managed identity: no stored secrets', 'runbooks e funções agendados com identidade gerenciada: sem segredos guardados', 'runbooks y funciones programados con una identidad administrada: sin secretos guardados')),
+            ('amber', T('Logic Apps and Power Automate', 'Logic Apps e Power Automate', 'Logic Apps y Power Automate'), T('low-code flows; custom extensions in access packages and lifecycle workflows', 'fluxos low-code; extensões personalizadas em pacotes de acesso e fluxos de ciclo de vida', 'flujos low-code; extensiones personalizadas en paquetes de acceso y flujos de ciclo de vida')),
+            ('slate', T('Remediations', 'Correções', 'Correcciones'), T('detect and fix scripts on Windows devices, on a schedule or on demand', 'scripts de detecção e correção em dispositivos Windows, agendados ou sob demanda', 'scripts de detección y corrección en dispositivos Windows, programados o a petición')),
+            ('rose', T('AI assistants', 'Assistentes de IA', 'Asistentes de IA'), T('Copilot and MCP tools query Entra and Intune data; a person approves every change', 'Copilot e ferramentas MCP consultam dados do Entra e Intune; uma pessoa aprova cada mudança', 'Copilot y herramientas MCP consultan datos de Entra e Intune; una persona aprueba cada cambio'))]
+    for i, (col, n, d) in enumerate(rows):
+        y = 52 + i * 62
+        b += box(30, y, 860, 54, col, 8) + text(46, y + 23, n[L], 13, 800, C[col][1], anchor='start') + text(46, y + 43, d[L], 10, 700, INK, anchor='start')
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v5-ch18-sources': v5_ch18_sources, 'v5-ch18-kql': v5_ch18_kql, 'v5-ch18-analytics': v5_ch18_analytics, 'v5-ch18-reports': v5_ch18_reports, 'v5-ch18-auto': v5_ch18_auto})
