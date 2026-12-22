@@ -584,3 +584,86 @@ def v6_ch07_timeline(L):
 
 
 FIGS.update({'v6-ch07-flow': v6_ch07_flow, 'v6-ch07-matrix': v6_ch07_matrix, 'v6-ch07-escalate': v6_ch07_escalate, 'v6-ch07-roles': v6_ch07_roles, 'v6-ch07-timeline': v6_ch07_timeline})
+
+
+# ---------------------------------------------------------------- Chapter 8: problem and knowledge management
+def v6_ch08_phases(L):
+    title = T('Three phases of problem management', 'Três fases da gestão de problemas', 'Tres fases de la gestión de problemas')[L]
+    W, H = 920, 400; b = text(W / 2, 30, title, 19, 700)
+    steps = [('blue', T('Problem identification', 'Identificação de problemas', 'Identificación de problemas'), T('trends and repeats,\nmajor incident reviews,\nsuppliers, testing,\nrisk and monitoring data', 'tendências e repetições,\nrevisões de incidentes\ngraves, fornecedores,\ntestes, dados de risco', 'tendencias y repeticiones,\nrevisiones de incidentes\nmayores, proveedores,\npruebas, datos de riesgo')),
+             ('violet', T('Problem control', 'Controle de problemas', 'Control de problemas'), T('prioritize by risk,\nanalyse causes,\ndocument workarounds\nand known errors', 'priorizar pelo risco,\nanalisar causas,\ndocumentar contornos\ne erros conhecidos', 'priorizar por riesgo,\nanalizar causas,\ndocumentar alternativas\ny errores conocidos')),
+             ('green', T('Error control', 'Controle de erros', 'Control de errores'), T('find and propose a\npermanent fix; raise a\nchange; reassess known\nerrors over time', 'achar e propor uma\ncorreção definitiva;\nabrir mudança; reavaliar\nerros conhecidos', 'encontrar y proponer una\ncorrección definitiva;\nabrir un cambio; revisar\nlos errores conocidos'))]
+    b = _flow6(b, steps, L, h=190)
+    b += box(30, 270, 860, 108, 'amber', 12) + text(W / 2, 298, T('Reactive and proactive', 'Reativa e proativa', 'Reactiva y proactiva')[L], 13, 800, C['amber'][1])
+    b += text(W / 2, 328, T('reactive: starts from incidents that already happened;\nproactive: finds weaknesses before they cause incidents (trends, warnings, design reviews, supplier advisories).', 'reativa: parte de incidentes que já aconteceram;\nproativa: encontra fraquezas antes que causem incidentes (tendências, alertas, revisões, avisos de fornecedores).', 'reactiva: parte de incidentes que ya ocurrieron;\nproactiva: encuentra debilidades antes de que causen incidentes (tendencias, avisos, revisiones de diseño, boletines de proveedores).')[L], 11, 700, INK)
+    return svg(W, H, b, title)
+
+
+def v6_ch08_fishbone(L):
+    title = T('A cause-and-effect (fishbone) diagram', 'Um diagrama de causa e efeito (espinha de peixe)', 'Un diagrama de causa y efecto (espina de pescado)')[L]
+    W, H = 920, 460; b = text(W / 2, 30, title, 19, 700)
+    b += f'<line x1="60" y1="220" x2="700" y2="220" stroke="{INK}" stroke-width="4"/>'
+    b += box(700, 180, 190, 80, 'rose', 10) + text(795, 212, T('Wi-Fi drops\nevery afternoon', 'Wi-Fi cai\ntoda tarde', 'El wifi cae\ncada tarde')[L], 12, 800, C['rose'][1])
+    bones = [(160, T('People', 'Pessoas', 'Personas'), T('more staff after lunch;\nphones on Wi-Fi', 'mais gente após o almoço;\ncelulares no Wi-Fi', 'más gente tras comer;\nmóviles en el wifi'), 'violet', -1),
+             (380, T('Technology', 'Tecnologia', 'Tecnología'), T('2.4 GHz band only;\nold access points', 'só banda de 2,4 GHz;\npontos de acesso antigos', 'solo banda de 2,4 GHz;\npuntos de acceso antiguos'), 'blue', -1),
+             (600, T('Environment', 'Ambiente', 'Entorno'), T('microwave ovens next\nto the call centre', 'micro-ondas ao lado\nda central', 'microondas junto al\ncentro de llamadas'), 'amber', -1),
+             (160, T('Process', 'Processo', 'Proceso'), T('tickets closed after\nrestarting the AP', 'chamados fechados após\nreiniciar o AP', 'tickets cerrados tras\nreiniciar el AP'), 'slate', 1),
+             (380, T('Suppliers', 'Fornecedores', 'Proveedores'), T('ISP link checked\nand fine', 'link da operadora\nverificado: ok', 'enlace del operador\ncomprobado: bien'), 'green', 1),
+             (600, T('Information', 'Informação', 'Información'), T('no record of the\ndaily pattern', 'nenhum registro do\npadrão diário', 'ningún registro del\npatrón diario'), 'rose', 1)]
+    for x, n, d, col, side in bones:
+        y = 220 + side * 120
+        b += f'<line x1="{x}" y1="{y}" x2="{x + 80}" y2="220" stroke="{C[col][1]}" stroke-width="3"/>'
+        ty = y - 36 if side < 0 else y + 4
+        b += box(x - 90, ty, 200, 66, col, 8) + text(x + 10, ty + 20, n[L], 12, 800, C[col][1]) + text(x + 10, ty + 40, d[L], 10, 700, INK)
+    b += text(W / 2, 446, T('Group possible causes by category, then test each one with data. Brainstormed causes are ideas, not findings.', 'Agrupe as causas possíveis por categoria e teste cada uma com dados. Causas levantadas são ideias, não conclusões.', 'Agrupe las causas posibles por categoría y compruebe cada una con datos. Las causas aportadas son ideas, no conclusiones.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v6_ch08_pareto(L):
+    title = T('Pareto analysis: a few causes, most incidents', 'Análise de Pareto: poucas causas, a maioria dos incidentes', 'Análisis de Pareto: pocas causas, la mayoría de los incidentes')[L]
+    W, H = 920, 400; b = text(W / 2, 30, title, 19, 700)
+    data = [(T('Wi-Fi drops', 'Wi-Fi cai', 'Caídas wifi'), 140), (T('Password', 'Senha', 'Contraseña'), 90), (T('Printer', 'Impressora', 'Impresora'), 60), (T('VPN', 'VPN', 'VPN'), 35), (T('Email', 'E-mail', 'Correo'), 20), (T('Other', 'Outros', 'Otros'), 15)]
+    total = sum(v for _, v in data); x0, y0, hmax = 90, 330, 250; bw = 110; cum = 0; pts = []
+    b += f'<line x1="{x0}" y1="{y0}" x2="{x0 + 6 * 125}" y2="{y0}" stroke="{INK}" stroke-width="2"/>'
+    for i, (n, v) in enumerate(data):
+        x = x0 + 10 + i * 125; h = hmax * v / data[0][1]
+        b += f'<rect x="{x}" y="{y0 - h}" width="{bw}" height="{h}" fill="{C["blue"][0]}" stroke="{C["blue"][1]}" stroke-width="2"/>'
+        b += text(x + bw / 2, y0 - h - 8, str(v), 11, 800, INK) + text(x + bw / 2, y0 + 20, n[L], 11, 700, INK)
+        cum += v; pts.append((x + bw / 2, y0 - hmax * cum / total))
+    y80 = y0 - hmax * 0.8
+    b += f'<line x1="{x0}" y1="{y80}" x2="{x0 + 750}" y2="{y80}" stroke="{C["rose"][1]}" stroke-width="1.5" stroke-dasharray="6 5"/>' + text(x0 + 760, y80 + 4, '80%', 11, 800, C['rose'][1], anchor='start') + text(x0 + 760, y0 - hmax + 4, '100%', 11, 800, C['rose'][1], anchor='start')
+    b += '<polyline fill="none" stroke="' + C['rose'][1] + '" stroke-width="3" points="' + ' '.join(f'{px},{py}' for px, py in pts) + '"/>'
+    for px, py in pts:
+        b += f'<circle cx="{px}" cy="{py}" r="5" fill="{C["rose"][1]}"/>'
+    b += text(W / 2, 376, T('Bars: incidents per category. Line: cumulative share. The first three categories cause 80% of incidents.', 'Barras: incidentes por categoria. Linha: participação acumulada. As três primeiras categorias causam 80% dos incidentes.', 'Barras: incidentes por categoría. Línea: porcentaje acumulado. Las tres primeras categorías causan el 80 % de los incidentes.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v6_ch08_dikw(L):
+    title = T('From data to wisdom', 'Dos dados à sabedoria', 'De los datos a la sabiduría')[L]
+    W, H = 920, 380; b = text(W / 2, 30, title, 19, 700)
+    rows = [('slate', T('Data', 'Dados', 'Datos'), T('facts without context: "AP-07, 14:32, 0 clients"', 'fatos sem contexto: "AP-07, 14:32, 0 clientes"', 'hechos sin contexto: "AP-07, 14:32, 0 clientes"')),
+            ('blue', T('Information', 'Informação', 'Información'), T('data with context: "the call centre access point loses all clients every afternoon"', 'dados com contexto: "o ponto de acesso da central perde todos os clientes toda tarde"', 'datos con contexto: "el punto de acceso del centro de llamadas pierde todos los clientes cada tarde"')),
+            ('violet', T('Knowledge', 'Conhecimento', 'Conocimiento'), T('understanding and experience: "microwaves interfere with 2.4 GHz; move users to 5 GHz"', 'entendimento e experiência: "micro-ondas interferem em 2,4 GHz; passe os usuários para 5 GHz"', 'comprensión y experiencia: "los microondas interfieren en 2,4 GHz; pase a los usuarios a 5 GHz"')),
+            ('green', T('Wisdom', 'Sabedoria', 'Sabiduría'), T('judgement to decide well: "plan Wi-Fi with the building layout before every office move"', 'julgamento para decidir bem: "planejar o Wi-Fi com a planta antes de toda mudança de escritório"', 'criterio para decidir bien: "planificar el wifi con el plano antes de cada traslado de oficina"'))]
+    for i, (col, n, d) in enumerate(rows):
+        y = 56 + i * 76; ind = (3 - i) * 30
+        b += box(30 + ind, y, 860 - 2 * ind, 66, col, 10) + text(W / 2, y + 26, n[L], 13, 800, C[col][1]) + text(W / 2, y + 48, d[L], 10, 700, INK)
+    b += text(W / 2, 366, T('Knowledge management helps information become knowledge that people can find and use when they need it.', 'A gestão do conhecimento ajuda a informação a virar conhecimento que as pessoas encontram e usam quando precisam.', 'La gestión del conocimiento ayuda a que la información se convierta en conocimiento que se encuentra y usa cuando hace falta.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v6_ch08_kcs(L):
+    title = T('Knowledge in the flow of work', 'Conhecimento no fluxo de trabalho', 'El conocimiento en el flujo de trabajo')[L]
+    W, H = 920, 400; b = text(W / 2, 30, title, 19, 700)
+    steps = [('blue', T('Search first', 'Buscar primeiro', 'Buscar primero'), T('look for an article\nusing the user\'s words', 'procurar um artigo\ncom as palavras do usuário', 'buscar un artículo\ncon las palabras del usuario')),
+             ('green', T('Reuse', 'Reutilizar', 'Reutilizar'), T('if found, use it and\nlink it to the ticket', 'se achar, usar e\nligar ao chamado', 'si existe, usarlo y\nenlazarlo al ticket')),
+             ('amber', T('Improve', 'Melhorar', 'Mejorar'), T('if it is wrong or\nunclear, fix it now', 'se estiver errado ou\nconfuso, corrigir já', 'si está mal o es\nconfuso, corregirlo ya')),
+             ('violet', T('Capture', 'Registrar', 'Capturar'), T('if missing, write a\nshort new article', 'se faltar, escrever\num artigo curto', 'si falta, escribir\nun artículo breve'))]
+    b = _flow6(b, steps, L, h=170)
+    b += box(30, 250, 860, 128, 'slate', 12) + text(W / 2, 278, T('Good articles', 'Bons artigos', 'Buenos artículos')[L], 13, 800, C['slate'][1])
+    b += text(W / 2, 308, T('one issue per article; the symptom in the user\'s words as the title; environment; steps that work;\nan owner and a review date; "was this helpful?" feedback. Usage, not volume, shows value.\nThis way of working is often called knowledge-centred service (KCS).', 'um assunto por artigo; o sintoma nas palavras do usuário como título; ambiente; passos que funcionam;\num dono e uma data de revisão; feedback de "isto ajudou?". O uso, não o volume, mostra o valor.\nEssa forma de trabalhar costuma ser chamada de serviço centrado no conhecimento (KCS).', 'un asunto por artículo; el síntoma con las palabras del usuario como título; entorno; pasos que funcionan;\nun responsable y una fecha de revisión; opinión de "¿le ha servido?". El uso, no el volumen, muestra el valor.\nEsta forma de trabajar suele llamarse servicio centrado en el conocimiento (KCS).')[L], 11, 700, INK)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v6-ch08-phases': v6_ch08_phases, 'v6-ch08-fishbone': v6_ch08_fishbone, 'v6-ch08-pareto': v6_ch08_pareto, 'v6-ch08-dikw': v6_ch08_dikw, 'v6-ch08-kcs': v6_ch08_kcs})
