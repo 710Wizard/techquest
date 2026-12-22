@@ -503,3 +503,84 @@ def v6_ch06_metrics(L):
 
 
 FIGS.update({'v6-ch06-desk': v6_ch06_desk, 'v6-ch06-models': v6_ch06_models, 'v6-ch06-types': v6_ch06_types, 'v6-ch06-flow': v6_ch06_flow, 'v6-ch06-metrics': v6_ch06_metrics})
+
+
+# ---------------------------------------------------------------- Chapter 7: incident management
+def v6_ch07_flow(L):
+    title = T('The life of an incident', 'A vida de um incidente', 'La vida de un incidente')[L]
+    W, H = 920, 400; b = text(W / 2, 30, title, 19, 700)
+    steps = [('slate', T('Detect and log', 'Detectar e registrar', 'Detectar y registrar'), T('user, monitoring\nor staff; one\nrecord', 'usuário, monitora-\nmento ou equipe;\num registro', 'usuario, supervisión\no personal; un\nregistro')),
+             ('blue', T('Categorize and prioritize', 'Categorizar e priorizar', 'Categorizar y priorizar'), T('what is affected;\nimpact × urgency', 'o que foi afetado;\nimpacto × urgência', 'qué está afectado;\nimpacto × urgencia')),
+             ('violet', T('Diagnose', 'Diagnosticar', 'Diagnosticar'), T('known errors,\nknowledge, logs;\nescalate or swarm', 'erros conhecidos,\nconhecimento, logs;\nescalar ou swarm', 'errores conocidos,\nconocimiento, registros;\nescalar o swarm')),
+             ('amber', T('Resolve and recover', 'Resolver e recuperar', 'Resolver y recuperar'), T('fix or workaround;\nservice back to\nnormal', 'correção ou contorno;\nserviço de volta\nao normal', 'corrección o solución\nalternativa; servicio\nnormal de nuevo')),
+             ('green', T('Confirm and close', 'Confirmar e fechar', 'Confirmar y cerrar'), T('user confirms;\nrecord cause and\nfix; link problem', 'usuário confirma;\nregistrar causa e\ncorreção; ligar problema', 'el usuario confirma;\nanotar causa y\ncorrección; enlazar problema'))]
+    b = _flow6(b, steps, L, h=180)
+    b += box(30, 268, 860, 110, 'rose', 12) + text(W / 2, 296, T('At every step: communicate', 'Em todos os passos: comunicar', 'En cada paso: comunicar')[L], 13, 800, C['rose'][1])
+    b += text(W / 2, 326, T('tell affected users what is known, what is being done and when the next update comes.\nThe goal is to restore normal service quickly, not to find the root cause: that is problem management.', 'diga aos usuários afetados o que se sabe, o que está sendo feito e quando vem a próxima atualização.\nO objetivo é restaurar o serviço rápido, não achar a causa raiz: isso é gestão de problemas.', 'diga a los usuarios afectados qué se sabe, qué se está haciendo y cuándo llega la próxima actualización.\nEl objetivo es restablecer rápido el servicio, no hallar la causa raíz: eso es la gestión de problemas.')[L], 11, 700, INK)
+    return svg(W, H, b, title)
+
+
+def v6_ch07_matrix(L):
+    title = T('Priority from impact and urgency', 'Prioridade a partir de impacto e urgência', 'Prioridad a partir del impacto y la urgencia')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    imp = [T('High impact\nmany users or a\ncritical service', 'Impacto alto\nmuitos usuários ou\nserviço crítico', 'Impacto alto\nmuchos usuarios o un\nservicio crítico'), T('Medium impact\na team or site', 'Impacto médio\numa equipe ou local', 'Impacto medio\nun equipo o una sede'), T('Low impact\none user', 'Impacto baixo\num usuário', 'Impacto bajo\nun usuario')]
+    urg = [T('High urgency\nwork stopped now', 'Urgência alta\ntrabalho parado agora', 'Urgencia alta\ntrabajo parado ya'), T('Medium urgency\nslowed down', 'Urgência média\ntrabalho mais lento', 'Urgencia media\ntrabajo más lento'), T('Low urgency\ncan wait', 'Urgência baixa\npode esperar', 'Urgencia baja\npuede esperar')]
+    P = [['1', '2', '3'], ['2', '3', '4'], ['3', '4', '5']]
+    cols = {'1': 'rose', '2': 'amber', '3': 'violet', '4': 'blue', '5': 'green'}
+    tgt = {'1': T('restore 4 h', 'restaurar 4 h', 'restablecer 4 h'), '2': T('8 h', '8 h', '8 h'), '3': T('1 day', '1 dia', '1 día'), '4': T('3 days', '3 dias', '3 días'), '5': T('5 days', '5 dias', '5 días')}
+    for j, u in enumerate(urg):
+        b += text(330 + j * 200, 70, u[L], 11, 800, INK)
+    for i, im in enumerate(imp):
+        y = 110 + i * 90
+        b += text(130, y + 30, im[L], 11, 800, INK)
+        for j in range(3):
+            p = P[i][j]; x = 240 + j * 200
+            b += box(x, y, 180, 76, cols[p], 10) + text(x + 90, y + 34, 'P' + p, 20, 800, C[cols[p]][1]) + text(x + 90, y + 58, tgt[p][L], 11, 700, INK)
+    b += text(W / 2, 400, T('Example targets only: each organization agrees its own matrix and times with its customers.', 'Prazos só de exemplo: cada organização combina sua matriz e seus prazos com os clientes.', 'Plazos solo de ejemplo: cada organización acuerda su matriz y sus plazos con sus clientes.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v6_ch07_escalate(L):
+    title = T('Two kinds of escalation', 'Dois tipos de escalonamento', 'Dos tipos de escalado')[L]
+    W, H = 920, 360; b = text(W / 2, 30, title, 19, 700)
+    b += box(30, 60, 420, 220, 'blue', 12) + text(240, 92, T('Functional escalation', 'Escalonamento funcional', 'Escalado funcional')[L], 15, 800, C['blue'][1])
+    b += text(240, 150, T('to people with more\nknowledge or access:\nservice desk → network team\n→ supplier\n\n"who can fix this?"', 'para quem tem mais\nconhecimento ou acesso:\ncentral → equipe de redes\n→ fornecedor\n\n"quem consegue resolver?"', 'hacia quien tiene más\nconocimiento o acceso:\nmesa → equipo de redes\n→ proveedor\n\n"¿quién puede arreglarlo?"')[L], 11, 700, INK)
+    b += box(470, 60, 420, 220, 'amber', 12) + text(680, 92, T('Hierarchical escalation', 'Escalonamento hierárquico', 'Escalado jerárquico')[L], 15, 800, C['amber'][1])
+    b += text(680, 150, T('to managers with more\nauthority: more people,\nmoney, supplier pressure,\ndecisions on risk\n\n"who can decide this?"', 'para gestores com mais\nautoridade: mais pessoas,\ndinheiro, pressão no fornecedor,\ndecisões sobre risco\n\n"quem pode decidir?"', 'hacia directivos con más\nautoridad: más personas,\ndinero, presión al proveedor,\ndecisiones sobre riesgos\n\n"¿quién puede decidirlo?"')[L], 11, 700, INK)
+    b += text(W / 2, 316, T('Agree in advance when each kind happens, for example when half the target time has passed.', 'Combine antes quando cada tipo acontece, por exemplo quando metade do prazo já passou.', 'Acuerde de antemano cuándo ocurre cada tipo, por ejemplo cuando ha pasado la mitad del plazo.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v6_ch07_roles(L):
+    title = T('Roles in a major incident', 'Papéis em um incidente grave', 'Roles en un incidente mayor')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    rows = [('rose', T('Incident manager (commander)', 'Gerente do incidente (comandante)', 'Responsable del incidente (comandante)'), T('leads, decides, keeps everyone focused; does not do the technical work', 'lidera, decide, mantém todos focados; não faz o trabalho técnico', 'dirige, decide y mantiene a todos centrados; no hace el trabajo técnico')),
+            ('blue', T('Technical lead', 'Líder técnico', 'Responsable técnico'), T('coordinates diagnosis and fixes; asks for the specialists needed', 'coordena o diagnóstico e as correções; chama os especialistas necessários', 'coordina el diagnóstico y las correcciones; llama a los especialistas necesarios')),
+            ('green', T('Communications lead', 'Líder de comunicação', 'Responsable de comunicación'), T('updates users, managers and the status page on a fixed schedule', 'atualiza usuários, gestores e a página de status em horários fixos', 'actualiza a usuarios, directivos y la página de estado con un ritmo fijo')),
+            ('violet', T('Scribe', 'Escriba', 'Escriba'), T('keeps the timeline: what was seen, decided and done, and when', 'mantém a linha do tempo: o que foi visto, decidido e feito, e quando', 'lleva la cronología: qué se vio, se decidió y se hizo, y cuándo')),
+            ('amber', T('Specialists and suppliers', 'Especialistas e fornecedores', 'Especialistas y proveedores'), T('join when needed, leave when not; report findings to the technical lead', 'entram quando necessários, saem quando não; relatam ao líder técnico', 'entran cuando hacen falta y salen cuando no; informan al responsable técnico')),
+            ('slate', T('Business contact', 'Contato do negócio', 'Contacto de negocio'), T('explains business impact and helps decide trade-offs and workarounds', 'explica o impacto no negócio e ajuda a decidir trocas e contornos', 'explica el impacto en el negocio y ayuda a decidir compromisos y alternativas'))]
+    b = _rows6(b, rows, L)
+    return svg(W, H, b, title)
+
+
+def v6_ch07_timeline(L):
+    title = T('A major incident timeline', 'A linha do tempo de um incidente grave', 'La cronología de un incidente mayor')[L]
+    W, H = 920, 320; b = text(W / 2, 30, title, 19, 700)
+    pts = [('slate', '05:12', T('monitoring\nalert', 'alerta do\nmonitoramento', 'alerta de\nsupervisión')),
+           ('rose', '05:20', T('declared\nmajor', 'declarado\ngrave', 'declarado\nmayor')),
+           ('green', '05:30', T('first status\nupdate', 'primeira\natualização', 'primera\nactualización')),
+           ('violet', '06:10', T('workaround:\nmanual check-in', 'contorno:\ncheck-in manual', 'alternativa:\ncheck-in manual')),
+           ('amber', '07:05', T('fix deployed', 'correção\nimplantada', 'corrección\nimplementada')),
+           ('blue', '07:40', T('confirmed and\nclosed; review\nbooked', 'confirmado e\nfechado; revisão\nagendada', 'confirmado y\ncerrado; revisión\nprogramada'))]
+    b += f'<line x1="50" y1="120" x2="870" y2="120" stroke="{LINE}" stroke-width="4"/>'
+    for i, (col, t, d) in enumerate(pts):
+        x = 90 + i * 148
+        b += f'<circle cx="{x}" cy="120" r="11" fill="{C[col][0]}" stroke="{C[col][1]}" stroke-width="3"/>'
+        b += text(x, 92, t, 14, 800, C[col][1]) + text(x, 158, d[L], 10, 700, INK)
+    b += box(30, 220, 860, 80, 'green', 12) + text(W / 2, 248, T('Measures from the timeline: time to detect, to declare, to first update, to workaround, to restore.', 'Medidas da linha do tempo: tempo para detectar, declarar, primeira atualização, contorno, restaurar.', 'Medidas de la cronología: tiempo hasta detectar, declarar, primera actualización, alternativa, restablecer.')[L], 11, 700, INK)
+    b += text(W / 2, 274, T('Updates every 30 minutes, even when the only news is "still working on it".', 'Atualizações a cada 30 minutos, mesmo quando a única novidade é "ainda trabalhando".', 'Actualizaciones cada 30 minutos, aunque la única novedad sea "seguimos trabajando".')[L], 11, 700, INK)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v6-ch07-flow': v6_ch07_flow, 'v6-ch07-matrix': v6_ch07_matrix, 'v6-ch07-escalate': v6_ch07_escalate, 'v6-ch07-roles': v6_ch07_roles, 'v6-ch07-timeline': v6_ch07_timeline})
