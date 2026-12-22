@@ -1123,3 +1123,73 @@ def v6_ch14_heat(L):
 
 
 FIGS.update({'v6-ch14-types': v6_ch14_types, 'v6-ch14-life': v6_ch14_life, 'v6-ch14-cia': v6_ch14_cia, 'v6-ch14-ir': v6_ch14_ir, 'v6-ch14-heat': v6_ch14_heat})
+
+
+# ---------------------------------------------------------------- Chapter 15: printers and print fleet
+def v6_ch15_types(L):
+    title = T('Kinds of printing device', 'Tipos de equipamento de impressão', 'Tipos de equipo de impresión')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    items = [('blue', T('Laser printer', 'Impressora a laser', 'Impresora láser'), T('fast, low cost per page,\ngood for offices;\ntoner and drum', 'rápida, baixo custo por\npágina, boa para escritórios;\ntoner e cilindro', 'rápida, bajo coste por\npágina, buena para oficinas;\ntóner y tambor')),
+             ('violet', T('Multifunction (MFP)', 'Multifuncional (MFP)', 'Multifunción (MFP)'), T('print, copy, scan, fax;\nhas storage and a network\nstack: manage like a PC', 'imprime, copia, digitaliza;\ntem armazenamento e rede:\ngerencie como um PC', 'imprime, copia, escanea;\ntiene almacenamiento y red:\ngestiónela como un PC')),
+             ('green', T('Inkjet', 'Jato de tinta', 'Inyección de tinta'), T('good colour, low energy;\nbusiness models with ink\ntanks; can dry if unused', 'boas cores, pouca energia;\nmodelos com tanque de tinta;\npode secar se não usar', 'buen color, poca energía;\nmodelos con depósito de\ntinta; se seca sin uso')),
+             ('amber', T('Thermal and label', 'Térmica e de etiquetas', 'Térmica y de etiquetas'), T('receipts, labels, wristbands,\nshipping; heat instead\nof ink; ribbons, rolls', 'cupons, etiquetas, pulseiras,\nenvios; calor no lugar\nda tinta; fitas, bobinas', 'tiques, etiquetas, pulseras,\nenvíos; calor en lugar\nde tinta; cintas, rollos')),
+             ('rose', T('Large format', 'Grande formato', 'Gran formato'), T('plans, posters, maps;\nspecialist media\nand support', 'plantas, cartazes, mapas;\nmídias e suporte\nespecializados', 'planos, carteles, mapas;\nsoportes y asistencia\nespecializados')),
+             ('slate', T('Personal desktop', 'Pessoal de mesa', 'Personal de escritorio'), T('convenient, but the\nhighest cost per page and\nhardest to manage', 'prática, mas com o maior\ncusto por página e a\nmais difícil de gerir', 'cómoda, pero con el mayor\ncoste por página y la\nmás difícil de gestionar'))]
+    b = _grid6(b, items, L, hh=150, dy=84)
+    b += text(W / 2, 404, T('Fewer models and fewer devices make support, supplies and security simpler.', 'Menos modelos e menos equipamentos simplificam suporte, suprimentos e segurança.', 'Menos modelos y menos equipos simplifican el soporte, los consumibles y la seguridad.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v6_ch15_paths(L):
+    title = T('Ways a print job reaches paper', 'Caminhos de um trabalho de impressão até o papel', 'Caminos de un trabajo de impresión hasta el papel')[L]
+    W, H = 920, 380; b = text(W / 2, 30, title, 19, 700)
+    rows = [('blue', T('Direct IP', 'IP direto', 'IP directo'), T('each computer sends straight to the printer; simple, but drivers and settings live on every device', 'cada computador envia direto para a impressora; simples, mas drivers e ajustes ficam em cada máquina', 'cada equipo envía directamente a la impresora; sencillo, pero controladores y ajustes están en cada equipo')),
+            ('violet', T('Print server', 'Servidor de impressão', 'Servidor de impresión'), T('queues on a central server; one place for drivers, permissions and logs; the server must stay up', 'filas num servidor central; um só lugar para drivers, permissões e logs; o servidor precisa ficar no ar', 'colas en un servidor central; un solo lugar para controladores, permisos y registros; debe estar activo')),
+            ('green', T('Cloud print', 'Impressão na nuvem', 'Impresión en la nube'), T('a cloud service holds the queues; no local server; needs connectivity and identity integration', 'um serviço de nuvem guarda as filas; sem servidor local; exige conectividade e integração de identidade', 'un servicio en la nube guarda las colas; sin servidor local; requiere conectividad e integración de identidad')),
+            ('amber', T('Pull (follow-me) printing', 'Impressão segura (pull)', 'Impresión segura (pull)'), T('jobs wait until the user signs in at any device with a badge or PIN, then print', 'os trabalhos esperam até o usuário se identificar em qualquer equipamento com crachá ou PIN', 'los trabajos esperan hasta que el usuario se identifica en cualquier equipo con tarjeta o PIN')),
+            ('slate', T('Driverless (IPP Everywhere, Mopria, AirPrint)', 'Sem driver (IPP Everywhere, Mopria, AirPrint)', 'Sin controlador (IPP Everywhere, Mopria, AirPrint)'), T('standard protocol lets laptops and phones print without vendor drivers', 'protocolo padrão permite imprimir de notebooks e celulares sem drivers do fabricante', 'un protocolo estándar permite imprimir desde portátiles y móviles sin controladores del fabricante'))]
+    b = _rows6(b, rows, L, y0=52, step=62)
+    return svg(W, H, b, title)
+
+
+def v6_ch15_pull(L):
+    title = T('Pull printing: nothing waits on the tray', 'Impressão segura: nada fica esperando na bandeja', 'Impresión segura: nada espera en la bandeja')[L]
+    W, H = 920, 330; b = text(W / 2, 30, title, 19, 700)
+    steps = [('blue', T('Print', 'Imprimir', 'Imprimir'), T('user sends the\njob to one\nsecure queue', 'usuário envia\npara uma fila\nsegura única', 'el usuario envía\na una cola\nsegura única')),
+             ('violet', T('Hold', 'Reter', 'Retener'), T('job waits,\nencrypted, for\na set time', 'trabalho espera,\ncriptografado, por\num tempo definido', 'el trabajo espera,\ncifrado, un\ntiempo fijado')),
+             ('amber', T('Identify', 'Identificar', 'Identificarse'), T('badge, PIN or\nphone at any\nfleet device', 'crachá, PIN ou\ncelular em qualquer\nequipamento', 'tarjeta, PIN o\nmóvil en cualquier\nequipo')),
+             ('green', T('Release', 'Liberar', 'Liberar'), T('chosen jobs\nprint while\nthe user waits', 'trabalhos escolhidos\nsaem com o\nusuário presente', 'los trabajos elegidos\nsalen con el\nusuario delante')),
+             ('slate', T('Expire', 'Expirar', 'Caducar'), T('unreleased jobs\nare deleted:\nless waste', 'trabalhos não\nliberados são\napagados: menos\ndesperdício', 'los no liberados\nse borran:\nmenos desperdicio'))]
+    b = _flow6(b, steps, L, h=200)
+    b += text(W / 2, 300, T('Confidential pages are never left on a tray, and forgotten jobs are never printed.', 'Páginas confidenciais nunca ficam na bandeja, e trabalhos esquecidos nunca são impressos.', 'Las páginas confidenciales nunca quedan en la bandeja y los trabajos olvidados nunca se imprimen.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v6_ch15_mps(L):
+    title = T('What a managed print contract usually covers', 'O que um contrato de impressão gerenciada costuma cobrir', 'Qué suele cubrir un contrato de impresión gestionada')[L]
+    W, H = 920, 430; b = text(W / 2, 30, title, 19, 700)
+    items = [('blue', T('Devices', 'Equipamentos', 'Equipos'), T('supply, install,\nreplace at end of\nlife; agreed models', 'fornecer, instalar,\nsubstituir no fim\nda vida; modelos\nacordados', 'suministrar, instalar,\nsustituir al final\nde su vida; modelos\nacordados')),
+             ('green', T('Supplies', 'Suprimentos', 'Consumibles'), T('toner, drums, parts;\nautomatic reorder\nfrom device alerts', 'toner, cilindros,\npeças; reposição\nautomática pelos\nalertas', 'tóner, tambores,\npiezas; reposición\nautomática por\nalertas')),
+             ('amber', T('Service', 'Serviço', 'Servicio'), T('repairs, response and\nfix times, preventive\nmaintenance', 'reparos, tempos de\natendimento e solução,\nmanutenção preventiva', 'reparaciones, tiempos\nde respuesta y solución,\nmantenimiento preventivo')),
+             ('violet', T('Software and security', 'Software e segurança', 'Software y seguridad'), T('print management,\nfirmware updates,\ndisk wiping', 'gestão de impressão,\natualização de\nfirmware, apagamento\nde disco', 'gestión de impresión,\nactualización de\nfirmware, borrado\nde disco')),
+             ('rose', T('Price', 'Preço', 'Precio'), T('cost per page (mono,\ncolour), minimum\nvolume, extras', 'custo por página\n(mono, cor), volume\nmínimo, extras', 'coste por página\n(mono, color), volumen\nmínimo, extras')),
+             ('slate', T('Reporting and exit', 'Relatórios e saída', 'Informes y salida'), T('usage, SLA reports,\ndata return and\ndevice removal', 'uso, relatórios de\nSLA, devolução de\ndados e retirada', 'uso, informes de\nSLA, devolución de\ndatos y retirada'))]
+    b = _grid6(b, items, L, hh=150, dy=84)
+    b += text(W / 2, 416, T('Read the exclusions: paper, staples, misuse, moves and colour pages are often extra.', 'Leia as exclusões: papel, grampos, mau uso, mudanças e páginas coloridas costumam ser cobrados à parte.', 'Lea las exclusiones: papel, grapas, mal uso, traslados y páginas en color suelen cobrarse aparte.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v6_ch15_sec(L):
+    title = T('Securing a printer', 'Protegendo uma impressora', 'Proteger una impresora')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    rows = [('rose', T('Admin access', 'Acesso administrativo', 'Acceso de administración'), T('change default passwords; restrict the web console to IT networks; named admin accounts', 'trocar as senhas padrão; restringir o console web às redes da TI; contas de administrador nominais', 'cambiar las contraseñas por defecto; limitar la consola web a redes de TI; cuentas nominativas')),
+            ('amber', T('Firmware and services', 'Firmware e serviços', 'Firmware y servicios'), T('update firmware through change enablement; disable unused protocols (old SNMP, FTP, Telnet)', 'atualizar o firmware pela habilitação de mudanças; desligar protocolos sem uso (SNMP antigo, FTP, Telnet)', 'actualizar el firmware mediante cambios; desactivar protocolos sin uso (SNMP antiguo, FTP, Telnet)')),
+            ('blue', T('Network', 'Rede', 'Red'), T('separate printer network segment; encrypted printing (IPPS) and secure scan destinations', 'segmento de rede separado; impressão criptografada (IPPS) e destinos de digitalização seguros', 'segmento de red separado; impresión cifrada (IPPS) y destinos de escaneo seguros')),
+            ('violet', T('Data on the device', 'Dados no equipamento', 'Datos en el equipo'), T('encrypt storage; wipe it with evidence before repair, return or sale', 'criptografar o armazenamento; apagá-lo com evidência antes de reparo, devolução ou venda', 'cifrar el almacenamiento; borrarlo con pruebas antes de reparar, devolver o vender')),
+            ('green', T('Documents', 'Documentos', 'Documentos'), T('pull printing; scan-to-email limited to internal addresses; logs kept per LGPD', 'impressão segura (pull); digitalizar para e-mail só para endereços internos; logs conforme a LGPD', 'impresión segura (pull); escanear a correo solo a direcciones internas; registros según la LGPD'))]
+    b = _rows6(b, rows, L, y0=52, step=66)
+    b += text(W / 2, 400, T('A networked MFP is a computer with a scanner attached: manage it like one.', 'Uma multifuncional em rede é um computador com um scanner: gerencie como tal.', 'Una multifunción en red es un ordenador con un escáner: gestiónela como tal.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v6-ch15-types': v6_ch15_types, 'v6-ch15-paths': v6_ch15_paths, 'v6-ch15-pull': v6_ch15_pull, 'v6-ch15-mps': v6_ch15_mps, 'v6-ch15-sec': v6_ch15_sec})
