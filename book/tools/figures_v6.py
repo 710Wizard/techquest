@@ -350,3 +350,80 @@ def v6_ch04_stream(L):
 
 
 FIGS.update({'v6-ch04-dims': v6_ch04_dims, 'v6-ch04-pestle': v6_ch04_pestle, 'v6-ch04-lifecycle': v6_ch04_lifecycle, 'v6-ch04-compare': v6_ch04_compare, 'v6-ch04-stream': v6_ch04_stream})
+
+
+# ---------------------------------------------------------------- Chapter 5: AI and automation
+def v6_ch05_spectrum(L):
+    title = T('From simple automation to AI agents', 'Da automação simples aos agentes de IA', 'De la automatización simple a los agentes de IA')[L]
+    W, H = 920, 350; b = text(W / 2, 30, title, 19, 700)
+    steps = [('slate', T('Scripts and rules', 'Scripts e regras', 'Scripts y reglas'), T('"if the disk is 90%\nfull, clean temp files"\npredictable, testable', '"se o disco estiver 90%\ncheio, limpe os temporários"\nprevisível, testável', '"si el disco está al 90 %,\nlimpia los temporales"\npredecible, comprobable')),
+             ('blue', T('Workflow and orchestration', 'Fluxos e orquestração', 'Flujos y orquestación'), T('approvals, routing,\naccount creation across\nseveral systems', 'aprovações, roteamento,\ncriação de contas em\nvários sistemas', 'aprobaciones, enrutado,\ncreación de cuentas en\nvarios sistemas')),
+             ('violet', T('Machine learning', 'Aprendizado de máquina', 'Aprendizaje automático'), T('learns patterns from data:\npredicts category, spots\nunusual behaviour', 'aprende padrões dos dados:\nprevê categoria, percebe\ncomportamento incomum', 'aprende patrones de datos:\npredice la categoría,\ndetecta lo inusual')),
+             ('amber', T('Generative AI', 'IA generativa', 'IA generativa'), T('writes and summarizes:\ndrafts answers, articles,\nupdates; can be wrong', 'escreve e resume:\nrascunhos de respostas,\nartigos; pode errar', 'escribe y resume:\nborradores de respuestas,\nartículos; puede equivocarse')),
+             ('rose', T('AI agents', 'Agentes de IA', 'Agentes de IA'), T('plan and take actions\nwith tools, within\nlimits set by people', 'planejam e executam ações\ncom ferramentas, dentro\nde limites definidos', 'planifican y ejecutan\nacciones con herramientas,\ndentro de límites fijados'))]
+    b = _flow6(b, steps, L, h=160)
+    b += box(30, 238, 860, 90, 'green', 12) + text(W / 2, 266, T('Moving right: more flexible and powerful, but less predictable', 'Indo para a direita: mais flexível e poderoso, mas menos previsível', 'Hacia la derecha: más flexible y potente, pero menos predecible')[L], 13, 800, C['green'][1])
+    b += text(W / 2, 296, T('so the need for good data, testing, monitoring and human oversight grows too.', 'por isso cresce também a necessidade de bons dados, testes, monitoramento e supervisão humana.', 'por eso crece también la necesidad de buenos datos, pruebas, supervisión técnica y control humano.')[L], 11, 700, INK)
+    return svg(W, H, b, title)
+
+
+def v6_ch05_six(L):
+    title = T('The ITIL AI capability model: six capabilities', 'O modelo de capacidades de IA do ITIL: seis capacidades', 'El modelo de capacidades de IA de ITIL: seis capacidades')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    items = [('amber', T('Creation', 'Criação', 'Creación'), T('produces new content:\ndraft replies, ticket\nsummaries, knowledge articles', 'produz conteúdo novo:\nrascunhos de respostas,\nresumos, artigos', 'produce contenido nuevo:\nborradores de respuestas,\nresúmenes, artículos')),
+             ('blue', T('Curation', 'Curadoria', 'Curación'), T('selects, groups and filters:\ncorrelating alerts, finding\nduplicates and similar tickets', 'seleciona, agrupa e filtra:\ncorrelaciona alertas, acha\nduplicados e chamados parecidos', 'selecciona, agrupa y filtra:\ncorrelaciona alertas, encuentra\nduplicados y tickets parecidos')),
+             ('green', T('Clarification', 'Clarificação', 'Clarificación'), T('explains and simplifies:\ntechnical logs into plain\nupdates for managers', 'explica e simplifica:\nlogs técnicos em textos\nsimples para gestores', 'explica y simplifica:\nregistros técnicos en textos\nsencillos para directivos')),
+             ('violet', T('Cognition', 'Cognição', 'Cognición'), T('analyses, predicts, recommends:\npriority, likely cause,\ncapacity forecasts', 'analisa, prevê, recomenda:\nprioridade, causa provável,\nprevisão de capacidade', 'analiza, predice, recomienda:\nprioridad, causa probable,\nprevisión de capacidad')),
+             ('rose', T('Communication', 'Comunicação', 'Comunicación'), T('interacts with people:\nvirtual agents, status\nmessages, translation', 'interage com pessoas:\nagentes virtuais, mensagens\nde status, tradução', 'interactúa con personas:\nagentes virtuales, mensajes\nde estado, traducción')),
+             ('slate', T('Coordination', 'Coordenação', 'Coordinación'), T('orchestrates work:\nassigning tickets, triggering\nrunbooks, agents acting', 'orquestra o trabalho:\natribui chamados, dispara\nrunbooks, agentes agindo', 'orquesta el trabajo:\nasigna tickets, lanza\nrunbooks, agentes que actúan'))]
+    b = _grid6(b, items, L)
+    b += text(W / 2, 404, T('Each capability brings different risks, so each needs its own level of testing and human oversight.', 'Cada capacidade traz riscos diferentes, então cada uma precisa do seu próprio nível de teste e supervisão humana.', 'Cada capacidad trae riesgos distintos, así que cada una necesita su propio nivel de pruebas y control humano.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v6_ch05_life(L):
+    title = T('AI across the product and service lifecycle', 'IA ao longo do ciclo de vida de produtos e serviços', 'La IA a lo largo del ciclo de vida de productos y servicios')[L]
+    W, H = 920, 380; b = text(W / 2, 30, title, 19, 700)
+    acts = [('violet', T('Discover', 'Descobrir', 'Descubrir'), T('find themes in\nfeedback and tickets', 'achar temas em\nfeedback e chamados', 'hallar temas en\nopiniones y tickets')),
+            ('blue', T('Design', 'Desenhar', 'Diseñar'), T('draft journeys,\nrequirements, tests', 'rascunhar jornadas,\nrequisitos, testes', 'borradores de recorridos,\nrequisitos, pruebas')),
+            ('slate', T('Acquire', 'Adquirir', 'Adquirir'), T('compare offers,\nreview contracts', 'comparar propostas,\nrevisar contratos', 'comparar ofertas,\nrevisar contratos')),
+            ('amber', T('Build', 'Construir', 'Construir'), T('code assistants,\ntest generation', 'assistentes de código,\ngerar testes', 'asistentes de código,\ngenerar pruebas')),
+            ('green', T('Transition', 'Transição', 'Transición'), T('assess change risk,\nwrite release notes', 'avaliar risco de mudança,\nescrever notas', 'evaluar riesgo de cambios,\nnotas de versión')),
+            ('blue', T('Operate', 'Operar', 'Operar'), T('correlate alerts,\npredict failures', 'correlacionar alertas,\nprever falhas', 'correlacionar alertas,\npredecir fallos')),
+            ('violet', T('Deliver', 'Entregar', 'Entregar'), T('fulfil standard\nrequests automatically', 'atender pedidos padrão\nautomaticamente', 'atender peticiones\nestándar solas')),
+            ('rose', T('Support', 'Suportar', 'Soporte'), T('virtual agents,\nsummaries, suggestions', 'agentes virtuais,\nresumos, sugestões', 'agentes virtuales,\nresúmenes, sugerencias'))]
+    for i, (col, n, d) in enumerate(acts):
+        r, c = divmod(i, 4)
+        x = 30 + c * 220; y = 56 + r * 150
+        b += box(x, y, 200, 130, col, 12) + text(x + 100, y + 36, n[L], 15, 800, C[col][1]) + text(x + 100, y + 76, d[L], 11, 700, INK)
+    b += text(W / 2, 362, T('In every activity, AI supports people; accountability for the outcome stays with people.', 'Em toda atividade, a IA apoia as pessoas; a responsabilidade pelo resultado continua com as pessoas.', 'En cada actividad, la IA apoya a las personas; la responsabilidad del resultado sigue siendo de las personas.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v6_ch05_oversight(L):
+    title = T('Levels of human oversight', 'Níveis de supervisão humana', 'Niveles de control humano')[L]
+    W, H = 920, 400; b = text(W / 2, 30, title, 19, 700)
+    rows = [('green', T('1  Human does, AI assists', '1  A pessoa faz, a IA ajuda', '1  La persona hace, la IA ayuda'), T('AI finds similar tickets or drafts text; the agent decides what to use', 'a IA acha chamados parecidos ou rascunha textos; o atendente decide o que usar', 'la IA encuentra tickets parecidos o redacta borradores; el agente decide qué usar')),
+            ('blue', T('2  AI suggests, human approves', '2  A IA sugere, a pessoa aprova', '2  La IA sugiere, la persona aprueba'), T('AI proposes category and priority; nothing happens until a person accepts', 'a IA propõe categoria e prioridade; nada acontece até uma pessoa aceitar', 'la IA propone categoría y prioridad; no pasa nada hasta que una persona acepta')),
+            ('amber', T('3  AI acts, human reviews', '3  A IA age, a pessoa revisa', '3  La IA actúa, la persona revisa'), T('AI resets passwords or routes tickets; people check samples and can reverse', 'a IA redefine senhas ou encaminha chamados; pessoas conferem amostras e podem reverter', 'la IA restablece contraseñas o enruta tickets; las personas revisan muestras y pueden deshacer')),
+            ('rose', T('4  AI acts within limits', '4  A IA age dentro de limites', '4  La IA actúa dentro de límites'), T('AI restarts a failed service at night under strict rules, logs everything, escalates outside them', 'a IA reinicia um serviço à noite sob regras estritas, registra tudo e escala fora delas', 'la IA reinicia un servicio de noche con reglas estrictas, lo registra todo y escala fuera de ellas')),
+            ('slate', T('Choose by impact and reversibility', 'Escolha pelo impacto e reversibilidade', 'Elija según impacto y reversibilidad'), T('the higher the harm and the harder to undo, the closer a person must be to the decision', 'quanto maior o dano e mais difícil desfazer, mais perto da decisão uma pessoa precisa estar', 'cuanto mayor el daño y más difícil de deshacer, más cerca de la decisión debe estar una persona'))]
+    b = _rows6(b, rows, L)
+    return svg(W, H, b, title)
+
+
+def v6_ch05_risks(L):
+    title = T('AI risks and controls in service management', 'Riscos e controles da IA na gestão de serviços', 'Riesgos y controles de la IA en la gestión de servicios')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    items = [('rose', T('Wrong answers', 'Respostas erradas', 'Respuestas erróneas'), T('confident but false output\ncontrol: grounding in curated\nknowledge, testing, feedback', 'saída confiante, mas falsa\ncontrole: base em conhecimento\ncurado, testes, feedback', 'salida segura pero falsa\ncontrol: base en conocimiento\ncurado, pruebas, opiniones')),
+             ('violet', T('Data leakage', 'Vazamento de dados', 'Fuga de datos'), T('personal or secret data sent\nto a tool; control: approved\ntools, data rules, masking', 'dados pessoais ou secretos\nenviados a uma ferramenta;\ncontrole: ferramentas aprovadas', 'datos personales o secretos\nenviados a una herramienta;\ncontrol: herramientas aprobadas')),
+             ('amber', T('Bias and unfairness', 'Viés e injustiça', 'Sesgo e injusticia'), T('some users served worse\ncontrol: diverse test data,\nmonitoring by group', 'alguns usuários mais mal\natendidos; controle: dados de\nteste diversos, monitorar grupos', 'algunos usuarios peor atendidos\ncontrol: datos de prueba\ndiversos, seguimiento por grupo')),
+             ('blue', T('Manipulation', 'Manipulação', 'Manipulación'), T('prompt injection and misuse\ncontrol: limited permissions,\ninput checks, logging', 'injeção de prompt e mau uso\ncontrole: permissões limitadas,\nchecagem de entradas, logs', 'inyección de prompts y mal uso\ncontrol: permisos limitados,\ncomprobar entradas, registros')),
+             ('slate', T('Over-reliance', 'Dependência excessiva', 'Dependencia excesiva'), T('people stop checking and\nlose skills; control: review\nsamples, keep skills in use', 'as pessoas param de conferir\ne perdem habilidade; controle:\nrevisar amostras, praticar', 'la gente deja de comprobar\ny pierde destreza; control:\nrevisar muestras, practicar')),
+             ('green', T('Cost and energy', 'Custo e energia', 'Coste y energía'), T('usage-based bills and power\nuse grow fast; control: limits,\nright-sized models, measuring', 'faturas por uso e energia\ncrescem rápido; controle:\nlimites, modelos adequados', 'facturas por uso y energía\ncrecen rápido; control:\nlímites, modelos adecuados'))]
+    b = _grid6(b, items, L)
+    b += text(W / 2, 404, T('Keep a register of AI use cases with an owner, risk level, oversight level and measures for each.', 'Mantenha um registro de casos de uso de IA com dono, nível de risco, nível de supervisão e medidas para cada um.', 'Mantenga un registro de casos de uso de IA con responsable, nivel de riesgo, nivel de control y medidas para cada uno.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v6-ch05-spectrum': v6_ch05_spectrum, 'v6-ch05-six': v6_ch05_six, 'v6-ch05-life': v6_ch05_life, 'v6-ch05-oversight': v6_ch05_oversight, 'v6-ch05-risks': v6_ch05_risks})
