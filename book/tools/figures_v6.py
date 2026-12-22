@@ -427,3 +427,79 @@ def v6_ch05_risks(L):
 
 
 FIGS.update({'v6-ch05-spectrum': v6_ch05_spectrum, 'v6-ch05-six': v6_ch05_six, 'v6-ch05-life': v6_ch05_life, 'v6-ch05-oversight': v6_ch05_oversight, 'v6-ch05-risks': v6_ch05_risks})
+
+
+# ---------------------------------------------------------------- Chapter 6: service desk and service requests
+def v6_ch06_desk(L):
+    title = T('The service desk: one point of contact, many channels', 'A central de serviços: um ponto de contato, muitos canais', 'La mesa de servicio: un punto de contacto, muchos canales')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    ch = [T('Phone', 'Telefone', 'Teléfono'), T('Chat and messaging', 'Chat e mensagens', 'Chat y mensajería'), T('Portal and self-service', 'Portal e autoatendimento', 'Portal y autoservicio'), T('Email', 'E-mail', 'Correo'), T('Walk-up desk', 'Atendimento presencial', 'Atención presencial'), T('Virtual agent', 'Agente virtual', 'Agente virtual')]
+    for i, c in enumerate(ch):
+        y = 60 + i * 52
+        b += box(30, y, 200, 42, 'slate', 8) + text(130, y + 26, c[L], 11, 800, C['slate'][1])
+        b += arrow(230, y + 21, 300, 210)
+    b += box(300, 120, 300, 180, 'blue', 14) + text(450, 160, T('Service desk', 'Central de serviços', 'Mesa de servicio')[L], 16, 800, C['blue'][1])
+    b += text(450, 200, T('listen, log, classify,\nsolve what it can,\nroute the rest, keep\nusers informed', 'ouvir, registrar, classificar,\nresolver o que puder,\nencaminhar o resto, manter\nos usuários informados', 'escuchar, registrar, clasificar,\nresolver lo que pueda,\nderivar el resto, mantener\ninformados a los usuarios')[L], 11, 700, INK)
+    outs = [('green', T('Resolved on first contact', 'Resolvido no primeiro contato', 'Resuelto en el primer contacto')), ('violet', T('Request fulfilled', 'Pedido atendido', 'Petición atendida')), ('amber', T('Escalated with full context', 'Escalado com contexto completo', 'Escalado con todo el contexto')), ('rose', T('Feedback for improvement', 'Feedback para melhoria', 'Información para mejorar'))]
+    for i, (col, o) in enumerate(outs):
+        y = 80 + i * 70
+        b += arrow(600, 210, 650, y + 26) + box(650, y, 240, 52, col, 8) + text(770, y + 31, o[L], 11, 800, C[col][1])
+    b += text(W / 2, 392, T('Users should get the same quality whichever channel they choose, without repeating themselves.', 'Os usuários devem ter a mesma qualidade em qualquer canal, sem repetir a história.', 'Los usuarios deben recibir la misma calidad en cualquier canal, sin repetir su historia.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v6_ch06_models(L):
+    title = T('Ways to organize support', 'Formas de organizar o suporte', 'Formas de organizar el soporte')[L]
+    W, H = 920, 330; b = text(W / 2, 30, title, 19, 700)
+    items = [('slate', T('Tiered (escalation)', 'Em níveis (escalonamento)', 'Por niveles (escalado)'), T('tier 1 → tier 2 → tier 3\nclear roles, easy to staff;\nhandoffs add delay and\nlose information', 'nível 1 → nível 2 → nível 3\npapéis claros, fácil de montar;\nrepasses trazem demora e\nperda de informação', 'nivel 1 → nivel 2 → nivel 3\nroles claros, fácil de dotar;\nlos traspasos añaden retraso\ny pierden información')),
+             ('green', T('Shift left', 'Shift left', 'Shift left'), T('move solutions closer to\nthe user: knowledge for tier 1,\nself-service and automation\nfor simple needs', 'levar as soluções para perto\ndo usuário: conhecimento no\nnível 1, autoatendimento e\nautomação para o simples', 'acercar las soluciones al\nusuario: conocimiento en el\nnivel 1, autoservicio y\nautomatización para lo simple')),
+             ('violet', T('Swarming', 'Swarming', 'Swarming'), T('the right people work on a\nhard ticket together, at once;\nno queue-to-queue passing;\nexperts learn and teach', 'as pessoas certas trabalham\njuntas num chamado difícil;\nsem passar de fila em fila;\nespecialistas aprendem e ensinam', 'las personas adecuadas trabajan\njuntas en un ticket difícil;\nsin pasar de cola en cola;\nlos expertos aprenden y enseñan'))]
+    for i, (col, n, d) in enumerate(items):
+        x = 30 + i * 296
+        b += box(x, 60, 268, 170, col, 12) + text(x + 134, 92, n[L], 14, 800, C[col][1]) + text(x + 134, 140, d[L], 11, 700, INK)
+    b += box(30, 246, 860, 64, 'blue', 12) + text(W / 2, 274, T('Most desks mix them: tiers for routine work, shift left for common needs, swarming for hard or major issues.', 'A maioria das centrais combina os três: níveis para a rotina, shift left para o comum, swarming para o difícil.', 'La mayoría de las mesas los combinan: niveles para la rutina, shift left para lo común, swarming para lo difícil.')[L], 11, 700, INK)
+    return svg(W, H, b, title)
+
+
+def v6_ch06_types(L):
+    title = T('Kinds of service request', 'Tipos de requisição de serviço', 'Tipos de solicitud de servicio')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    items = [('blue', T('Something to be provided', 'Algo a ser fornecido', 'Algo que proporcionar'), T('a laptop, a headset,\na new phone line,\na software install', 'um notebook, um fone,\numa linha nova,\numa instalação de software', 'un portátil, unos cascos,\nuna línea nueva,\nuna instalación de software')),
+             ('violet', T('Access', 'Acesso', 'Acceso'), T('to a shared folder,\nan application, a building,\na distribution list', 'a uma pasta compartilhada,\numa aplicação, um prédio,\numa lista de e-mail', 'a una carpeta compartida,\nuna aplicación, un edificio,\nuna lista de distribución')),
+             ('green', T('Information', 'Informação', 'Información'), T('"how do I share my\ncalendar?" "what is the\nVPN address?"', '"como compartilho minha\nagenda?" "qual é o\nendereço da VPN?"', '"¿cómo comparto mi\ncalendario?" "¿cuál es la\ndirección de la VPN?"')),
+             ('amber', T('Standard action', 'Ação padrão', 'Acción estándar'), T('password reset, restore a\ndeleted file, move a desk,\nreplace a toner', 'redefinir senha, restaurar\narquivo apagado, mudar de\nmesa, trocar o toner', 'restablecer contraseña,\nrestaurar un archivo, mover\nun puesto, cambiar el tóner')),
+             ('rose', T('Feedback', 'Feedback', 'Opiniones'), T('complaints, compliments\nand suggestions, handled\nand answered', 'reclamações, elogios\ne sugestões, tratados\ne respondidos', 'quejas, felicitaciones\ny sugerencias, tratadas\ny respondidas')),
+             ('slate', T('Not a request', 'Não é requisição', 'No es una solicitud'), T('"it stopped working" is an\nincident; "add a new server"\nis a change', '"parou de funcionar" é um\nincidente; "acrescentar um\nservidor" é uma mudança', '"ha dejado de funcionar" es un\nincidente; "añadir un\nservidor" es un cambio'))]
+    b = _grid6(b, items, L)
+    b += text(W / 2, 404, T('Every request type in the catalogue should have a known fulfilment path, a target time and an owner.', 'Todo tipo de pedido no catálogo deve ter um caminho de atendimento conhecido, um prazo e um dono.', 'Todo tipo de petición del catálogo debe tener una vía de atención conocida, un plazo y un responsable.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v6_ch06_flow(L):
+    title = T('How a service request flows', 'Como uma requisição de serviço flui', 'Cómo fluye una solicitud de servicio')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    steps = [('blue', T('Submit', 'Enviar', 'Enviar'), T('from the catalogue,\nwith only the fields\nthat are needed', 'pelo catálogo,\nsó com os campos\nnecessários', 'desde el catálogo,\nsolo con los campos\nnecesarios')),
+             ('violet', T('Check and approve', 'Conferir e aprovar', 'Comprobar y aprobar'), T('automatic checks;\napproval only where\nit adds control', 'checagens automáticas;\naprovação só onde\nagrega controle', 'comprobaciones automáticas;\naprobación solo donde\naporta control')),
+             ('amber', T('Fulfil', 'Atender', 'Atender'), T('follow the request\nmodel; automate\nstandard steps', 'seguir o modelo\ndo pedido; automatizar\nos passos padrão', 'seguir el modelo\nde la petición;\nautomatizar lo estándar')),
+             ('green', T('Confirm and close', 'Confirmar e fechar', 'Confirmar y cerrar'), T('user confirms it\nworks; ask for\nquick feedback', 'usuário confirma que\nfunciona; pedir um\nfeedback rápido', 'el usuario confirma que\nfunciona; pedir una\nvaloración rápida'))]
+    b = _flow6(b, steps, L)
+    b += box(30, 288, 860, 110, 'slate', 12) + text(W / 2, 316, T('Throughout: keep the user informed', 'Durante todo o caminho: manter o usuário informado', 'Durante todo el camino: mantener informado al usuario')[L], 13, 800, C['slate'][1])
+    b += text(W / 2, 346, T('tell them what happens next and when; update them if it will be late; never close a request\nthey are still waiting for. Most dissatisfaction comes from silence, not from the time taken.', 'diga o que acontece em seguida e quando; avise se vai atrasar; nunca feche um pedido\nque ele ainda está esperando. A maior parte da insatisfação vem do silêncio, não do tempo.', 'dígale qué pasa después y cuándo; avísele si se va a retrasar; nunca cierre una petición\nque aún está esperando. La mayor parte del descontento viene del silencio, no del tiempo.')[L], 11, 700, INK)
+    return svg(W, H, b, title)
+
+
+def v6_ch06_metrics(L):
+    title = T('Useful service desk measures', 'Medidas úteis para a central de serviços', 'Medidas útiles para la mesa de servicio')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    items = [('blue', T('Speed of answer', 'Tempo de atendimento', 'Tiempo de respuesta'), T('how long users wait to\nreach a person, by channel;\nalso the abandon rate', 'quanto tempo os usuários\nesperam por uma pessoa, por\ncanal; e a taxa de abandono', 'cuánto esperan los usuarios\npara hablar con alguien, por\ncanal; y la tasa de abandono')),
+             ('green', T('First contact resolution', 'Resolução no primeiro contato', 'Resolución en el primer contacto'), T('share solved in the first\ncontact, without transfers\nor call-backs', 'parcela resolvida no primeiro\ncontato, sem transferências\nnem retornos', 'parte resuelta en el primer\ncontacto, sin transferencias\nni devoluciones de llamada')),
+             ('violet', T('Time to fulfil', 'Tempo de atendimento do pedido', 'Tiempo de atención'), T('per request type, against\nthe promised time; watch\nthe slowest, not only the mean', 'por tipo de pedido, contra o\nprazo prometido; olhe os mais\nlentos, não só a média', 'por tipo de petición, frente al\nplazo prometido; mire los más\nlentos, no solo la media')),
+             ('amber', T('Backlog and age', 'Fila e idade', 'Pendientes y antigüedad'), T('how much is open and how\nold it is; growing backlog\nmeans demand > capacity', 'quanto está aberto e há\nquanto tempo; fila crescendo\nsignifica demanda > capacidade', 'cuánto está abierto y desde\ncuándo; si crece, la demanda\nsupera a la capacidad')),
+             ('rose', T('Satisfaction and effort', 'Satisfação e esforço', 'Satisfacción y esfuerzo'), T('short surveys after contact:\nhow satisfied, and how easy\nit was to get help', 'pesquisas curtas após o contato:\no quão satisfeito, e o quão\nfácil foi conseguir ajuda', 'encuestas breves tras el contacto:\nqué satisfecho está y qué\nfácil fue conseguir ayuda')),
+             ('slate', T('Repeat contacts', 'Contatos repetidos', 'Contactos repetidos'), T('users coming back about\nthe same issue: a sign it\nwasn\'t really solved', 'usuários voltando pelo\nmesmo assunto: sinal de que\nnão foi resolvido de verdade', 'usuarios que vuelven por\nel mismo asunto: señal de que\nno se resolvió de verdad'))]
+    b = _grid6(b, items, L)
+    b += text(W / 2, 404, T('Never manage by one number: short calls can mean good service or rushed agents.', 'Nunca gerencie por um número só: ligações curtas podem ser bom serviço ou atendentes apressados.', 'Nunca gestione por una sola cifra: llamadas cortas pueden ser buen servicio o agentes con prisa.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v6-ch06-desk': v6_ch06_desk, 'v6-ch06-models': v6_ch06_models, 'v6-ch06-types': v6_ch06_types, 'v6-ch06-flow': v6_ch06_flow, 'v6-ch06-metrics': v6_ch06_metrics})
