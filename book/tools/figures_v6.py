@@ -815,3 +815,75 @@ def v6_ch10_review(L):
 
 
 FIGS.update({'v6-ch10-stack': v6_ch10_stack, 'v6-ch10-types': v6_ch10_types, 'v6-ch10-melon': v6_ch10_melon, 'v6-ch10-grid': v6_ch10_grid, 'v6-ch10-review': v6_ch10_review})
+
+
+# ---------------------------------------------------------------- Chapter 11: configuration and IT asset management
+def v6_ch11_map(L):
+    title = T('A service and the configuration items behind it', 'Um serviço e os itens de configuração por trás dele', 'Un servicio y los elementos de configuración que lo respaldan')[L]
+    W, H = 920, 460; b = text(W / 2, 30, title, 19, 700)
+    b += box(310, 50, 300, 56, 'green', 12) + text(460, 74, T('Service: mobile banking', 'Serviço: banco no celular', 'Servicio: banca móvil')[L], 13, 800, C['green'][1]) + text(460, 94, T('for 300,000 members', 'para 300 mil cooperados', 'para 300 000 socios')[L], 10, 700, INK)
+    apps = [(120, T('Mobile app', 'App móvel', 'App móvil')), (460, T('API gateway', 'Gateway de API', 'Pasarela de API')), (800, T('Core banking', 'Sistema central', 'Sistema central'))]
+    for x, n in apps:
+        b += arrow(460, 106, x, 150) + box(x - 110, 150, 220, 48, 'blue', 10) + text(x, 179, n[L], 12, 800, C['blue'][1])
+    infra = [(80, 'violet', T('App store\nlisting', 'Publicação\nna loja', 'Publicación\nen la tienda'), 120), (250, 'violet', T('2 web servers\n(VMs)', '2 servidores\nweb (VMs)', '2 servidores\nweb (VM)'), 460), (420, 'violet', T('TLS\ncertificate', 'Certificado\nTLS', 'Certificado\nTLS'), 460),
+             (590, 'violet', T('Database\ncluster', 'Cluster de\nbanco de dados', 'Clúster de\nbase de datos'), 800), (760, 'amber', T('Payment\nnetwork link', 'Link da rede\nde pagamentos', 'Enlace de la red\nde pagos'), 800)]
+    for x, col, n, px in infra:
+        b += arrow(px, 198, x + 70, 250) + box(x, 250, 140, 70, col, 10) + text(x + 70, 280, n[L], 11, 800, C[col][1])
+    b += arrow(320, 320, 460, 370) + arrow(660, 320, 460, 370)
+    b += box(300, 370, 320, 50, 'slate', 10) + text(460, 400, T('Virtualization host cluster', 'Cluster de hosts de virtualização', 'Clúster de hosts de virtualización')[L], 12, 800, C['slate'][1])
+    b += text(W / 2, 446, T('Arrows show "depends on". If the host cluster fails, which services are affected? The map answers.', 'As setas indicam "depende de". Se o cluster de hosts falhar, quais serviços são afetados? O mapa responde.', 'Las flechas indican «depende de». Si falla el clúster de hosts, ¿qué servicios se ven afectados? El mapa responde.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v6_ch11_two(L):
+    title = T('Configuration management and asset management', 'Gestão de configuração e gestão de ativos', 'Gestión de la configuración y gestión de activos')[L]
+    W, H = 920, 350; b = text(W / 2, 30, title, 19, 700)
+    b += box(30, 56, 420, 200, 'blue', 12) + text(240, 86, T('Service configuration management', 'Gestão de configuração de serviços', 'Gestión de la configuración del servicio')[L], 13, 800, C['blue'][1], wrapn=34)
+    b += text(240, 128, T('question: how is the service built\nand what depends on what?\n\nitems: anything that must be\ncontrolled to deliver a service\n\ndata: relationships, versions,\nsettings, owners', 'pergunta: como o serviço é montado\ne o que depende de quê?\n\nitens: tudo o que precisa ser\ncontrolado para entregar um serviço\n\ndados: relacionamentos, versões,\nconfigurações, donos', 'pregunta: ¿cómo está construido el servicio\ny qué depende de qué?\n\nelementos: todo lo que debe\ncontrolarse para prestar un servicio\n\ndatos: relaciones, versiones,\nconfiguraciones, responsables')[L], 11, 700, INK)
+    b += box(470, 56, 420, 200, 'amber', 12) + text(680, 86, T('IT asset management', 'Gestão de ativos de TI', 'Gestión de activos de TI')[L], 13, 800, C['amber'][1])
+    b += text(680, 128, T('question: what do we own, what does it\ncost and is it used and licensed?\n\nitems: anything of financial value\nthat helps deliver a service\n\ndata: cost, contracts, licences,\nwarranty, location, lifecycle', 'pergunta: o que temos, quanto custa\ne está sendo usado e licenciado?\n\nitens: tudo com valor financeiro\nque ajuda a entregar um serviço\n\ndados: custo, contratos, licenças,\ngarantia, localização, ciclo de vida', 'pregunta: ¿qué tenemos, cuánto cuesta\ny se usa y está licenciado?\n\nelementos: todo lo que tiene valor\neconómico y ayuda a prestar un servicio\n\ndatos: coste, contratos, licencias,\ngarantía, ubicación, ciclo de vida')[L], 11, 700, INK)
+    b += box(250, 274, 420, 54, 'green', 10) + text(460, 298, T('Overlap: a server is both a CI and an asset', 'Interseção: um servidor é CI e também ativo', 'Intersección: un servidor es CI y también activo')[L], 12, 800, C['green'][1]) + text(460, 318, T('share one record or link the two', 'compartilhe um registro ou ligue os dois', 'comparta un registro o vincule los dos')[L], 10, 700, INK)
+    return svg(W, H, b, title)
+
+
+def v6_ch11_sources(L):
+    title = T('Where configuration data comes from', 'De onde vêm os dados de configuração', 'De dónde vienen los datos de configuración')[L]
+    W, H = 920, 400; b = text(W / 2, 30, title, 19, 700)
+    src = [('blue', T('Discovery tools', 'Ferramentas de descoberta', 'Herramientas de descubrimiento')), ('violet', T('Cloud and virtualization APIs', 'APIs de nuvem e virtualização', 'API de nube y virtualización')), ('green', T('Device management (MDM)', 'Gestão de dispositivos (MDM)', 'Gestión de dispositivos (MDM)')),
+           ('amber', T('Purchasing and contracts', 'Compras e contratos', 'Compras y contratos')), ('rose', T('Change records and pipelines', 'Registros de mudança e pipelines', 'Registros de cambio y pipelines'))]
+    for i, (col, n) in enumerate(src):
+        y = 56 + i * 62
+        b += box(30, y, 300, 50, col, 10) + text(180, y + 30, n[L], 11, 800, C[col][1], wrapn=34) + arrow(330, y + 25, 480, 200)
+    b += box(480, 130, 220, 140, 'slate', 12) + text(590, 170, T('Reconcile', 'Reconciliar', 'Conciliar')[L], 14, 800, C['slate'][1]) + text(590, 216, T('match records,\nchoose the trusted\nsource per field,\nflag differences', 'cruzar registros,\nescolher a fonte\nconfiável de cada campo,\nsinalizar diferenças', 'cruzar registros,\nelegir la fuente\nfiable de cada campo,\nseñalar diferencias')[L], 10, 700, INK)
+    b += arrow(700, 200, 740, 200) + box(740, 130, 150, 140, 'green', 12) + text(815, 180, T('CMDB', 'CMDB', 'CMDB')[L], 15, 800, C['green'][1]) + text(815, 220, T('trusted,\nused data', 'dados\nconfiáveis e\nusados', 'datos\nfiables y\nusados')[L], 10, 700, INK)
+    b += text(W / 2, 380, T('Automate collection; keep people for decisions, relationships and exceptions.', 'Automatize a coleta; deixe as pessoas para decisões, relacionamentos e exceções.', 'Automatice la recogida; deje a las personas para decisiones, relaciones y excepciones.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v6_ch11_life(L):
+    title = T('The lifecycle of an IT asset', 'O ciclo de vida de um ativo de TI', 'El ciclo de vida de un activo de TI')[L]
+    W, H = 920, 330; b = text(W / 2, 30, title, 19, 700)
+    steps = [('slate', T('Plan', 'Planejar', 'Planificar'), T('need, budget,\nstandards', 'necessidade,\norçamento,\npadrões', 'necesidad,\npresupuesto,\nestándares')),
+             ('blue', T('Acquire', 'Adquirir', 'Adquirir'), T('buy, lease or\nsubscribe; record\nat arrival', 'comprar, alugar\nou assinar; registrar\nna chegada', 'comprar, alquilar\no suscribir; registrar\nal llegar')),
+             ('violet', T('Deploy', 'Implantar', 'Desplegar'), T('assign to a\nperson, place\nor service', 'atribuir a uma\npessoa, local\nou serviço', 'asignar a una\npersona, lugar\no servicio')),
+             ('green', T('Operate', 'Operar', 'Operar'), T('use, maintain,\nmove, patch,\ncheck use', 'usar, manter,\nmover, atualizar,\nverificar uso', 'usar, mantener,\nmover, parchear,\ncomprobar uso')),
+             ('amber', T('Retire', 'Desativar', 'Retirar'), T('remove from\nservice, reclaim\nlicences', 'tirar de\nserviço, recuperar\nlicenças', 'sacar de\nservicio, recuperar\nlicencias')),
+             ('rose', T('Dispose', 'Descartar', 'Desechar'), T('wipe data,\nresell, recycle,\nkeep evidence', 'apagar dados,\nrevender, reciclar,\nguardar evidências', 'borrar datos,\nrevender, reciclar,\nguardar pruebas'))]
+    b = _flow6(b, steps, L, h=180)
+    b += text(W / 2, 290, T('Each stage updates the record: an asset nobody tracks is still a cost, a risk and sometimes a data leak.', 'Cada etapa atualiza o registro: um ativo que ninguém acompanha continua sendo custo, risco e às vezes vazamento de dados.', 'Cada etapa actualiza el registro: un activo sin seguimiento sigue siendo coste, riesgo y a veces una fuga de datos.')[L], 11, 700, MUTED, wrapn=120)
+    return svg(W, H, b, title)
+
+
+def v6_ch11_sam(L):
+    title = T('A software licence position', 'A posição de licenciamento de um software', 'La posición de licencias de un software')[L]
+    W, H = 920, 380; b = text(W / 2, 30, title, 19, 700)
+    rows = [('blue', T('Entitlements: what you have the right to use', 'Direitos: o que você tem direito de usar', 'Derechos: lo que tiene derecho a usar'), T('purchase records, contracts, subscriptions, licence terms (per user, per device, per core)', 'registros de compra, contratos, assinaturas, termos de licença (por usuário, por dispositivo, por núcleo)', 'registros de compra, contratos, suscripciones, términos de licencia (por usuario, por dispositivo, por núcleo)')),
+            ('violet', T('Consumption: what is installed or used', 'Consumo: o que está instalado ou em uso', 'Consumo: lo que está instalado o en uso'), T('discovery, cloud portals, sign-in logs, virtualization data, applying the licence rules', 'descoberta, portais de nuvem, registros de acesso, dados de virtualização, aplicando as regras da licença', 'descubrimiento, portales de nube, registros de inicio de sesión, datos de virtualización, aplicando las reglas')),
+            ('rose', T('Shortfall: more used than owned', 'Déficit: mais usado do que adquirido', 'Déficit: más uso que derechos'), T('audit risk and unbudgeted cost: buy, remove or switch', 'risco em auditoria e custo não orçado: comprar, remover ou trocar', 'riesgo de auditoría y coste no presupuestado: comprar, retirar o cambiar')),
+            ('amber', T('Surplus: more owned than used', 'Sobra: mais adquirido do que usado', 'Excedente: más derechos que uso'), T('waste: reassign, reduce at renewal, cancel unused subscriptions', 'desperdício: realocar, reduzir na renovação, cancelar assinaturas sem uso', 'desperdicio: reasignar, reducir en la renovación, cancelar suscripciones sin uso'))]
+    b = _rows6(b, rows, L, y0=56, step=72)
+    b += text(W / 2, 360, T('Effective licence position = entitlements minus consumption, product by product.', 'Posição efetiva de licenças = direitos menos consumo, produto a produto.', 'Posición efectiva de licencias = derechos menos consumo, producto a producto.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v6-ch11-map': v6_ch11_map, 'v6-ch11-two': v6_ch11_two, 'v6-ch11-sources': v6_ch11_sources, 'v6-ch11-life': v6_ch11_life, 'v6-ch11-sam': v6_ch11_sam})
