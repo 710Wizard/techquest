@@ -1123,3 +1123,85 @@ def v5_ch12_accounts(L):
 
 
 FIGS.update({'v5-ch12-stack': v5_ch12_stack, 'v5-ch12-boot': v5_ch12_boot, 'v5-ch12-volumes': v5_ch12_volumes, 'v5-ch12-layers': v5_ch12_layers, 'v5-ch12-accounts': v5_ch12_accounts})
+
+
+# ---------------- Chapter 13: Deploying Apple devices ----------------
+def v5_ch13_flow(L):
+    title = T('Zero-touch deployment with Automated Device Enrollment', 'Implantação sem toque com o Automated Device Enrollment', 'Implementación sin contacto con Automated Device Enrollment')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    steps = [('slate', T('1. Buy', '1. Comprar', '1. Comprar'), T('from Apple or an\nauthorised reseller\nlinked to your account', 'da Apple ou de uma\nrevenda autorizada\nligada à sua conta', 'a Apple o a un\ndistribuidor autorizado\nvinculado a su cuenta')),
+             ('violet', T('2. Assign', '2. Atribuir', '2. Asignar'), T('device appears in\nApple Business; assign\nit to the Intune server', 'o dispositivo aparece no\nApple Business; atribua-o\nao servidor do Intune', 'el dispositivo aparece en\nApple Business; asígnelo\nal servidor de Intune')),
+             ('blue', T('3. Profile', '3. Perfil', '3. Perfil'), T('Intune syncs the token;\nan enrollment profile is\nassigned to the device', 'o Intune sincroniza o token;\num perfil de registro é\natribuído ao dispositivo', 'Intune sincroniza el token;\nse asigna un perfil de\ninscripción al dispositivo')),
+             ('amber', T('4. Power on', '4. Ligar', '4. Encender'), T('Setup Assistant checks\nwith Apple and downloads\nthe MDM profile', 'o Assistente de Configuração\nconsulta a Apple e baixa\no perfil de MDM', 'el Asistente de configuración\nconsulta a Apple y descarga\nel perfil MDM')),
+             ('green', T('5. Ready', '5. Pronto', '5. Listo'), T('user signs in (modern\nauth); apps and settings\narrive; supervised', 'o usuário entra (autenticação\nmoderna); chegam apps\ne configurações; supervisionado', 'el usuario inicia sesión\n(autenticación moderna); llegan\napps y ajustes; supervisado'))]
+    for i, (col, n, d) in enumerate(steps):
+        x = 30 + i * 176
+        b += box(x, 60, 160, 200, col, 12) + text(x + 80, 92, n[L], 14, 800, C[col][1]) + text(x + 80, 146, d[L], 10, 700, INK)
+        if i < 4:
+            b += arrow(x + 160, 160, x + 176, 160)
+    b += box(30, 288, 860, 104, 'rose', 12) + text(W / 2, 318, T('What makes it "zero touch"', 'O que o torna "sem toque"', 'Qué lo hace "sin contacto"')[L], 13, 800, C['rose'][1])
+    b += text(W / 2, 344, T('the device is tied to the organisation before it ships, so even after an erase it re-enrolls;\nusers can\'t skip or remove management', 'o dispositivo fica ligado à organização antes do envio, então mesmo depois de apagado\nele se registra de novo; o usuário não pula nem remove o gerenciamento', 'el dispositivo queda vinculado a la organización antes del envío, así que incluso tras un borrado\nvuelve a inscribirse; el usuario no puede omitir ni quitar la administración')[L], 11, 700, INK)
+    return svg(W, H, b, title)
+
+
+def v5_ch13_ab(L):
+    title = T('What Apple Business does for IT', 'O que o Apple Business faz pela TI', 'Qué hace Apple Business por TI')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    items = [('blue', T('Devices', 'Dispositivos', 'Dispositivos'), T('purchased devices appear\nautomatically; assign each\nto an MDM server', 'os dispositivos comprados\naparecem sozinhos; atribua\ncada um a um servidor MDM', 'los dispositivos comprados\naparecen solos; asigne cada\nuno a un servidor MDM')),
+             ('violet', T('Device management', 'Gerenciamento', 'Administración'), T('built-in MDM with Blueprints,\nor link a third-party MDM\nsuch as Intune', 'MDM interno com Blueprints,\nou vincule um MDM de\nterceiros como o Intune', 'MDM integrado con Blueprints,\no vincule un MDM de\nterceros como Intune')),
+             ('green', T('Apps and books', 'Apps e livros', 'Apps y libros'), T('buy licences in volume;\nlocations and tokens\nsync them to the MDM', 'compre licenças por volume;\nlocais e tokens as\nsincronizam com o MDM', 'compre licencias por volumen;\nubicaciones y tokens las\nsincronizan con el MDM')),
+             ('amber', T('Accounts', 'Contas', 'Cuentas'), T('Managed Apple Accounts;\nfederation and directory\nsync with Entra ID', 'Contas Apple Gerenciadas;\nfederação e sincronização\nde diretório com o Entra ID', 'cuentas de Apple administradas;\nfederación y sincronización\nde directorio con Entra ID')),
+             ('slate', T('People and roles', 'Pessoas e funções', 'Personas y roles'), T('groups, built-in and\ncustom roles for\nadministrators', 'grupos, funções internas\ne personalizadas para\nadministradores', 'grupos, roles integrados\ny personalizados para\nadministradores')),
+             ('rose', T('More', 'Mais', 'Más'), T('email and calendar with your\ndomain, AppleCare+ for\nBusiness, Admin API', 'e-mail e agenda com o seu\ndomínio, AppleCare+ for\nBusiness, Admin API', 'correo y calendario con su\ndominio, AppleCare+ for\nBusiness, Admin API'))]
+    for i, (col, n, d) in enumerate(items):
+        r, c = divmod(i, 3)
+        x = 30 + c * 296; y = 60 + r * 170
+        b += box(x, y, 268, 150, col, 12) + text(x + 134, y + 34, n[L], 14, 800, C[col][1]) + text(x + 134, y + 76, d[L], 11, 700, INK)
+    b += text(W / 2, 404, T('Free since 14 April 2026; it replaced Apple Business Manager, Apple Business Essentials and Apple Business Connect.', 'Gratuito desde 14 de abril de 2026; substituiu o Apple Business Manager, o Apple Business Essentials e o Apple Business Connect.', 'Gratuito desde el 14 de abril de 2026; sustituyó a Apple Business Manager, Apple Business Essentials y Apple Business Connect.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v5_ch13_paths(L):
+    title = T('Choosing the enrollment path for Apple devices', 'Escolhendo o caminho de registro dos dispositivos Apple', 'Elegir la vía de inscripción de los dispositivos Apple')[L]
+    W, H = 920, 440; b = text(W / 2, 30, title, 19, 700)
+    rows = [('blue', T('Bought from Apple or a linked reseller', 'Comprado da Apple ou de revenda vinculada', 'Comprado a Apple o a un distribuidor vinculado'), T('Automated Device Enrollment: supervised, locked, zero-touch', 'Automated Device Enrollment: supervisionado, travado, sem toque', 'Automated Device Enrollment: supervisado, bloqueado, sin contacto')),
+            ('violet', T('Company-owned, bought elsewhere', 'Da empresa, comprado em outro lugar', 'De la empresa, comprado en otro sitio'), T('add with Apple Configurator (Mac or iPhone), then ADE; 30-day provisional period', 'adicionar com o Apple Configurator (Mac ou iPhone), depois ADE; 30 dias provisórios', 'añadir con Apple Configurator (Mac o iPhone), después ADE; 30 días provisionales')),
+            ('green', T('Company-owned, user signs in', 'Da empresa, usuário entra', 'De la empresa, el usuario inicia sesión'), T('account-driven device enrollment with a Managed Apple Account', 'registro de dispositivo por conta com uma Conta Apple Gerenciada', 'inscripción de dispositivo por cuenta con una cuenta de Apple administrada')),
+            ('amber', T('Personal (BYOD)', 'Pessoal (BYOD)', 'Personal (BYOD)'), T('account-driven User Enrollment: separate work volume, privacy kept', 'Registro de Usuário por conta: volume de trabalho separado, privacidade mantida', 'inscripción de usuario por cuenta: volumen de trabajo separado, privacidad')),
+            ('slate', T('Shared iPad', 'iPad Compartilhado', 'iPad compartido'), T('ADE without user affinity + Shared iPad (Managed Apple Accounts or temporary session)', 'ADE sem afinidade + iPad Compartilhado (Contas Gerenciadas ou sessão temporária)', 'ADE sin afinidad + iPad compartido (cuentas administradas o sesión temporal)')),
+            ('rose', T('Kiosk or single purpose', 'Quiosque ou uso único', 'Quiosco o uso único'), T('ADE without user affinity + single app mode or app lock', 'ADE sem afinidade + modo de app único ou bloqueio de app', 'ADE sin afinidad + modo de app única o bloqueo de app'))]
+    for i, (col, n, d) in enumerate(rows):
+        y = 52 + i * 62
+        b += box(30, y, 860, 54, col, 8) + text(46, y + 23, n[L], 13, 800, C[col][1], anchor='start') + text(46, y + 43, d[L], 10, 700, INK, anchor='start')
+    b += text(W / 2, 430, T('Supervision comes only from ADE or Apple Configurator.', 'A supervisão só vem do ADE ou do Apple Configurator.', 'La supervisión solo llega con ADE o Apple Configurator.')[L], 11, 700, MUTED)
+    return svg(W, H + 6, b, title)
+
+
+def v5_ch13_shared(L):
+    title = T('Shared iPad', 'iPad Compartilhado', 'iPad compartido')[L]
+    W, H = 920, 290; b = text(W / 2, 30, title, 19, 700)
+    cols = [('blue', T('Managed Apple Account sessions', 'Sessões com Conta Apple Gerenciada', 'Sesiones con cuenta de Apple administrada'), T('each user signs in; their data\nis cached on the iPad and\nsynced with iCloud; IT sets\nthe number of users or\nstorage per user', 'cada usuário entra; os dados\nficam em cache no iPad e\nsincronizados com o iCloud; a TI\ndefine o número de usuários\nou o espaço por usuário', 'cada usuario inicia sesión; sus\ndatos se guardan en caché en el\niPad y se sincronizan con iCloud;\nTI fija el número de usuarios\no el espacio por usuario')),
+            ('green', T('Temporary session only', 'Só sessão temporária', 'Solo sesión temporal'), T('no account needed; everything\nis erased when the user\nsigns out; good for kiosks,\nshops and guests', 'sem conta; tudo é apagado\nquando o usuário sai;\nbom para quiosques,\nlojas e visitantes', 'sin cuenta; todo se borra\ncuando el usuario sale;\nbueno para quioscos,\ntiendas e invitados')),
+            ('amber', T('Requirements', 'Requisitos', 'Requisitos'), T('supervised through ADE,\nenrollment profile set to\nShared iPad, enough storage;\nsign-in with Entra ID via\nfederation', 'supervisionado pelo ADE,\nperfil de registro como\niPad Compartilhado, espaço\nsuficiente; entrada com\nEntra ID por federação', 'supervisado mediante ADE,\nperfil de inscripción como\niPad compartido, espacio\nsuficiente; inicio de sesión\ncon Entra ID por federación'))]
+    for i, (col, n, d) in enumerate(cols):
+        x = 30 + i * 296
+        b += box(x, 60, 268, 200, col, 12) + text(x + 134, 94, n[L], 13, 800, C[col][1], wrapn=26) + text(x + 134, 150, d[L], 11, 700, INK)
+    return svg(W, H, b, title)
+
+
+def v5_ch13_life(L):
+    title = T('Apple device lifecycle actions', 'Ações no ciclo de vida dos dispositivos Apple', 'Acciones del ciclo de vida de los dispositivos Apple')[L]
+    W, H = 920, 430; b = text(W / 2, 30, title, 19, 700)
+    rows = [('blue', T('Enrollment deadline', 'Prazo de registro', 'Plazo de inscripción'), T('OS 26+: Apple Business can make a device enroll by a set date', 'OS 26+: o Apple Business pode exigir que o dispositivo se registre até uma data', 'OS 26+: Apple Business puede exigir que el dispositivo se inscriba antes de una fecha')),
+            ('violet', T('Management migration', 'Migração de gerenciamento', 'Migración de administración'), T('OS 26+: move devices to a new MDM service without erasing them', 'OS 26+: passar dispositivos para outro MDM sem apagá-los', 'OS 26+: pasar dispositivos a otro MDM sin borrarlos')),
+            ('green', T('Return to Service', 'Return to Service', 'Return to Service'), T('erase and re-enroll automatically, keeping Wi-Fi: ready for the next user', 'apagar e registrar de novo automaticamente, mantendo o Wi-Fi: pronto para o próximo', 'borrar y volver a inscribir automáticamente, conservando el wifi: listo para el siguiente')),
+            ('amber', T('Lost Mode', 'Modo Perdido', 'Modo Perdido'), T('supervised: lock with a message and phone number, and locate the device', 'supervisionado: bloquear com mensagem e telefone, e localizar o dispositivo', 'supervisado: bloquear con un mensaje y un teléfono, y localizar el dispositivo')),
+            ('rose', T('Erase or retire', 'Apagar ou desativar', 'Borrar o retirar'), T('erase: company device back to factory; retire: remove work data only', 'apagar: dispositivo da empresa volta ao de fábrica; desativar: só dados de trabalho', 'borrar: dispositivo de empresa a fábrica; retirar: solo datos de trabajo')),
+            ('slate', T('Release', 'Liberar', 'Liberar'), T('remove from Apple Business when sold or given away, so it isn\'t re-enrolled', 'remover do Apple Business ao vender ou doar, para não ser registrado de novo', 'quitar de Apple Business al venderlo o regalarlo, para que no se reinscriba'))]
+    for i, (col, n, d) in enumerate(rows):
+        y = 52 + i * 62
+        b += box(30, y, 860, 54, col, 8) + text(46, y + 23, n[L], 13, 800, C[col][1], anchor='start') + text(46, y + 43, d[L], 10, 700, INK, anchor='start')
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v5-ch13-flow': v5_ch13_flow, 'v5-ch13-ab': v5_ch13_ab, 'v5-ch13-paths': v5_ch13_paths, 'v5-ch13-shared': v5_ch13_shared, 'v5-ch13-life': v5_ch13_life})
