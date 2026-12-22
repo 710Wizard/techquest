@@ -2053,3 +2053,104 @@ def v4_ch19_cloud(L):
 
 
 FIGS.update({'v4-ch19-method': v4_ch19_method, 'v4-ch19-boot': v4_ch19_boot, 'v4-ch19-net': v4_ch19_net, 'v4-ch19-perf': v4_ch19_perf, 'v4-ch19-cloud': v4_ch19_cloud})
+
+
+# ---------- Chapter 20: Exam preparation and careers ----------
+def v4_ch20_exams(L):
+    title = T('The three exams this volume prepares you for', 'As três provas para as quais este volume prepara', 'Los tres exámenes para los que te prepara este volumen')[L]
+    W, H = 920, 430; b = text(W / 2, 30, title, 19, 700)
+    ex = [('blue', 'CompTIA Cloud+', 'CV0-004', [T('max. 90 questions, 90 min', 'máx. 90 questões, 90 min', 'máx. 90 preguntas, 90 min'), T('pass: 750 (100–900)', 'aprovação: 750 (100–900)', 'aprobado: 750 (100–900)'), T('multiple choice + PBQs', 'múltipla escolha + PBQs', 'opción múltiple + PBQ'), T('vendor-neutral, 3-year cert', 'neutra, válida 3 anos', 'neutral, válida 3 años')], [('23', T('Architecture', 'Arquitetura', 'Arquitectura')), ('19', T('Deployment', 'Implantação', 'Implementación')), ('17', T('Operations', 'Operações', 'Operaciones')), ('19', T('Security', 'Segurança', 'Seguridad')), ('10', 'DevOps'), ('12', T('Troubleshooting', 'Solução de problemas', 'Resolución de problemas'))]),
+          ('teal', 'CompTIA Linux+', 'XK0-006', [T('max. 90 questions, 90 min', 'máx. 90 questões, 90 min', 'máx. 90 preguntas, 90 min'), T('pass: 720 (100–900)', 'aprovação: 720 (100–900)', 'aprobado: 720 (100–900)'), T('multiple choice + PBQs', 'múltipla escolha + PBQs', 'opción múltiple + PBQ'), T('distro-neutral, 3-year cert', 'neutra de distro, válida 3 anos', 'neutral de distro, válida 3 años')], [('23', T('System management', 'Gerência do sistema', 'Gestión del sistema')), ('20', T('Services and users', 'Serviços e usuários', 'Servicios y usuarios')), ('18', T('Security', 'Segurança', 'Seguridad')), ('17', T('Automation, scripting', 'Automação, scripts', 'Automatización, scripts')), ('22', T('Troubleshooting', 'Solução de problemas', 'Resolución de problemas'))]),
+          ('violet', 'Microsoft AZ-900', 'Azure Fundamentals', [T('about 40–60 questions, 45 min', 'cerca de 40–60 questões, 45 min', 'unas 40–60 preguntas, 45 min'), T('pass: 700 (1–1000)', 'aprovação: 700 (1–1000)', 'aprobado: 700 (1–1000)'), T('several question formats', 'vários formatos de questão', 'varios formatos de pregunta'), T('fundamentals: does not expire', 'fundamentals: não expira', 'fundamentals: no caduca')], [('25–30', T('Cloud concepts', 'Conceitos de nuvem', 'Conceptos de nube')), ('35–40', T('Architecture, services', 'Arquitetura, serviços', 'Arquitectura, servicios')), ('30–35', T('Management, governance', 'Gerenciamento, governança', 'Administración, gobernanza'))])]
+    for i, (col, n, code, facts, doms) in enumerate(ex):
+        x = 30 + i * 290
+        b += box(x, 52, 270, 362, col, 12) + text(x + 135, 80, n, 14, 800, C[col][1]) + text(x + 135, 102, code, 11, 800, INK, mono=True)
+        for j, f in enumerate(facts):
+            b += text(x + 18, 130 + j * 22, '• ' + f[L], 10, 700, INK, anchor='start')
+        b += text(x + 135, 236, T('Domains (%)', 'Domínios (%)', 'Dominios (%)')[L], 11, 800, C[col][1])
+        for j, (p, d) in enumerate(doms):
+            y = 256 + j * 24
+            b += box(x + 14, y, 242, 20, 'slate', 5) + text(x + 24, y + 14, p, 10, 800, C[col][1], anchor='start') + text(x + 74, y + 14, d if isinstance(d, str) else d[L], 10, 700, INK, anchor='start')
+    return svg(W, H, b, title)
+
+
+def v4_ch20_map(L):
+    title = T('Where each exam is covered in this volume', 'Onde cada prova é coberta neste volume', 'Dónde se cubre cada examen en este volumen')[L]
+    W, H = 920, 450; b = text(W / 2, 30, title, 19, 700)
+    chs = list(range(1, 21))
+    cols = {'Cloud+': ('blue', {1, 2, 3, 4, 12, 13, 16, 17, 18, 19}), 'Linux+': ('teal', {1, 3, 5, 6, 7, 8, 9, 10, 11, 19}), 'AZ-900': ('violet', {4, 12, 14, 15, 17})}
+    b += text(110, 70, T('Chapter', 'Capítulo', 'Capítulo')[L], 11, 800, INK, anchor='end')
+    for i, c in enumerate(chs):
+        x = 128 + i * 38
+        b += text(x + 14, 70, str(c), 11, 800, INK)
+    for r, (name, (col, s)) in enumerate(cols.items()):
+        y = 86 + r * 46
+        b += text(110, y + 22, name, 12, 800, C[col][1], anchor='end')
+        for i, c in enumerate(chs):
+            x = 128 + i * 38
+            if c in s: b += box(x, y, 30, 32, col, 6)
+            else: b += f'<rect x="{x}" y="{y}" width="30" height="32" rx="6" fill="none" stroke="#CBD5E1" stroke-dasharray="3 3"/>'
+    b += box(30, 236, 860, 190, 'slate', 12) + text(W / 2, 262, T('Final chapters to review before each exam', 'Capítulos finais para revisar antes de cada prova', 'Capítulos finales que repasar antes de cada examen')[L], 13, 800, INK)
+    tips = [T('Cloud+: 4, 12, 13, 16, 17, 18, 19 and the labs on scaling, backups, IAM and pipelines', 'Cloud+: 4, 12, 13, 16, 17, 18, 19 e os laboratórios de escalonamento, backups, IAM e pipelines', 'Cloud+: 4, 12, 13, 16, 17, 18, 19 y los laboratorios de escalado, copias, IAM y canalizaciones'), T('Linux+: 5 to 11 and 19, typing every command in the labs yourself', 'Linux+: 5 a 11 e 19, digitando você mesmo cada comando dos laboratórios', 'Linux+: 5 a 11 y 19, escribiendo tú cada comando de los laboratorios'), T('AZ-900: 4, 12, 14 and 15, plus the free Microsoft Learn path for AZ-900', 'AZ-900: 4, 12, 14 e 15, mais a trilha gratuita do Microsoft Learn para o AZ-900', 'AZ-900: 4, 12, 14 y 15, más la ruta gratuita de Microsoft Learn para el AZ-900'), T('All three: the review questions and practice scenarios at the end of every chapter', 'As três: as questões de revisão e os cenários de prática no fim de cada capítulo', 'Los tres: las preguntas de repaso y los escenarios de práctica al final de cada capítulo')]
+    for i, t in enumerate(tips):
+        b += text(56, 300 + i * 32, '• ' + t[L], 11, 700, INK, anchor='start')
+    return svg(W, H, b, title)
+
+
+def v4_ch20_plan(L):
+    title = T('A 12-week study plan', 'Um plano de estudos de 12 semanas', 'Un plan de estudio de 12 semanas')[L]
+    W, H = 920, 400; b = text(W / 2, 30, title, 19, 700)
+    ph = [('blue', T('Weeks 1–4', 'Semanas 1–4', 'Semanas 1–4'), T('Learn', 'Aprender', 'Aprender'), [T('read 4–5 chapters a week', 'ler 4–5 capítulos por semana', 'leer 4–5 capítulos por semana'), T('do every lab', 'fazer todos os laboratórios', 'hacer todos los laboratorios'), T('flash cards for terms', 'flashcards dos termos', 'tarjetas con los términos')]),
+          ('teal', T('Weeks 5–8', 'Semanas 5–8', 'Semanas 5–8'), T('Practise', 'Praticar', 'Practicar'), [T('home lab or free cloud tier', 'laboratório em casa ou nível gratuito', 'laboratorio en casa o nivel gratuito'), T('review questions per domain', 'questões de revisão por domínio', 'preguntas de repaso por dominio'), T('redo labs without the book', 'refazer laboratórios sem o livro', 'rehacer laboratorios sin el libro')]),
+          ('amber', T('Weeks 9–11', 'Semanas 9–11', 'Semanas 9–11'), T('Test', 'Testar', 'Probar'), [T('timed practice exams', 'simulados cronometrados', 'simulacros cronometrados'), T('study weak domains', 'estudar domínios fracos', 'estudiar dominios débiles'), T('PBQ drills', 'treinos de PBQ', 'ejercicios de PBQ')]),
+          ('rose', T('Week 12', 'Semana 12', 'Semana 12'), T('Exam', 'Prova', 'Examen'), [T('light review only', 'só revisão leve', 'solo repaso ligero'), T('check ID and test centre', 'conferir documento e local', 'comprobar documento y centro'), T('sleep well', 'dormir bem', 'dormir bien')])]
+    for i, (col, wk, n, items) in enumerate(ph):
+        x = 30 + i * 218
+        b += box(x, 56, 200, 230, col, 12) + text(x + 100, 84, wk[L], 12, 800, C[col][1]) + text(x + 100, 110, n[L], 16, 800, INK)
+        for j, t in enumerate(items):
+            b += text(x + 16, 146 + j * 30, '• ' + t[L], 10, 700, INK, anchor='start')
+        if i < 3: b += arrow(x + 200, 170, x + 218, 170)
+    b += box(30, 304, 860, 74, 'slate', 12) + text(W / 2, 332, T('Ready when practice exams are consistently 85% or more, and you can explain why each wrong option is wrong.', 'Você está pronto quando os simulados ficam sempre em 85% ou mais e você sabe explicar por que cada alternativa errada está errada.', 'Estás listo cuando los simulacros dan siempre un 85 % o más y sabes explicar por qué cada opción incorrecta lo es.')[L], 11, 800, INK) + text(W / 2, 356, T('About 1 hour a day on weekdays and 3 hours at weekends is enough for most people.', 'Cerca de 1 hora por dia nos dias úteis e 3 horas nos fins de semana basta para a maioria das pessoas.', 'Alrededor de 1 hora al día entre semana y 3 horas los fines de semana basta para la mayoría.')[L], 10, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v4_ch20_day(L):
+    title = T('Exam day: managing time and question types', 'Dia da prova: gerenciar o tempo e os tipos de questão', 'Día del examen: gestionar el tiempo y los tipos de pregunta')[L]
+    W, H = 920, 430; b = text(W / 2, 30, title, 19, 700)
+    x0, w = 50, 820
+    segs = [(0.12, 'amber', T('skim PBQs, flag', 'olhar PBQs, marcar', 'ver PBQ, marcar')), (0.55, 'blue', T('multiple choice, ~40 s each', 'múltipla escolha, ~40 s cada', 'opción múltiple, ~40 s cada una')), (0.23, 'teal', T('back to PBQs', 'voltar aos PBQs', 'volver a los PBQ')), (0.10, 'violet', T('review flagged', 'revisar marcadas', 'revisar marcadas'))]
+    x = x0
+    for frac, col, lab in segs:
+        ww = w * frac
+        b += box(x, 70, ww - 4, 56, col, 8) + text(x + ww / 2, 103, lab[L], 10, 800, C[col][1], wrapn=int(ww / 7))
+        x += ww
+    b += text(x0, 146, '0 min', 10, 700, MUTED, anchor='start') + text(x0 + w, 146, '90 min', 10, 700, MUTED, anchor='end')
+    b += box(30, 170, 420, 236, 'blue', 12) + text(240, 196, T('Multiple choice', 'Múltipla escolha', 'Opción múltiple')[L], 13, 800, C['blue'][1])
+    for i, t in enumerate([T('read the last sentence first: what is asked?', 'leia a última frase primeiro: o que se pede?', 'lee primero la última frase: ¿qué se pregunta?'), T('spot keywords: BEST, FIRST, MOST, LEAST', 'ache as palavras-chave: MELHOR, PRIMEIRO, MAIS', 'busca las claves: MEJOR, PRIMERO, MÁS'), T('eliminate the clearly wrong options', 'elimine as alternativas claramente erradas', 'descarta las opciones claramente erróneas'), T('choose for the scenario, not real life', 'escolha pelo cenário, não pela vida real', 'elige por el escenario, no por tu experiencia'), T('never leave a question blank', 'nunca deixe questão em branco', 'nunca dejes una pregunta en blanco')]):
+        b += text(48, 230 + i * 34, '• ' + t[L], 11, 700, INK, anchor='start')
+    b += box(470, 170, 420, 236, 'amber', 12) + text(680, 196, T('Performance-based (PBQs)', 'Baseadas em desempenho (PBQs)', 'Basadas en rendimiento (PBQ)')[L], 13, 800, C['amber'][1])
+    for i, t in enumerate([T('simulations, drag-and-drop, configure a screen', 'simulações, arrastar e soltar, configurar uma tela', 'simulaciones, arrastrar y soltar, configurar una pantalla'), T('read all instructions and every tab', 'leia todas as instruções e todas as abas', 'lee todas las instrucciones y cada pestaña'), T('check your work before moving on', 'confira o trabalho antes de seguir', 'revisa tu trabajo antes de seguir'), T('do not let one PBQ eat 20 minutes', 'não deixe um PBQ comer 20 minutos', 'no dejes que un PBQ se coma 20 minutos'), T('the labs in this book are your training', 'os laboratórios deste livro são seu treino', 'los laboratorios de este libro son tu entrenamiento')]):
+        b += text(488, 230 + i * 34, '• ' + t[L], 11, 700, INK, anchor='start')
+    return svg(W, H, b, title)
+
+
+def v4_ch20_career(L):
+    title = T('Career paths from this volume', 'Caminhos de carreira a partir deste volume', 'Itinerarios profesionales a partir de este volumen')[L]
+    W, H = 920, 440; b = text(W / 2, 30, title, 19, 700)
+    b += box(330, 54, 260, 64, 'slate', 12) + text(460, 80, T('Help desk / IT support', 'Help desk / suporte de TI', 'Soporte / mesa de ayuda')[L], 12, 800, INK) + text(460, 102, 'A+ · Network+ · Security+', 10, 700, MUTED)
+    mid = [('teal', T('Linux administrator', 'Administrador Linux', 'Administrador Linux'), 'Linux+ · RHCSA'), ('blue', T('Cloud support / admin', 'Suporte / admin de nuvem', 'Soporte / admin de nube'), 'Cloud+ · AZ-900 · AZ-104'), ('violet', T('Systems / virtualization', 'Sistemas / virtualização', 'Sistemas / virtualización'), T('hypervisors, storage, backup', 'hipervisores, armazenamento, backup', 'hipervisores, almacenamiento, copias'))]
+    for i, (col, n, c) in enumerate(mid):
+        x = 40 + i * 290
+        b += box(x, 160, 260, 70, col, 12) + text(x + 130, 188, n[L], 12, 800, C[col][1]) + text(x + 130, 212, c if isinstance(c, str) else c[L], 10, 700, INK)
+        b += arrow(460, 118, x + 130, 160)
+    top = [(T('Cloud engineer', 'Engenheiro de nuvem', 'Ingeniero de nube'), 'AZ-104 · AWS SAA'), (T('DevOps / platform', 'DevOps / plataforma', 'DevOps / plataforma'), 'Terraform · CKA · AZ-400'), (T('SRE', 'SRE', 'SRE'), T('SLOs, automation, on-call', 'SLOs, automação, plantão', 'SLO, automatización, guardias')), (T('Cloud security', 'Segurança em nuvem', 'Seguridad en la nube'), 'AZ-500 · CCSK'), (T('FinOps analyst', 'Analista de FinOps', 'Analista de FinOps'), 'FinOps Practitioner'), (T('Solutions architect', 'Arquiteto de soluções', 'Arquitecto de soluciones'), 'AZ-305 · Volume 7')]
+    for i, (n, c) in enumerate(top):
+        x = 30 + i * 145
+        b += box(x, 290, 135, 84, 'amber', 10) + text(x + 67, 320, n[L], 11, 800, C['amber'][1], wrapn=16) + text(x + 67, 356, c if isinstance(c, str) else c[L], 9, 700, INK, wrapn=20)
+    for xm in (170, 460, 750):
+        b += arrow(xm, 230, xm, 290)
+    b += text(W / 2, 410, T('Certificates open doors; a portfolio of real projects and clear communication get you hired.', 'Certificações abrem portas; um portfólio de projetos reais e boa comunicação fazem você ser contratado.', 'Las certificaciones abren puertas; un portafolio de proyectos reales y una buena comunicación te consiguen el trabajo.')[L], 11, 800, INK)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v4-ch20-exams': v4_ch20_exams, 'v4-ch20-map': v4_ch20_map, 'v4-ch20-plan': v4_ch20_plan, 'v4-ch20-day': v4_ch20_day, 'v4-ch20-career': v4_ch20_career})
