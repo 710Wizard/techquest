@@ -114,3 +114,102 @@ def v5_ch01_zt(L):
 
 
 FIGS.update({'v5-ch01-shift': v5_ch01_shift, 'v5-ch01-stack': v5_ch01_stack, 'v5-ch01-mdm': v5_ch01_mdm, 'v5-ch01-owner': v5_ch01_owner, 'v5-ch01-zt': v5_ch01_zt})
+
+
+# ---------------------------------------------------------------- Chapter 2: Entra ID tenants, users, groups, roles
+def v5_ch02_tenant(L):
+    title = T('Inside a Microsoft Entra tenant', 'Por dentro de um locatário do Microsoft Entra', 'Dentro de un inquilino de Microsoft Entra')[L]
+    W, H = 920, 470; b = text(W / 2, 30, title, 19, 700)
+    b += box(30, 52, 860, 380, 'violet', 16) + text(460, 80, T('Tenant: one organisation · tenant ID (GUID) · techquestlab.onmicrosoft.com + verified custom domains', 'Locatário: uma organização · ID do locatário (GUID) · techquestlab.onmicrosoft.com + domínios personalizados verificados', 'Inquilino: una organización · ID de inquilino (GUID) · techquestlab.onmicrosoft.com + dominios personalizados verificados')[L], 12, 800, C['violet'][1])
+    items = [('blue', T('Users', 'Usuários', 'Usuarios'), T('members and guests\ncloud-only or synced', 'membros e convidados\nsó na nuvem ou sincronizados', 'miembros e invitados\nsolo nube o sincronizados')),
+             ('teal', T('Groups', 'Grupos', 'Grupos'), T('security · Microsoft 365\nassigned or dynamic', 'segurança · Microsoft 365\natribuídos ou dinâmicos', 'seguridad · Microsoft 365\nasignados o dinámicos')),
+             ('amber', T('Devices', 'Dispositivos', 'Dispositivos'), T('joined · hybrid joined\nregistered', 'ingressados · híbridos\nregistrados', 'unidos · híbridos\nregistrados')),
+             ('green', T('Applications', 'Aplicativos', 'Aplicaciones'), T('enterprise apps\napp registrations', 'apps empresariais\nregistros de apps', 'apps empresariales\nregistros de apps')),
+             ('rose', T('Roles', 'Funções', 'Roles'), T('built-in and custom\nscoped assignments', 'internas e personalizadas\natribuições com escopo', 'integrados y personalizados\nasignaciones con ámbito')),
+             ('slate', T('Admin units', 'Unidades administrativas', 'Unidades administrativas'), T('slices of the directory\nfor delegation', 'fatias do diretório\npara delegar', 'partes del directorio\npara delegar'))]
+    for i, (col, n, d) in enumerate(items):
+        x = 60 + (i % 3) * 270; y = 104 + (i // 3) * 130
+        b += box(x, y, 250, 110, col, 12) + text(x + 125, y + 32, n[L], 14, 800, C[col][1]) + text(x + 125, y + 62, d[L], 11, 700, INK)
+    b += box(60, 370, 790, 46, 'slate', 10) + text(455, 398, T('Settings: tenant properties · company branding · user, group, device and external collaboration settings · licences', 'Configurações: propriedades do locatário · identidade visual · usuários, grupos, dispositivos e colaboração externa · licenças', 'Ajustes: propiedades del inquilino · personalización de marca · usuarios, grupos, dispositivos y colaboración externa · licencias')[L], 11, 700, INK)
+    b += text(W / 2, 455, T('Editions: Free · P1 (Conditional Access, dynamic groups) · P2 (ID Protection, PIM) · ID Governance add-on', 'Edições: Free · P1 (Acesso Condicional, grupos dinâmicos) · P2 (ID Protection, PIM) · complemento ID Governance', 'Ediciones: Free · P1 (acceso condicional, grupos dinámicos) · P2 (ID Protection, PIM) · complemento ID Governance')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v5_ch02_groups(L):
+    title = T('Group types and membership types', 'Tipos de grupo e tipos de associação', 'Tipos de grupo y tipos de pertenencia')[L]
+    W, H = 920, 450; b = text(W / 2, 30, title, 19, 700)
+    hdr = [T('Assigned', 'Atribuído', 'Asignado'), T('Dynamic user', 'Usuário dinâmico', 'Usuario dinámico'), T('Dynamic device', 'Dispositivo dinâmico', 'Dispositivo dinámico')]
+    for j, h in enumerate(hdr):
+        b += box(250 + j * 215, 56, 205, 44, 'slate', 8) + text(352 + j * 215, 84, h[L], 13, 800, INK)
+    rows = [('blue', T('Security group', 'Grupo de segurança', 'Grupo de seguridad'), T('access to apps, policies,\nlicences, Intune targeting', 'acesso a apps, políticas,\nlicenças, destino no Intune', 'acceso a apps, directivas,\nlicencias, destino en Intune'), ['✓', '✓', '✓']),
+            ('teal', T('Microsoft 365 group', 'Grupo do Microsoft 365', 'Grupo de Microsoft 365'), T('shared mailbox, calendar,\nfiles, Teams', 'caixa, calendário,\narquivos, Teams', 'buzón, calendario,\narchivos, Teams'), ['✓', '✓', '✗']),
+            ('rose', T('Role-assignable group', 'Grupo atribuível a função', 'Grupo asignable a roles'), T('holds Entra roles;\nset only at creation', 'recebe funções do Entra;\ndefinido só na criação', 'recibe roles de Entra;\nsolo al crearlo'), ['✓', '✗', '✗'])]
+    for i, (col, n, d, marks) in enumerate(rows):
+        y = 116 + i * 96
+        b += box(30, y, 210, 84, col, 10) + text(135, y + 28, n[L], 12, 800, C[col][1], wrapn=30) + text(135, y + 56, d[L], 9, 700, INK)
+        for j, m in enumerate(marks):
+            ok = m == '✓'
+            b += box(250 + j * 215, y, 205, 84, 'green' if ok else 'rose', 10) + text(352 + j * 215, y + 52, m, 28, 800, C['green' if ok else 'rose'][1])
+    b += text(W / 2, 420, T('Dynamic rules: user.department -eq "Finance" · device.deviceOSType -startsWith "iOS". Members can\'t be added by hand.', 'Regras dinâmicas: user.department -eq "Finance" · device.deviceOSType -startsWith "iOS". Membros não podem ser adicionados à mão.', 'Reglas dinámicas: user.department -eq "Finance" · device.deviceOSType -startsWith "iOS". No se pueden añadir miembros a mano.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v5_ch02_roles(L):
+    title = T('Least privilege: pick the smallest role that does the job', 'Privilégio mínimo: escolha a menor função que resolve', 'Privilegio mínimo: elige el rol más pequeño que haga el trabajo')[L]
+    W, H = 920, 470; b = text(W / 2, 30, title, 19, 700)
+    rows = [('rose', 'Global Administrator', T('everything; keep fewer than five, plus emergency accounts', 'tudo; mantenha menos de cinco, mais contas de emergência', 'todo; menos de cinco, más cuentas de emergencia')),
+            ('rose', 'Privileged Role Administrator', T('assigns roles and manages PIM', 'atribui funções e gerencia o PIM', 'asigna roles y gestiona PIM')),
+            ('amber', 'User Administrator', T('users and groups, resets most passwords', 'usuários e grupos, redefine a maioria das senhas', 'usuarios y grupos, restablece casi todas las contraseñas')),
+            ('amber', 'Intune Administrator', T('everything in Intune', 'tudo no Intune', 'todo en Intune')),
+            ('amber', 'Conditional Access Administrator', T('Conditional Access policies', 'políticas de Acesso Condicional', 'directivas de acceso condicional')),
+            ('blue', 'Helpdesk Administrator', T('passwords of non-admins, invalidate sessions', 'senhas de não administradores, invalidar sessões', 'contraseñas de no administradores, invalidar sesiones')),
+            ('blue', 'Groups Administrator', T('groups and group settings', 'grupos e configurações de grupos', 'grupos y ajustes de grupos')),
+            ('blue', 'License Administrator', T('licence assignments, usage location', 'atribuição de licenças, local de uso', 'asignación de licencias, ubicación de uso')),
+            ('green', 'Global Reader', T('read everything, change nothing', 'lê tudo, não altera nada', 'lee todo, no cambia nada'))]
+    for i, (col, n, d) in enumerate(rows):
+        y = 56 + i * 40
+        b += box(40 + (0 if col == 'rose' else 30 if col == 'amber' else 60 if col == 'blue' else 90), y, 300, 32, col, 8) + text(190 + (0 if col == 'rose' else 30 if col == 'amber' else 60 if col == 'blue' else 90), y + 21, n, 11, 800, C[col][1])
+        b += text(460, y + 21, d[L], 11, 700, INK, anchor='start')
+    b += box(40, 424, 840, 32, 'violet', 8) + text(460, 445, T('Assign at the narrowest scope (an administrative unit or one app), through PIM when possible, to groups that are role-assignable.', 'Atribua no menor escopo (uma unidade administrativa ou um app), pelo PIM quando possível, a grupos atribuíveis a funções.', 'Asigna en el ámbito más pequeño (una unidad administrativa o una app), con PIM cuando sea posible, a grupos asignables a roles.')[L], 11, 700, INK)
+    return svg(W, H, b, title)
+
+
+def v5_ch02_au(L):
+    title = T('Administrative units: delegate a slice of the directory', 'Unidades administrativas: delegue uma fatia do diretório', 'Unidades administrativas: delega una parte del directorio')[L]
+    W, H = 920, 450; b = text(W / 2, 30, title, 19, 700)
+    b += box(30, 56, 860, 60, 'slate', 12) + text(460, 82, T('Tenant scope: a role assigned here applies to every user, group and device', 'Escopo do locatário: uma função atribuída aqui vale para todos os usuários, grupos e dispositivos', 'Ámbito del inquilino: un rol asignado aquí se aplica a todos los usuarios, grupos y dispositivos')[L], 12, 800, INK) + text(460, 104, T('Global Administrator · User Administrator (tenant-wide)', 'Administrador Global · Administrador de Usuários (todo o locatário)', 'Administrador global · Administrador de usuarios (todo el inquilino)')[L], 11, 700, MUTED)
+    aus = [('blue', T('AU: Brazil', 'UA: Brasil', 'UA: Brasil'), T('Helpdesk Administrator\nscoped to this AU', 'Administrador de Assistência\nTécnica com escopo nesta UA', 'Administrador de soporte\ncon ámbito en esta UA'), T('users in Brazil\n(dynamic: country = BR)', 'usuários no Brasil\n(dinâmica: país = BR)', 'usuarios en Brasil\n(dinámica: país = BR)')),
+           ('teal', T('AU: Spain', 'UA: Espanha', 'UA: España'), T('Helpdesk Administrator\nscoped to this AU', 'Administrador de Assistência\nTécnica com escopo nesta UA', 'Administrador de soporte\ncon ámbito en esta UA'), T('users in Spain\n(dynamic: country = ES)', 'usuários na Espanha\n(dinâmica: país = ES)', 'usuarios en España\n(dinámica: país = ES)')),
+           ('rose', T('AU: Executives', 'UA: Executivos', 'UA: Directivos'), T('restricted management:\nonly roles scoped here', 'gerenciamento restrito:\nsó funções com escopo aqui', 'administración restringida:\nsolo roles con ámbito aquí'), T('CEO, CFO and their\ndevices', 'CEO, CFO e seus\ndispositivos', 'CEO, CFO y sus\ndispositivos'))]
+    for i, (col, n, r, m) in enumerate(aus):
+        x = 40 + i * 290
+        b += box(x, 150, 260, 230, col, 14) + text(x + 130, 180, n[L], 14, 800, C[col][1])
+        b += box(x + 16, 198, 228, 70, col, 8) + text(x + 130, 226, r[L], 11, 700, INK)
+        b += box(x + 16, 284, 228, 80, 'slate', 8) + text(x + 130, 316, m[L], 11, 700, INK)
+    b += text(W / 2, 410, T('Adding a group to an AU scopes the group itself, not its members. AUs cannot be nested.', 'Adicionar um grupo a uma UA dá escopo ao grupo, não aos membros. UAs não podem ser aninhadas.', 'Añadir un grupo a una UA da ámbito sobre el grupo, no sobre sus miembros. Las UA no se pueden anidar.')[L], 12, 800, INK)
+    b += text(W / 2, 434, T('Licence: Entra ID P1 for each AU administrator (and for members of dynamic AUs).', 'Licença: Entra ID P1 para cada administrador de UA (e para membros de UAs dinâmicas).', 'Licencia: Entra ID P1 para cada administrador de UA (y para miembros de UA dinámicas).')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v5_ch02_effective(L):
+    title = T('Effective permissions: who can do what, where?', 'Permissões efetivas: quem pode fazer o quê, onde?', 'Permisos efectivos: ¿quién puede hacer qué, y dónde?')[L]
+    W, H = 920, 430; b = text(W / 2, 30, title, 19, 700)
+    parts = [('blue', T('Principal', 'Entidade', 'Entidad'), T('a user, a role-assignable\ngroup, or an app', 'um usuário, um grupo\natribuível ou um app', 'un usuario, un grupo\nasignable o una app')),
+             ('violet', T('Role definition', 'Definição da função', 'Definición del rol'), T('the list of allowed\nactions', 'a lista de ações\npermitidas', 'la lista de acciones\npermitidas')),
+             ('teal', T('Scope', 'Escopo', 'Ámbito'), T('tenant, administrative\nunit, or one object', 'locatário, unidade\nadministrativa ou um objeto', 'inquilino, unidad\nadministrativa o un objeto'))]
+    for i, (col, n, d) in enumerate(parts):
+        x = 40 + i * 290
+        b += box(x, 60, 250, 110, col, 12) + text(x + 125, 92, n[L], 14, 800, C[col][1]) + text(x + 125, 124, d[L], 11, 700, INK)
+        if i < 2:
+            b += text(x + 270, 122, '+', 26, 800, INK)
+    b += arrow(460, 172, 460, 210)
+    b += box(160, 212, 600, 54, 'amber', 12) + text(460, 245, T('Role assignment = principal + role + scope (active or eligible)', 'Atribuição de função = entidade + função + escopo (ativa ou qualificada)', 'Asignación de rol = entidad + rol + ámbito (activa o apta)')[L], 13, 800, C['amber'][1])
+    checks = [T('Assigned directly or through a group?', 'Atribuída diretamente ou por grupo?', '¿Asignada directamente o por un grupo?'), T('Is the target inside the scope (AU membership)?', 'O alvo está dentro do escopo (membro da UA)?', '¿Está el destino dentro del ámbito (miembro de la UA)?'), T('Is the target an admin protected from this role?', 'O alvo é um administrador protegido dessa função?', '¿Es el destino un administrador protegido de este rol?'), T('Is the assignment eligible and not yet activated?', 'A atribuição é qualificada e ainda não ativada?', '¿Es la asignación apta y aún no activada?')]
+    for i, c in enumerate(checks):
+        x = 40 + (i % 2) * 430; y = 290 + (i // 2) * 56
+        b += box(x, y, 410, 44, 'slate', 8) + text(x + 205, y + 27, c[L], 11, 700, INK)
+    b += text(W / 2, 410, T('Roles are additive: permissions from every assignment are combined; there is no deny.', 'As funções se somam: as permissões de todas as atribuições se combinam; não existe negação.', 'Los roles se suman: los permisos de todas las asignaciones se combinan; no hay denegación.')[L], 12, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v5-ch02-tenant': v5_ch02_tenant, 'v5-ch02-groups': v5_ch02_groups, 'v5-ch02-roles': v5_ch02_roles, 'v5-ch02-au': v5_ch02_au, 'v5-ch02-effective': v5_ch02_effective})
