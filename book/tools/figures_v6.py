@@ -1366,3 +1366,87 @@ def v6_ch17_select(L):
 
 
 FIGS.update({'v6-ch17-caps': v6_ch17_caps, 'v6-ch17-states': v6_ch17_states, 'v6-ch17-hub': v6_ch17_hub, 'v6-ch17-auto': v6_ch17_auto, 'v6-ch17-select': v6_ch17_select})
+
+
+# ---------------------------------------------------------------- Chapter 18: measurement, reporting and continual improvement
+def v6_ch18_tree(L):
+    title = T('From goals to measures', 'Dos objetivos às medidas', 'De los objetivos a las medidas')[L]
+    W, H = 920, 430; b = text(W / 2, 30, title, 19, 700)
+    b += box(260, 52, 400, 60, 'green', 12) + text(460, 76, T('Goal', 'Objetivo', 'Objetivo')[L], 12, 800, C['green'][1]) + text(460, 98, T('members get authorizations quickly and reliably', 'beneficiários recebem autorizações com rapidez e confiança', 'los asegurados reciben autorizaciones rápidas y fiables')[L], 11, 700, INK)
+    csfs = [(170, T('Authorization service\nis available', 'O serviço de autorização\nestá disponível', 'El servicio de autorización\nestá disponible')), (460, T('Problems are fixed\nat the cause', 'Problemas são resolvidos\nna causa', 'Los problemas se resuelven\nen su causa')), (750, T('Users get help\nfirst time', 'Usuários recebem ajuda\nna primeira vez', 'Los usuarios reciben ayuda\na la primera'))]
+    for x, n in csfs:
+        b += arrow(460, 112, x, 150) + box(x - 130, 150, 260, 66, 'blue', 10) + text(x, 168, T('Critical success factor', 'Fator crítico de sucesso', 'Factor crítico de éxito')[L], 10, 800, C['blue'][1]) + text(x, 190, n[L], 11, 700, INK)
+    kpis = [(170, T('KPI: availability in\nclinic hours ≥ 99.8%', 'KPI: disponibilidade no\nhorário das clínicas ≥ 99,8%', 'KPI: disponibilidad en\nhorario de clínicas ≥ 99,8 %')), (460, T('KPI: repeat incidents\ndown 30% this year', 'KPI: incidentes repetidos\n30% menores no ano', 'KPI: incidentes repetidos\n30 % menos este año')), (750, T('KPI: fixed at first contact\nand still fixed after 7 days', 'KPI: resolvido no primeiro\ncontato e ainda resolvido em 7 dias', 'KPI: resuelto en el primer\ncontacto y aún resuelto a 7 días'))]
+    for x, n in kpis:
+        b += arrow(x, 216, x, 246) + box(x - 130, 246, 260, 66, 'violet', 10) + text(x, 270, n[L], 11, 800, C['violet'][1])
+    mets = [(170, T('minutes down, synthetic\ntests, clinic calendar', 'minutos fora, testes\nsintéticos, agenda das clínicas', 'minutos caídos, pruebas\nsintéticas, horario de clínicas')), (460, T('incidents linked\nto known problems', 'incidentes ligados a\nproblemas conhecidos', 'incidentes vinculados a\nproblemas conocidos')), (750, T('tickets, contacts,\nreopens within 7 days', 'chamados, contatos,\nreaberturas em 7 dias', 'tickets, contactos,\nreaperturas en 7 días'))]
+    for x, n in mets:
+        b += arrow(x, 312, x, 340) + box(x - 130, 340, 260, 56, 'slate', 10) + text(x, 360, T('Metrics', 'Métricas', 'Métricas')[L], 10, 800, C['slate'][1]) + text(x, 380, n[L], 10, 700, INK)
+    b += text(W / 2, 418, T('Every measure should trace back to a goal someone cares about.', 'Toda medida deve levar de volta a um objetivo que importa para alguém.', 'Toda medida debe remontar a un objetivo que le importa a alguien.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v6_ch18_types(L):
+    title = T('Kinds of measure, and why you need several', 'Tipos de medida, e por que você precisa de vários', 'Tipos de medida y por qué necesita varios')[L]
+    W, H = 920, 424; b = text(W / 2, 30, title, 19, 700)
+    items = [('blue', T('Output', 'Saída', 'Salida'), T('what was produced:\ntickets closed,\nchanges deployed', 'o que foi produzido:\nchamados fechados,\nmudanças implantadas', 'lo que se produjo:\ntickets cerrados,\ncambios desplegados')),
+             ('green', T('Outcome', 'Resultado', 'Resultado'), T('what changed for users:\nbookings completed,\ntime saved', 'o que mudou para os usuários:\nautorizações concluídas,\ntempo economizado', 'qué cambió para los usuarios:\nautorizaciones completadas,\ntiempo ahorrado')),
+             ('violet', T('Experience', 'Experiência', 'Experiencia'), T('how it felt:\nsatisfaction, effort,\ncomments', 'como foi a sensação:\nsatisfação, esforço,\ncomentários', 'cómo se sintió:\nsatisfacción, esfuerzo,\ncomentarios')),
+             ('amber', T('Leading', 'Antecedente', 'Adelantado'), T('predicts the future:\nbacklog growth,\npatch age, disk trend', 'prevê o futuro:\ncrescimento do backlog,\nidade dos patches, tendência', 'anticipa el futuro:\ncrecimiento del backlog,\nedad de parches, tendencia')),
+             ('rose', T('Lagging', 'Consequente', 'Retrasado'), T('confirms the past:\noutages last month,\nSLA met last quarter', 'confirma o passado:\nquedas no mês passado,\nSLA do último trimestre', 'confirma el pasado:\ncaídas del mes pasado,\nSLA del último trimestre')),
+             ('slate', T('Efficiency vs effectiveness', 'Eficiência e eficácia', 'Eficiencia y eficacia'), T('doing things cheaply\nvs doing the right\nthings well', 'fazer as coisas com\npouco custo vs fazer bem\nas coisas certas', 'hacer las cosas con\npoco coste frente a hacer\nbien lo correcto'))]
+    b = _grid6(b, items, L, hh=150, dy=84)
+    b += text(W / 2, 408, T('A balanced set stops one number from being improved at the expense of everything else.', 'Um conjunto equilibrado impede que um número melhore à custa de todo o resto.', 'Un conjunto equilibrado evita que un número mejore a costa de todo lo demás.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v6_ch18_xmr(L):
+    title = T('Reading variation with a control chart', 'Lendo a variação com um gráfico de controle', 'Leer la variación con un gráfico de control')[L]
+    W, H = 920, 400; b = text(W / 2, 30, title, 19, 700)
+    vals = [212, 198, 225, 205, 219, 201, 230, 214, 208, 276, 222, 236, 239, 241, 244, 238, 247, 243]
+    x0, y0, w, h = 60, 70, 700, 250
+    lo, hi = 150, 290
+    def Y(v): return y0 + h - (v - lo) / (hi - lo) * h
+    mean, ucl, lcl = 212.4, 260.3, 164.6
+    for v, col, lab in [(ucl, 'rose', T('upper limit', 'limite superior', 'límite superior')), (mean, 'blue', T('mean', 'média', 'media')), (lcl, 'rose', T('lower limit', 'limite inferior', 'límite inferior'))]:
+        b += f'<line x1="{x0}" y1="{Y(v):.0f}" x2="{x0 + w}" y2="{Y(v):.0f}" stroke="{C[col][1]}" stroke-width="2" stroke-dasharray="6 4"/>' + text(x0 + w + 4, Y(v) + 4, lab[L], 10, 800, C[col][1], anchor='start')
+    pts = []
+    for i, v in enumerate(vals):
+        x = x0 + 20 + i * (w - 40) / (len(vals) - 1); pts.append((x, Y(v)))
+    b += '<polyline points="' + ' '.join(f'{x:.0f},{y:.0f}' for x, y in pts) + f'" fill="none" stroke="{INK}" stroke-width="2"/>'
+    for i, (x, y) in enumerate(pts):
+        col = C['rose'][1] if i == 9 else C['amber'][1] if i >= 10 else C['slate'][1]
+        b += f'<circle cx="{x:.0f}" cy="{y:.0f}" r="6" fill="{col}"/>'
+    b += text(pts[9][0], pts[9][1] - 14, T('special cause', 'causa especial', 'causa especial')[L], 11, 800, C['rose'][1])
+    b += text((pts[12][0] + pts[16][0]) / 2, Y(228), T('a run above the mean: the process changed', 'uma sequência acima da média: o processo mudou', 'una racha sobre la media: el proceso cambió')[L], 11, 800, C['amber'][1])
+    b += text(W / 2, 350, T('Points inside the limits are normal noise: don\'t react to each one.', 'Pontos dentro dos limites são ruído normal: não reaja a cada um.', 'Los puntos dentro de los límites son ruido normal: no reaccione a cada uno.')[L], 12, 800, INK)
+    b += text(W / 2, 374, T('React to signals: points outside the limits, or long runs on one side.', 'Reaja aos sinais: pontos fora dos limites ou longas sequências de um lado.', 'Reaccione a las señales: puntos fuera de los límites o rachas largas de un lado.')[L], 12, 800, INK)
+    return svg(W, H, b, title)
+
+
+def v6_ch18_audience(L):
+    title = T('Reports for different audiences', 'Relatórios para públicos diferentes', 'Informes para públicos distintos')[L]
+    W, H = 920, 380; b = text(W / 2, 30, title, 19, 700)
+    rows = [('green', T('Board and executives', 'Diretoria e executivos', 'Consejo y dirección'), T('quarterly, one page: outcomes, risks, trends, decisions needed', 'trimestral, uma página: resultados, riscos, tendências, decisões necessárias', 'trimestral, una página: resultados, riesgos, tendencias, decisiones necesarias')),
+            ('blue', T('Customers and service owners', 'Clientes e donos de serviço', 'Clientes y responsables de servicio'), T('monthly service review: agreed targets, experience, actions (chapter 10)', 'revisão mensal: metas acordadas, experiência, ações (capítulo 10)', 'revisión mensual: objetivos acordados, experiencia, acciones (capítulo 10)')),
+            ('violet', T('Practice owners and managers', 'Donos de práticas e gestores', 'Responsables de prácticas y gestores'), T('weekly: flow, backlog, bottlenecks, improvement progress', 'semanal: fluxo, backlog, gargalos, andamento das melhorias', 'semanal: flujo, backlog, cuellos de botella, avance de mejoras')),
+            ('amber', T('Teams', 'Equipes', 'Equipos'), T('live dashboards: queues, ageing tickets, on-call alerts', 'painéis ao vivo: filas, chamados envelhecendo, alertas do plantão', 'paneles en vivo: colas, tickets envejecidos, alertas de guardia')),
+            ('slate', T('Users', 'Usuários', 'Usuarios'), T('service status page, planned changes, "you said, we did"', 'página de status, mudanças previstas, "vocês pediram, nós fizemos"', 'página de estado, cambios previstos, «nos lo pidieron, lo hicimos»'))]
+    b = _rows6(b, rows, L, y0=52, step=62)
+    return svg(W, H, b, title)
+
+
+def v6_ch18_register(L):
+    title = T('Running a continual improvement register', 'Mantendo um registro de melhoria contínua', 'Gestionar un registro de mejora continua')[L]
+    W, H = 920, 330; b = text(W / 2, 30, title, 19, 700)
+    steps = [('slate', T('Capture', 'Registrar', 'Recoger'), T('ideas from anyone:\nreviews, incidents,\nusers, data', 'ideias de qualquer um:\nrevisões, incidentes,\nusuários, dados', 'ideas de cualquiera:\nrevisiones, incidentes,\nusuarios, datos')),
+             ('blue', T('Assess', 'Avaliar', 'Evaluar'), T('value, effort, risk,\nlink to goals,\nowner', 'valor, esforço, risco,\nligação aos objetivos,\ndono', 'valor, esfuerzo, riesgo,\nvínculo con objetivos,\nresponsable')),
+             ('violet', T('Prioritize', 'Priorizar', 'Priorizar'), T('small, valuable\nitems first; limit\nwork in progress', 'itens pequenos e\nvaliosos primeiro;\npouco trabalho\nem paralelo', 'elementos pequeños\ny valiosos primero;\nlimitar el trabajo en curso')),
+             ('green', T('Act', 'Agir', 'Actuar'), T('iterate, change\nsafely, communicate', 'iterar, mudar com\nsegurança, comunicar', 'iterar, cambiar\ncon seguridad, comunicar')),
+             ('amber', T('Check and close', 'Verificar e fechar', 'Comprobar y cerrar'), T('did it work?\nshare the result;\nkeep the gain', 'funcionou?\ncompartilhar o resultado;\nmanter o ganho', '¿funcionó?\ncompartir el resultado;\nmantener la mejora'))]
+    b = _flow6(b, steps, L, h=200)
+    b += text(W / 2, 300, T('Many small improvements, finished and measured, beat a few big plans that never end.', 'Muitas melhorias pequenas, concluídas e medidas, valem mais que poucos grandes planos que nunca terminam.', 'Muchas mejoras pequeñas, terminadas y medidas, valen más que pocos grandes planes que nunca acaban.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v6-ch18-tree': v6_ch18_tree, 'v6-ch18-types': v6_ch18_types, 'v6-ch18-xmr': v6_ch18_xmr, 'v6-ch18-audience': v6_ch18_audience, 'v6-ch18-register': v6_ch18_register})
