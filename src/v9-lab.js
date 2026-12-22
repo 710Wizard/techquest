@@ -28,11 +28,42 @@
   V9.labIc = labIc;
   const shell = ($app, A, lab, inner) => { $app.innerHTML = `<div class="wrap"><div class="crumb"><button data-go="lab">${A.t(L.back)}</button></div><div class="game-head">${labIc(Object.keys(LABS).find(k => LABS[k] === lab), 32)}<div><h1>${A.esc(A.t(lab.t))}</h1><p>${A.esc(A.t(lab.d))}</p></div></div><div class="act lab-stage">${inner}</div></div>`; return $app.querySelector('.lab-stage'); };
 
+  const LCAT = [
+    { k: 'support', ic: 'headset', c: '#B45309', t: TL(`Help desk and support|Suporte e help desk|Soporte y mesa de ayuda`), ids: ['desk', 'win', 'drive', 'printer', 'rma', 'itsm', 'sheet'] },
+    { k: 'devices', ic: 'devices', c: '#7C3AED', t: TL(`Mac, mobile and device management|Mac, celulares e gestão de dispositivos|Mac, móviles y gestión de dispositivos`), ids: ['mac', 'phone', 'mdm', 'apple'] },
+    { k: 'network', ic: 'network', c: '#1D4ED8', t: TL(`Networking|Redes|Redes`), ids: ['net', 'soho', 'ntool', 'ios'] },
+    { k: 'servers', ic: 'server', c: '#0F766E', t: TL(`Linux, servers and virtualization|Linux, servidores e virtualização|Linux, servidores y virtualización`), ids: ['linux', 'vm', 'srv', 'sandbox'] },
+    { k: 'cloud', ic: 'cloud', c: '#0E7490', t: TL(`Cloud and identity|Nuvem e identidade|Nube e identidad`), ids: ['azure', 'cloudops', 'entra'] },
+    { k: 'security', ic: 'shield', c: '#BE123C', t: TL(`Security|Segurança|Seguridad`), ids: ['logs', 'crypto', 'risk'] },
+    { k: 'code', ic: 'code', c: '#4338CA', t: TL(`Code, data and AI|Código, dados e IA|Código, datos e IA`), ids: ['code', 'sql', 'ml', 'prompt'] },
+  ];
+  const LT = { all: TL(`All|Todos|Todos`), find: TL(`Search labs…|Buscar laboratórios…|Buscar laboratorios…`), none: TL(`No lab matches that search.|Nenhum laboratório corresponde à busca.|Ningún laboratorio coincide con la búsqueda.`), of: TL(`done|feitos|hechos`) };
   function labHome($app, A) {
     const S = A.S; S.lab = S.lab || {};
+    const known = new Set(LCAT.flatMap(c => c.ids));
+    const extra = Object.keys(LABS).filter(id => !known.has(id));
+    const cats = LCAT.map(c => Object.assign({}, c, { ids: c.ids.filter(id => LABS[id]).concat(c.k === 'support' ? extra : []) })).filter(c => c.ids.length);
+    let cur = cats.some(c => c.k === S.labCat) ? S.labCat : 'all', q = '';
+    const norm = x => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const card = id => { const b = LABS[id]; return `<button class="arc lab-card" data-go="lab-${id}">${labIc(id, 24)}<span class="lab-tx"><b>${A.esc(A.t(b.t))}</b><small>${A.esc(A.t(b.d))}</small></span><span class="arc-st">${S.lab[id] ? '🏆' : '+30 XP'}</span></button>`; };
     $app.innerHTML = `<div class="wrap"><div class="crumb"><button data-go="home">${UIC('home', 16)} ${A.t(L.home)}</button></div><h1>${A.t(T.title)}</h1><p class="lead">${A.t(T.intro)}</p>
-      <div class="arc-grid">${Object.keys(LABS).map(id => { const b = LABS[id]; return `<button class="arc" data-go="lab-${id}">${labIc(id)}<b>${A.esc(A.t(b.t))}</b><small>${A.esc(A.t(b.d))}</small><span class="arc-st">${S.lab[id] ? '🏆 ' + A.t(T.done) : '+30 XP'}</span></button>`; }).join('')}</div>
+      <input class="search lab-q" type="search" placeholder="${A.esc(A.t(LT.find))}" aria-label="${A.esc(A.t(LT.find))}" autocomplete="off">
+      <div class="lab-cats" role="tablist"></div><div class="lab-list"></div>
       <p style="margin-top:18px"><button class="btn ghost" data-go="arcade">${A.t(T.more)}</button></p></div>`;
+    const $cats = $app.querySelector('.lab-cats'), $list = $app.querySelector('.lab-list');
+    const done = ids => ids.filter(id => S.lab[id]).length;
+    function draw() {
+      const total = Object.keys(LABS).length;
+      $cats.innerHTML = [`<button class="lab-cat ${cur === 'all' ? 'on' : ''}" role="tab" aria-selected="${cur === 'all'}" data-k="all" style="--c:#475569">${A.t(LT.all)} <span>${total}</span></button>`].concat(cats.map(c => `<button class="lab-cat ${cur === c.k ? 'on' : ''}" role="tab" aria-selected="${cur === c.k}" data-k="${c.k}" style="--c:${c.c}">${UIC(c.ic, 16)} ${A.esc(A.t(c.t))} <span>${c.ids.length}</span></button>`)).join('');
+      $cats.querySelectorAll('.lab-cat').forEach(b => b.onclick = () => { cur = b.dataset.k; S.labCat = cur; A.save(); A.play && A.play('click'); draw(); });
+      const words = norm(q).split(/\s+/).filter(Boolean);
+      const hit = id => !words.length || words.every(w => norm(A.t(LABS[id].t) + ' ' + A.t(LABS[id].d)).includes(w));
+      const groups = cats.filter(c => cur === 'all' || words.length || c.k === cur).map(c => ({ c, ids: c.ids.filter(hit) })).filter(g => g.ids.length);
+      $list.innerHTML = groups.length ? groups.map(g => `<section class="lab-grp" style="--c:${g.c.c}"><h2><span class="lab-gic">${UIC(g.c.ic, 18)}</span>${A.esc(A.t(g.c.t))}<small>${done(g.c.ids)}/${g.c.ids.length} ${A.t(LT.of)}</small></h2><div class="lab-cards">${g.ids.map(card).join('')}</div></section>`).join('') : `<p class="panel">${A.t(LT.none)}</p>`;
+      A.bindGo($list);
+    }
+    $app.querySelector('.lab-q').oninput = e => { q = e.target.value; draw(); };
+    draw();
   }
   function labRun($app, A, id) { const lab = LABS[id]; if (!lab) { A.go('lab'); return; } lab.run($app, A, lab); A.bindGo($app); }
 
