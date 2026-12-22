@@ -1368,3 +1368,92 @@ def v5_ch15_special(L):
 
 
 FIGS.update({'v5-ch15-modes': v5_ch15_modes, 'v5-ch15-enroll': v5_ch15_enroll, 'v5-ch15-wp': v5_ch15_wp, 'v5-ch15-shared': v5_ch15_shared, 'v5-ch15-special': v5_ch15_special})
+
+
+def v5_ch16_objects(L):
+    title = T('App registrations, service principals and managed identities', 'Registros de apps, entidades de serviço e identidades gerenciadas', 'Registros de apps, entidades de servicio e identidades administradas')[L]
+    W, H = 920, 400; b = text(W / 2, 30, title, 19, 700)
+    b += box(30, 60, 270, 200, 'blue', 12) + text(165, 92, T('App registration', 'Registro de app', 'Registro de app')[L], 14, 800, C['blue'][1])
+    b += text(165, 150, T('the application object:\none per app, in its home\ntenant; holds redirect URIs,\ncredentials, API permissions\nand app roles', 'o objeto de aplicativo:\num por app, no locatário\nde origem; guarda URIs,\ncredenciais, permissões\nde API e funções de app', 'el objeto de aplicación:\nuno por app, en su inquilino\nde origen; guarda URI,\ncredenciales, permisos\nde API y roles de app')[L], 11, 700, INK)
+    b += arrow(300, 160, 330, 160)
+    b += box(330, 60, 270, 200, 'violet', 12) + text(465, 92, T('Service principal', 'Entidade de serviço', 'Entidad de servicio')[L], 14, 800, C['violet'][1])
+    b += text(465, 150, T('the app\'s identity in each\ntenant that uses it: shown as\nan enterprise app; holds\nassignments, consents\nand sign-in settings', 'a identidade do app em cada\nlocatário que o usa: aparece\ncomo app empresarial; guarda\natribuições, consentimentos\ne ajustes de login', 'la identidad de la app en cada\ninquilino que la usa: aparece\ncomo app empresarial; guarda\nasignaciones, consentimientos\ny ajustes de inicio de sesión')[L], 11, 700, INK)
+    b += box(620, 60, 270, 200, 'green', 12) + text(755, 92, T('Managed identity', 'Identidade gerenciada', 'Identidad administrada')[L], 14, 800, C['green'][1])
+    b += text(755, 150, T('a service principal that Azure\ncreates for a resource;\nno secrets to manage;\nsystem-assigned (one resource)\nor user-assigned (shared)', 'uma entidade de serviço que o\nAzure cria para um recurso;\nsem segredos para gerenciar;\natribuída pelo sistema (um\nrecurso) ou pelo usuário', 'una entidad de servicio que\nAzure crea para un recurso;\nsin secretos que gestionar;\nasignada por el sistema (un\nrecurso) o por el usuario')[L], 11, 700, INK)
+    b += box(30, 284, 860, 92, 'amber', 12) + text(W / 2, 312, T('Agent identities (Microsoft Entra Agent ID)', 'Identidades de agente (Microsoft Entra Agent ID)', 'Identidades de agente (Microsoft Entra Agent ID)')[L], 13, 800, C['amber'][1])
+    b += text(W / 2, 340, T('a newer kind of workload identity for AI agents, created from an agent identity blueprint,\nwith sponsors, lifecycle policies, Conditional Access and ID Protection', 'um tipo mais novo de identidade de carga de trabalho para agentes de IA, criado de um blueprint,\ncom responsáveis, políticas de ciclo de vida, Acesso Condicional e ID Protection', 'un tipo más reciente de identidad de carga de trabajo para agentes de IA, creado desde un blueprint,\ncon patrocinadores, directivas de ciclo de vida, acceso condicional e ID Protection')[L], 11, 700, INK)
+    return svg(W, H, b, title)
+
+
+def v5_ch16_choose(L):
+    title = T('Which identity should a workload use?', 'Que identidade uma carga de trabalho deve usar?', '¿Qué identidad debe usar una carga de trabajo?')[L]
+    W, H = 920, 430; b = text(W / 2, 30, title, 19, 700)
+    rows = [('green', T('Runs in Azure', 'Roda no Azure', 'Se ejecuta en Azure'), T('managed identity: no secrets; Azure rotates the credentials for you', 'identidade gerenciada: sem segredos; o Azure gira as credenciais por você', 'identidad administrada: sin secretos; Azure rota las credenciales por usted')),
+            ('blue', T('Runs in GitHub, Kubernetes or another cloud', 'Roda no GitHub, Kubernetes ou outra nuvem', 'Se ejecuta en GitHub, Kubernetes u otra nube'), T('workload identity federation: trust the platform\'s token; no secret stored', 'federação de identidade de carga de trabalho: confiar no token da plataforma; sem segredo', 'federación de identidad de carga de trabajo: confiar en el token de la plataforma; sin secreto')),
+            ('violet', T('Runs anywhere else', 'Roda em qualquer outro lugar', 'Se ejecuta en cualquier otro sitio'), T('app registration with a certificate (better) or a short-lived client secret', 'registro de app com certificado (melhor) ou um segredo de cliente de vida curta', 'registro de app con certificado (mejor) o un secreto de cliente de vida corta')),
+            ('amber', T('Windows service on premises', 'Serviço Windows local', 'Servicio Windows local'), T('group managed service account (gMSA): AD rotates the password', 'conta de serviço gerenciada de grupo (gMSA): o AD gira a senha', 'cuenta de servicio administrada de grupo (gMSA): AD rota la contraseña')),
+            ('slate', T('AI agent', 'Agente de IA', 'Agente de IA'), T('agent identity from Microsoft Entra Agent ID, with a human sponsor', 'identidade de agente do Microsoft Entra Agent ID, com um responsável humano', 'identidad de agente de Microsoft Entra Agent ID, con un patrocinador humano')),
+            ('rose', T('Avoid', 'Evitar', 'Evitar'), T('a user account with a password used by a script: no MFA, shared, never rotated', 'uma conta de usuário com senha usada por um script: sem MFA, compartilhada, nunca girada', 'una cuenta de usuario con contraseña usada por un script: sin MFA, compartida, nunca rotada'))]
+    for i, (col, n, d) in enumerate(rows):
+        y = 52 + i * 62
+        b += box(30, y, 860, 54, col, 8) + text(46, y + 23, n[L], 13, 800, C[col][1], anchor='start') + text(46, y + 43, d[L], 10, 700, INK, anchor='start')
+    return svg(W, H, b, title)
+
+
+def v5_ch16_consent(L):
+    title = T('Permissions and consent', 'Permissões e consentimento', 'Permisos y consentimiento')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    b += box(30, 60, 420, 150, 'blue', 12) + text(240, 90, T('Delegated permissions', 'Permissões delegadas', 'Permisos delegados')[L], 14, 800, C['blue'][1])
+    b += text(240, 140, T('the app acts for a signed-in user;\nit can do only what the user can do;\nusers may consent to low-risk ones', 'o app age por um usuário conectado;\nsó pode fazer o que o usuário pode;\nusuários podem consentir as de baixo risco', 'la app actúa por un usuario conectado;\nsolo puede hacer lo que él puede;\nlos usuarios pueden consentir las de bajo riesgo')[L], 11, 700, INK)
+    b += box(470, 60, 420, 150, 'rose', 12) + text(680, 90, T('Application permissions', 'Permissões de aplicativo', 'Permisos de aplicación')[L], 14, 800, C['rose'][1])
+    b += text(680, 140, T('the app acts as itself, with no user;\noften across the whole tenant;\nalways need admin consent', 'o app age por si mesmo, sem usuário;\nmuitas vezes no locatário inteiro;\nsempre exigem consentimento do admin', 'la app actúa por sí misma, sin usuario;\na menudo en todo el inquilino;\nsiempre requieren consentimiento del admin')[L], 11, 700, INK)
+    steps = [('slate', T('User signs in', 'Usuário entra', 'El usuario entra'), T('app asks for\npermissions', 'o app pede\npermissões', 'la app pide\npermisos')),
+             ('green', T('Allowed?', 'Permitido?', '¿Permitido?'), T('consent settings:\nverified publisher,\nlow-impact only', 'ajustes de consentimento:\neditor verificado,\nsó baixo impacto', 'ajustes de consentimiento:\neditor verificado,\nsolo bajo impacto')),
+             ('amber', T('If not: request', 'Se não: pedido', 'Si no: solicitud'), T('admin consent\nworkflow sends\na request', 'o fluxo de consentimento\ndo admin envia\num pedido', 'el flujo de consentimiento\ndel admin envía\nuna solicitud')),
+             ('violet', T('Reviewer decides', 'Revisor decide', 'El revisor decide'), T('approve (grant for\nthe tenant) or deny', 'aprovar (conceder ao\nlocatário) ou negar', 'aprobar (conceder al\ninquilino) o denegar'))]
+    for i, (col, n, d) in enumerate(steps):
+        x = 30 + i * 222
+        b += box(x, 236, 200, 150, col, 12) + text(x + 100, 264, n[L], 13, 800, C[col][1]) + text(x + 100, 312, d[L], 11, 700, INK)
+        if i < 3:
+            b += arrow(x + 200, 311, x + 222, 311)
+    b += text(W / 2, 410, T('Grant the fewest permissions that do the job; review grants regularly.', 'Conceda o mínimo de permissões que resolvam; revise as concessões com frequência.', 'Conceda los mínimos permisos necesarios; revise las concesiones con regularidad.')[L], 11, 700, MUTED)
+    return svg(W, H + 10, b, title)
+
+
+def v5_ch16_sso(L):
+    title = T('Integrating enterprise applications', 'Integrando aplicativos empresariais', 'Integrar aplicaciones empresariales')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    items = [('blue', T('Single sign-on', 'Logon único', 'Inicio de sesión único'), T('SAML or OpenID Connect from\nthe app gallery; password-\nbased or linked for the rest', 'SAML ou OpenID Connect da\ngaleria; baseado em senha\nou vinculado para o resto', 'SAML u OpenID Connect desde\nla galería; basado en\ncontraseña o vinculado')),
+             ('green', T('Provisioning', 'Provisionamento', 'Aprovisionamiento')
+              , T('SCIM creates, updates and\ndisables accounts in the\nSaaS app automatically', 'o SCIM cria, atualiza e\ndesativa contas no app\nSaaS automaticamente', 'SCIM crea, actualiza y\ndeshabilita cuentas en la\napp SaaS automáticamente')),
+             ('violet', T('Assignment', 'Atribuição', 'Asignación'), T('require assignment; assign\ngroups and app roles;\nhide or show in My Apps', 'exigir atribuição; atribuir\ngrupos e funções de app;\nmostrar ou ocultar no Meus Apps', 'requerir asignación; asignar\ngrupos y roles de app;\nmostrar u ocultar en Mis apps')),
+             ('amber', T('On-premises apps', 'Apps locais', 'Apps locales'), T('Application Proxy: a private\nnetwork connector makes only\noutbound connections', 'Proxy de Aplicativo: um conector\nde rede privada faz só\nconexões de saída', 'Proxy de aplicación: un conector\nde red privada solo hace\nconexiones salientes')),
+             ('slate', T('Collections', 'Coleções', 'Colecciones'), T('group apps into tabs in\nMy Apps for each team\nor department', 'agrupar apps em abas no\nMeus Apps para cada equipe\nou departamento', 'agrupar apps en pestañas de\nMis apps para cada equipo\no departamento')),
+             ('rose', T('Protect access', 'Proteger o acesso', 'Proteger el acceso'), T('Conditional Access per app;\nsession control through\nDefender for Cloud Apps', 'Acesso Condicional por app;\ncontrole de sessão pelo\nDefender for Cloud Apps', 'acceso condicional por app;\ncontrol de sesión mediante\nDefender for Cloud Apps'))]
+    for i, (col, n, d) in enumerate(items):
+        r, c = divmod(i, 3)
+        x = 30 + c * 296; y = 60 + r * 170
+        b += box(x, y, 268, 150, col, 12) + text(x + 134, y + 34, n[L], 14, 800, C[col][1]) + text(x + 134, y + 76, d[L], 11, 700, INK)
+    b += text(W / 2, 404, T('Every enterprise app is a service principal: give it an owner, and review who can use it.', 'Todo app empresarial é uma entidade de serviço: dê a ele um dono e revise quem pode usá-lo.', 'Toda app empresarial es una entidad de servicio: asígnele un dueño y revise quién puede usarla.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v5_ch16_mdca(L):
+    title = T('Managing app access with Defender for Cloud Apps', 'Gerenciando o acesso a apps com o Defender for Cloud Apps', 'Administrar el acceso a apps con Defender for Cloud Apps')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    steps = [('slate', T('1. Discover', '1. Descobrir', '1. Descubrir'), T('cloud discovery from\nfirewall logs or\nDefender for Endpoint', 'descoberta de nuvem\npor logs do firewall ou\nDefender for Endpoint', 'detección en la nube\ncon registros del firewall\no Defender for Endpoint')),
+             ('blue', T('2. Assess', '2. Avaliar', '2. Evaluar'), T('cloud app catalog:\nrisk score; sanction\nor unsanction', 'catálogo de apps:\npontuação de risco;\nsancionar ou não', 'catálogo de apps:\npuntuación de riesgo;\nautorizar o no')),
+             ('green', T('3. Connect', '3. Conectar', '3. Conectar'), T('app connectors (APIs)\ngive activity, files\nand governance', 'conectores (APIs) dão\natividade, arquivos\ne governança', 'conectores (API) dan\nactividad, archivos\ny gobernanza')),
+             ('amber', T('4. Control', '4. Controlar', '4. Controlar'), T('Conditional Access app\ncontrol: access and\nsession policies', 'controle de apps do\nAcesso Condicional:\nacesso e sessão', 'control de apps del\nacceso condicional:\nacceso y sesión')),
+             ('rose', T('5. Govern OAuth', '5. Governar OAuth', '5. Gobernar OAuth'), T('app governance policies\nfind risky or unused\nOAuth apps', 'políticas de governança\nacham apps OAuth\narriscados ou sem uso', 'directivas de gobernanza\nencuentran apps OAuth\narriesgadas o sin uso'))]
+    for i, (col, n, d) in enumerate(steps):
+        x = 30 + i * 176
+        b += box(x, 60, 160, 200, col, 12) + text(x + 80, 92, n[L], 14, 800, C[col][1]) + text(x + 80, 146, d[L], 10, 700, INK)
+        if i < 4:
+            b += arrow(x + 160, 160, x + 176, 160)
+    b += box(30, 288, 860, 104, 'violet', 12) + text(W / 2, 318, T('Session control examples', 'Exemplos de controle de sessão', 'Ejemplos de control de sesión')[L], 13, 800, C['violet'][1])
+    b += text(W / 2, 344, T('block downloads of sensitive files on unmanaged devices, protect files on download,\nblock copy and paste or printing, monitor activity in real time', 'bloquear downloads de arquivos sensíveis em dispositivos não gerenciados, proteger arquivos\nao baixar, bloquear copiar e colar ou imprimir, monitorar a atividade em tempo real', 'bloquear descargas de archivos sensibles en dispositivos no administrados, proteger archivos\nal descargar, bloquear copiar y pegar o imprimir, supervisar la actividad en tiempo real')[L], 11, 700, INK)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v5-ch16-objects': v5_ch16_objects, 'v5-ch16-choose': v5_ch16_choose, 'v5-ch16-consent': v5_ch16_consent, 'v5-ch16-sso': v5_ch16_sso, 'v5-ch16-mdca': v5_ch16_mdca})
