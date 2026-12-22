@@ -239,3 +239,91 @@ def v7_ch03_choose(L):
 
 
 FIGS.update({'v7-ch03-waterfall': v7_ch03_waterfall, 'v7-ch03-agile': v7_ch03_agile, 'v7-ch03-compare': v7_ch03_compare, 'v7-ch03-incr': v7_ch03_incr, 'v7-ch03-choose': v7_ch03_choose})
+
+
+# ---------------------------------------------------------------- Chapter 4: starting a project
+def v7_ch04_start(L):
+    title = T('From idea to kickoff', 'Da ideia ao kickoff', 'De la idea al kickoff')[L]
+    W, H = 920, 330; b = text(W / 2, 30, title, 19, 700)
+    steps = [('slate', T('Idea or need', 'Ideia ou necessidade', 'Idea o necesidad'), T('a problem or\nopportunity', 'um problema ou\noportunidade', 'un problema u\noportunidad')),
+             ('violet', T('Business case', 'Caso de negócio', 'Caso de negocio'), T('options, costs,\nbenefits, risks', 'opções, custos,\nbenefícios, riscos', 'opciones, costos,\nbeneficios, riesgos')),
+             ('blue', T('Approval', 'Aprovação', 'Aprobación'), T('portfolio or\nsponsor decides', 'portfólio ou\npatrocinador decide', 'portafolio o\npatrocinador decide')),
+             ('green', T('Charter', 'Termo de abertura', 'Acta'), T('authorizes the\nproject and the PM', 'autoriza o projeto\ne o GP', 'autoriza el\nproyecto y al GP')),
+             ('amber', T('Stakeholders', 'Partes interessadas', 'Interesados'), T('identify, analyse,\nplan engagement', 'identificar, analisar,\nplanejar o engajamento', 'identificar, analizar,\nplanificar la implicación')),
+             ('rose', T('Kickoff', 'Kickoff', 'Kickoff'), T('align everyone and\nstart the work', 'alinhar todos e\ncomeçar o trabalho', 'alinear a todos y\nempezar el trabajo'))]
+    b = _flow6(b, steps, L, h=190)
+    b += text(W / 2, 292, T('Initiation answers: why are we doing this, what will we deliver, who decides and who is affected?', 'A iniciação responde: por que fazemos isso, o que vamos entregar, quem decide e quem é afetado?', 'El inicio responde: ¿por qué lo hacemos, qué entregaremos, quién decide y a quién afecta?')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v7_ch04_money(L):
+    title = T('Financial measures in a business case', 'Medidas financeiras num caso de negócio', 'Medidas financieras en un caso de negocio')[L]
+    W, H = 920, 400; b = text(W / 2, 30, title, 19, 700)
+    rows = [('blue', T('ROI (return on investment)', 'ROI (retorno sobre o investimento)', 'ROI (retorno de la inversión)'), T('(total benefits − total costs) ÷ total costs; higher is better, but ignores timing', '(benefícios totais − custos totais) ÷ custos totais; quanto maior melhor, mas ignora o tempo', '(beneficios totales − costos totales) ÷ costos totales; cuanto mayor mejor, pero ignora el tiempo')),
+            ('green', T('Payback period', 'Payback (período de retorno)', 'Periodo de recuperación'), T('how long until cumulative benefits cover the costs; shorter is less risky', 'quanto tempo até os benefícios acumulados cobrirem os custos; mais curto é menos arriscado', 'cuánto tarda en cubrir los costos el beneficio acumulado; más corto es menos arriesgado')),
+            ('violet', T('NPV (net present value)', 'VPL (valor presente líquido)', 'VAN (valor actual neto)'), T('future cash flows discounted to today, minus the investment; positive NPV adds value', 'fluxos futuros descontados para hoje, menos o investimento; VPL positivo agrega valor', 'flujos futuros descontados a hoy, menos la inversión; un VAN positivo aporta valor')),
+            ('amber', T('IRR (internal rate of return)', 'TIR (taxa interna de retorno)', 'TIR (tasa interna de retorno)'), T('the discount rate at which NPV is zero; compare with the cost of money', 'a taxa de desconto em que o VPL é zero; compare com o custo do dinheiro', 'la tasa de descuento con la que el VAN es cero; compárela con el costo del dinero')),
+            ('rose', T('TCO (total cost of ownership)', 'TCO (custo total de propriedade)', 'TCO (costo total de propiedad)'), T('purchase plus running, support, training and exit costs over the whole life', 'compra mais operação, suporte, treinamento e saída ao longo de toda a vida útil', 'compra más operación, soporte, formación y salida durante toda la vida útil'))]
+    b = _rows6(b, rows, L, y0=52, step=64)
+    b += text(W / 2, 384, T('Non-financial benefits count too: safety, compliance, reputation, customer and employee experience.', 'Benefícios não financeiros também contam: segurança, conformidade, reputação, experiência de clientes e funcionários.', 'Los beneficios no financieros también cuentan: seguridad, cumplimiento, reputación, experiencia de clientes y empleados.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v7_ch04_charter(L):
+    title = T('What a project charter contains', 'O que um termo de abertura contém', 'Qué contiene un acta de constitución')[L]
+    W, H = 920, 460; b = text(W / 2, 30, title, 19, 700)
+    b += f"<rect x='250' y='50' width='420' height='390' rx='8' fill='#ffffff' stroke='{LINE}' stroke-width='2'/>"
+    b += f"<rect x='250' y='50' width='420' height='46' rx='8' fill='{C['blue'][0]}' stroke='{C['blue'][1]}' stroke-width='2'/>" + text(460, 79, T('PROJECT CHARTER', 'TERMO DE ABERTURA', 'ACTA DE CONSTITUCIÓN')[L], 15, 800, C['blue'][1])
+    items = [T('Name, sponsor and project manager (with authority)', 'Nome, patrocinador e gerente de projeto (com autoridade)', 'Nombre, patrocinador y gerente (con autoridad)'),
+             T('Purpose: the problem or opportunity', 'Propósito: o problema ou a oportunidade', 'Propósito: el problema o la oportunidad'),
+             T('Measurable objectives and success criteria', 'Objetivos mensuráveis e critérios de sucesso', 'Objetivos medibles y criterios de éxito'),
+             T('High-level scope: in and out', 'Escopo geral: o que entra e o que não entra', 'Alcance general: qué entra y qué no'),
+             T('Key milestones and summary budget', 'Marcos principais e orçamento resumido', 'Hitos clave y presupuesto resumido'),
+             T('Assumptions and constraints', 'Premissas e restrições', 'Supuestos y restricciones'),
+             T('High-level risks', 'Riscos gerais', 'Riesgos generales'),
+             T('Key stakeholders', 'Principais partes interessadas', 'Interesados clave'),
+             T('Approval: sponsor signature and date', 'Aprovação: assinatura do patrocinador e data', 'Aprobación: firma del patrocinador y fecha')]
+    for i, it in enumerate(items):
+        y = 124 + i * 34
+        b += f"<rect x='272' y='{y - 13}' width='16' height='16' rx='3' fill='{C['green'][0]}' stroke='{C['green'][1]}' stroke-width='1.5'/>" + f"<path d='M275,{y - 5} l4,4 l7,-8' fill='none' stroke='{C['green'][1]}' stroke-width='2'/>"
+        b += text(300, y, it[L], 12, 700, INK, anchor='start')
+    b += text(130, 200, T('Usually\n1 to 3 pages', 'Em geral\n1 a 3 páginas', 'Normalmente\n1 a 3 páginas')[L], 12, 800, MUTED)
+    b += text(790, 200, T('Signed by the\nsponsor: the project\nofficially exists', 'Assinado pelo\npatrocinador: o projeto\npassa a existir', 'Firmada por el\npatrocinador: el proyecto\nexiste oficialmente')[L], 12, 800, MUTED)
+    return svg(W, H, b, title)
+
+
+def v7_ch04_grid(L):
+    title = T('Stakeholder power/interest grid', 'Matriz de poder e interesse das partes interessadas', 'Matriz de poder e interés de los interesados')[L]
+    W, H = 920, 470; b = text(W / 2, 30, title, 19, 700)
+    x0, y0, w, h = 190, 60, 540, 340
+    q = [(x0, y0, 'amber', T('Keep satisfied', 'Manter satisfeitos', 'Mantener satisfechos')), (x0 + w / 2, y0, 'rose', T('Manage closely', 'Gerenciar de perto', 'Gestionar de cerca')),
+         (x0, y0 + h / 2, 'slate', T('Monitor', 'Monitorar', 'Monitorear')), (x0 + w / 2, y0 + h / 2, 'blue', T('Keep informed', 'Manter informados', 'Mantener informados'))]
+    for x, y, col, n in q:
+        b += f"<rect x='{x}' y='{y}' width='{w / 2}' height='{h / 2}' fill='{C[col][0]}' stroke='{C[col][1]}' stroke-width='1.5'/>" + text(x + w / 4, y + h / 2 - 14, n[L], 14, 800, C[col][1])
+    pts = [(5, 5, T('Directors', 'Diretores', 'Directores')), (3.4, 5, T('Teachers', 'Professores', 'Profesores')), (2, 4, T('Parents', 'Pais', 'Padres')),
+           (5, 2, T('Finance', 'Financeiro', 'Finanzas')), (2, 4.6, T('IT support', 'Suporte de TI', 'Soporte TI')), (4.2, 1.2, T('Regulator', 'Regulador', 'Regulador')), (1, 3.6, T('Students', 'Alunos', 'Alumnos'))]
+    for pw, it, n in pts:
+        x = x0 + (it - 0.5) / 5 * w
+        y = y0 + h - (pw - 0.5) / 5 * h
+        b += f"<circle cx='{x}' cy='{y}' r='7' fill='{INK}'/>" + text(x + 10, y + 4, n[L], 11.5, 800, INK, anchor='start')
+    b += arrow(x0, y0 + h, x0 + w + 20, y0 + h) + arrow(x0, y0 + h, x0, y0 - 16)
+    b += text(x0 + w / 2, y0 + h + 30, T('Interest in the project →', 'Interesse no projeto →', 'Interés en el proyecto →')[L], 12, 800, INK)
+    b += f"<text x='{x0 - 22}' y='{y0 + h / 2}' font-size='12' font-weight='800' fill='{INK}' text-anchor='middle' transform='rotate(-90 {x0 - 22} {y0 + h / 2})' {FONT}>{esc(T('Power / influence →', 'Poder / influência →', 'Poder / influencia →')[L])}</text>"
+    b += text(W / 2, 455, T('Positions change during the project: review the grid at each phase.', 'As posições mudam durante o projeto: revise a matriz a cada fase.', 'Las posiciones cambian durante el proyecto: revise la matriz en cada fase.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v7_ch04_kickoff(L):
+    title = T('A kickoff meeting agenda', 'Uma pauta de reunião de kickoff', 'Una agenda de reunión de kickoff')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    rows = [('rose', T('Why (sponsor)', 'Por quê (patrocinador)', 'Por qué (patrocinador)'), T('the problem, the business case and what success looks like', 'o problema, o caso de negócio e como será o sucesso', 'el problema, el caso de negocio y cómo será el éxito')),
+            ('blue', T('What', 'O quê', 'Qué'), T('scope in and out, key deliverables and milestones', 'escopo dentro e fora, principais entregas e marcos', 'alcance dentro y fuera, entregables e hitos clave')),
+            ('green', T('Who', 'Quem', 'Quién'), T('roles and responsibilities (RACI), decision rights, escalation path', 'papéis e responsabilidades (RACI), direitos de decisão, caminho de escalonamento', 'roles y responsabilidades (RACI), derechos de decisión, vía de escalado')),
+            ('violet', T('How', 'Como', 'Cómo'), T('delivery approach, meetings, tools, reporting and communication plan', 'abordagem de entrega, reuniões, ferramentas, relatórios e plano de comunicação', 'enfoque de entrega, reuniones, herramientas, informes y plan de comunicaciones')),
+            ('amber', T('Risks and questions', 'Riscos e perguntas', 'Riesgos y preguntas'), T('known risks, assumptions to check, open questions', 'riscos conhecidos, premissas a verificar, perguntas em aberto', 'riesgos conocidos, supuestos a comprobar, preguntas abiertas')),
+            ('slate', T('Next steps', 'Próximos passos', 'Próximos pasos'), T('first actions with owners and dates; send notes the same day', 'primeiras ações com responsáveis e datas; envie a ata no mesmo dia', 'primeras acciones con responsables y fechas; envíe el acta el mismo día'))]
+    b = _rows6(b, rows, L, y0=50, step=58)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v7-ch04-start': v7_ch04_start, 'v7-ch04-money': v7_ch04_money, 'v7-ch04-charter': v7_ch04_charter, 'v7-ch04-grid': v7_ch04_grid, 'v7-ch04-kickoff': v7_ch04_kickoff})
