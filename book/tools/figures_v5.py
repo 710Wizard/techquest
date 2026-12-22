@@ -1640,3 +1640,85 @@ def v5_ch18_auto(L):
 
 
 FIGS.update({'v5-ch18-sources': v5_ch18_sources, 'v5-ch18-kql': v5_ch18_kql, 'v5-ch18-analytics': v5_ch18_analytics, 'v5-ch18-reports': v5_ch18_reports, 'v5-ch18-auto': v5_ch18_auto})
+
+
+def v5_ch19_layers(L):
+    title = T('Where is the problem? Five layers to check', 'Onde está o problema? Cinco camadas para conferir', '¿Dónde está el problema? Cinco capas que revisar')[L]
+    W, H = 920, 400; b = text(W / 2, 30, title, 19, 700)
+    rows = [('blue', T('Identity', 'Identidade', 'Identidad'), T('account state, password, MFA methods, risk, sync from AD; first look: the sign-in log', 'estado da conta, senha, métodos de MFA, risco, sincronização do AD; primeiro: o log de entrada', 'estado de la cuenta, contraseña, métodos de MFA, riesgo, sincronización con AD; primero: el registro de inicio de sesión')),
+            ('green', T('Device', 'Dispositivo', 'Dispositivo'), T('join and registration, enrollment, compliance, PRT; first look: dsregcmd /status and the Intune device page', 'ingresso e registro, inscrição, conformidade, PRT; primeiro: dsregcmd /status e a página do dispositivo', 'unión y registro, inscripción, cumplimiento, PRT; primero: dsregcmd /status y la página del dispositivo')),
+            ('rose', T('Policy', 'Política', 'Directiva'), T('Conditional Access, configuration, assignments and filters; first look: What If and policy status', 'Acesso Condicional, configuração, atribuições e filtros; primeiro: What If e o status da política', 'acceso condicional, configuración, asignaciones y filtros; primero: What If y el estado de la directiva')),
+            ('amber', T('Network', 'Rede', 'Red'), T('proxies, TLS inspection, required endpoints, DNS; first look: can the device reach the service?', 'proxies, inspeção TLS, endpoints necessários, DNS; primeiro: o dispositivo alcança o serviço?', 'proxies, inspección TLS, puntos de conexión necesarios, DNS; primero: ¿llega el dispositivo al servicio?')),
+            ('violet', T('App', 'App', 'App'), T('licence, assignment, consent, install and detection, SSO; first look: the app\'s logs and assignment', 'licença, atribuição, consentimento, instalação e detecção, SSO; primeiro: logs e atribuição do app', 'licencia, asignación, consentimiento, instalación y detección, SSO; primero: registros y asignación de la app'))]
+    for i, (col, n, d) in enumerate(rows):
+        y = 52 + i * 62
+        b += box(30, y, 860, 54, col, 8) + text(46, y + 23, n[L], 13, 800, C[col][1], anchor='start') + text(46, y + 43, d[L], 10, 700, INK, anchor='start')
+    b += text(W / 2, 384, T('Find the layer first; the fix is usually obvious once you know where to look.', 'Ache primeiro a camada; a correção costuma ficar óbvia quando você sabe onde olhar.', 'Encuentre primero la capa; el arreglo suele ser evidente cuando sabe dónde mirar.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v5_ch19_ca(L):
+    title = T('Troubleshooting a blocked sign-in', 'Solucionando um login bloqueado', 'Resolver un inicio de sesión bloqueado')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    steps = [('slate', T('1. Find it', '1. Achar', '1. Buscar'), T('the sign-in in the log:\nuser, app, time,\nerror code', 'a entrada no log:\nusuário, app, horário,\ncódigo de erro', 'el inicio en el registro:\nusuario, app, hora,\ncódigo de error')),
+             ('blue', T('2. Read CA', '2. Ler o AC', '2. Leer el AC'), T('Conditional Access tab:\nwhich policy failed\nand which control', 'aba Acesso Condicional:\nque política falhou\ne qual controle', 'pestaña Acceso condicional:\nqué directiva falló\ny qué control')),
+             ('green', T('3. What If', '3. What If', '3. What If'), T('simulate the user, app,\ndevice and location\nto test a fix', 'simular usuário, app,\ndispositivo e local\npara testar a correção', 'simular usuario, app,\ndispositivo y ubicación\npara probar un arreglo')),
+             ('amber', T('4. Check state', '4. Ver o estado', '4. Ver el estado'), T('device compliant and\nregistered? MFA method\nregistered? risk?', 'dispositivo em conformidade\ne registrado? método de\nMFA? risco?', '¿dispositivo conforme y\nregistrado? ¿método de\nMFA? ¿riesgo?')),
+             ('violet', T('5. Fix and verify', '5. Corrigir', '5. Corregir'), T('fix the cause, not the\npolicy; sign in again\nand check the log', 'corrigir a causa, não\na política; entrar de\nnovo e ver o log', 'arreglar la causa, no\nla directiva; volver a\nentrar y ver el registro'))]
+    for i, (col, n, d) in enumerate(steps):
+        x = 30 + i * 176
+        b += box(x, 60, 160, 200, col, 12) + text(x + 80, 92, n[L], 14, 800, C[col][1]) + text(x + 80, 146, d[L], 10, 700, INK)
+        if i < 4:
+            b += arrow(x + 160, 160, x + 176, 160)
+    b += box(30, 288, 860, 104, 'rose', 12) + text(W / 2, 318, T('Avoid the quick "fix"', 'Evite a "correção" rápida', 'Evite el "arreglo" rápido')[L], 13, 800, C['rose'][1])
+    b += text(W / 2, 344, T('excluding the user from the policy hides the problem and leaves a gap; use a time-limited exception\nonly when needed, and record it', 'excluir o usuário da política esconde o problema e deixa uma brecha; use uma exceção com prazo\nsó quando preciso, e registre-a', 'excluir al usuario de la directiva oculta el problema y deja un hueco; use una excepción con plazo\nsolo cuando haga falta, y regístrela')[L], 11, 700, INK)
+    return svg(W, H, b, title)
+
+
+def v5_ch19_win(L):
+    title = T('Windows management troubleshooting tools', 'Ferramentas para solucionar o gerenciamento do Windows', 'Herramientas para resolver la administración de Windows')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    items = [('blue', 'dsregcmd /status', T('join state, device\nauthentication and the\nPrimary Refresh Token', 'estado de ingresso,\nautenticação do dispositivo\ne o Primary Refresh Token', 'estado de unión,\nautenticación del dispositivo\ny el Primary Refresh Token')),
+             ('green', T('MDM diagnostics', 'Diagnóstico MDM', 'Diagnóstico MDM'), T('Access work or school ›\nExport management log\nfiles: policies and errors', 'Acessar trabalho ou escola ›\nExportar arquivos de log:\npolíticas e erros', 'Acceso al trabajo o escuela ›\nExportar archivos de registro:\ndirectivas y errores')),
+             ('violet', T('Event Viewer', 'Visualizador de Eventos', 'Visor de eventos'), T('DeviceManagement-Enterprise-\nDiagnostics-Provider\n› Admin', 'DeviceManagement-Enterprise-\nDiagnostics-Provider\n› Admin', 'DeviceManagement-Enterprise-\nDiagnostics-Provider\n› Admin')),
+             ('amber', T('IME logs', 'Logs do IME', 'Registros de IME'), T('ProgramData\\Microsoft\\\nIntuneManagementExtension\\Logs:\nWin32 apps and scripts', 'ProgramData\\Microsoft\\\nIntuneManagementExtension\\Logs:\napps Win32 e scripts', 'ProgramData\\Microsoft\\\nIntuneManagementExtension\\Logs:\napps Win32 y scripts')),
+             ('slate', 'mdmdiagnosticstool', T('-area Autopilot;\nDeviceEnrollment: a zip\nfor Autopilot problems', '-area Autopilot;\nDeviceEnrollment: um zip\npara problemas do Autopilot', '-area Autopilot;\nDeviceEnrollment: un zip\npara problemas de Autopilot')),
+             ('rose', T('Collect diagnostics', 'Coletar diagnósticos', 'Recopilar diagnósticos'), T('Intune remote action:\nlogs and registry keys\nuploaded to the portal', 'ação remota do Intune:\nlogs e chaves do registro\nenviados ao portal', 'acción remota de Intune:\nregistros y claves del\nregistro subidos al portal'))]
+    for i, (col, n, d) in enumerate(items):
+        r, c = divmod(i, 3)
+        x = 30 + c * 296; y = 60 + r * 170
+        nm = n if isinstance(n, str) else n[L]
+        b += box(x, y, 268, 150, col, 12) + text(x + 134, y + 34, nm, 13, 800, C[col][1], mono=isinstance(n, str)) + text(x + 134, y + 80, d[L], 11, 700, INK)
+    b += text(W / 2, 404, T('Collect logs before you reset or re-enroll: a wipe also wipes the evidence.', 'Colete os logs antes de redefinir ou registrar de novo: apagar também apaga as evidências.', 'Recopile los registros antes de restablecer o reinscribir: borrar también borra las pruebas.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v5_ch19_comp(L):
+    title = T('Why does a device show as not compliant?', 'Por que um dispositivo aparece fora de conformidade?', '¿Por qué un dispositivo aparece como no conforme?')[L]
+    W, H = 920, 430; b = text(W / 2, 30, title, 19, 700)
+    rows = [('rose', T('A setting fails', 'Uma configuração falha', 'Un ajuste falla'), T('the per-setting report shows which: OS version, encryption, password, Defender risk', 'o relatório por configuração mostra qual: versão do sistema, criptografia, senha, risco', 'el informe por ajuste muestra cuál: versión del sistema, cifrado, contraseña, riesgo')),
+            ('amber', T('No policy assigned', 'Sem política atribuída', 'Sin directiva asignada'), T('the tenant setting decides: devices with no compliance policy are compliant or not compliant', 'o ajuste do locatário decide: dispositivos sem política ficam em conformidade ou não', 'el ajuste del inquilino decide: los dispositivos sin directiva son conformes o no')),
+            ('slate', T('Not checked in', 'Sem check-in', 'Sin registrarse'), T('after the validity period (30 days by default) without check-in, the device turns noncompliant', 'depois do período de validade (30 dias por padrão) sem check-in, o dispositivo sai de conformidade', 'tras el periodo de validez (30 días por defecto) sin registrarse, deja de ser conforme')),
+            ('blue', T('Grace period', 'Período de carência', 'Periodo de gracia'), T('marked noncompliant after the grace period set in the actions for noncompliance', 'marcado fora de conformidade depois da carência definida nas ações', 'se marca no conforme tras el periodo de gracia fijado en las acciones')),
+            ('violet', T('Entra doesn\'t see it', 'O Entra não vê', 'Entra no lo ve'), T('compliant in Intune but the device record in Entra is a different one, or the PRT is missing', 'em conformidade no Intune, mas o registro no Entra é outro, ou falta o PRT', 'conforme en Intune, pero el registro en Entra es otro, o falta el PRT')),
+            ('green', T('User vs device', 'Usuário vs dispositivo', 'Usuario o dispositivo'), T('policies assigned to users apply on every device they enroll; check the right target', 'políticas atribuídas a usuários valem em cada dispositivo deles; confira o alvo', 'las directivas asignadas a usuarios se aplican en cada dispositivo suyo; revise el destino'))]
+    for i, (col, n, d) in enumerate(rows):
+        y = 52 + i * 62
+        b += box(30, y, 860, 54, col, 8) + text(46, y + 23, n[L], 13, 800, C[col][1], anchor='start') + text(46, y + 43, d[L], 10, 700, INK, anchor='start')
+    return svg(W, H, b, title)
+
+
+def v5_ch19_sync(L):
+    title = T('Hybrid identity: where sync problems hide', 'Identidade híbrida: onde se escondem os problemas de sincronização', 'Identidad híbrida: dónde se esconden los problemas de sincronización')[L]
+    W, H = 920, 400; b = text(W / 2, 30, title, 19, 700)
+    b += box(30, 70, 220, 150, 'slate', 12) + text(140, 104, 'Active Directory', 14, 800, C['slate'][1]) + text(140, 150, T('users, groups,\ndevices, attributes', 'usuários, grupos,\ndispositivos, atributos', 'usuarios, grupos,\ndispositivos, atributos')[L], 11, 700, INK)
+    b += arrow(250, 145, 350, 145)
+    b += box(350, 70, 220, 150, 'amber', 12) + text(460, 104, T('Connect Sync\nor Cloud Sync', 'Connect Sync\nou Cloud Sync', 'Connect Sync\no Cloud Sync')[L], 14, 800, C['amber'][1]) + text(460, 168, T('scope, rules,\nevery 30 minutes', 'escopo, regras,\na cada 30 minutos', 'ámbito, reglas,\ncada 30 minutos')[L], 11, 700, INK)
+    b += arrow(570, 145, 670, 145)
+    b += box(670, 70, 220, 150, 'blue', 12) + text(780, 104, 'Microsoft Entra ID', 14, 800, C['blue'][1]) + text(780, 150, T('cloud objects,\nsign-in, licences', 'objetos na nuvem,\nlogin, licenças', 'objetos en la nube,\ninicio de sesión, licencias')[L], 11, 700, INK)
+    b += box(30, 246, 860, 130, 'rose', 12) + text(W / 2, 274, T('Common causes and tools', 'Causas comuns e ferramentas', 'Causas habituales y herramientas')[L], 13, 800, C['rose'][1])
+    b += text(W / 2, 316, T('object outside the sync scope (OU or group filter) · duplicate UPN or proxy address · attribute errors\npassword hash sync stopped · device not in scope for hybrid join\nsync errors report and Microsoft Entra Connect Health · Start-ADSyncSyncCycle -PolicyType Delta', 'objeto fora do escopo (filtro de UO ou grupo) · UPN ou endereço proxy duplicado · erros de atributo\nsincronização de hash de senha parada · dispositivo fora do escopo do ingresso híbrido\nrelatório de erros de sincronização e Microsoft Entra Connect Health · Start-ADSyncSyncCycle -PolicyType Delta', 'objeto fuera del ámbito (filtro de UO o grupo) · UPN o dirección proxy duplicados · errores de atributos\nsincronización de hash de contraseña detenida · dispositivo fuera del ámbito de la unión híbrida\ninforme de errores de sincronización y Microsoft Entra Connect Health · Start-ADSyncSyncCycle -PolicyType Delta')[L], 10, 700, INK)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v5-ch19-layers': v5_ch19_layers, 'v5-ch19-ca': v5_ch19_ca, 'v5-ch19-win': v5_ch19_win, 'v5-ch19-comp': v5_ch19_comp, 'v5-ch19-sync': v5_ch19_sync})
