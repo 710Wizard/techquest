@@ -533,8 +533,8 @@ button:active:not([disabled]):not(.btn),.scard:active,.mitem:active,.arc:active{
 .sp-bot{width:130px;margin:-70px auto 0;animation:tvfloat 3s ease-in-out infinite}.sp-bot svg{width:100%;height:auto}
 .sp-title{font-size:2.4rem;margin:4px 0;background:linear-gradient(90deg,#4F46E5,#DB2777,#F59E0B);-webkit-background-clip:text;background-clip:text;color:transparent}
 .sp-tag{color:var(--muted);font-weight:700;margin:0 0 12px}.sp-wb{font-size:1.1rem}
-.sp-sec{margin:10px 0}.sp-avs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:6px}
-.sp-av{width:52px;height:52px;font-size:1.8rem;border-radius:16px;border:3px solid var(--line);background:#fff}.sp-av.on{border-color:#4F46E5;background:#EEF2FF;transform:scale(1.08)}
+.sp-sec{margin:10px 0}.sp-avs{display:grid;grid-template-columns:repeat(6,52px);gap:14px;justify-content:center;margin-top:10px}
+.sp-av{width:52px;height:52px;padding:0;margin:0;display:grid;place-items:center;border-radius:50%;border:0;background:transparent;cursor:pointer;outline:3px solid transparent;outline-offset:2px;transition:outline-color .15s,transform .15s}.sp-av .tq-av{width:44px!important;height:44px!important;box-shadow:0 2px 8px rgba(0,0,0,.25);transition:transform .15s}.sp-av:hover .tq-av{transform:scale(1.06)}.sp-av.on{outline-color:#6366F1}.sp-av.on .tq-av{transform:scale(1.04)}.sp-av:focus-visible{outline-color:#93C5FD}
 .sp-name{width:100%;max-width:300px;margin-top:6px;border:2px solid var(--line);border-radius:14px;padding:12px;font:inherit;font-size:1.1rem;text-align:center}
 .sp-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;margin:12px 0}.sp-langs{display:flex;gap:4px}.sp-langs button{border:2px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;font-weight:900;min-height:40px}.sp-langs .on{background:#4F46E5;color:#fff;border-color:#4F46E5}
 .sp-tg{display:flex;gap:6px;align-items:center;font-weight:800;min-height:40px}.sp-tg input{width:24px;height:24px;accent-color:#4F46E5}
@@ -563,7 +563,7 @@ button:active:not([disabled]):not(.btn),.scard:active,.mitem:active,.arc:active{
 .navbtn,.xp{white-space:nowrap}
 @media (max-width:1180px){.navbtn .nl{display:none}.navbtn.hide-m{font-size:1.3rem;padding:6px}}
 @media (max-width:760px){.hero .mascot{width:140px}.arc-grid{grid-template-columns:repeat(2,1fr);gap:10px}.arc{min-height:150px;padding:12px}.arc-emo{font-size:2.1rem}.arc small{font-size:.8rem}
-  .sp-card{padding:16px 14px 18px}.sp-bot{width:96px;margin-top:-40px}.sp-title{font-size:2rem}.sp-av{width:44px;height:44px;font-size:1.5rem}.splash{place-items:start center;padding-top:50px}}
+  .sp-card{padding:16px 14px 18px}.sp-bot{width:96px;margin-top:-40px}.sp-title{font-size:2rem}.sp-avs{grid-template-columns:repeat(6,44px);gap:10px}.sp-av{width:44px;height:44px}.sp-av .tq-av{width:38px!important;height:38px!important}.splash{place-items:start center;padding-top:50px}}
 
 .lb-chip{touch-action:none}
 .badgepop,.toast,.lb-ghost,.confetti,canvas.cf{pointer-events:none}
@@ -1196,3 +1196,5 @@ body.srch-open{overflow:hidden}
 /* small phones: the level chip shows only the avatar so the header never spills over */
 @media (max-width:430px){.top .pchip .pc-txt{display:none}.top .pchip{padding:2px}.top .tsw-car{display:none}.top .tsw-btn{padding-right:8px}}
 @media (max-width:430px){.cr-bar{gap:4px}.cr-bar .btn.small{padding:6px 8px;font-size:.88rem}.cr-bar .cr-fs,.cr-bar .cr-rate{min-width:34px;padding:6px 5px}.cr-bar .cr-sel select{font-size:.9rem;padding-left:6px;padding-right:2px}}
+
+@media (max-width:370px){.sp-avs{grid-template-columns:repeat(4,44px);gap:14px}}
