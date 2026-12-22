@@ -742,3 +742,76 @@ def v6_ch09_strategies(L):
 
 
 FIGS.update({'v6-ch09-types': v6_ch09_types, 'v6-ch09-authority': v6_ch09_authority, 'v6-ch09-schedule': v6_ch09_schedule, 'v6-ch09-relvsdep': v6_ch09_relvsdep, 'v6-ch09-strategies': v6_ch09_strategies})
+
+
+# ---------------------------------------------------------------- Chapter 10: service levels, relationships, experience
+def v6_ch10_stack(L):
+    title = T('Agreements behind a service', 'Os acordos por trás de um serviço', 'Los acuerdos detrás de un servicio')[L]
+    W, H = 920, 400; b = text(W / 2, 30, title, 19, 700)
+    b += box(250, 56, 420, 70, 'green', 12) + text(460, 84, T('Customer', 'Cliente', 'Cliente')[L], 14, 800, C['green'][1]) + text(460, 108, T('terminal operations director', 'diretor de operações do terminal', 'director de operaciones de la terminal')[L], 11, 700, INK)
+    b += arrow(460, 126, 460, 150) + text(560, 142, T('SLA: service level agreement', 'SLA: acordo de nível de serviço', 'SLA: acuerdo de nivel de servicio')[L], 11, 800, C['green'][1], anchor='start')
+    b += box(250, 150, 420, 70, 'blue', 12) + text(460, 178, T('IT service provider', 'Provedor de serviços de TI', 'Proveedor de servicios de TI')[L], 14, 800, C['blue'][1]) + text(460, 202, T('the terminal management service', 'o serviço de gestão do terminal', 'el servicio de gestión de la terminal')[L], 11, 700, INK)
+    b += arrow(360, 220, 200, 270) + arrow(560, 220, 720, 270)
+    b += text(200, 252, T('OLAs', 'OLAs', 'OLA')[L], 12, 800, C['violet'][1]) + text(720, 252, T('underpinning contracts', 'contratos de apoio', 'contratos de soporte')[L], 12, 800, C['amber'][1])
+    b += box(30, 270, 340, 90, 'violet', 12) + text(200, 296, T('Internal teams', 'Equipes internas', 'Equipos internos')[L], 13, 800, C['violet'][1]) + text(200, 324, T('network, database, service desk:\noperational level agreements', 'redes, banco de dados, central:\nacordos de nível operacional', 'redes, bases de datos, mesa:\nacuerdos de nivel operativo')[L], 10, 700, INK)
+    b += box(550, 270, 340, 90, 'amber', 12) + text(720, 296, T('External suppliers', 'Fornecedores externos', 'Proveedores externos')[L], 13, 800, C['amber'][1]) + text(720, 324, T('cloud, telecom link, software\nvendor: contracts with their own targets', 'nuvem, link, fabricante de software:\ncontratos com metas próprias', 'nube, enlace, fabricante de software:\ncontratos con objetivos propios')[L], 10, 700, INK)
+    b += text(W / 2, 386, T('The SLA can only be met if the agreements behind it support it.', 'O SLA só pode ser cumprido se os acordos por trás dele o sustentarem.', 'El SLA solo puede cumplirse si los acuerdos que lo respaldan lo sostienen.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v6_ch10_types(L):
+    title = T('Ways to structure SLAs', 'Formas de estruturar SLAs', 'Formas de estructurar los SLA')[L]
+    W, H = 920, 340; b = text(W / 2, 30, title, 19, 700)
+    items = [('blue', T('Service-based', 'Baseado no serviço', 'Basado en el servicio'), T('one SLA per service,\nthe same for every\ncustomer: "email for\nall departments"', 'um SLA por serviço,\nigual para todos os\nclientes: "e-mail para\ntodos os setores"', 'un SLA por servicio,\nigual para todos los\nclientes: "correo para\ntodos los departamentos"')),
+             ('green', T('Customer-based', 'Baseado no cliente', 'Basado en el cliente'), T('one SLA per customer\ngroup, covering all the\nservices it uses: "all IT\nservices for Finance"', 'um SLA por grupo de\nclientes, com todos os\nserviços que usa: "todos\nos serviços do Financeiro"', 'un SLA por grupo de\nclientes, con todos los\nservicios que usa: "todos\nlos servicios de Finanzas"')),
+             ('violet', T('Multi-level', 'Multinível', 'Multinivel'), T('corporate terms for\neveryone, plus customer\nand service levels with\nspecific targets', 'termos corporativos\npara todos, mais níveis\npor cliente e por serviço\ncom metas específicas', 'términos corporativos\npara todos, más niveles\npor cliente y por servicio\ncon objetivos concretos'))]
+    for i, (col, n, d) in enumerate(items):
+        x = 30 + i * 296
+        b += box(x, 60, 268, 200, col, 12) + text(x + 134, 92, n[L], 15, 800, C[col][1]) + text(x + 134, 150, d[L], 11, 700, INK)
+    b += text(W / 2, 300, T('Choose the structure that keeps agreements simple and close to how customers think.', 'Escolha a estrutura que mantém os acordos simples e perto de como os clientes pensam.', 'Elija la estructura que mantenga los acuerdos sencillos y cerca de cómo piensan los clientes.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v6_ch10_melon(L):
+    title = T('The watermelon effect', 'O efeito melancia', 'El efecto sandía')[L]
+    W, H = 920, 400; b = text(W / 2, 30, title, 19, 700)
+    b += f'<ellipse cx="230" cy="200" rx="170" ry="120" fill="{C["green"][0]}" stroke="{C["green"][1]}" stroke-width="10"/>'
+    b += f'<ellipse cx="230" cy="200" rx="140" ry="92" fill="{C["rose"][0]}" stroke="{C["rose"][1]}" stroke-width="3"/>'
+    for dx, dy in [(-60, -20), (0, 30), (50, -30), (-20, 60), (80, 30), (-90, 30)]:
+        b += f'<ellipse cx="{230 + dx}" cy="{200 + dy}" rx="6" ry="10" fill="{INK}"/>'
+    b += box(450, 70, 440, 110, 'green', 12) + text(670, 98, T('Outside: green reports', 'Por fora: relatórios verdes', 'Por fuera: informes verdes')[L], 13, 800, C['green'][1])
+    b += text(670, 128, T('availability 99.6% (target 99.5%)\n96% of incidents within target', 'disponibilidade 99,6% (meta 99,5%)\n96% dos incidentes no prazo', 'disponibilidad 99,6 % (objetivo 99,5 %)\n96 % de los incidentes en plazo')[L], 11, 700, INK)
+    b += box(450, 200, 440, 130, 'rose', 12) + text(670, 228, T('Inside: red experience', 'Por dentro: experiência vermelha', 'Por dentro: experiencia roja')[L], 13, 800, C['rose'][1])
+    b += text(670, 262, T('three outages at shift change cost\n40 truck slots; users rate IT 2.1 of 5;\nnobody measures what they care about', 'três quedas na troca de turno custaram\n40 janelas de caminhão; nota da TI 2,1 de 5;\nninguém mede o que importa para eles', 'tres caídas en el cambio de turno costaron\n40 turnos de camión; nota de TI 2,1 de 5;\nnadie mide lo que les importa')[L], 11, 700, INK)
+    b += text(W / 2, 376, T('Fix: measure outcomes and experience, and talk to customers regularly, not only to the dashboard.', 'Correção: medir resultados e experiência, e conversar com os clientes com frequência, não só com o painel.', 'Solución: medir resultados y experiencia, y hablar con los clientes con regularidad, no solo con el panel.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v6_ch10_grid(L):
+    title = T('Mapping stakeholders by influence and interest', 'Mapeando partes interessadas por influência e interesse', 'Mapa de partes interesadas por influencia e interés')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    q = [('amber', 150, 60, T('Keep satisfied', 'Manter satisfeito', 'Mantener satisfecho'), T('high influence, low interest:\nCFO, regulator', 'muita influência, pouco interesse:\ndiretor financeiro, regulador', 'mucha influencia, poco interés:\ndirector financiero, regulador')),
+         ('rose', 530, 60, T('Manage closely', 'Gerenciar de perto', 'Gestionar de cerca'), T('high influence, high interest:\noperations director, key customer', 'muita influência, muito interesse:\ndiretor de operações, cliente-chave', 'mucha influencia, mucho interés:\ndirector de operaciones, cliente clave')),
+         ('slate', 150, 220, T('Monitor', 'Acompanhar', 'Vigilar'), T('low influence, low interest:\nvisitors, occasional users', 'pouca influência, pouco interesse:\nvisitantes, usuários ocasionais', 'poca influencia, poco interés:\nvisitantes, usuarios ocasionales')),
+         ('green', 530, 220, T('Keep informed', 'Manter informado', 'Mantener informado'), T('low influence, high interest:\nshift supervisors, truck drivers', 'pouca influência, muito interesse:\nsupervisores de turno, motoristas', 'poca influencia, mucho interés:\nsupervisores de turno, camioneros'))]
+    for col, x, y, n, d in q:
+        b += box(x, y, 340, 140, col, 12) + text(x + 170, y + 40, n[L], 14, 800, C[col][1]) + text(x + 170, y + 80, d[L], 11, 700, INK)
+    b += arrow(120, 370, 120, 70) + text(60, 220, T('influence', 'influência', 'influencia')[L], 12, 800, MUTED)
+    b += arrow(150, 384, 880, 384) + text(W / 2 + 60, 406, T('interest', 'interesse', 'interés')[L], 12, 800, MUTED)
+    return svg(W, H, b, title)
+
+
+def v6_ch10_review(L):
+    title = T('A useful service review', 'Uma revisão de serviço útil', 'Una revisión de servicio útil')[L]
+    W, H = 920, 380; b = text(W / 2, 30, title, 19, 700)
+    steps = [('blue', T('Look back', 'Olhar para trás', 'Mirar atrás'), T('outcomes, targets,\nexperience, major\nincidents, feedback', 'resultados, metas,\nexperiência, incidentes\ngraves, feedback', 'resultados, objetivos,\nexperiencia, incidentes\nmayores, opiniones')),
+             ('violet', T('Look ahead', 'Olhar para a frente', 'Mirar adelante'), T('business plans,\nchanges, peaks,\nnew needs', 'planos do negócio,\nmudanças, picos,\nnovas necessidades', 'planes del negocio,\ncambios, picos,\nnuevas necesidades')),
+             ('amber', T('Agree actions', 'Combinar ações', 'Acordar acciones'), T('improvements with\nowners and dates,\non both sides', 'melhorias com\ndonos e datas,\nnos dois lados', 'mejoras con\nresponsables y fechas,\nen ambos lados')),
+             ('green', T('Adjust the agreement', 'Ajustar o acordo', 'Ajustar el acuerdo'), T('change targets or\nmeasures when needs\nhave changed', 'mudar metas ou\nmedidas quando as\nnecessidades mudaram', 'cambiar objetivos o\nmedidas cuando cambian\nlas necesidades'))]
+    b = _flow6(b, steps, L, h=170)
+    b += box(30, 250, 860, 100, 'slate', 12) + text(W / 2, 278, T('A conversation, not a report reading', 'Uma conversa, não uma leitura de relatório', 'Una conversación, no la lectura de un informe')[L], 13, 800, C['slate'][1])
+    b += text(W / 2, 306, T('send the numbers in advance; spend the meeting on what they mean, what customers felt,\nand what each side will do. Invite users who live with the service, not only managers.', 'envie os números antes; use a reunião para o que eles significam, o que os clientes sentiram\ne o que cada lado vai fazer. Convide usuários que vivem o serviço, não só gestores.', 'envíe las cifras antes; dedique la reunión a qué significan, qué sintieron los clientes\ny qué hará cada parte. Invite a usuarios que viven el servicio, no solo a directivos.')[L], 11, 700, INK)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v6-ch10-stack': v6_ch10_stack, 'v6-ch10-types': v6_ch10_types, 'v6-ch10-melon': v6_ch10_melon, 'v6-ch10-grid': v6_ch10_grid, 'v6-ch10-review': v6_ch10_review})
