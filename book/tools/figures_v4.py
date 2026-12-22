@@ -1339,3 +1339,105 @@ def v4_ch12_storage(L):
 
 
 FIGS.update({'v4-ch12-vnet': v4_ch12_vnet, 'v4-ch12-filter': v4_ch12_filter, 'v4-ch12-connect': v4_ch12_connect, 'v4-ch12-lb': v4_ch12_lb, 'v4-ch12-storage': v4_ch12_storage})
+
+
+# ---------- Chapter 13: deploying to the cloud ----------
+def v4_ch13_rs(L):
+    title = T('Migration strategies: the seven Rs', 'Estratégias de migração: os sete Rs', 'Estrategias de migración: las siete R')[L]
+    W, H = 920, 470; b = text(W / 2, 30, title, 19, 700)
+    rs = [('Retire', T('switch it off', 'desligar', 'apagarlo'), T('no longer needed', 'não é mais necessário', 'ya no se necesita'), 'slate'),
+          ('Retain', T('keep it where it is', 'manter onde está', 'dejarlo donde está'), T('not ready, or must stay', 'não está pronto ou precisa ficar', 'no está listo o debe quedarse'), 'slate'),
+          ('Rehost', T('lift and shift to VMs', 'levantar e mover para VMs', 'mover tal cual a VM'), T('fastest, few benefits', 'o mais rápido, poucos ganhos', 'lo más rápido, pocas ventajas'), 'blue'),
+          ('Relocate', T('move the hypervisor platform', 'mover a plataforma de hipervisor', 'mover la plataforma de hipervisor'), T('e.g. VMware in the cloud', 'ex.: VMware na nuvem', 'p. ej. VMware en la nube'), 'blue'),
+          ('Replatform', T('small changes, managed services', 'pequenas mudanças, serviços gerenciados', 'cambios pequeños, servicios gestionados'), T('e.g. database to PaaS', 'ex.: banco para PaaS', 'p. ej. base de datos a PaaS'), 'teal'),
+          ('Repurchase', T('replace with SaaS', 'trocar por SaaS', 'sustituir por SaaS'), T('e.g. on-prem email to SaaS', 'ex.: e-mail local para SaaS', 'p. ej. correo local a SaaS'), 'amber'),
+          ('Refactor', T('re-architect for the cloud', 'rearquitetar para a nuvem', 'rediseñar para la nube'), T('most effort, most benefit', 'mais esforço, mais ganho', 'más esfuerzo, más ventajas'), 'violet')]
+    for i, (n, d, e, col) in enumerate(rs):
+        y = 52 + i * 54
+        b += box(30, y, 860, 46, col, 10) + text(50, y + 29, n, 14, 800, C[col][1], anchor='start') + text(220, y + 29, d[L], 12, 700, INK, anchor='start') + text(870, y + 29, e[L], 11, 700, MUTED, anchor='end')
+    b += arrow(905, 160, 905, 420) + text(W / 2, 448, T('Effort, cost and cloud benefit generally rise from rehost to refactor.', 'Esforço, custo e ganho de nuvem geralmente crescem do rehost ao refactor.', 'El esfuerzo, el coste y la ventaja de la nube suelen crecer de rehost a refactor.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v4_ch13_compute(L):
+    title = T('Choosing where code runs', 'Escolhendo onde o código roda', 'Elegir dónde se ejecuta el código')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    opts = [(T('Virtual machines', 'Máquinas virtuais', 'Máquinas virtuales'), T('full OS control; you patch everything', 'controle total do SO; você aplica todos os patches', 'control total del SO; tú lo parcheas todo'), T('Azure VMs · EC2 · Compute Engine', 'Azure VMs · EC2 · Compute Engine', 'Azure VMs · EC2 · Compute Engine'), 'blue'),
+            (T('Scale sets / groups', 'Scale sets / grupos', 'Scale sets / grupos'), T('identical VMs that scale out and in', 'VMs idênticas que escalam para fora e para dentro', 'VM idénticas que escalan hacia fuera y dentro'), 'VMSS · Auto Scaling groups · MIGs', 'blue'),
+            (T('Containers', 'Contêineres', 'Contenedores'), T('portable images on managed Kubernetes', 'imagens portáteis em Kubernetes gerenciado', 'imágenes portables en Kubernetes gestionado'), 'AKS · EKS · GKE · Container Apps · Cloud Run', 'teal'),
+            (T('App platforms (PaaS)', 'Plataformas de apps (PaaS)', 'Plataformas de apps (PaaS)'), T('deploy code; platform runs servers', 'publique o código; a plataforma cuida dos servidores', 'despliega código; la plataforma lleva los servidores'), 'App Service · Elastic Beanstalk · App Engine', 'violet'),
+            (T('Serverless functions', 'Funções serverless', 'Funciones serverless'), T('run on events, pay per execution', 'rodam por eventos, pagam por execução', 'se ejecutan por eventos, pago por ejecución'), 'Azure Functions · Lambda · Cloud Run functions', 'green')]
+    for i, (n, d, ex, col) in enumerate(opts):
+        y = 52 + i * 64
+        b += box(30 + i * 20, y, 860 - i * 40, 54, col, 10) + text(50 + i * 20, y + 24, n[L], 13, 800, C[col][1], anchor='start') + text(50 + i * 20, y + 44, d[L], 10, 700, INK, anchor='start') + text(870 - i * 20, y + 34, ex if isinstance(ex, str) else ex[L], 10, 700, MUTED, anchor='end')
+    b += text(60, 392, T('▲ more control', '▲ mais controle', '▲ más control')[L], 11, 800, C['blue'][1], anchor='start') + text(860, 392, T('less to manage ▼', 'menos a gerenciar ▼', 'menos que gestionar ▼')[L], 11, 800, C['green'][1], anchor='end')
+    return svg(W, H, b, title)
+
+
+def v4_ch13_iac(L):
+    title = T('Infrastructure as code workflow', 'Fluxo de infraestrutura como código', 'Flujo de infraestructura como código')[L]
+    W, H = 920, 400; b = text(W / 2, 30, title, 19, 700)
+    st = [(T('Write', 'Escrever', 'Escribir'), 'main.tf · main.bicep', 'slate'), (T('Commit + review', 'Commit + revisão', 'Commit + revisión'), T('pull request', 'pull request', 'pull request'), 'blue'),
+          (T('Plan', 'Plan', 'Plan'), T('preview the changes', 'prévia das mudanças', 'vista previa de cambios'), 'amber'), (T('Apply', 'Apply', 'Apply'), T('create / update / delete', 'criar / atualizar / apagar', 'crear / actualizar / borrar'), 'teal'),
+          (T('State', 'Estado', 'Estado'), T('what was built', 'o que foi construído', 'lo que se construyó'), 'violet')]
+    for i, (n, d, col) in enumerate(st):
+        x = 24 + i * 180
+        b += box(x, 60, 164, 90, col, 12) + text(x + 82, 96, n[L], 13, 800, C[col][1]) + text(x + 82, 124, d if isinstance(d, str) else d[L], 10, 700, INK, mono=isinstance(d, str))
+        if i < 4: b += arrow(x + 164, 105, x + 180, 105)
+    b += box(30, 176, 420, 196, 'slate', 12) + text(240, 200, T('Declarative tools', 'Ferramentas declarativas', 'Herramientas declarativas')[L], 13, 800, INK)
+    for i, t in enumerate(['Terraform · OpenTofu', 'Bicep · ARM templates', 'AWS CloudFormation · CDK', 'Google Infrastructure Manager', T('Pulumi (in a programming language)', 'Pulumi (numa linguagem de programação)', 'Pulumi (en un lenguaje de programación)')]):
+        b += text(50, 230 + i * 26, '• ' + (t if isinstance(t, str) else t[L]), 11, 700, INK, anchor='start')
+    b += box(470, 176, 420, 196, 'rose', 12) + text(680, 200, T('Rules of thumb', 'Regras práticas', 'Reglas prácticas')[L], 13, 800, C['rose'][1])
+    for i, t in enumerate([T('Remote, locked, encrypted state', 'Estado remoto, travado e criptografado', 'Estado remoto, bloqueado y cifrado'), T('No secrets in code; state can hold them', 'Sem segredos no código; o estado pode guardá-los', 'Sin secretos en el código; el estado puede guardarlos'), T('Review every plan before apply', 'Revise todo plan antes do apply', 'Revisa cada plan antes del apply'), T('Modules for reuse, tags everywhere', 'Módulos para reutilizar, tags em tudo', 'Módulos para reutilizar, etiquetas en todo'), T('Change through code, not the console', 'Mude pelo código, não pelo console', 'Cambia mediante el código, no la consola')]):
+        b += text(490, 230 + i * 26, '• ' + t[L], 11, 700, INK, anchor='start')
+    return svg(W, H, b, title)
+
+
+def v4_ch13_deploy(L):
+    title = T('Release strategies', 'Estratégias de lançamento', 'Estrategias de despliegue')[L]
+    W, H = 920, 450; b = text(W / 2, 30, title, 19, 700)
+    rows = [(T('Rolling', 'Rolling (em ondas)', 'Rolling (por tandas)'), T('replace instances a few at a time', 'troca as instâncias algumas por vez', 'sustituye instancias unas pocas cada vez'), ['v2', 'v2', 'v1', 'v1', 'v1'], 'blue'),
+            (T('Blue-green', 'Blue-green', 'Blue-green'), T('switch all traffic to a full new copy', 'muda todo o tráfego para uma cópia nova completa', 'pasa todo el tráfico a una copia nueva completa'), ['v1', 'v1', '|', 'v2', 'v2'], 'teal'),
+            (T('Canary', 'Canary', 'Canary'), T('send a small share of traffic to v2, then grow', 'manda uma pequena parte do tráfego para a v2 e cresce', 'envía una pequeña parte del tráfico a v2 y crece'), ['5% v2', '95% v1'], 'amber'),
+            (T('Feature flags', 'Feature flags', 'Feature flags'), T('code ships dark; switch features on per user', 'o código vai desligado; ative recursos por usuário', 'el código sale apagado; activa funciones por usuario'), [T('v2 (off)', 'v2 (desligado)', 'v2 (apagado)'), T('on for 10%', 'ligado para 10%', 'activo para 10 %')], 'violet')]
+    for i, (n, d, cells, col) in enumerate(rows):
+        y = 54 + i * 92
+        b += box(30, y, 860, 80, col, 12) + text(50, y + 30, n[L], 14, 800, C[col][1], anchor='start') + text(50, y + 56, d[L], 11, 700, INK, anchor='start')
+        if len(cells) == 5:
+            for k, c in enumerate(cells):
+                if c == '|': continue
+                x = 560 + k * 64
+                b += box(x, y + 20, 56, 40, 'green' if c == 'v2' else 'slate', 8) + text(x + 28, y + 45, c, 12, 800, INK, mono=True)
+            if '|' in cells: b += text(720, y + 45, '⇄', 16, 800, C[col][1])
+        else:
+            c0 = cells[0] if isinstance(cells[0], str) else cells[0][L]; c1 = cells[1] if isinstance(cells[1], str) else cells[1][L]
+            b += box(560, y + 20, 130, 40, 'green', 8) + text(625, y + 45, c0, 11, 800, INK, mono=True)
+            b += box(700, y + 20, 170, 40, 'slate', 8) + text(785, y + 45, c1, 11, 800, INK, mono=True)
+    b += text(W / 2, 436, T('Every strategy needs health checks, monitoring and a tested rollback.', 'Toda estratégia precisa de checagens de saúde, monitoramento e um rollback testado.', 'Toda estrategia necesita comprobaciones de estado, supervisión y una marcha atrás probada.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v4_ch13_phases(L):
+    title = T('A migration in phases', 'Uma migração em fases', 'Una migración por fases')[L]
+    W, H = 920, 380; b = text(W / 2, 30, title, 19, 700)
+    ph = [(T('Assess', 'Avaliar', 'Evaluar'), T('inventory, dependencies, TCO, 7 Rs', 'inventário, dependências, TCO, 7 Rs', 'inventario, dependencias, TCO, 7 R'), 'slate'),
+          (T('Plan', 'Planejar', 'Planificar'), T('landing zone, waves, rollback', 'landing zone, ondas, rollback', 'landing zone, oleadas, marcha atrás'), 'blue'),
+          (T('Pilot', 'Piloto', 'Piloto'), T('a low-risk app first', 'um app de baixo risco primeiro', 'primero una app de bajo riesgo'), 'teal'),
+          (T('Migrate in waves', 'Migrar em ondas', 'Migrar por oleadas'), T('replicate, test, cut over', 'replicar, testar, virar', 'replicar, probar, cortar'), 'amber'),
+          (T('Optimise', 'Otimizar', 'Optimizar'), T('rightsize, decommission old', 'dimensionar, desligar o antigo', 'ajustar tamaños, retirar lo viejo'), 'green')]
+    for i, (n, d, col) in enumerate(ph):
+        x = 24 + i * 180
+        b += box(x, 60, 164, 110, col, 12) + text(x + 82, 96, n[L], 13, 800, C[col][1]) + text(x + 82, 128, d[L], 10, 700, INK, wrapn=22)
+        if i < 4: b += arrow(x + 164, 115, x + 180, 115)
+    b += box(30, 196, 860, 160, 'amber', 12) + text(W / 2, 220, T('Cut-over weekend for one wave', 'Fim de semana de virada de uma onda', 'Fin de semana de corte de una oleada')[L], 13, 800, C['amber'][1])
+    steps = [T('freeze changes', 'congelar mudanças', 'congelar cambios'), T('final sync of data', 'sincronização final dos dados', 'sincronización final de datos'), T('switch DNS / traffic', 'trocar DNS / tráfego', 'cambiar DNS / tráfico'), T('smoke tests', 'testes rápidos', 'pruebas rápidas'), T('go / no-go', 'go / no-go', 'go / no-go')]
+    for i, s in enumerate(steps):
+        x = 50 + i * 168
+        b += box(x, 238, 150, 50, 'slate', 8) + text(x + 75, 268, s[L], 11, 800, INK, wrapn=20)
+        if i < 4: b += arrow(x + 150, 263, x + 168, 263)
+    b += text(W / 2, 316, T('No-go? Roll back: point DNS at the old system, which was kept running and untouched.', 'No-go? Faça rollback: aponte o DNS para o sistema antigo, mantido rodando e intacto.', '¿No-go? Marcha atrás: apunta el DNS al sistema antiguo, que siguió funcionando intacto.')[L], 11, 700, INK)
+    b += text(W / 2, 340, T('Lower DNS TTLs a few days before the cut-over.', 'Reduza os TTLs do DNS alguns dias antes da virada.', 'Baja los TTL del DNS unos días antes del corte.')[L], 10, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v4-ch13-rs': v4_ch13_rs, 'v4-ch13-compute': v4_ch13_compute, 'v4-ch13-iac': v4_ch13_iac, 'v4-ch13-deploy': v4_ch13_deploy, 'v4-ch13-phases': v4_ch13_phases})
