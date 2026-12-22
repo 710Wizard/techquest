@@ -148,3 +148,94 @@ def v7_ch02_life(L):
 
 
 FIGS.update({'v7-ch02-ppo': v7_ch02_ppo, 'v7-ch02-struct': v7_ch02_struct, 'v7-ch02-pmo': v7_ch02_pmo, 'v7-ch02-triangle': v7_ch02_triangle, 'v7-ch02-life': v7_ch02_life})
+
+
+# ---------------------------------------------------------------- Chapter 3: delivery approaches
+def v7_ch03_waterfall(L):
+    title = T('A predictive (waterfall) life cycle', 'Um ciclo de vida preditivo (cascata)', 'Un ciclo de vida predictivo (cascada)')[L]
+    W, H = 920, 400; b = text(W / 2, 30, title, 19, 700)
+    steps = [('slate', T('Requirements', 'Requisitos', 'Requisitos')), ('violet', T('Design', 'Desenho', 'Diseño')), ('blue', T('Build', 'Construção', 'Construcción')),
+             ('green', T('Test', 'Testes', 'Pruebas')), ('amber', T('Deploy', 'Implantação', 'Despliegue')), ('rose', T('Operate and maintain', 'Operar e manter', 'Operar y mantener'))]
+    for i, (col, n) in enumerate(steps):
+        x, y = 30 + i * 140, 56 + i * 46
+        b += box(x, y, 170, 44, col, 8) + text(x + 85, y + 27, n[L], 13, 800, C[col][1])
+        if i < 5:
+            b += f"<path d='M{x + 170},{y + 22} L{x + 196},{y + 22} L{x + 196},{y + 46}' fill='none' stroke='{MUTED}' stroke-width='2.2' marker-end='url(#ar)'/>"
+    b += text(700, 110, T('Each phase finishes before the next starts.', 'Cada fase termina antes de a próxima começar.', 'Cada fase termina antes de que empiece la siguiente.')[L], 12, 800, INK, wrapn=30)
+    b += text(700, 160, T('Users see working results only near the end.', 'Os usuários só veem resultados funcionando perto do fim.', 'Los usuarios solo ven resultados funcionando cerca del final.')[L], 12, 700, MUTED, wrapn=30)
+    b += text(W / 2, 380, T('Strong when requirements are clear and stable; risky when they are uncertain.', 'Forte quando os requisitos são claros e estáveis; arriscado quando são incertos.', 'Fuerte cuando los requisitos son claros y estables; arriesgado cuando son inciertos.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v7_ch03_agile(L):
+    title = T('An adaptive (agile) life cycle: short cycles, working increments', 'Um ciclo de vida adaptativo (ágil): ciclos curtos, incrementos funcionando', 'Un ciclo de vida adaptativo (ágil): ciclos cortos, incrementos funcionando')[L]
+    W, H = 920, 360; b = text(W / 2, 30, title, 19, 700)
+    for i in range(4):
+        x = 30 + i * 225
+        b += box(x, 60, 200, 150, ['blue', 'violet', 'green', 'amber'][i], 12)
+        b += text(x + 100, 86, T(f'Iteration {i + 1}', f'Iteração {i + 1}', f'Iteración {i + 1}')[L], 14, 800, C[['blue', 'violet', 'green', 'amber'][i]][1])
+        b += text(x + 100, 122, T('plan → build → test\n→ review → adapt', 'planejar → construir →\ntestar → revisar → adaptar', 'planificar → construir →\nprobar → revisar → adaptar')[L], 11, 700, INK)
+        for k in range(i + 1):
+            b += f"<rect x='{x + 30 + k * 36}' y='166' width='30' height='26' rx='4' fill='#ffffff' stroke='{C['green'][1]}' stroke-width='2'/>"
+        if i < 3:
+            b += arrow(x + 200, 135, x + 225, 135)
+    b += text(W / 2, 236, T('Each iteration ends with a usable increment (white boxes) that users can try.', 'Cada iteração termina com um incremento utilizável (caixas brancas) que os usuários podem testar.', 'Cada iteración termina con un incremento utilizable (cajas blancas) que los usuarios pueden probar.')[L], 12, 800, INK)
+    b += text(W / 2, 262, T('Feedback from each review changes the plan for the next one.', 'O feedback de cada revisão muda o plano da próxima.', 'La retroalimentación de cada revisión cambia el plan de la siguiente.')[L], 11.5, 700, MUTED)
+    b += f"<path d='M820,290 C700,330 220,330 110,290' fill='none' stroke='{MUTED}' stroke-width='2' stroke-dasharray='6 5' marker-end='url(#ar)'/>"
+    b += text(W / 2, 340, T('feedback', 'feedback', 'retroalimentación')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v7_ch03_compare(L):
+    title = T('Predictive and adaptive approaches compared', 'Abordagens preditiva e adaptativa comparadas', 'Enfoques predictivo y adaptativo comparados')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    rows = [('slate', T('Requirements', 'Requisitos', 'Requisitos'), T('predictive: defined early and controlled · adaptive: discovered and reordered as you learn', 'preditiva: definidos cedo e controlados · adaptativa: descobertos e reordenados à medida que se aprende', 'predictivo: definidos pronto y controlados · adaptativo: se descubren y reordenan al aprender')),
+            ('blue', T('Planning', 'Planejamento', 'Planificación'), T('predictive: detailed plan up front · adaptive: high-level plan, detail each iteration', 'preditiva: plano detalhado no início · adaptativa: plano geral, detalhes a cada iteração', 'predictivo: plan detallado al inicio · adaptativo: plan general, detalle en cada iteración')),
+            ('green', T('Delivery', 'Entrega', 'Entrega'), T('predictive: one release near the end · adaptive: frequent working increments', 'preditiva: uma entrega perto do fim · adaptativa: incrementos funcionando com frequência', 'predictivo: una entrega cerca del final · adaptativo: incrementos funcionando a menudo')),
+            ('amber', T('Change', 'Mudanças', 'Cambios'), T('predictive: formal change control · adaptive: expected, handled through the backlog', 'preditiva: controle formal de mudanças · adaptativa: esperadas, tratadas pelo backlog', 'predictivo: control formal de cambios · adaptativo: esperados, gestionados en el backlog')),
+            ('violet', T('Customer', 'Cliente', 'Cliente'), T('predictive: involved at the start and at acceptance · adaptive: involved throughout', 'preditiva: participa no início e no aceite · adaptativa: participa o tempo todo', 'predictivo: participa al inicio y en la aceptación · adaptativo: participa todo el tiempo')),
+            ('rose', T('Success measured by', 'Sucesso medido por', 'Éxito medido por'), T('predictive: scope, time and cost as planned · adaptive: value delivered and outcomes', 'preditiva: escopo, prazo e custo conforme o plano · adaptativa: valor entregue e resultados', 'predictivo: alcance, plazo y costo según el plan · adaptativo: valor entregado y resultados'))]
+    b = _rows6(b, rows, L, y0=50, step=60)
+    return svg(W, H, b, title)
+
+
+def v7_ch03_incr(L):
+    title = T('Incremental and iterative: two ideas agile combines', 'Incremental e iterativo: duas ideias que o ágil combina', 'Incremental e iterativo: dos ideas que el ágil combina')[L]
+    W, H = 920, 380; b = text(W / 2, 30, title, 19, 700)
+    b += text(230, 66, T('Incremental: build it piece by piece', 'Incremental: construir peça por peça', 'Incremental: construir pieza a pieza')[L], 14, 800, C['blue'][1])
+    for i in range(3):
+        x = 50 + i * 125
+        for k in range(i + 1):
+            b += f"<rect x='{x}' y='{230 - k * 46}' width='100' height='40' rx='6' fill='{C['blue'][0]}' stroke='{C['blue'][1]}' stroke-width='2'/>"
+        b += text(x + 50, 296, T(f'release {i + 1}', f'entrega {i + 1}', f'entrega {i + 1}')[L], 11, 700, MUTED)
+    b += text(690, 66, T('Iterative: refine the whole, again and again', 'Iterativo: refinar o todo, de novo e de novo', 'Iterativo: refinar el todo, una y otra vez')[L], 14, 800, C['green'][1])
+    for i in range(3):
+        x = 520 + i * 135
+        b += f"<rect x='{x}' y='140' width='110' height='130' rx='8' fill='{C['green'][0]}' stroke='{C['green'][1]}' stroke-width='2' stroke-dasharray='{['8 6', '3 3', '0'][i]}'/>"
+        for k in range(i + 1):
+            b += f"<line x1='{x + 15}' y1='{170 + k * 30}' x2='{x + 95}' y2='{170 + k * 30}' stroke='{C['green'][1]}' stroke-width='{2 + i}'/>"
+        b += text(x + 55, 296, T(['sketch', 'better', 'finished'][i], ['esboço', 'melhor', 'pronto'][i], ['boceto', 'mejor', 'terminado'][i])[L], 11, 700, MUTED)
+    b += text(W / 2, 350, T('Agile delivers small usable increments and improves them with feedback in every iteration.', 'O ágil entrega pequenos incrementos utilizáveis e os melhora com feedback a cada iteração.', 'El ágil entrega pequeños incrementos utilizables y los mejora con retroalimentación en cada iteración.')[L], 12, 800, INK)
+    return svg(W, H, b, title)
+
+
+def v7_ch03_choose(L):
+    title = T('Choosing an approach: how much is uncertain?', 'Escolhendo a abordagem: quanto é incerto?', 'Elegir el enfoque: ¿cuánto es incierto?')[L]
+    W, H = 920, 470; b = text(W / 2, 30, title, 19, 700)
+    x0, y0, w, h = 150, 60, 520, 340
+    zones = [(x0, y0 + h * 0.55, w * 0.45, h * 0.45, 'green', T('Clear\npredictive works well', 'Claro\na preditiva funciona bem', 'Claro\nel predictivo funciona bien')),
+             (x0 + w * 0.45, y0 + h * 0.55, w * 0.55, h * 0.45, 'blue', T('Complicated\npredictive or hybrid', 'Complicado\npreditiva ou híbrida', 'Complicado\npredictivo o híbrido')),
+             (x0, y0, w * 0.45, h * 0.55, 'blue', T('Complicated\nhybrid', 'Complicado\nhíbrida', 'Complicado\nhíbrido')),
+             (x0 + w * 0.45, y0, w * 0.55, h * 0.55, 'violet', T('Complex\nadaptive (agile)', 'Complexo\nadaptativa (ágil)', 'Complejo\nadaptativo (ágil)'))]
+    for x, y, ww, hh, col, n in zones:
+        b += f"<rect x='{x}' y='{y}' width='{ww}' height='{hh}' fill='{C[col][0]}' stroke='{C[col][1]}' stroke-width='1.5'/>" + text(x + ww / 2, y + hh / 2, n[L], 13, 800, C[col][1])
+    b += arrow(x0, y0 + h, x0 + w + 20, y0 + h) + arrow(x0, y0 + h, x0, y0 - 16)
+    b += text(x0 + w / 2, y0 + h + 30, T('Technology: how well known? (known → new)', 'Tecnologia: quão conhecida? (conhecida → nova)', 'Tecnología: ¿cuán conocida? (conocida → nueva)')[L], 12, 800, INK)
+    b += f"<text x='{x0 - 24}' y='{y0 + h / 2}' font-size='12' font-weight='800' fill='{INK}' text-anchor='middle' transform='rotate(-90 {x0 - 24} {y0 + h / 2})' {FONT}>{esc(T('Requirements: how clear? (agreed → unclear)', 'Requisitos: quão claros? (acordados → incertos)', 'Requisitos: ¿cuán claros? (acordados → inciertos)')[L])}</text>"
+    b += box(700, 80, 200, 190, 'amber', 10) + text(800, 104, T('Also consider', 'Considere também', 'Considere también')[L], 13, 800, C['amber'][1])
+    b += text(800, 140, T('regulation and contracts\ncustomer availability\nteam experience\ncan it be split into\nsmall usable pieces?\norganization culture', 'normas e contratos\ndisponibilidade do cliente\nexperiência da equipe\ndá para dividir em\npartes pequenas e úteis?\ncultura da organização', 'normativa y contratos\ndisponibilidad del cliente\nexperiencia del equipo\n¿se puede dividir en\npartes pequeñas y útiles?\ncultura de la organización')[L], 11, 700, INK)
+    b += text(W / 2, 455, T('There is no single best method: choose for the situation, and adjust as you learn.', 'Não há um único melhor método: escolha conforme a situação e ajuste à medida que aprende.', 'No hay un único mejor método: elija según la situación y ajuste a medida que aprende.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v7-ch03-waterfall': v7_ch03_waterfall, 'v7-ch03-agile': v7_ch03_agile, 'v7-ch03-compare': v7_ch03_compare, 'v7-ch03-incr': v7_ch03_incr, 'v7-ch03-choose': v7_ch03_choose})
