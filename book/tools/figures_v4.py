@@ -1225,3 +1225,117 @@ def v4_ch11_ansible(L):
 
 
 FIGS.update({'v4-ch11-script': v4_ch11_script, 'v4-ch11-tests': v4_ch11_tests, 'v4-ch11-git': v4_ch11_git, 'v4-ch11-cm': v4_ch11_cm, 'v4-ch11-ansible': v4_ch11_ansible})
+
+
+# ---------- Chapter 12: cloud networking and storage ----------
+def v4_ch12_vnet(L):
+    title = T('A three-tier virtual network', 'Uma rede virtual em três camadas', 'Una red virtual de tres niveles')[L]
+    W, H = 920, 470; b = text(W / 2, 30, title, 19, 700)
+    b += box(30, 50, 860, 400, 'slate', 14) + text(50, 74, T('Virtual network (VPC / VNet) 10.20.0.0/16 · one region', 'Rede virtual (VPC / VNet) 10.20.0.0/16 · uma região', 'Red virtual (VPC / VNet) 10.20.0.0/16 · una región')[L], 13, 800, INK, anchor='start')
+    subs = [(T('Public subnet', 'Sub-rede pública', 'Subred pública'), '10.20.1.0/24', T('load balancer · bastion', 'balanceador · bastion', 'balanceador · bastión'), 'blue', T('0.0.0.0/0 → internet gateway', '0.0.0.0/0 → internet gateway', '0.0.0.0/0 → internet gateway')),
+            (T('App subnet (private)', 'Sub-rede de app (privada)', 'Subred de app (privada)'), '10.20.2.0/24', T('web and API servers', 'servidores web e de API', 'servidores web y de API'), 'teal', T('0.0.0.0/0 → NAT gateway', '0.0.0.0/0 → NAT gateway', '0.0.0.0/0 → NAT gateway')),
+            (T('Data subnet (private)', 'Sub-rede de dados (privada)', 'Subred de datos (privada)'), '10.20.3.0/24', T('databases · private endpoints', 'bancos de dados · private endpoints', 'bases de datos · private endpoints'), 'violet', T('no internet route', 'sem rota para a internet', 'sin ruta a Internet'))]
+    for i, (n, cidr, d, col, rt) in enumerate(subs):
+        y = 92 + i * 112
+        b += box(60, y, 560, 96, col, 12) + text(80, y + 28, n[L], 13, 800, C[col][1], anchor='start') + text(600, y + 28, cidr, 13, 800, INK, anchor='end', mono=True)
+        b += text(80, y + 54, d[L], 11, 700, INK, anchor='start') + text(80, y + 78, T('route table: ', 'tabela de rotas: ', 'tabla de rutas: ')[L] + rt[L], 10, 700, MUTED, anchor='start')
+        if i < 2: b += arrow(340, y + 96, 340, y + 112)
+    b += box(660, 92, 210, 70, 'amber', 12) + text(765, 122, 'Internet gateway', 12, 800, C['amber'][1]) + text(765, 144, T('in and out, public IPs', 'entrada e saída, IPs públicos', 'entrada y salida, IP públicas')[L], 10, 700, INK)
+    b += box(660, 204, 210, 70, 'amber', 12) + text(765, 234, 'NAT gateway', 12, 800, C['amber'][1]) + text(765, 256, T('outbound only', 'só saída', 'solo salida')[L], 10, 700, INK)
+    b += arrow(620, 140, 660, 127) + arrow(620, 252, 660, 239)
+    b += box(660, 316, 210, 70, 'green', 12) + text(765, 346, T('Peering / VPN', 'Peering / VPN', 'Emparejamiento / VPN')[L], 12, 800, C['green'][1]) + text(765, 368, T('to other networks', 'para outras redes', 'hacia otras redes')[L], 10, 700, INK)
+    b += arrow(620, 352, 660, 351)
+    b += text(W / 2, 436, T('Spread each tier across availability zones; filter between tiers with security groups.', 'Espalhe cada camada por zonas de disponibilidade; filtre entre camadas com grupos de segurança.', 'Reparte cada nivel entre zonas de disponibilidad; filtra entre niveles con grupos de seguridad.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v4_ch12_filter(L):
+    title = T('Cloud traffic filters compared', 'Filtros de tráfego na nuvem comparados', 'Filtros de tráfico en la nube comparados')[L]
+    W, H = 920, 400; b = text(W / 2, 30, title, 19, 700)
+    hdr = ['', T('Security group (AWS)', 'Security group (AWS)', 'Security group (AWS)'), T('Network ACL (AWS)', 'Network ACL (AWS)', 'Network ACL (AWS)'), T('NSG (Azure)', 'NSG (Azure)', 'NSG (Azure)')]
+    rows = [(T('Attached to', 'Ligado a', 'Se asocia a'), T('instance / interface', 'instância / interface', 'instancia / interfaz'), T('subnet', 'sub-rede', 'subred'), T('subnet and/or NIC', 'sub-rede e/ou NIC', 'subred y/o NIC')),
+            (T('State', 'Estado', 'Estado'), T('stateful', 'com estado', 'con estado'), T('stateless', 'sem estado', 'sin estado'), T('stateful', 'com estado', 'con estado')),
+            (T('Rules', 'Regras', 'Reglas'), T('allow only', 'só permitir', 'solo permitir'), T('allow and deny', 'permitir e negar', 'permitir y denegar'), T('allow and deny', 'permitir e negar', 'permitir y denegar')),
+            (T('Order', 'Ordem', 'Orden'), T('all rules checked', 'todas as regras avaliadas', 'se evalúan todas'), T('by number, first match', 'por número, primeira que casa', 'por número, primera coincidencia'), T('by priority, first match', 'por prioridade, primeira que casa', 'por prioridad, primera coincidencia')),
+            (T('Return traffic', 'Tráfego de volta', 'Tráfico de vuelta'), T('allowed automatically', 'permitido sozinho', 'permitido solo'), T('needs its own rule', 'precisa de regra própria', 'necesita su propia regla'), T('allowed automatically', 'permitido sozinho', 'permitido solo')),
+            (T('Can reference', 'Pode referenciar', 'Puede referenciar'), T('other security groups', 'outros security groups', 'otros security groups'), T('CIDR ranges only', 'só faixas CIDR', 'solo rangos CIDR'), T('service tags, ASGs', 'service tags, ASGs', 'service tags, ASG'))]
+    xs = [30, 210, 440, 670]; ws = [170, 220, 220, 220]
+    for j, h in enumerate(hdr):
+        if j: b += box(xs[j], 52, ws[j], 40, ['', 'blue', 'amber', 'violet'][j], 10) + text(xs[j] + ws[j] / 2, 78, h[L], 12, 800, C[['', 'blue', 'amber', 'violet'][j]][1])
+    for i, r in enumerate(rows):
+        y = 104 + i * 46
+        b += box(30, y, 860, 40, 'slate', 8)
+        for j, c in enumerate(r):
+            b += text(xs[j] + (12 if j == 0 else ws[j] / 2), y + 25, c[L], 11, 800 if j == 0 else 700, INK, anchor='start' if j == 0 else 'middle')
+    b += text(W / 2, 390, T('Defence in depth: subnet filter, then instance filter, then the host firewall (Chapter 9).', 'Defesa em profundidade: filtro da sub-rede, depois da instância, depois o firewall do host (Capítulo 9).', 'Defensa en profundidad: filtro de subred, luego de instancia, luego el cortafuegos del equipo (capítulo 9).')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v4_ch12_connect(L):
+    title = T('Connecting networks', 'Conectando redes', 'Conectar redes')[L]
+    W, H = 920, 460; b = text(W / 2, 30, title, 19, 700)
+    b += box(30, 52, 420, 190, 'blue', 12) + text(240, 76, T('Peering is not transitive', 'Peering não é transitivo', 'El emparejamiento no es transitivo')[L], 13, 800, C['blue'][1])
+    for x, n in [(60, 'A'), (195, 'B'), (330, 'C')]:
+        b += box(x, 110, 90, 50, 'slate', 10) + text(x + 45, 141, n, 16, 800, INK)
+    b += arrow(150, 135, 195, 135) + arrow(285, 135, 330, 135)
+    b += text(240, 192, T('A↔B and B↔C peered: A cannot reach C', 'A↔B e B↔C com peering: A não alcança C', 'A↔B y B↔C emparejadas: A no llega a C')[L], 11, 700, INK)
+    b += text(240, 214, T('fix: peer A↔C, or use a hub with routing', 'solução: peering A↔C, ou um hub com roteamento', 'solución: emparejar A↔C o usar un hub con enrutamiento')[L], 10, 700, MUTED)
+    b += box(470, 52, 420, 190, 'teal', 12) + text(680, 76, T('Hub and spoke', 'Hub and spoke', 'Hub and spoke')[L], 13, 800, C['teal'][1])
+    b += box(620, 120, 120, 50, 'amber', 10) + text(680, 141, 'hub', 13, 800, C['amber'][1]) + text(680, 158, T('firewall · VPN', 'firewall · VPN', 'cortafuegos · VPN')[L], 9, 700, INK)
+    for x, y in [(500, 96), (500, 180), (790, 96), (790, 180)]:
+        b += box(x, y, 80, 36, 'slate', 8) + text(x + 40, y + 23, 'spoke', 11, 700, INK)
+        b += arrow(x + (80 if x < 600 else 0), y + 18, 620 if x < 600 else 740, 145)
+    b += text(680, 232, T('Transit gateway, Virtual WAN, NCC', 'Transit gateway, Virtual WAN, NCC', 'Transit gateway, Virtual WAN, NCC')[L], 10, 700, MUTED)
+    opts = [(T('Site-to-site VPN', 'VPN site-to-site', 'VPN de sitio a sitio'), T('IPsec over the internet · quick · variable latency', 'IPsec pela internet · rápida · latência variável', 'IPsec por Internet · rápida · latencia variable'), 'violet'),
+            (T('Dedicated link', 'Link dedicado', 'Enlace dedicado'), T('Direct Connect · ExpressRoute · Interconnect: private, predictable', 'Direct Connect · ExpressRoute · Interconnect: privado, previsível', 'Direct Connect · ExpressRoute · Interconnect: privado, predecible'), 'amber'),
+            (T('Private endpoint', 'Private endpoint', 'Private endpoint'), T('a PaaS service gets a private IP inside your network', 'um serviço PaaS recebe um IP privado na sua rede', 'un servicio PaaS recibe una IP privada en tu red'), 'green')]
+    for i, (n, d, col) in enumerate(opts):
+        y = 262 + i * 62
+        b += box(30, y, 860, 50, col, 10) + text(50, y + 31, n[L], 13, 800, C[col][1], anchor='start') + text(870, y + 31, d[L], 11, 700, INK, anchor='end')
+    b += text(W / 2, 452, T('Plan address ranges so they never overlap: overlapping networks cannot be routed together.', 'Planeje as faixas para que nunca se sobreponham: redes sobrepostas não podem ser roteadas juntas.', 'Planifica los rangos para que nunca se solapen: las redes solapadas no se pueden enrutar juntas.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v4_ch12_lb(L):
+    title = T('Load balancing and global delivery', 'Balanceamento de carga e entrega global', 'Balanceo de carga y entrega global')[L]
+    W, H = 920, 430; b = text(W / 2, 30, title, 19, 700)
+    b += box(30, 52, 860, 64, 'amber', 12) + text(W / 2, 78, T('Global: DNS-based routing · CDN · global load balancer with WAF', 'Global: roteamento por DNS · CDN · balanceador global com WAF', 'Global: enrutamiento por DNS · CDN · balanceador global con WAF')[L], 13, 800, C['amber'][1])
+    b += text(W / 2, 100, 'Route 53 · Traffic Manager · Front Door · CloudFront · Cloud CDN', 11, 700, INK)
+    for x, reg in [(30, T('Region 1', 'Região 1', 'Región 1')), (470, T('Region 2', 'Região 2', 'Región 2'))]:
+        b += arrow(x + 210, 116, x + 210, 140)
+        b += box(x, 140, 420, 236, 'slate', 12) + text(x + 20, 164, reg[L], 12, 800, INK, anchor='start')
+        b += box(x + 20, 176, 185, 82, 'blue', 10) + text(x + 112, 200, T('Layer 7 (HTTP)', 'Camada 7 (HTTP)', 'Capa 7 (HTTP)')[L], 12, 800, C['blue'][1]) + text(x + 112, 222, T('paths, hosts, TLS,', 'caminhos, hosts, TLS,', 'rutas, hosts, TLS,')[L], 10, 700, INK) + text(x + 112, 240, T('cookies, WAF', 'cookies, WAF', 'cookies, WAF')[L], 10, 700, INK)
+        b += box(x + 215, 176, 185, 82, 'teal', 10) + text(x + 307, 200, T('Layer 4 (TCP/UDP)', 'Camada 4 (TCP/UDP)', 'Capa 4 (TCP/UDP)')[L], 12, 800, C['teal'][1]) + text(x + 307, 222, T('any port, very fast,', 'qualquer porta, muito rápido,', 'cualquier puerto, muy rápido,')[L], 10, 700, INK) + text(x + 307, 240, T('no content inspection', 'sem olhar o conteúdo', 'sin mirar el contenido')[L], 10, 700, INK)
+        for k in range(3):
+            xx = x + 40 + k * 125
+            b += box(xx, 292, 100, 40, 'slate', 8) + text(xx + 50, 317, 'VM %d' % (k + 1), 11, 700, INK)
+        b += text(x + 210, 360, T('health probes remove failed instances', 'sondas de saúde tiram instâncias com falha', 'las sondas de estado retiran instancias caídas')[L], 10, 700, MUTED)
+    b += text(W / 2, 410, T('Azure: Application Gateway (L7), Load Balancer (L4) · AWS: ALB (L7), NLB (L4)', 'Azure: Application Gateway (L7), Load Balancer (L4) · AWS: ALB (L7), NLB (L4)', 'Azure: Application Gateway (L7), Load Balancer (L4) · AWS: ALB (L7), NLB (L4)')[L], 11, 700, INK)
+    return svg(W, H, b, title)
+
+
+def v4_ch12_storage(L):
+    title = T('Cloud storage types, tiers and redundancy', 'Tipos, camadas e redundância do armazenamento na nuvem', 'Tipos, niveles y redundancia del almacenamiento en la nube')[L]
+    W, H = 920, 470; b = text(W / 2, 30, title, 19, 700)
+    ty = [(T('Block', 'Bloco', 'Bloque'), T('a disk for one VM', 'um disco para uma VM', 'un disco para una VM'), 'EBS · Managed Disks · Persistent Disk', T('IOPS, throughput, latency', 'IOPS, vazão, latência', 'IOPS, rendimiento, latencia'), 'blue'),
+          (T('File', 'Arquivo', 'Archivo'), T('a shared folder (NFS / SMB)', 'uma pasta compartilhada (NFS / SMB)', 'una carpeta compartida (NFS / SMB)'), 'EFS · FSx · Azure Files · Filestore', T('many clients at once', 'vários clientes ao mesmo tempo', 'muchos clientes a la vez'), 'teal'),
+          (T('Object', 'Objeto', 'Objeto'), T('files + metadata over HTTPS', 'arquivos + metadados por HTTPS', 'archivos + metadatos por HTTPS'), 'S3 · Blob Storage · Cloud Storage', T('huge scale, cheap, versioning', 'escala enorme, barato, versões', 'escala enorme, barato, versiones'), 'violet')]
+    for i, (n, d, ex, p, col) in enumerate(ty):
+        x = 24 + i * 296
+        b += box(x, 52, 280, 150, col, 12) + text(x + 140, 80, n[L], 15, 800, C[col][1]) + text(x + 140, 106, d[L], 11, 700, INK) + text(x + 140, 132, ex, 10, 700, MUTED) + text(x + 140, 168, p[L], 11, 800, INK)
+    b += box(30, 220, 860, 100, 'amber', 12) + text(W / 2, 244, T('Object tiers: pay less to store, more to read', 'Camadas de objetos: pague menos para guardar e mais para ler', 'Niveles de objetos: paga menos por guardar y más por leer')[L], 13, 800, C['amber'][1])
+    tiers = [(T('Hot', 'Hot (frequente)', 'Hot (frecuente)'), T('frequent', 'uso frequente', 'uso frecuente')), (T('Cool', 'Cool (esporádica)', 'Cool (esporádico)'), T('30+ days', '30+ dias', '30+ días')), (T('Cold', 'Cold (fria)', 'Cold (frío)'), T('90+ days', '90+ dias', '90+ días')), (T('Archive', 'Archive (arquivo)', 'Archive (archivo)'), T('180+ days, offline, hours to read', '180+ dias, offline, horas para ler', '180+ días, offline, horas para leer'))]
+    for i, (n, d) in enumerate(tiers):
+        x = 50 + i * 210
+        b += box(x, 260, 190, 48, 'slate', 8) + text(x + 95, 280, n[L], 12, 800, INK) + text(x + 95, 298, d[L], 9, 700, MUTED)
+        if i < 3: b += arrow(x + 190, 284, x + 210, 284)
+    b += box(30, 336, 860, 116, 'green', 12) + text(W / 2, 360, T('Redundancy (Azure names; other clouds have equivalents)', 'Redundância (nomes do Azure; outras nuvens têm equivalentes)', 'Redundancia (nombres de Azure; otras nubes tienen equivalentes)')[L], 13, 800, C['green'][1])
+    red = [('LRS', T('3 copies, one datacentre', '3 cópias, um datacenter', '3 copias, un centro de datos')), ('ZRS', T('across 3 zones', 'em 3 zonas', 'en 3 zonas')), ('GRS', T('+ copy in a paired region', '+ cópia numa região par', '+ copia en una región emparejada')), ('GZRS', T('zones + paired region', 'zonas + região par', 'zonas + región emparejada'))]
+    for i, (n, d) in enumerate(red):
+        x = 50 + i * 210
+        b += text(x + 95, 394, n, 15, 800, INK, mono=True) + text(x + 95, 418, d[L], 10, 700, INK, wrapn=26)
+    b += text(W / 2, 444, T('RA- versions also allow reads from the secondary region', 'As versões RA- também permitem ler da região secundária', 'Las versiones RA- también permiten leer de la región secundaria')[L], 10, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v4-ch12-vnet': v4_ch12_vnet, 'v4-ch12-filter': v4_ch12_filter, 'v4-ch12-connect': v4_ch12_connect, 'v4-ch12-lb': v4_ch12_lb, 'v4-ch12-storage': v4_ch12_storage})
