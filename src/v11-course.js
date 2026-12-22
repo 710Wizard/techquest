@@ -46,7 +46,7 @@
     writing: TL(`Coming soon|Em breve|Próximamente`), soon: TL(`This chapter is coming soon.|Este capítulo estará disponível em breve.|Este capítulo estará disponible próximamente.`),
     gbH: TL(`Gradebook|Boletim|Calificaciones`), read: TL(`Read|Leitura|Lectura`), review: TL(`Review|Revisão|Repaso`), quiz: TL(`Quiz|Quiz|Cuestionario`), practice: TL(`Practice|Prática|Práctica`), status: TL(`Status|Situação|Estado`),
     done: TL(`Complete|Concluída|Completada`), inprog: TL(`In progress|Em andamento|En curso`), todo: TL(`Not started|Não iniciada|Sin empezar`),
-    libraryH: TL(`TechQuest Library|Biblioteca TechQuest|Biblioteca TechQuest`), libraryP: TL(`This course is Volume 1 of the TechQuest Library. Volumes 2 (Networking) and 3 (Security) are complete, and Volumes 4–7 (cloud and Linux, device management, IT service management, architecture and leadership) are on the way.|Este curso é o Volume 1 da Biblioteca TechQuest. Os Volumes 2 (Redes) e 3 (Segurança) estão completos, e os Volumes 4–7 (nuvem e Linux, gerenciamento de dispositivos, gestão de serviços de TI, arquitetura e liderança) estão a caminho.|Este curso es el Volumen 1 de la Biblioteca TechQuest. Los Volúmenes 2 (Redes) y 3 (Seguridad) están completos, y los Volúmenes 4–7 (nube y Linux, gestión de dispositivos, gestión de servicios de TI, arquitectura y liderazgo) están en camino.`),
+    libraryH: TL(`TechQuest Library|Biblioteca TechQuest|Biblioteca TechQuest`), libraryP: TL(`This course is Volume 1 of the TechQuest Library. The library also includes Networking, Security, Cloud, Linux and Virtualization, and Modern Device Management, with IT Service Management and Architecture and Project Leadership coming soon.|Este curso é o Volume 1 da Biblioteca TechQuest. A biblioteca também inclui Redes, Segurança, Nuvem, Linux e Virtualização, e Gerenciamento Moderno de Dispositivos, com Gestão de Serviços de TI e Arquitetura e Liderança de Projetos em breve.|Este curso es el Volumen 1 de la Biblioteca TechQuest. La biblioteca también incluye Redes, Seguridad, Nube, Linux y Virtualización, y Gestión Moderna de Dispositivos, con Gestión de Servicios de TI y Arquitectura y Liderazgo de Proyectos próximamente.`),
     // unit page
     tabRead: TL(`Read & listen|Ler e ouvir|Leer y escuchar`), tabRev: TL(`Review questions|Questões de revisão|Preguntas de repaso`), tabQuiz: TL(`Quiz|Quiz|Cuestionario`), tabPrac: TL(`Labs & lessons|Laboratórios e lições|Laboratorios y lecciones`),
     listen: TL(`Listen|Ouvir|Escuchar`), pause: TL(`Pause|Pausar|Pausar`), contents: TL(`Sections|Seções|Índice`), size: TL(`Text size|Tamanho do texto|Tamaño del texto`), speed: TL(`Speed|Velocidade|Velocidad`),
@@ -229,12 +229,58 @@
     `Troubleshooting Linux and Cloud Systems|Solução de problemas em Linux e na nuvem|Resolución de problemas en Linux y en la nube`,
     `Exam Preparation and Cloud Careers|Preparação para as provas e carreiras em nuvem|Preparación de exámenes y carreras en la nube`,
   ].map(TL);
+  const MP = ['md:1', 'md:2', 'md:3', 'md:4', 'md:5'], SP3 = ['sc3:1', 'sc3:2', 'sc3:3', 'sc3:4'];
+  const UNITS5 = [
+    { mods: ['ep1', 'en1'], labs: ['mdm', 'entra'], doms: ['md:1', 'sc3:1'], kw: /intune|entra|mdm|mam|enroll|autopilot|compliance|zero trust|byod|wipe|retire/i },
+    { mods: ['en1'], labs: ['entra'], doms: ['sc3:1'], kw: /tenant|user|group|dynamic|role|administrative unit|licen|domain|guest/i },
+    { mods: ['en1', 'en2'], labs: ['entra'], doms: ['sc3:1'], kw: /hybrid|connect sync|cloud sync|password hash|pass-through|seamless|ad fs|federat/i },
+    { mods: ['en2'], labs: ['entra'], doms: ['sc3:2', 'md:1'], kw: /mfa|multifactor|passwordless|passkey|fido|hello|sspr|authenticator|temporary access/i },
+    { mods: ['en2', 'en3'], labs: ['entra'], doms: ['sc3:2'], kw: /conditional access|risk|id protection|session|continuous access|global secure access|named location/i },
+    { mods: ['ep1'], labs: ['mdm'], doms: ['md:1'], kw: /join|register|enroll|enrollment|company portal|restriction|hybrid join|dsregcmd/i },
+    { mods: ['ep5', 'ep1'], labs: ['mdm'], doms: ['md:2'], kw: /autopilot|enrollment status|esp|windows 365|cloud pc|upgrade|pre-provision|self-deploy/i },
+    { mods: ['ep1', 'ep2'], labs: ['mdm'], doms: ['md:2'], kw: /profile|settings catalog|admx|filter|scope tag|configuration|baseline/i },
+    { mods: ['ep4'], labs: ['mdm', 'crypto'], doms: ['md:1', 'md:3'], kw: /compliance|bitlocker|defender|firewall|attack surface|laps|privilege|antivirus|encrypt/i },
+    { mods: ['ep3'], labs: ['mdm'], doms: ['md:3'], kw: /update ring|feature update|quality update|autopatch|hotpatch|delivery optimization|patch/i },
+    { mods: ['ep2'], labs: ['mdm'], doms: ['md:4'], kw: /win32|app protection|app configuration|microsoft 365 apps|store|deploy app|mam/i },
+    { mods: ['ap1'], labs: ['apple', 'mac', 'phone'], doms: ['md:2'], kw: /ios|ipados|macos|apple account|filevault|secure enclave|activation lock|recovery/i },
+    { mods: ['ap1'], labs: ['apple', 'mdm'], doms: ['md:1', 'md:2'], kw: /apple business|automated device enrollment|ade|supervis|declarative|platform sso|apps and books/i },
+    { mods: ['ap1'], labs: ['apple', 'mac', 'phone'], doms: ['md:2'], kw: /troubleshoot|diagnos|backup|startup|recovery|network|update|restore/i },
+    { mods: ['ep1'], labs: ['mdm', 'phone'], doms: ['md:1', 'md:2'], kw: /android|work profile|fully managed|dedicated|zero-touch|knox|managed google play|kiosk/i },
+    { mods: ['en3'], labs: ['entra'], doms: ['sc3:3'], kw: /managed identit|service principal|app registration|enterprise app|consent|application proxy|cloud apps/i },
+    { mods: ['en3'], labs: ['entra'], doms: ['sc3:4'], kw: /entitlement|access package|access review|pim|privileged|emergency|external|guest|b2b/i },
+    { mods: ['ep5'], labs: ['mdm', 'logs'], doms: ['md:5', 'sc3:4'], kw: /log|kql|graph|powershell|endpoint analytics|remediation|report|workbook|monitor/i },
+    { mods: ['ep1', 'en2'], labs: ['mdm', 'entra', 'logs'], doms: ['md:5', 'sc3:2'], kw: /troubleshoot|error|fail|sign-in log|conflict|not applying|stuck/i },
+    { mods: [], labs: ['mdm', 'entra', 'apple'], doms: MP.concat(SP3), kw: /./ },
+  ];
+  const TITLES5 = [
+    `The Big Picture: Modern Device and Identity Management|O panorama: gerenciamento moderno de dispositivos e identidades|El panorama: gestión moderna de dispositivos e identidades`,
+    `Microsoft Entra ID: Tenants, Users, Groups and Roles|Microsoft Entra ID: locatários, usuários, grupos e funções|Microsoft Entra ID: inquilinos, usuarios, grupos y roles`,
+    `Hybrid Identity|Identidade híbrida|Identidad híbrida`,
+    `Authentication: MFA, Passwordless and Self-Service|Autenticação: MFA, sem senha e autoatendimento|Autenticación: MFA, sin contraseña y autoservicio`,
+    `Conditional Access, ID Protection and Global Secure Access|Acesso Condicional, ID Protection e Global Secure Access|Acceso condicional, ID Protection y Global Secure Access`,
+    `Joining and Enrolling Devices|Ingresso e registro de dispositivos|Unión e inscripción de dispositivos`,
+    `Deploying Windows: Autopilot and Windows 365|Implantando o Windows: Autopilot e Windows 365|Implementar Windows: Autopilot y Windows 365`,
+    `Configuring Devices with Intune|Configurando dispositivos com o Intune|Configurar dispositivos con Intune`,
+    `Compliance and Endpoint Security|Conformidade e segurança de endpoints|Cumplimiento y seguridad de puntos de conexión`,
+    `Updates for Every Platform|Atualizações para todas as plataformas|Actualizaciones para todas las plataformas`,
+    `Apps: Deployment, Protection and Configuration|Apps: implantação, proteção e configuração|Apps: implementación, protección y configuración`,
+    `Apple Platforms for IT|Plataformas Apple para TI|Plataformas Apple para TI`,
+    `Deploying Apple Devices|Implantando dispositivos Apple|Implementar dispositivos Apple`,
+    `Supporting and Troubleshooting Apple Devices|Suporte e solução de problemas em dispositivos Apple|Soporte y resolución de problemas de dispositivos Apple`,
+    `Android Enterprise and Specialty Devices|Android Enterprise e dispositivos especiais|Android Enterprise y dispositivos especiales`,
+    `Workload Identities and Enterprise Apps|Identidades de carga de trabalho e aplicativos empresariais|Identidades de carga de trabajo y aplicaciones empresariales`,
+    `Identity Governance|Governança de identidades|Gobernanza de identidades`,
+    `Monitoring, Automation and Reporting|Monitoramento, automação e relatórios|Supervisión, automatización e informes`,
+    `Troubleshooting Devices and Identity|Solução de problemas em dispositivos e identidades|Resolución de problemas de dispositivos e identidades`,
+    `Exam Preparation and Modern Workplace Careers|Preparação para as provas e carreiras em modern workplace|Preparación de exámenes y carreras en modern workplace`,
+  ].map(TL);
   // Volumes the reader can open: id, route of its home page, chapter route prefix, label
   const VOLLIST = [
     { v: 'vol1', home: 'course', pfx: 'ch-', l: TL(`Volume 1 · IT Foundations and Support|Volume 1 · Fundamentos e Suporte de TI|Volumen 1 · Fundamentos y Soporte de TI`), units: UNITS1, titles: TITLES1 },
     { v: 'vol2', home: 'vol2', pfx: 'v2ch-', l: TL(`Volume 2 · Networking|Volume 2 · Redes|Volumen 2 · Redes`), units: UNITS2, titles: TITLES2 },
     { v: 'vol3', home: 'vol3', pfx: 'v3ch-', l: TL(`Volume 3 · Security|Volume 3 · Segurança|Volumen 3 · Seguridad`), units: UNITS3, titles: TITLES3 },
     { v: 'vol4', home: 'vol4', pfx: 'v4ch-', l: TL(`Volume 4 · Cloud, Linux and Virtualization|Volume 4 · Nuvem, Linux e Virtualização|Volumen 4 · Nube, Linux y Virtualización`), units: UNITS4, titles: TITLES4 },
+    { v: 'vol5', home: 'vol5', pfx: 'v5ch-', l: TL(`Volume 5 · Modern Device Management|Volume 5 · Gerenciamento Moderno de Dispositivos|Volumen 5 · Gestión Moderna de Dispositivos`), units: UNITS5, titles: TITLES5 },
   ];
   let UNITS = UNITS1, TITLES = TITLES1;
   const IDXV = {};

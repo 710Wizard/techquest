@@ -158,3 +158,38 @@ AZ-900 areas: Cloud concepts 25–30% · Azure architecture and services 35–40
 18. DevOps fundamentals and CI/CD
 19. Troubleshooting Linux and cloud systems
 20. Exam preparation (Cloud+, Linux+, AZ-900) and careers
+
+## Volume 5 outline: Modern Device Management
+Targets Microsoft **MD-102** Endpoint Administrator (skills measured as of 27 October 2026; pass 700),
+Microsoft **SC-300** Identity and Access Administrator (skills measured as of 28 October 2026; pass 700)
+and Apple **Device Support** (Apple Certified Support Professional) and **Deployment and Management** (Apple Certified IT Professional), based on iOS 27, iPadOS 27 and macOS Golden Gate.
+MD-102 domains: Prepare infrastructure for devices 20–25% · Manage and maintain devices 25–30% · Protect devices 15–20% · Manage and secure applications 15–20% · Automation, monitoring and reporting 10–15%.
+SC-300 domains: User identities 20–25% · Authentication and access management 25–30% · Workload identities 20–25% · Identity governance 20–25%.
+
+**Part I. Identity foundations**
+1. The big picture: modern device and identity management
+2. Microsoft Entra ID: tenants, users, groups, roles and administrative units
+3. Hybrid identity: Entra Connect Sync, Cloud Sync, password hash sync, pass-through authentication and leaving AD FS
+4. Authentication: MFA, passwordless, passkeys, Windows Hello for Business, SSPR and password protection
+5. Conditional Access, ID Protection and Global Secure Access
+
+**Part II. Managing Windows with Intune**
+6. Joining and enrolling devices
+7. Deploying Windows: Autopilot, the Enrollment Status Page, Windows 11 upgrades and Windows 365
+8. Configuring devices: profiles, the settings catalog, ADMX, filters, scope tags and Intune roles
+9. Compliance and endpoint security: BitLocker, Defender, firewall, ASR, baselines, LAPS and EPM
+10. Updates for every platform: update rings, Autopatch, hotpatch and Delivery Optimization
+11. Apps: Win32, Microsoft 365 Apps, stores, app protection and app configuration
+
+**Part III. Apple and Android**
+12. Apple platforms for IT: iOS, iPadOS and macOS architecture, accounts and security
+13. Deploying Apple devices: Apple Business, Automated Device Enrollment, MDM and declarative management
+14. Supporting and troubleshooting Apple devices
+15. Android Enterprise and specialty devices
+
+**Part IV. Apps, governance and operations**
+16. Workload identities and enterprise apps
+17. Identity governance: external users, entitlement management, access reviews and PIM
+18. Monitoring, automation and reporting: logs, KQL, Graph, Endpoint analytics and remediations
+19. Troubleshooting devices and identity
+20. Exam preparation (MD-102, SC-300, Apple) and careers

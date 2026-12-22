@@ -1,0 +1,38 @@
+{
+  "short": "Vol5",
+  "series": {
+    "en": "TechQuest Library",
+    "pt": "Biblioteca TechQuest",
+    "es": "Biblioteca TechQuest"
+  },
+  "volume": {
+    "en": "Volume 5",
+    "pt": "Volume 5",
+    "es": "Volumen 5"
+  },
+  "title": {
+    "en": "Modern Device Management",
+    "pt": "Gerenciamento Moderno de Dispositivos",
+    "es": "Gestión Moderna de Dispositivos"
+  },
+  "subtitle": {
+    "en": "Microsoft Entra ID, Intune, Windows Autopilot, Apple and Android in the enterprise. Prepares for Microsoft MD-102 (Endpoint Administrator), Microsoft SC-300 (Identity and Access Administrator) and the Apple Device Support and Apple Deployment and Management exams.",
+    "pt": "Microsoft Entra ID, Intune, Windows Autopilot, Apple e Android na empresa. Prepara para as provas Microsoft MD-102 (Endpoint Administrator), Microsoft SC-300 (Identity and Access Administrator) e Apple Device Support e Apple Deployment and Management.",
+    "es": "Microsoft Entra ID, Intune, Windows Autopilot, Apple y Android en la empresa. Prepara para los exámenes Microsoft MD-102 (Endpoint Administrator), Microsoft SC-300 (Identity and Access Administrator) y Apple Device Support y Apple Deployment and Management."
+  },
+  "edition": {
+    "en": "First edition · December 2026",
+    "pt": "Primeira edição · dezembro de 2026",
+    "es": "Primera edición · diciembre de 2026"
+  },
+  "legal": {
+    "en": "© 2026 TechQuest. All rights reserved. Microsoft, Entra, Intune, Windows, Apple, iPhone, iPad, Mac, macOS, Android and other names are trademarks of their owners; this book is independent and not endorsed by them. Some explanations of Microsoft products are adapted from Microsoft Learn (learn.microsoft.com), licensed CC BY 4.0. Exam details were checked in December 2026; always confirm the current objectives on the vendor's website.",
+    "pt": "© 2026 TechQuest. Todos os direitos reservados. Microsoft, Entra, Intune, Windows, Apple, iPhone, iPad, Mac, macOS, Android e outros nomes são marcas de seus donos; este livro é independente e não é endossado por eles. Algumas explicações sobre produtos Microsoft são adaptadas do Microsoft Learn (learn.microsoft.com), sob a licença CC BY 4.0. Os detalhes das provas foram conferidos em dezembro de 2026; confirme sempre os objetivos atuais no site do fabricante.",
+    "es": "© 2026 TechQuest. Todos los derechos reservados. Microsoft, Entra, Intune, Windows, Apple, iPhone, iPad, Mac, macOS, Android y otros nombres son marcas de sus dueños; este libro es independiente y no está avalado por ellos. Algunas explicaciones sobre productos de Microsoft están adaptadas de Microsoft Learn (learn.microsoft.com), con licencia CC BY 4.0. Los detalles de los exámenes se revisaron en diciembre de 2026; confirma siempre los objetivos actuales en el sitio del fabricante."
+  },
+  "chapters": [
+    {
+      "file": "ch01.md"
+    }
+  ]
+}
