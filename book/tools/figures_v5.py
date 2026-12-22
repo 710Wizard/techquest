@@ -398,3 +398,101 @@ def v5_ch04_banned(L):
 
 
 FIGS.update({'v5-ch04-ladder': v5_ch04_ladder, 'v5-ch04-passkey': v5_ch04_passkey, 'v5-ch04-whfb': v5_ch04_whfb, 'v5-ch04-sspr': v5_ch04_sspr, 'v5-ch04-banned': v5_ch04_banned})
+
+
+# ---------------------------------------------------------------- Chapter 5: Conditional Access, ID Protection, GSA
+def v5_ch05_anatomy(L):
+    title = T('Anatomy of a Conditional Access policy', 'Anatomia de uma política de Acesso Condicional', 'Anatomía de una directiva de acceso condicional')[L]
+    W, H = 920, 470; b = text(W / 2, 30, title, 19, 700)
+    b += text(250, 64, T('IF (assignments)', 'SE (atribuições)', 'SI (asignaciones)')[L], 14, 800, C['blue'][1])
+    rows = [(T('Who', 'Quem', 'Quién'), T('users, groups, roles, guests; exclude emergency accounts', 'usuários, grupos, funções, convidados; exclua as contas de emergência', 'usuarios, grupos, roles, invitados; excluye las cuentas de emergencia')),
+            (T('What', 'O quê', 'Qué'), T('apps, user actions, authentication context, GSA traffic', 'apps, ações de usuário, contexto de autenticação, tráfego do GSA', 'apps, acciones de usuario, contexto de autenticación, tráfico GSA')),
+            (T('Where', 'Onde', 'Dónde'), T('named locations (IP ranges, countries), compliant network', 'locais nomeados (faixas de IP, países), rede em conformidade', 'ubicaciones con nombre (rangos IP, países), red conforme')),
+            (T('Conditions', 'Condições', 'Condiciones'), T('user and sign-in risk, device platform, client app, device filter', 'risco de usuário e de entrada, plataforma, app cliente, filtro de dispositivo', 'riesgo de usuario e inicio, plataforma, app cliente, filtro de dispositivo'))]
+    for i, (k, v) in enumerate(rows):
+        y = 80 + i * 70
+        b += box(30, y, 120, 56, 'blue', 8) + text(90, y + 34, k[L], 13, 800, C['blue'][1]) + box(156, y, 300, 56, 'blue', 8) + text(306, y + 33, v[L], 10, 700, INK, wrapn=44)
+    b += arrow(462, 220, 492, 220)
+    b += text(700, 64, T('THEN (access controls)', 'ENTÃO (controles de acesso)', 'ENTONCES (controles de acceso)')[L], 14, 800, C['violet'][1])
+    b += box(496, 80, 394, 160, 'violet', 12) + text(693, 106, T('Grant', 'Conceder', 'Conceder')[L], 13, 800, C['violet'][1])
+    for j, t in enumerate([T('block, or grant requiring:', 'bloquear, ou conceder exigindo:', 'bloquear, o conceder exigiendo:'), T('MFA or an authentication strength', 'MFA ou uma força de autenticação', 'MFA o una fortaleza de autenticación'), T('compliant or hybrid joined device', 'dispositivo em conformidade ou híbrido', 'dispositivo conforme o unido a híbrido'), T('app protection, password change, risk remediation, terms of use', 'proteção de app, troca de senha, correção de risco, termos de uso', 'protección de app, cambio de contraseña, corrección de riesgo, términos de uso')]):
+        b += text(693, 132 + j * 26, t[L], 10, 700, INK)
+    b += box(496, 252, 394, 108, 'teal', 12) + text(693, 278, T('Session', 'Sessão', 'Sesión')[L], 13, 800, C['teal'][1])
+    for j, t in enumerate([T('sign-in frequency, persistent browser', 'frequência de entrada, navegador persistente', 'frecuencia de inicio, explorador persistente'), T('app-enforced restrictions, App Control, CAE', 'restrições impostas pelo app, App Control, CAE', 'restricciones de la app, App Control, CAE'), T('token protection', 'proteção de token', 'protección de tokens')]):
+        b += text(693, 302 + j * 22, t[L], 10, 700, INK)
+    b += box(30, 384, 860, 60, 'slate', 10) + text(460, 410, T('State: Off · Report-only · On. Test with What If and report-only before turning a policy on.', 'Estado: Desativado · Somente relatório · Ativado. Teste com What If e somente relatório antes de ativar.', 'Estado: Desactivado · Solo informe · Activado. Prueba con What If y solo informe antes de activar.')[L], 12, 800, INK) + text(460, 432, T('Requires Entra ID P1; risk conditions require P2.', 'Exige Entra ID P1; condições de risco exigem P2.', 'Requiere Entra ID P1; las condiciones de riesgo requieren P2.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v5_ch05_eval(L):
+    title = T('Several policies, one sign-in: how the result is decided', 'Várias políticas, uma entrada: como o resultado é decidido', 'Varias directivas, un inicio de sesión: cómo se decide el resultado')[L]
+    W, H = 920, 430; b = text(W / 2, 30, title, 19, 700)
+    pol = [('blue', 'CA01', T('All users · all apps → MFA', 'Todos · todos os apps → MFA', 'Todos · todas las apps → MFA'), T('applies', 'se aplica', 'se aplica')),
+           ('violet', 'CA02', T('All users · Office 365 → compliant device', 'Todos · Office 365 → dispositivo em conformidade', 'Todos · Office 365 → dispositivo conforme'), T('applies', 'se aplica', 'se aplica')),
+           ('rose', 'CA03', T('All users · legacy clients → block', 'Todos · clientes herdados → bloquear', 'Todos · clientes heredados → bloquear'), T('not a legacy client: skipped', 'não é cliente herdado: ignorada', 'no es cliente heredado: omitida')),
+           ('amber', 'CA04', T('Guests · all apps → terms of use (report-only)', 'Convidados · todos os apps → termos de uso (somente relatório)', 'Invitados · todas las apps → términos de uso (solo informe)'), T('logged only', 'só registrada', 'solo registrada'))]
+    b += text(460, 62, T('Ana opens Outlook on the web from her laptop', 'Ana abre o Outlook na Web no notebook', 'Ana abre Outlook en la web desde su portátil')[L], 13, 800, INK)
+    for i, (col, n, d, r) in enumerate(pol):
+        y = 80 + i * 56
+        b += box(30, y, 600, 46, col, 8) + text(48, y + 29, n, 12, 800, C[col][1], anchor='start', mono=True) + text(108, y + 29, d[L], 11, 700, INK, anchor='start')
+        b += box(642, y, 248, 46, 'slate', 8) + text(766, y + 29, r[L], 11, 700, INK)
+    b += box(30, 312, 860, 96, 'green', 12) + text(460, 340, T('Result: Ana must satisfy MFA AND use a compliant device', 'Resultado: Ana precisa cumprir MFA E usar um dispositivo em conformidade', 'Resultado: Ana debe cumplir MFA Y usar un dispositivo conforme')[L], 14, 800, C['green'][1])
+    b += text(460, 368, T('All applicable policies apply together; every grant control must be met; any block wins.', 'Todas as políticas aplicáveis valem juntas; todo controle exigido deve ser cumprido; qualquer bloqueio vence.', 'Todas las directivas aplicables se combinan; hay que cumplir todos los controles; cualquier bloqueo gana.')[L], 11, 700, INK)
+    b += text(460, 392, T('Report-only policies are evaluated and logged but never enforced.', 'Políticas em somente relatório são avaliadas e registradas, mas nunca aplicadas.', 'Las directivas en solo informe se evalúan y registran, pero nunca se aplican.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v5_ch05_baseline(L):
+    title = T('A starter set of Conditional Access policies', 'Um conjunto inicial de políticas de Acesso Condicional', 'Un conjunto inicial de directivas de acceso condicional')[L]
+    W, H = 920, 470; b = text(W / 2, 30, title, 19, 700)
+    rows = [('rose', 'CA001', T('Block legacy authentication', 'Bloquear autenticação herdada', 'Bloquear la autenticación heredada'), T('all users · other clients → block', 'todos · outros clientes → bloquear', 'todos · otros clientes → bloquear')),
+            ('violet', 'CA002', T('Phishing-resistant MFA for admins', 'MFA resistente a phishing para administradores', 'MFA resistente al phishing para administradores'), T('admin roles · all apps → strength', 'funções de admin · todos os apps → força', 'roles de admin · todas las apps → fortaleza')),
+            ('blue', 'CA003', T('MFA for all users', 'MFA para todos os usuários', 'MFA para todos los usuarios'), T('all users · all apps → MFA', 'todos · todos os apps → MFA', 'todos · todas las apps → MFA')),
+            ('blue', 'CA004', T('Secure security info registration', 'Proteger o registro de informações de segurança', 'Proteger el registro de información de seguridad'), T('user action → trusted location or TAP', 'ação de usuário → local confiável ou TAP', 'acción de usuario → ubicación de confianza o TAP')),
+            ('teal', 'CA005', T('Compliant device for computers', 'Dispositivo em conformidade para computadores', 'Dispositivo conforme para ordenadores'), T('Windows, macOS → compliant or hybrid joined', 'Windows, macOS → conformidade ou híbrido', 'Windows, macOS → conforme o híbrido')),
+            ('teal', 'CA006', T('App protection on phones', 'Proteção de app nos celulares', 'Protección de apps en móviles'), T('iOS, Android → app protection policy', 'iOS, Android → política de proteção de app', 'iOS, Android → directiva de protección de apps')),
+            ('amber', 'CA007', T('High sign-in risk → MFA (P2)', 'Risco de entrada alto → MFA (P2)', 'Riesgo de inicio alto → MFA (P2)'), T('sign-in frequency every time', 'frequência de entrada: sempre', 'frecuencia de inicio: cada vez')),
+            ('amber', 'CA008', T('High user risk → secure password change (P2)', 'Risco de usuário alto → troca de senha segura (P2)', 'Riesgo de usuario alto → cambio seguro de contraseña (P2)'), T('or require risk remediation', 'ou exigir correção do risco', 'o exigir corrección del riesgo'))]
+    for i, (col, n, t, d) in enumerate(rows):
+        y = 52 + i * 48
+        b += box(30, y, 860, 40, col, 8) + text(46, y + 26, n, 12, 800, C[col][1], anchor='start', mono=True) + text(120, y + 26, t[L], 12, 800, INK, anchor='start') + text(874, y + 26, d[L], 10, 700, MUTED, anchor='end')
+    b += text(W / 2, 452, T('Every policy excludes the two emergency access accounts and starts in report-only mode.', 'Toda política exclui as duas contas de acesso de emergência e começa em somente relatório.', 'Cada directiva excluye las dos cuentas de acceso de emergencia y empieza en solo informe.')[L], 12, 800, C['rose'][1])
+    return svg(W, H, b, title)
+
+
+def v5_ch05_risk(L):
+    title = T('ID Protection: from detections to automatic response', 'ID Protection: das detecções à resposta automática', 'ID Protection: de las detecciones a la respuesta automática')[L]
+    W, H = 920, 460; b = text(W / 2, 30, title, 19, 700)
+    b += text(160, 62, T('Detections', 'Detecções', 'Detecciones')[L], 14, 800, C['rose'][1])
+    for i, t in enumerate([T('leaked credentials', 'credenciais vazadas', 'credenciales filtradas'), T('impossible travel', 'viagem impossível', 'viaje imposible'), T('anonymous IP address', 'endereço IP anônimo', 'dirección IP anónima'), T('unfamiliar sign-in properties', 'propriedades de entrada desconhecidas', 'propiedades de inicio desconocidas'), T('anomalous token', 'token anômalo', 'token anómalo'), T('password spray', 'pulverização de senhas', 'difusión de contraseñas')]):
+        b += box(30, 76 + i * 50, 260, 40, 'rose', 8) + text(160, 101 + i * 50, t[L], 11, 700, INK)
+    b += box(340, 110, 230, 90, 'amber', 12) + text(455, 144, T('Sign-in risk', 'Risco de entrada', 'Riesgo de inicio')[L], 13, 800, C['amber'][1]) + text(455, 170, T('this sign-in is not the owner?', 'esta entrada não é do dono?', '¿este inicio no es del dueño?')[L], 10, 700, INK)
+    b += box(340, 240, 230, 90, 'amber', 12) + text(455, 274, T('User risk', 'Risco de usuário', 'Riesgo de usuario')[L], 13, 800, C['amber'][1]) + text(455, 300, T('is the account compromised?', 'a conta está comprometida?', '¿está comprometida la cuenta?')[L], 10, 700, INK)
+    b += arrow(290, 160, 340, 155) + arrow(290, 250, 340, 285)
+    b += box(620, 110, 270, 90, 'blue', 12) + text(755, 144, T('CA: require MFA', 'AC: exigir MFA', 'AC: exigir MFA')[L], 13, 800, C['blue'][1]) + text(755, 170, T('user proves it is them', 'o usuário prova que é ele', 'el usuario demuestra que es él')[L], 10, 700, INK)
+    b += box(620, 240, 270, 90, 'blue', 12) + text(755, 274, T('CA: secure password change', 'AC: troca de senha segura', 'AC: cambio seguro de contraseña')[L], 13, 800, C['blue'][1]) + text(755, 300, T('or risk remediation; risk closes', 'ou correção de risco; o risco fecha', 'o corrección de riesgo; se cierra')[L], 10, 700, INK)
+    b += arrow(570, 155, 620, 155) + arrow(570, 285, 620, 285)
+    b += box(340, 360, 550, 76, 'slate', 10) + text(615, 390, T('Analysts: confirm compromised · confirm safe · dismiss risk · investigate', 'Analistas: confirmar comprometimento · confirmar seguro · descartar risco · investigar', 'Analistas: confirmar compromiso · confirmar seguro · descartar riesgo · investigar')[L], 11, 800, INK) + text(615, 414, T('Legacy risk policies in ID Protection retired on 1 October 2026: use Conditional Access.', 'As políticas de risco antigas do ID Protection foram desativadas em 1º/10/2026: use o Acesso Condicional.', 'Las directivas de riesgo antiguas de ID Protection se retiraron el 1/10/2026: usa el acceso condicional.')[L], 10, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v5_ch05_gsa(L):
+    title = T('Global Secure Access: identity-aware network access', 'Global Secure Access: acesso à rede com base na identidade', 'Global Secure Access: acceso a la red basado en la identidad')[L]
+    W, H = 920, 460; b = text(W / 2, 30, title, 19, 700)
+    b += box(30, 170, 190, 110, 'slate', 12) + text(125, 204, T('Device', 'Dispositivo', 'Dispositivo')[L], 13, 800, INK) + text(125, 232, T('GSA client or\nbranch network', 'cliente GSA ou\nrede da filial', 'cliente GSA o\nred de sucursal')[L], 11, 700, INK)
+    b += box(270, 110, 230, 230, 'violet', 14) + text(385, 140, T('Microsoft SSE edge', 'Borda SSE da Microsoft', 'Perímetro SSE de Microsoft')[L], 13, 800, C['violet'][1])
+    for j, t in enumerate([T('identity of user and device', 'identidade do usuário e do dispositivo', 'identidad de usuario y dispositivo'), T('Conditional Access', 'Acesso Condicional', 'acceso condicional'), T('compliant network check', 'verificação de rede em conformidade', 'comprobación de red conforme'), T('logs and traffic insights', 'logs e análise de tráfego', 'registros y análisis de tráfico')]):
+        b += text(385, 176 + j * 36, '• ' + t[L], 10, 700, INK)
+    b += arrow(220, 225, 270, 225)
+    outs = [('blue', T('Microsoft traffic', 'Tráfego Microsoft', 'Tráfico de Microsoft'), T('Exchange, SharePoint, Teams, Entra ID\n(P1 prerequisite)', 'Exchange, SharePoint, Teams, Entra ID\n(pré-requisito: P1)', 'Exchange, SharePoint, Teams, Entra ID\n(requisito: P1)')),
+            ('green', T('Private Access', 'Private Access', 'Private Access'), T('internal apps through connectors;\nreplaces the VPN', 'apps internos por conectores;\nsubstitui a VPN', 'apps internas mediante conectores;\nsustituye a la VPN')),
+            ('amber', T('Internet Access', 'Internet Access', 'Internet Access'), T('web content filtering\nfor SaaS and websites', 'filtragem de conteúdo web\npara SaaS e sites', 'filtrado de contenido web\npara SaaS y sitios'))]
+    for i, (col, n, d) in enumerate(outs):
+        y = 60 + i * 120
+        b += box(560, y, 330, 100, col, 12) + text(725, y + 30, n[L], 13, 800, C[col][1]) + text(725, y + 60, d[L], 10, 700, INK)
+        b += arrow(500, 225, 560, y + 50)
+    b += text(W / 2, 440, T('Profiles are evaluated in order: Microsoft, then Private, then Internet. Unmatched traffic goes direct.', 'Os perfis são avaliados em ordem: Microsoft, depois Private, depois Internet. O resto vai direto.', 'Los perfiles se evalúan en orden: Microsoft, luego Private y después Internet. El resto va directo.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v5-ch05-anatomy': v5_ch05_anatomy, 'v5-ch05-eval': v5_ch05_eval, 'v5-ch05-baseline': v5_ch05_baseline, 'v5-ch05-risk': v5_ch05_risk, 'v5-ch05-gsa': v5_ch05_gsa})
