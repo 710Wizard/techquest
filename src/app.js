@@ -168,7 +168,7 @@
     const h = location.hash.replace(/^#/, '');
     if (h.startsWith('s-') && findSec(h.slice(2))) view = { name: 'section', id: h.slice(2) };
     else if (h.startsWith('m-') && findMod(h.slice(2))) view = { name: 'module', id: h.slice(2), step: VIDEOS[h.slice(2)] ? 'watch' : 'learn', card: 0 };
-    else if (['glossary', 'final', 'certificate', 'battle', 'teachers', 'certs', 'history', 'arcade', 'trophies', 'lab', 'community', 'coverage', 'symptoms', 'careers', 'paths', 'review', 'verify', 'skills', 'book', 'toolkit', 'course', 'library'].includes(h)) view = { name: h === 'book' ? 'course' : h };
+    else if (['glossary', 'final', 'certificate', 'battle', 'teachers', 'certs', 'history', 'arcade', 'trophies', 'lab', 'community', 'coverage', 'symptoms', 'careers', 'paths', 'review', 'verify', 'skills', 'book', 'toolkit', 'course', 'library', 'gallery'].includes(h)) view = { name: h === 'book' ? 'course' : h };
     else if (/^ch-\d+(-(rev|quiz|prac))?$/.test(h)) { const mm = h.split('-'); view = { name: 'unit', n: +mm[1], tab: mm[2] || 'read' }; }
     else if (h === 'vol2') view = { name: 'course', vol: 'vol2' };
     else if (/^v2ch-\d+(-(rev|quiz|prac))?$/.test(h)) { const mm = h.split('-'); view = { name: 'unit', vol: 'vol2', n: +mm[1], tab: mm[2] || 'read' }; }
@@ -184,6 +184,7 @@
     else if (/^v7ch-\d+(-(rev|quiz|prac))?$/.test(h)) { const mm = h.split('-'); view = { name: 'unit', vol: 'vol7', n: +mm[1], tab: mm[2] || 'read' }; }
     else if (h === 'start') { view = { name: 'home' }; setTimeout(() => GAME.splash(api, () => { applyPrefs(); renderTop(); if (location.hash === '#start') go('home'); else render(); }, true), 0); }
     else if (h.startsWith('tk-')) view = { name: 'toolkit', tab: h.slice(3) };
+    else if (h.startsWith('gl-')) view = { name: 'gallery', id: h.slice(3) };
     else if (h.startsWith('path-')) view = { name: 'path', id: h.slice(5) };
     else if (h.startsWith('lab-') && V9.LABS[h.slice(4)]) view = { name: 'labrun', id: h.slice(4) };
     else if (h.startsWith('play-')) view = { name: 'play', id: h.slice(5) };
@@ -244,7 +245,7 @@
   function render() {
     document.title = 'TechQuest: ' + u('tagline');
     const v = view.name;
-    if (v === 'home') home(); else if (v === 'section') section(); else if (v === 'module') moduleView(); else if (v === 'glossary') glossary(); else if (v === 'final') finalView(); else if (v === 'certificate') certView(); else if (v === 'verify') V9.verifyView($app, api); else if (v === 'skills') V9.skillsView($app, api); else if (v === 'battle') battleView(); else if (v === 'teachers') TEACHER($app, api); else if (v === 'certs') PAGES.certs($app, api); else if (v === 'history') PAGES.history($app, api); else if (v === 'arcade') GAME.arcade($app, api); else if (v === 'trophies') GAME.trophies($app, api); else if (v === 'play') GAME.playGame($app, api, view.id); else if (v === 'lab') V9.labHome($app, api); else if (v === 'labrun') V9.labRun($app, api, view.id); else if (v === 'community') V9.community($app, api); else if (v === 'coverage') V9.coverage($app, api); else if (v === 'review') V9.reviewView($app, api); else if (v === 'symptoms') V9.symptoms($app, api); else if (v === 'careers') V9.careers($app, api); else if (v === 'paths') V9.paths($app, api); else if (v === 'path') V9.pathView($app, api, view.id); else if (v === 'course') V11.home($app, api, view.vol); else if (v === 'library') V10.book($app, api); else if (v === 'unit') V11.unit($app, api, view.n, view.tab, view.vol); else if (v === 'toolkit') V10.toolkit($app, api, view.tab);
+    if (v === 'home') home(); else if (v === 'section') section(); else if (v === 'module') moduleView(); else if (v === 'glossary') glossary(); else if (v === 'final') finalView(); else if (v === 'certificate') certView(); else if (v === 'verify') V9.verifyView($app, api); else if (v === 'skills') V9.skillsView($app, api); else if (v === 'battle') battleView(); else if (v === 'teachers') TEACHER($app, api); else if (v === 'certs') PAGES.certs($app, api); else if (v === 'history') PAGES.history($app, api); else if (v === 'arcade') GAME.arcade($app, api); else if (v === 'trophies') GAME.trophies($app, api); else if (v === 'play') GAME.playGame($app, api, view.id); else if (v === 'lab') V9.labHome($app, api); else if (v === 'labrun') V9.labRun($app, api, view.id); else if (v === 'community') V9.community($app, api); else if (v === 'coverage') V9.coverage($app, api); else if (v === 'review') V9.reviewView($app, api); else if (v === 'symptoms') V9.symptoms($app, api); else if (v === 'careers') V9.careers($app, api); else if (v === 'paths') V9.paths($app, api); else if (v === 'path') V9.pathView($app, api, view.id); else if (v === 'course') V11.home($app, api, view.vol); else if (v === 'library') V10.book($app, api); else if (v === 'unit') V11.unit($app, api, view.n, view.tab, view.vol); else if (v === 'toolkit') V10.toolkit($app, api, view.tab); else if (v === 'gallery') V12G.view($app, api, view.id);
     bindGo($app);
     GAME.bottomNav(api, v === 'play' ? 'play-' + view.id : v === 'labrun' ? 'lab' : v);
     $app.classList.remove('enter'); void $app.offsetWidth; $app.classList.add('enter');
@@ -289,6 +290,7 @@
       ${hsOpen('more', `${UIC('spark', 22)} ${u('more')}`, false, '16')}
       <div class="grid">
         <button class="scard" style="--sc:#2563EB" data-go="toolkit"><div class="ic">${UIC('briefcase', 26)}</div><h3>${t(V10.T.tk)}</h3><p>${t(V10.T.tkIntro)}</p></button>
+        <button class="scard" style="--sc:#0E7490" data-go="gallery"><div class="ic">${UIC('devices', 26)}</div><h3>${t(V12G.T.title)}</h3><p>${t(V12G.T.intro)}</p></button>
         <button class="scard" style="--sc:#B45309" data-go="course"><div class="ic">${UIC('bookOpen', 26)}</div><h3>${t(V11.T.course)}: ${t(V11.T.title)}</h3><p>${t(V11.T.sub)}</p></button>
         <button class="scard" style="--sc:#16A34A" data-go="paths"><div class="ic">${UIC('path', 26)}</div><h3>${t(V9.L.pw)}</h3><p>${t(V9.L.pwIntro)}</p></button>
         <button class="scard" style="--sc:#0D9488" data-go="lab"><div class="ic">${UIC('lab', 26)}</div><h3>${t(V9.L.lab)}</h3><p>${t(V9.L.labIntro)}</p></button>
