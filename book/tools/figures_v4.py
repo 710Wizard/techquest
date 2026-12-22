@@ -1962,3 +1962,94 @@ def v4_ch18_gitops(L):
 
 
 FIGS.update({'v4-ch18-loop': v4_ch18_loop, 'v4-ch18-branch': v4_ch18_branch, 'v4-ch18-pipeline': v4_ch18_pipeline, 'v4-ch18-secure': v4_ch18_secure, 'v4-ch18-gitops': v4_ch18_gitops})
+
+
+# ---------- Chapter 19: Troubleshooting Linux and cloud ----------
+def v4_ch19_method(L):
+    title = T('A troubleshooting method that works under pressure', 'Um método de solução de problemas que funciona sob pressão', 'Un método de resolución de problemas que funciona bajo presión')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    st = [(T('Identify the problem', 'Identificar o problema', 'Identificar el problema'), T('symptoms, scope, what changed', 'sintomas, alcance, o que mudou', 'síntomas, alcance, qué cambió')), (T('Theory of probable cause', 'Teoria da causa provável', 'Teoría de la causa probable'), T('obvious first; question assumptions', 'o óbvio primeiro; questione suposições', 'lo obvio primero; cuestiona supuestos')), (T('Test the theory', 'Testar a teoria', 'Probar la teoría'), T('confirmed? if not, new theory', 'confirmou? se não, nova teoria', '¿confirmada? si no, nueva teoría')), (T('Plan and implement', 'Planejar e implementar', 'Planificar e implementar'), T('change control, rollback ready', 'controle de mudança, reversão pronta', 'control de cambios, marcha atrás lista')), (T('Verify', 'Verificar', 'Verificar'), T('full function; prevent recurrence', 'tudo funciona; evitar repetição', 'todo funciona; evitar repetición')), (T('Document', 'Documentar', 'Documentar'), T('findings, actions, outcome', 'achados, ações, resultado', 'hallazgos, acciones, resultado'))]
+    for i, (n, d) in enumerate(st):
+        x = 24 + i * 148
+        col = ['blue', 'violet', 'violet', 'teal', 'green', 'slate'][i]
+        b += box(x, 70, 134, 120, col, 12) + text(x + 67, 96, str(i + 1), 18, 800, C[col][1]) + text(x + 67, 126, n[L], 11, 800, INK, wrapn=16) + text(x + 67, 166, d[L], 9, 700, MUTED, wrapn=20)
+        if i < 5: b += arrow(x + 134, 130, x + 148, 130)
+    b += f'<path d="M 390 196 C 390 240, 250 240, 250 196" fill="none" stroke="{C["violet"][1]}" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#ar)"/>'
+    b += text(320, 252, T('not confirmed: back to a new theory', 'não confirmou: volte a uma nova teoria', 'no confirmada: vuelve a otra teoría')[L], 10, 800, C['violet'][1])
+    b += box(30, 280, 860, 116, 'amber', 12) + text(W / 2, 306, T('Habits that save hours', 'Hábitos que poupam horas', 'Hábitos que ahorran horas')[L], 13, 800, C['amber'][1])
+    for i, t in enumerate([T('ask "what changed?" first', 'pergunte primeiro "o que mudou?"', 'pregunta primero "¿qué cambió?"'), T('change one thing at a time', 'mude uma coisa por vez', 'cambia una cosa cada vez'), T('read the exact error message', 'leia a mensagem de erro exata', 'lee el mensaje de error exacto'), T('check the provider status page', 'confira a página de status do provedor', 'revisa la página de estado del proveedor'), T('keep a timeline as you go', 'mantenha uma linha do tempo', 'lleva una cronología'), T('escalate with evidence', 'escale com evidências', 'escala con pruebas')]):
+        x = 60 + (i % 3) * 280; y = 340 + (i // 3) * 30
+        b += text(x, y, '• ' + t[L], 11, 700, INK, anchor='start')
+    return svg(W, H, b, title)
+
+
+def v4_ch19_boot(L):
+    title = T('Linux boot and service failures: where to look', 'Falhas de boot e de serviços no Linux: onde olhar', 'Fallos de arranque y de servicios en Linux: dónde mirar')[L]
+    W, H = 920, 430; b = text(W / 2, 30, title, 19, 700)
+    st = [(T('Firmware', 'Firmware', 'Firmware'), 'UEFI/BIOS', T('boot order, Secure Boot', 'ordem de boot, Secure Boot', 'orden de arranque, Secure Boot')), (T('Boot loader', 'Carregador', 'Cargador'), 'GRUB 2', T('wrong kernel, edit entry', 'kernel errado, editar entrada', 'kernel erróneo, editar entrada')), (T('Kernel + initramfs', 'Kernel + initramfs', 'Kernel + initramfs'), 'dmesg', T('drivers, root disk not found', 'drivers, disco raiz não achado', 'controladores, disco raíz no hallado')), ('systemd', 'systemctl --failed', T('fstab, units, targets', 'fstab, units, targets', 'fstab, unidades, targets')), (T('Service', 'Serviço', 'Servicio'), 'journalctl -u', T('config, port, permissions', 'configuração, porta, permissões', 'configuración, puerto, permisos'))]
+    for i, (n, tool, d) in enumerate(st):
+        x = 24 + i * 178
+        b += box(x, 60, 160, 150, 'blue', 12) + text(x + 80, 92, n if isinstance(n, str) else n[L], 12, 800, C['blue'][1]) + box(x + 12, 108, 136, 34, 'slate', 6) + text(x + 80, 130, tool, 10, 800, INK, mono=True) + text(x + 80, 172, d[L], 9, 700, MUTED, wrapn=20)
+        if i < 4: b += arrow(x + 160, 135, x + 178, 135)
+    b += box(30, 230, 860, 176, 'teal', 12) + text(W / 2, 256, T('Common service failures and the command that shows them', 'Falhas comuns de serviço e o comando que as mostra', 'Fallos de servicio comunes y el comando que los muestra')[L], 13, 800, C['teal'][1])
+    rows = [(T('service will not start', 'serviço não inicia', 'el servicio no arranca'), 'systemctl status nginx; journalctl -xeu nginx'), (T('config syntax error', 'erro de sintaxe na configuração', 'error de sintaxis en la configuración'), 'nginx -t · sshd -t · named-checkconf'), (T('port already in use', 'porta já em uso', 'puerto ya en uso'), 'ss -tlnp · lsof -i :80'), (T('permission or SELinux denial', 'permissão ou negação do SELinux', 'permiso o denegación de SELinux'), 'ls -lZ · ausearch -m avc · getenforce'), (T('disk full, read-only filesystem', 'disco cheio, sistema de arquivos só leitura', 'disco lleno, sistema de archivos de solo lectura'), 'df -h · df -i · dmesg | tail')]
+    for i, (n, c) in enumerate(rows):
+        y = 282 + i * 24
+        b += text(50, y, n[L], 11, 800, INK, anchor='start') + text(870, y, c, 10, 700, C['teal'][1], anchor='end', mono=True)
+    return svg(W, H, b, title)
+
+
+def v4_ch19_net(L):
+    title = T('Network troubleshooting, layer by layer', 'Solução de problemas de rede, camada por camada', 'Resolución de problemas de red, capa por capa')[L]
+    W, H = 920, 440; b = text(W / 2, 30, title, 19, 700)
+    rows = [('slate', T('Link and interface', 'Link e interface', 'Enlace e interfaz'), 'ip link · ip -s link', T('down, errors, wrong VLAN/NIC', 'desligado, erros, VLAN/NIC errada', 'caída, errores, VLAN/NIC errónea')),
+            ('blue', T('IP and routing', 'IP e roteamento', 'IP y enrutamiento'), 'ip addr · ip route · ping', T('no address, wrong gateway or route table', 'sem endereço, gateway ou tabela de rotas errada', 'sin dirección, puerta de enlace o tabla de rutas errónea')),
+            ('violet', 'DNS', 'dig · nslookup · getent hosts', T('wrong record, private zone, cached', 'registro errado, zona privada, cache', 'registro erróneo, zona privada, caché')),
+            ('amber', T('Port and firewall', 'Porta e firewall', 'Puerto y firewall'), 'nc -zv · ss -tlnp · nft list', T('refused = no listener; timeout = dropped', 'recusado = sem listener; timeout = descartado', 'rechazado = sin escucha; tiempo agotado = descartado')),
+            ('rose', 'TLS', 'openssl s_client · curl -v', T('name mismatch, expired, missing chain', 'nome não bate, expirado, cadeia faltando', 'nombre no coincide, caducado, falta la cadena')),
+            ('teal', T('Application', 'Aplicação', 'Aplicación'), 'curl -I · logs', T('HTTP 4xx/5xx, health probe path', 'HTTP 4xx/5xx, caminho do health probe', 'HTTP 4xx/5xx, ruta de la sonda de estado'))]
+    for i, (col, n, cmd, d) in enumerate(rows):
+        y = 54 + i * 62
+        b += box(30, y, 860, 52, col, 10) + text(48, y + 31, n if isinstance(n, str) else n[L], 12, 800, C[col][1], anchor='start') + text(250, y + 31, cmd, 10, 800, INK, anchor='start', mono=True) + text(872, y + 31, d[L], 10, 700, MUTED, anchor='end')
+    b += text(W / 2, 430, T('In the cloud, add: security groups/NSGs, route tables, private endpoint DNS, load balancer health probes', 'Na nuvem, acrescente: grupos de segurança/NSGs, tabelas de rotas, DNS de endpoints privados, health probes do balanceador', 'En la nube, añade: grupos de seguridad/NSG, tablas de rutas, DNS de puntos de conexión privados, sondas del equilibrador')[L], 10, 800, INK)
+    return svg(W, H, b, title)
+
+
+def v4_ch19_perf(L):
+    title = T('Performance: utilisation, saturation and errors', 'Desempenho: utilização, saturação e erros', 'Rendimiento: utilización, saturación y errores')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    hdr = [T('Resource', 'Recurso', 'Recurso'), T('Utilisation', 'Utilização', 'Utilización'), T('Saturation', 'Saturação', 'Saturación'), T('Tools', 'Ferramentas', 'Herramientas')]
+    xs = [40, 220, 430, 660]
+    for x, h in zip(xs, hdr): b += text(x, 70, h[L], 12, 800, INK, anchor='start')
+    rows = [('blue', 'CPU', T('us + sy high', 'us + sy altos', 'us + sy altos'), T('run queue > vCPUs; steal (st)', 'fila > vCPUs; steal (st)', 'cola > vCPU; robo (st)'), 'top · vmstat · mpstat'),
+            ('violet', T('Memory', 'Memória', 'Memoria'), T('little "available"', 'pouco "available"', 'poco "available"'), T('swapping (si/so), OOM killer', 'swap (si/so), OOM killer', 'swap (si/so), OOM killer'), 'free -h · vmstat · dmesg'),
+            ('amber', T('Disk', 'Disco', 'Disco'), T('%util near 100', '%util perto de 100', '%util cerca de 100'), T('I/O wait (wa), queue, IOPS cap', 'espera de I/O (wa), fila, limite de IOPS', 'espera de E/S (wa), cola, límite de IOPS'), 'iostat -x · iotop · df'),
+            ('teal', T('Network', 'Rede', 'Red'), T('throughput near limit', 'vazão perto do limite', 'caudal cerca del límite'), T('drops, retransmits', 'descartes, retransmissões', 'descartes, retransmisiones'), 'ip -s link · ss -s · sar -n')]
+    for i, (col, n, u, s, t) in enumerate(rows):
+        y = 86 + i * 64
+        b += box(30, y, 860, 54, col, 10)
+        b += text(xs[0], y + 32, n if isinstance(n, str) else n[L], 12, 800, C[col][1], anchor='start') + text(xs[1], y + 32, u[L], 10, 700, INK, anchor='start') + text(xs[2], y + 32, s[L], 10, 700, INK, anchor='start') + text(xs[3], y + 32, t, 10, 700, INK, anchor='start', mono=True)
+    b += text(W / 2, 370, T('Check errors for every resource too: dmesg, SMART, interface error counters, application logs.', 'Confira também os erros de cada recurso: dmesg, SMART, contadores de erro das interfaces, logs da aplicação.', 'Revisa también los errores de cada recurso: dmesg, SMART, contadores de errores de interfaz, registros de la aplicación.')[L], 10, 800, INK)
+    b += text(W / 2, 394, T('In the cloud, the limit may be the VM size, disk tier or burst credits, not the hardware.', 'Na nuvem, o limite pode ser o tamanho da VM, a camada do disco ou os créditos de burst, não o hardware.', 'En la nube, el límite puede ser el tamaño de la VM, el nivel del disco o los créditos de ráfaga, no el hardware.')[L], 10, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v4_ch19_cloud(L):
+    title = T('Cloud troubleshooting: control plane and data plane', 'Solução de problemas na nuvem: plano de controle e plano de dados', 'Resolución de problemas en la nube: plano de control y plano de datos')[L]
+    W, H = 920, 440; b = text(W / 2, 30, title, 19, 700)
+    b += box(30, 52, 420, 362, 'violet', 12) + text(240, 78, T('Control plane: "I cannot create or change it"', 'Plano de controle: "não consigo criar ou mudar"', 'Plano de control: "no puedo crearlo ni cambiarlo"')[L], 12, 800, C['violet'][1])
+    cp = [('AuthorizationFailed', T('missing role at that scope', 'falta função naquele escopo', 'falta un rol en ese ámbito')), ('QuotaExceeded', T('vCPU or resource quota reached', 'cota de vCPU ou recurso atingida', 'cuota de vCPU o recurso alcanzada')), ('SkuNotAvailable', T('size not offered in that region/zone', 'tamanho não oferecido na região/zona', 'tamaño no ofrecido en esa región/zona')), ('RequestDisallowedByPolicy', T('a policy denies the setting', 'uma política nega a configuração', 'una directiva deniega el ajuste')), ('ScopeLocked', T('a resource lock blocks the change', 'um bloqueio impede a mudança', 'un bloqueo impide el cambio')), ('InvalidTemplate', T('IaC syntax, dependency, parameter', 'sintaxe, dependência ou parâmetro de IaC', 'sintaxis, dependencia o parámetro de IaC'))]
+    for i, (code, d) in enumerate(cp):
+        y = 98 + i * 50
+        b += box(48, y, 384, 42, 'slate', 8) + text(62, y + 18, code, 10, 800, INK, anchor='start', mono=True) + text(62, y + 34, d[L], 9, 700, MUTED, anchor='start')
+    b += text(240, 402, T('read the activity log for the exact error', 'leia o log de atividades para o erro exato', 'lee el registro de actividad para el error exacto')[L], 10, 800, INK)
+    b += box(470, 52, 420, 362, 'teal', 12) + text(680, 78, T('Data plane: "it exists but does not work"', 'Plano de dados: "existe mas não funciona"', 'Plano de datos: "existe pero no funciona"')[L], 12, 800, C['teal'][1])
+    dp = [(T('Security group / NSG', 'Grupo de segurança / NSG', 'Grupo de seguridad / NSG'), T('effective rules, priority, direction', 'regras efetivas, prioridade, direção', 'reglas efectivas, prioridad, dirección')), (T('Route table', 'Tabela de rotas', 'Tabla de rutas'), T('effective routes, NVA, missing outbound', 'rotas efetivas, NVA, saída faltando', 'rutas efectivas, NVA, salida que falta')), (T('DNS', 'DNS', 'DNS'), T('private endpoint resolves to public IP', 'endpoint privado resolve para IP público', 'el punto privado resuelve a IP pública')), (T('Load balancer', 'Balanceador', 'Equilibrador'), T('health probe failing → no backends', 'health probe falhando → sem backends', 'sonda fallando → sin backends')), (T('Identity at run time', 'Identidade em execução', 'Identidad en ejecución'), T('app identity lacks data access', 'identidade do app sem acesso aos dados', 'la identidad de la app no accede a los datos')), (T('Platform', 'Plataforma', 'Plataforma'), T('Service Health, resource health', 'Service Health, resource health', 'Service Health, estado del recurso'))]
+    for i, (n, d) in enumerate(dp):
+        y = 98 + i * 50
+        b += box(488, y, 384, 42, 'slate', 8) + text(502, y + 18, n[L], 11, 800, INK, anchor='start') + text(502, y + 34, d[L], 9, 700, MUTED, anchor='start')
+    b += text(680, 402, T('use the provider\'s connection and flow diagnostics', 'use os diagnósticos de conexão e fluxo do provedor', 'usa los diagnósticos de conexión y flujo del proveedor')[L], 10, 800, INK)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v4-ch19-method': v4_ch19_method, 'v4-ch19-boot': v4_ch19_boot, 'v4-ch19-net': v4_ch19_net, 'v4-ch19-perf': v4_ch19_perf, 'v4-ch19-cloud': v4_ch19_cloud})
