@@ -496,3 +496,97 @@ def v5_ch05_gsa(L):
 
 
 FIGS.update({'v5-ch05-anatomy': v5_ch05_anatomy, 'v5-ch05-eval': v5_ch05_eval, 'v5-ch05-baseline': v5_ch05_baseline, 'v5-ch05-risk': v5_ch05_risk, 'v5-ch05-gsa': v5_ch05_gsa})
+
+
+# ---------------------------------------------------------------- Chapter 6: joining and enrolling devices
+def v5_ch06_joins(L):
+    title = T('Three ways a Windows device can be known to Entra ID', 'Três formas de o Entra ID conhecer um dispositivo Windows', 'Tres formas en que Entra ID conoce un dispositivo Windows')[L]
+    W, H = 920, 460; b = text(W / 2, 30, title, 19, 700)
+    cols = [('green', T('Entra registered', 'Registrado no Entra', 'Registrado en Entra'), T('personal device', 'dispositivo pessoal', 'dispositivo personal'), [T('user signs in with a local or\npersonal account', 'o usuário entra com conta\nlocal ou pessoal', 'el usuario entra con cuenta\nlocal o personal'), T('"Add work or school account"', '"Adicionar conta corporativa\nou de estudante"', '"Agregar cuenta profesional\no educativa"'), T('optional MDM or app\nprotection only', 'MDM opcional ou só\nproteção de app', 'MDM opcional o solo\nprotección de apps')]),
+            ('blue', T('Entra joined', 'Ingressado no Entra', 'Unido a Entra'), T('corporate, cloud-first', 'corporativo, nuvem primeiro', 'corporativo, nube primero'), [T('user signs in with the\nwork account', 'o usuário entra com a\nconta de trabalho', 'el usuario entra con la\ncuenta de trabajo'), T('setup (OOBE), Autopilot or\nSettings › Join', 'configuração (OOBE), Autopilot\nou Configurações › Ingressar', 'configuración (OOBE), Autopilot\no Configuración › Unirse'), T('automatic MDM enrollment;\nno domain controller needed', 'registro automático no MDM;\nsem controlador de domínio', 'inscripción MDM automática;\nsin controlador de dominio')]),
+            ('violet', T('Hybrid joined', 'Ingressado no híbrido', 'Unido a híbrido'), T('corporate, existing AD', 'corporativo, AD existente', 'corporativo, AD existente'), [T('joined to AD DS and\nregistered in Entra ID', 'ingressado no AD DS e\nregistrado no Entra ID', 'unido a AD DS y\nregistrado en Entra ID'), T('needs device sync and the\nSCP (or Cloud Sync)', 'exige sincronizar dispositivos\ne o SCP (ou Cloud Sync)', 'requiere sincronizar dispositivos\ny el SCP (o Cloud Sync)'), T('enrolls with Group Policy\nor co-management', 'registra por Diretiva de Grupo\nou cogerenciamento', 'se inscribe por directiva de\ngrupo o administración conjunta')])]
+    for i, (col, n, sub, items) in enumerate(cols):
+        x = 30 + i * 290
+        b += box(x, 56, 270, 380, col, 14) + text(x + 135, 86, n[L], 15, 800, C[col][1]) + text(x + 135, 108, sub[L], 11, 700, MUTED)
+        for j, it in enumerate(items):
+            b += box(x + 14, 126 + j * 100, 242, 86, col, 8) + text(x + 135, 162 + j * 100, it[L], 11, 700, INK)
+    return svg(W, H, b, title)
+
+
+def v5_ch06_windows(L):
+    title = T('Ways to enroll Windows devices in Intune', 'Formas de registrar dispositivos Windows no Intune', 'Formas de inscribir dispositivos Windows en Intune')[L]
+    W, H = 920, 470; b = text(W / 2, 30, title, 19, 700)
+    rows = [('blue', 'Windows Autopilot', T('new or reset corporate PCs; user-driven, pre-provisioned or self-deploying', 'PCs corporativos novos ou redefinidos; pelo usuário, pré-provisionado ou autoimplantável', 'PC corporativos nuevos o restablecidos; por el usuario, preaprovisionado o autoimplementable'), T('corporate', 'corporativo', 'corporativo')),
+            ('blue', T('Entra join + automatic enrollment', 'Ingresso no Entra + registro automático', 'Unión a Entra + inscripción automática'), T('MDM user scope covers the user; join in setup or Settings', 'o escopo de usuário do MDM cobre o usuário; ingresso na configuração ou em Configurações', 'el ámbito de usuario MDM incluye al usuario; unión en la configuración o en Configuración'), T('corporate*', 'corporativo*', 'corporativo*')),
+            ('violet', T('Group Policy (hybrid joined)', 'Diretiva de Grupo (híbrido)', 'Directiva de grupo (híbrido)'), T('"Enable automatic MDM enrollment using default Entra credentials"', '"Habilitar registro automático no MDM com as credenciais padrão do Entra"', '"Habilitar la inscripción MDM automática con credenciales predeterminadas de Entra"'), T('corporate', 'corporativo', 'corporativo')),
+            ('violet', T('Co-management', 'Cogerenciamento', 'Administración conjunta'), T('Configuration Manager clients enroll; workloads move to Intune', 'clientes do Configuration Manager registram; cargas passam ao Intune', 'los clientes de Configuration Manager se inscriben; las cargas pasan a Intune'), T('corporate', 'corporativo', 'corporativo')),
+            ('amber', T('Bulk enrollment (provisioning package)', 'Registro em massa (pacote de provisionamento)', 'Inscripción masiva (paquete de aprovisionamiento)'), T('Windows Configuration Designer; kiosks, labs, shared PCs', 'Windows Configuration Designer; quiosques, laboratórios, PCs compartilhados', 'Windows Configuration Designer; quioscos, laboratorios, PC compartidos'), T('corporate', 'corporativo', 'corporativo')),
+            ('amber', T('Device enrollment manager', 'Gerenciador de registro de dispositivos', 'Administrador de inscripción de dispositivos'), T('one account enrolls many shared devices (up to 1,000)', 'uma conta registra muitos dispositivos compartilhados (até 1.000)', 'una cuenta inscribe muchos dispositivos compartidos (hasta 1.000)'), T('corporate', 'corporativo', 'corporativo')),
+            ('green', T('Add work or school account (BYOD)', 'Adicionar conta de trabalho (BYOD)', 'Agregar cuenta profesional (BYOD)'), T('Entra registered + MDM; or MDM-only enrollment', 'registrado no Entra + MDM; ou só MDM', 'registrado en Entra + MDM; o solo MDM'), T('personal', 'pessoal', 'personal'))]
+    for i, (col, n, d, o) in enumerate(rows):
+        y = 52 + i * 56
+        b += box(30, y, 860, 48, col, 8) + text(46, y + 20, _s(n, L), 12, 800, C[col][1], anchor='start') + text(46, y + 39, d[L], 10, 700, INK, anchor='start') + text(874, y + 30, o[L], 11, 800, C[col][1], anchor='end')
+    b += text(W / 2, 452, T('* Entra joined devices count as corporate when they come through Autopilot or match a corporate identifier.', '* Dispositivos ingressados no Entra contam como corporativos quando vêm do Autopilot ou batem com um identificador corporativo.', '* Los dispositivos unidos a Entra cuentan como corporativos si llegan por Autopilot o coinciden con un identificador corporativo.')[L], 10, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v5_ch06_apple(L):
+    title = T('Enrolling iPhone, iPad and Mac in Intune', 'Registrando iPhone, iPad e Mac no Intune', 'Inscribir iPhone, iPad y Mac en Intune')[L]
+    W, H = 920, 460; b = text(W / 2, 30, title, 19, 700)
+    b += text(240, 64, T('Corporate-owned', 'Corporativo', 'Corporativo')[L], 14, 800, C['blue'][1]) + text(690, 64, T('Personally owned (BYOD)', 'Pessoal (BYOD)', 'Personal (BYOD)')[L], 14, 800, C['green'][1])
+    corp = [(T('Automated Device Enrollment', 'Automated Device Enrollment', 'Automated Device Enrollment'), T('Apple Business + token; supervised;\nenrolls during Setup Assistant', 'Apple Business + token; supervisionado;\nregistra no Assistente de Configuração', 'Apple Business + token; supervisado;\nse inscribe en el Asistente de configuración')),
+            (T('Account-driven device enrollment', 'Registro de dispositivo por conta', 'Inscripción de dispositivo por cuenta'), T('user signs in with a Managed\nApple Account in Settings', 'o usuário entra com uma Conta\nApple Gerenciada em Ajustes', 'el usuario inicia sesión con una cuenta\nde Apple gestionada en Ajustes')),
+            (T('Apple Configurator', 'Apple Configurator', 'Apple Configurator'), T('add existing devices to Apple\nBusiness by cable or iPhone app', 'adicione dispositivos existentes ao\nApple Business por cabo ou app', 'añade dispositivos existentes a Apple\nBusiness por cable o con la app'))]
+    pers = [(T('Account-driven User Enrollment', 'Registro de Usuário por conta', 'Inscripción de usuario por cuenta'), T('separate work volume; IT sees only\nwork apps and data (recommended)', 'volume de trabalho separado; a TI vê\nsó apps e dados de trabalho (recomendado)', 'volumen de trabajo separado; TI solo ve\napps y datos de trabajo (recomendado)')),
+            (T('Web-based device enrollment', 'Registro de dispositivo pela web', 'Inscripción de dispositivo web'), T('whole device, no Company Portal\nneeded (iOS 15 and later)', 'dispositivo inteiro, sem Portal da\nEmpresa (iOS 15 ou posterior)', 'todo el dispositivo, sin Portal de\nempresa (iOS 15 y posteriores)')),
+            (T('Device enrollment with Company Portal', 'Registro com o Portal da Empresa', 'Inscripción con Portal de empresa'), T('whole device; profile installed\nfrom the app', 'dispositivo inteiro; perfil\ninstalado pelo app', 'todo el dispositivo; perfil\ninstalado desde la app'))]
+    for i, (n, d) in enumerate(corp):
+        y = 80 + i * 106
+        b += box(30, y, 420, 94, 'blue', 10) + text(240, y + 28, n[L], 13, 800, C['blue'][1]) + text(240, y + 56, d[L], 11, 700, INK)
+    for i, (n, d) in enumerate(pers):
+        y = 80 + i * 106
+        b += box(470, y, 420, 94, 'green', 10) + text(680, y + 28, n[L], 13, 800, C['green'][1]) + text(680, y + 56, d[L], 11, 700, INK)
+    b += text(W / 2, 422, T('Prerequisite for all: an Apple MDM push certificate, renewed every year with the same Apple Account.', 'Pré-requisito para todos: um certificado push de MDM da Apple, renovado todo ano com a mesma Conta Apple.', 'Requisito para todos: un certificado push de MDM de Apple, renovado cada año con la misma cuenta de Apple.')[L], 12, 800, C['rose'][1])
+    b += text(W / 2, 444, T('Profile-based User Enrollment with Company Portal is no longer available for new enrollments.', 'O Registro de Usuário por perfil com o Portal da Empresa não está mais disponível para novos registros.', 'La inscripción de usuario basada en perfil con Portal de empresa ya no está disponible para nuevas inscripciones.')[L], 10, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v5_ch06_android(L):
+    title = T('Android Enterprise management modes and how devices enroll', 'Modos de gerenciamento do Android Enterprise e como os dispositivos se registram', 'Modos de gestión de Android Enterprise y cómo se inscriben los dispositivos')[L]
+    W, H = 920, 380; b = text(W / 2, 30, title, 19, 700)
+    modes = [('green', T('Personally owned\nwork profile', 'Perfil de trabalho\nem dispositivo pessoal', 'Perfil de trabajo\nen dispositivo personal'), T('Company Portal from\nGoogle Play', 'Portal da Empresa\npelo Google Play', 'Portal de empresa\ndesde Google Play')),
+             ('teal', T('Corporate-owned\nwork profile (COPE)', 'Corporativo com\nperfil de trabalho (COPE)', 'Corporativo con\nperfil de trabajo (COPE)'), T('QR code, token,\nzero-touch, Knox', 'QR code, token,\nzero-touch, Knox', 'código QR, token,\nzero-touch, Knox')),
+             ('blue', T('Fully managed', 'Totalmente gerenciado', 'Totalmente gestionado'), T('QR code, NFC, token,\nzero-touch, Knox', 'QR code, NFC, token,\nzero-touch, Knox', 'código QR, NFC, token,\nzero-touch, Knox')),
+             ('violet', T('Dedicated\n(kiosk, shared)', 'Dedicado\n(quiosque, compartilhado)', 'Dedicado\n(quiosco, compartido)'), T('enrollment profile token;\nno user affinity', 'token do perfil de registro;\nsem afinidade de usuário', 'token del perfil de inscripción;\nsin afinidad de usuario'))]
+    b += f"<defs><linearGradient id='and' x1='0' x2='1'><stop offset='0' stop-color='{C['green'][1]}'/><stop offset='1' stop-color='{C['violet'][1]}'/></linearGradient></defs>"
+    b += f"<rect x='40' y='60' width='840' height='12' rx='6' fill='url(#and)'/>"
+    b += text(40, 92, T('more user privacy', 'mais privacidade do usuário', 'más privacidad del usuario')[L], 11, 800, C['green'][1], anchor='start') + text(880, 92, T('more company control', 'mais controle da empresa', 'más control de la empresa')[L], 11, 800, C['violet'][1], anchor='end')
+    for i, (col, n, how) in enumerate(modes):
+        x = 30 + i * 218
+        b += box(x, 108, 206, 182, col, 12) + text(x + 103, 140, n[L], 13, 800, C[col][1]) + f"<line x1='{x + 20}' y1='190' x2='{x + 186}' y2='190' stroke='{LINE}' stroke-width='1.5'/>" + text(x + 103, 214, T('Enroll with', 'Registro por', 'Inscripción con')[L], 11, 800, MUTED) + text(x + 103, 242, how[L], 11, 700, INK)
+    b += box(30, 306, 860, 54, 'slate', 10) + text(460, 330, T('Link Intune to Managed Google Play first. Device administrator mode is legacy; AOSP covers devices without Google services.', 'Vincule primeiro o Intune ao Google Play gerenciado. O modo administrador de dispositivo é legado; o AOSP cobre dispositivos sem serviços Google.', 'Vincula primero Intune con Google Play administrado. El modo administrador de dispositivos es heredado; AOSP cubre dispositivos sin servicios de Google.')[L], 11, 700, INK, wrapn=118)
+    return svg(W, H, b, title)
+
+
+def v5_ch06_restrict(L):
+    title = T('Will this enrollment be allowed?', 'Este registro vai ser permitido?', '¿Se permitirá esta inscripción?')[L]
+    W, H = 920, 450; b = text(W / 2, 30, title, 19, 700)
+    steps = [('blue', T('Can the user enroll?', 'O usuário pode registrar?', '¿Puede inscribirse el usuario?'), T('licence for Intune; inside MDM\nuser scope (Windows); join allowed', 'licença do Intune; dentro do escopo\nde usuário do MDM (Windows); ingresso permitido', 'licencia de Intune; dentro del ámbito\nde usuario MDM (Windows); unión permitida')),
+             ('violet', T('Which restriction policy?', 'Qual política de restrição?', '¿Qué directiva de restricción?'), T('highest-priority policy assigned\nto the user; otherwise Default', 'política de maior prioridade atribuída\nao usuário; senão a Default', 'directiva de mayor prioridad asignada\nal usuario; si no, la predeterminada')),
+             ('amber', T('Platform rules', 'Regras de plataforma', 'Reglas de plataforma'), T('platform allowed? OS version in range?\nmanufacturer? personal allowed?', 'plataforma permitida? versão do sistema na faixa?\nfabricante? pessoal permitido?', '¿plataforma permitida? ¿versión en rango?\n¿fabricante? ¿personal permitido?')),
+             ('rose', T('Device limit', 'Limite de dispositivos', 'Límite de dispositivos'), T('Intune limit (1–15, default 5) and\nEntra maximum per user: lowest wins', 'limite do Intune (1–15, padrão 5) e\nmáximo do Entra por usuário: o menor vence', 'límite de Intune (1–15, 5 por defecto) y\nmáximo de Entra por usuario: gana el menor'))]
+    for i, (col, n, d) in enumerate(steps):
+        y = 54 + i * 86
+        b += box(30, y, 560, 74, col, 10) + text(50, y + 28, n[L], 13, 800, C[col][1], anchor='start') + text(50, y + 52, d[L].replace('\n', ' '), 11, 700, INK, anchor='start')
+        if i < 3:
+            b += arrow(310, y + 74, 310, y + 86)
+    b += box(620, 54, 270, 330, 'slate', 12) + text(755, 84, T('Common errors', 'Erros comuns', 'Errores habituales')[L], 13, 800, INK)
+    errs = [('0x801c0003', T('user not allowed to join', 'usuário sem permissão para ingressar', 'usuario sin permiso para unirse')), ('0x80180018', T('licence problem', 'problema de licença', 'problema de licencia')), ('0x80180014', T('Windows MDM blocked or\nrestriction not met', 'MDM do Windows bloqueado\nou restrição não cumprida', 'MDM de Windows bloqueado\no restricción no cumplida')), ('DeviceCapReached', T('device limit reached', 'limite de dispositivos atingido', 'límite de dispositivos alcanzado'))]
+    for j, (code, d) in enumerate(errs):
+        y = 104 + j * 68
+        b += text(755, y + 14, code, 12, 800, C['rose'][1], mono=True) + text(755, y + 34, d[L], 10, 700, INK)
+    b += text(W / 2, 420, T('Check Devices › Enrollment › Enrollment failures, then the device\'s event log.', 'Confira Dispositivos › Registro › Falhas de registro e depois o log de eventos do dispositivo.', 'Revisa Dispositivos › Inscripción › Errores de inscripción y después el registro de eventos del dispositivo.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v5-ch06-joins': v5_ch06_joins, 'v5-ch06-windows': v5_ch06_windows, 'v5-ch06-apple': v5_ch06_apple, 'v5-ch06-android': v5_ch06_android, 'v5-ch06-restrict': v5_ch06_restrict})
