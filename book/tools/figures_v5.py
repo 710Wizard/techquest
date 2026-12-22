@@ -1037,3 +1037,89 @@ def v5_ch11_levels(L):
 
 
 FIGS.update({'v5-ch11-types': v5_ch11_types, 'v5-ch11-win32': v5_ch11_win32, 'v5-ch11-intent': v5_ch11_intent, 'v5-ch11-mam': v5_ch11_mam, 'v5-ch11-levels': v5_ch11_levels})
+
+
+# ---------------- Chapter 12: Apple platforms ----------------
+def v5_ch12_stack(L):
+    title = T('How organisations manage Apple devices', 'Como as organizações gerenciam dispositivos Apple', 'Cómo administran las organizaciones los dispositivos Apple')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    nodes = [('slate', 'Apple Business', T('device assignment,\napps and books,\nManaged Apple Accounts', 'atribuição de dispositivos,\napps e livros,\nContas Apple Gerenciadas', 'asignación de dispositivos,\napps y libros,\ncuentas de Apple administradas'), 30),
+             ('blue', T('MDM service (Intune)', 'Serviço MDM (Intune)', 'Servicio MDM (Intune)'), T('enrollment, declarations,\nprofiles, commands,\ninventory', 'registro, declarações,\nperfis, comandos,\ninventário', 'inscripción, declaraciones,\nperfiles, órdenes,\ninventario'), 330),
+             ('green', T('iPhone, iPad, Mac', 'iPhone, iPad, Mac', 'iPhone, iPad, Mac'), T('apply settings, report\nstatus (DDM), ask for\nupdates and apps', 'aplicam configurações,\nrelatam status (DDM), pedem\natualizações e apps', 'aplican ajustes, informan\nestado (DDM), piden\nactualizaciones y apps'), 630)]
+    for col, n, d, x in nodes:
+        b += box(x, 60, 260, 170, col, 12) + text(x + 130, 94, n if isinstance(n, str) else n[L], 14, 800, C[col][1]) + text(x + 130, 142, d[L], 11, 700, INK)
+    b += arrow(290, 145, 330, 145) + arrow(590, 145, 630, 145)
+    b += box(330, 270, 260, 110, 'amber', 12) + text(460, 302, 'APNs', 14, 800, C['amber'][1]) + text(460, 340, T('push notification\ntells the device to check in', 'notificação push manda\no dispositivo fazer check-in', 'la notificación push pide\nal dispositivo que sincronice')[L], 11, 700, INK)
+    b += arrow(460, 270, 460, 230) + arrow(590, 325, 700, 230)
+    b += box(30, 270, 260, 110, 'violet', 12) + text(160, 302, 'Microsoft Entra ID', 14, 800, C['violet'][1]) + text(160, 340, T('federated sign-in for\nManaged Apple Accounts', 'entrada federada para\nContas Apple Gerenciadas', 'inicio de sesión federado para\ncuentas de Apple administradas')[L], 11, 700, INK)
+    b += arrow(160, 270, 160, 230)
+    return svg(W, H, b, title)
+
+
+def v5_ch12_boot(L):
+    title = T('Secure boot on a Mac with Apple silicon', 'Inicialização segura num Mac com Apple silicon', 'Arranque seguro en un Mac con Apple silicon')[L]
+    W, H = 920, 400; b = text(W / 2, 30, title, 19, 700)
+    steps = [('slate', 'Boot ROM', T('immutable code in the\nchip; the root of trust', 'código imutável no chip;\na raiz da confiança', 'código inmutable en el\nchip; la raíz de confianza')),
+             ('violet', 'LLB / iBoot', T('verified by the Boot ROM;\nchecks the next stage', 'verificado pela Boot ROM;\nconfere a próxima etapa', 'verificado por la Boot ROM;\ncomprueba la siguiente fase')),
+             ('blue', T('Kernel and SSV', 'Kernel e SSV', 'Kernel y SSV'), T('signed kernel; sealed,\nread-only system volume', 'kernel assinado; volume de\nsistema selado, só leitura', 'kernel firmado; volumen de\nsistema sellado, solo lectura')),
+             ('green', 'macOS', T('user space starts;\nGatekeeper, SIP, TCC', 'o espaço do usuário inicia;\nGatekeeper, SIP, TCC', 'arranca el espacio de usuario;\nGatekeeper, SIP, TCC'))]
+    for i, (col, n, d) in enumerate(steps):
+        x = 30 + i * 222
+        b += box(x, 60, 198, 140, col, 12) + text(x + 99, 94, n if isinstance(n, str) else n[L], 14, 800, C[col][1]) + text(x + 99, 138, d[L], 11, 700, INK)
+        if i < 3:
+            b += arrow(x + 198, 130, x + 222, 130)
+    b += box(30, 226, 860, 146, 'amber', 12) + text(W / 2, 256, T('Startup Security Utility (in recoveryOS), per operating system', 'Utilitário de Segurança de Inicialização (no recoveryOS), por sistema', 'Utilidad de Seguridad de Arranque (en recoveryOS), por sistema')[L], 13, 800, C['amber'][1])
+    lv = [T('Full Security: only the current, Apple-signed macOS (the default)', 'Segurança Total: só o macOS atual assinado pela Apple (o padrão)', 'Seguridad completa: solo el macOS actual firmado por Apple (predeterminado)'),
+          T('Reduced Security: older signed macOS versions and approved kernel extensions', 'Segurança Reduzida: versões antigas assinadas e extensões de kernel aprovadas', 'Seguridad reducida: versiones firmadas anteriores y extensiones de kernel aprobadas'),
+          T('Permissive Security: unsigned or custom kernels (development only)', 'Segurança Permissiva: kernels não assinados ou próprios (só desenvolvimento)', 'Seguridad permisiva: kernels no firmados o propios (solo desarrollo)')]
+    for j, t in enumerate(lv):
+        b += text(W / 2, 290 + j * 28, t[L], 11, 700, INK)
+    return svg(W, H, b, title)
+
+
+def v5_ch12_volumes(L):
+    title = T('A Mac startup disk: one APFS container, several volumes', 'O disco de inicialização do Mac: um contêiner APFS, vários volumes', 'El disco de arranque del Mac: un contenedor APFS, varios volúmenes')[L]
+    W, H = 920, 400; b = text(W / 2, 30, title, 19, 700)
+    b += box(30, 56, 860, 260, 'slate', 14) + text(W / 2, 84, T('APFS container (space shared by all volumes)', 'Contêiner APFS (espaço compartilhado por todos os volumes)', 'Contenedor APFS (espacio compartido por todos los volúmenes)')[L], 13, 800, INK)
+    b += box(56, 104, 520, 190, 'blue', 12) + text(316, 130, T('Volume group (what users see as "Macintosh HD")', 'Grupo de volumes (o que o usuário vê como "Macintosh HD")', 'Grupo de volúmenes (lo que el usuario ve como "Macintosh HD")')[L], 12, 800, C['blue'][1])
+    b += box(76, 150, 230, 126, 'violet', 10) + text(191, 180, T('System', 'Sistema', 'Sistema')[L], 13, 800, C['violet'][1]) + text(191, 222, T('read-only, cryptographically\nsealed snapshot of macOS\n(signed system volume)', 'só leitura, instantâneo do\nmacOS selado com criptografia\n(volume de sistema assinado)', 'solo lectura, instantánea de\nmacOS sellada con criptografía\n(volumen de sistema firmado)')[L], 10, 700, INK)
+    b += box(326, 150, 230, 126, 'green', 10) + text(441, 180, T('Data', 'Dados', 'Datos')[L], 13, 800, C['green'][1]) + text(441, 222, T('users, apps, settings;\njoined to System by\nfirmlinks; FileVault encrypts', 'usuários, apps, configurações;\nligado ao Sistema por\nfirmlinks; o FileVault criptografa', 'usuarios, apps, ajustes;\nunido a Sistema mediante\nfirmlinks; FileVault cifra')[L], 10, 700, INK)
+    for j, (n, d) in enumerate([('Preboot', T('boot files, FileVault unlock', 'arquivos de boot, desbloqueio', 'archivos de arranque, desbloqueo')), ('Recovery', 'recoveryOS'), ('VM', T('swap and sleep image', 'swap e imagem de repouso', 'intercambio e imagen de reposo'))]):
+        y = 104 + j * 66
+        b += box(600, y, 270, 56, 'amber', 10) + text(616, y + 24, n, 12, 800, C['amber'][1], anchor='start') + text(616, y + 44, d if isinstance(d, str) else d[L], 10, 700, INK, anchor='start')
+    b += text(W / 2, 346, T('An update installs a new sealed snapshot; if anything changes the system, the seal fails and the Mac won\'t boot from it.', 'Uma atualização instala um novo instantâneo selado; se algo alterar o sistema, o selo falha e o Mac não inicia por ele.', 'Una actualización instala una nueva instantánea sellada; si algo altera el sistema, el sello falla y el Mac no arranca desde ella.')[L], 11, 700, MUTED)
+    b += text(W / 2, 372, T('Users and apps write only to Data; they never need to change System.', 'Usuários e apps só gravam em Dados; nunca precisam mudar o Sistema.', 'Usuarios y apps solo escriben en Datos; nunca necesitan cambiar Sistema.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v5_ch12_layers(L):
+    title = T('Layers of protection in macOS and iOS', 'Camadas de proteção no macOS e no iOS', 'Capas de protección en macOS e iOS')[L]
+    W, H = 920, 370; b = text(W / 2, 30, title, 19, 700)
+    items = [('blue', 'Gatekeeper', T('apps must be from the App\nStore or signed and notarized', 'apps da App Store ou\nassinados e notarizados', 'apps de App Store o\nfirmadas y notarizadas')),
+             ('violet', 'XProtect', T('built-in malware detection\nand removal, updated silently', 'detecção e remoção de malware\ninterna, atualizada em silêncio', 'detección y eliminación de malware\nintegrada, actualizada en silencio')),
+             ('rose', 'SIP', T('System Integrity Protection:\neven root can\'t change system files', 'Proteção da Integridade do Sistema:\nnem o root altera arquivos do sistema', 'Protección de la Integridad del Sistema:\nni root cambia archivos del sistema')),
+             ('amber', T('Privacy (TCC)', 'Privacidade (TCC)', 'Privacidad (TCC)'), T('user or MDM consent for\ncamera, files, screen, contacts', 'consentimento do usuário ou MDM\npara câmera, arquivos, tela, contatos', 'consentimiento del usuario o MDM\npara cámara, archivos, pantalla, contactos')),
+             ('green', T('Sandbox', 'Sandbox', 'Sandbox'), T('each app in its own container;\nrequired on iOS and App Store', 'cada app no seu contêiner;\nobrigatório no iOS e na App Store', 'cada app en su contenedor;\nobligatorio en iOS y App Store')),
+             ('slate', T('Data Protection / FileVault', 'Proteção de Dados / FileVault', 'Protección de datos / FileVault'), T('everything encrypted with keys\nin the Secure Enclave', 'tudo criptografado com chaves\nno Secure Enclave', 'todo cifrado con claves\nen el Secure Enclave')),
+             ('blue', T('Activation Lock', 'Bloqueio de Ativação', 'Bloqueo de activación'), T('ties a lost device to its\nApple Account; MDM bypass', 'liga um dispositivo perdido à\nConta Apple; desvio pelo MDM', 'vincula un dispositivo perdido a\nsu cuenta de Apple; omisión MDM')),
+             ('rose', T('Lockdown Mode', 'Modo de Bloqueio', 'Modo de aislamiento'), T('extreme protection for people\nat risk of targeted attacks', 'proteção extrema para pessoas\nem risco de ataques direcionados', 'protección extrema para personas\nen riesgo de ataques dirigidos'))]
+    for i, (col, n, d) in enumerate(items):
+        r, c = divmod(i, 4)
+        x = 30 + c * 218; y = 60 + r * 150
+        b += box(x, y, 202, 134, col, 12) + text(x + 101, y + 32, n if isinstance(n, str) else n[L], 12, 800, C[col][1], wrapn=22) + text(x + 101, y + 84, d[L], 10, 700, INK)
+    return svg(W, H, b, title)
+
+
+def v5_ch12_accounts(L):
+    title = T('Accounts on Apple devices', 'Contas nos dispositivos Apple', 'Cuentas en los dispositivos Apple')[L]
+    W, H = 920, 350; b = text(W / 2, 30, title, 19, 700)
+    cols = [('slate', T('Local Mac accounts', 'Contas locais do Mac', 'Cuentas locales del Mac'), T('administrator: installs apps,\nchanges settings\n\nstandard: everyday use\n(recommended)\n\nsharing only: file sharing,\nno login\n\nguest: temporary,\nerased at logout', 'administrador: instala apps,\nmuda configurações\n\npadrão: uso diário\n(recomendado)\n\nsó compartilhamento: arquivos,\nsem login\n\nconvidado: temporário,\napagado ao sair', 'administrador: instala apps,\ncambia ajustes\n\nestándar: uso diario\n(recomendado)\n\nsolo compartir: archivos,\nsin inicio de sesión\n\ninvitado: temporal,\nse borra al salir')),
+            ('blue', T('Apple Account', 'Conta Apple', 'Cuenta de Apple'), T('personal; owned by the user\n\niCloud, App Store purchases,\nFind My, Activation Lock\n\nused on personal devices\nand with User Enrollment\nonly for personal data', 'pessoal; pertence ao usuário\n\niCloud, compras na App Store,\nBuscar, Bloqueio de Ativação\n\nusada em dispositivos pessoais\ne, no Registro de Usuário,\nsó para dados pessoais', 'personal; pertenece al usuario\n\niCloud, compras en App Store,\nBuscar, Bloqueo de activación\n\nse usa en dispositivos personales\ny, en la inscripción de usuario,\nsolo para datos personales')),
+            ('green', T('Managed Apple Account', 'Conta Apple Gerenciada', 'Cuenta de Apple administrada'), T('owned by the organisation;\ncreated in Apple Business\n\nfederated with Entra ID:\nusers sign in with their\nwork password and MFA\n\nfor account-driven enrollment,\nwork iCloud, Shared iPad', 'pertence à organização;\ncriada no Apple Business\n\nfederada com o Entra ID:\no usuário entra com a senha\nde trabalho e MFA\n\npara registro por conta,\niCloud de trabalho, iPad Compartilhado', 'pertenece a la organización;\ncreada en Apple Business\n\nfederada con Entra ID:\nel usuario entra con su\ncontraseña de trabajo y MFA\n\npara la inscripción por cuenta,\niCloud de trabajo, iPad compartido'))]
+    for i, (col, n, d) in enumerate(cols):
+        x = 30 + i * 296
+        b += box(x, 60, 268, 260, col, 12) + text(x + 134, 92, n[L], 14, 800, C[col][1]) + text(x + 134, 130, d[L], 11, 700, INK)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v5-ch12-stack': v5_ch12_stack, 'v5-ch12-boot': v5_ch12_boot, 'v5-ch12-volumes': v5_ch12_volumes, 'v5-ch12-layers': v5_ch12_layers, 'v5-ch12-accounts': v5_ch12_accounts})
