@@ -1457,3 +1457,93 @@ def v5_ch16_mdca(L):
 
 
 FIGS.update({'v5-ch16-objects': v5_ch16_objects, 'v5-ch16-choose': v5_ch16_choose, 'v5-ch16-consent': v5_ch16_consent, 'v5-ch16-sso': v5_ch16_sso, 'v5-ch16-mdca': v5_ch16_mdca})
+
+
+def v5_ch17_pillars(L):
+    title = T('Identity governance: the right access, for the right time', 'Governança de identidades: o acesso certo, pelo tempo certo', 'Gobernanza de identidades: el acceso adecuado, durante el tiempo adecuado')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    items = [('blue', T('Entitlement management', 'Gerenciamento de direitos', 'Administración de derechos'), T('access packages bundle groups,\napps and sites; users request\nthem; access expires', 'pacotes de acesso juntam grupos,\napps e sites; usuários pedem;\no acesso expira', 'los paquetes de acceso agrupan\ngrupos, apps y sitios; se\nsolicitan; el acceso caduca')),
+             ('green', T('Access reviews', 'Revisões de acesso', 'Revisiones de acceso'), T('reviewers confirm, on a\nschedule, who still needs\naccess; results applied', 'revisores confirmam, num\ncalendário, quem ainda precisa\ndo acesso; resultados aplicados', 'los revisores confirman, con un\ncalendario, quién sigue necesitando\nacceso; se aplican los resultados')),
+             ('rose', T('Privileged Identity Management', 'Privileged Identity Management', 'Privileged Identity Management'), T('admin roles are eligible,\nactivated just in time, with\napproval and an audit trail', 'funções de admin qualificadas,\nativadas na hora, com\naprovação e trilha de auditoria', 'roles de administrador elegibles,\nactivados justo a tiempo, con\naprobación y registro de auditoría')),
+             ('violet', T('Lifecycle workflows', 'Fluxos de ciclo de vida', 'Flujos de trabajo de ciclo de vida'), T('joiner, mover and leaver\ntasks run automatically\nfrom HR dates', 'tarefas de entrada, mudança\ne saída rodam sozinhas pelas\ndatas do RH', 'tareas de alta, cambio y baja\nse ejecutan solas a partir\nde las fechas de RR. HH.')),
+             ('amber', T('External users', 'Usuários externos', 'Usuarios externos'), T('connected organizations,\nsponsors, guest lifecycle\npolicies', 'organizações conectadas,\nresponsáveis, políticas de\nciclo de vida de convidados', 'organizaciones conectadas,\npatrocinadores, directivas de\nciclo de vida de invitados')),
+             ('slate', T('Agents', 'Agentes', 'Agentes'), T('agent identities need\nsponsors, reviews and\nlifecycle policies too', 'identidades de agente também\nprecisam de responsáveis,\nrevisões e ciclo de vida', 'las identidades de agente también\nnecesitan patrocinadores,\nrevisiones y ciclo de vida'))]
+    for i, (col, n, d) in enumerate(items):
+        r, c = divmod(i, 3)
+        x = 30 + c * 296; y = 60 + r * 170
+        b += box(x, y, 268, 150, col, 12) + text(x + 134, y + 34, n[L], 13, 800, C[col][1], wrapn=30) + text(x + 134, y + 80, d[L], 11, 700, INK)
+    b += text(W / 2, 404, T('Most features need Microsoft Entra ID P2 or Microsoft Entra ID Governance licences.', 'A maioria dos recursos exige licenças Microsoft Entra ID P2 ou Microsoft Entra ID Governance.', 'La mayoría de las funciones requieren licencias Microsoft Entra ID P2 o Microsoft Entra ID Governance.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v5_ch17_package(L):
+    title = T('Anatomy of an access package', 'Anatomia de um pacote de acesso', 'Anatomía de un paquete de acceso')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    steps = [('slate', T('Catalog', 'Catálogo', 'Catálogo'), T('a container of resources\nwith its own owners:\ngroups, apps, SharePoint\nsites, custom data', 'um contêiner de recursos\ncom donos próprios:\ngrupos, apps, sites do\nSharePoint, dados próprios', 'un contenedor de recursos\ncon sus propios dueños:\ngrupos, apps, sitios de\nSharePoint, datos propios')),
+             ('blue', T('Access package', 'Pacote de acesso', 'Paquete de acceso'), T('the resource roles a\nperson needs for a job\nor project, bundled', 'as funções de recurso de\nque uma pessoa precisa\npara um trabalho, juntas', 'los roles de recurso que\nuna persona necesita para\nun trabajo, agrupados')),
+             ('violet', T('Policies', 'Políticas', 'Directivas'), T('who can request,\napproval stages,\nquestions, terms of use,\nexpiry, reviews', 'quem pode pedir,\netapas de aprovação,\nperguntas, termos de uso,\nvalidade, revisões', 'quién puede solicitar,\nfases de aprobación,\npreguntas, condiciones,\ncaducidad, revisiones')),
+             ('green', T('Assignment', 'Atribuição', 'Asignación'), T('requested in My Access\nor assigned automatically;\naccess added for the user', 'pedida no Meu Acesso\nou automática; o acesso\né dado ao usuário', 'solicitada en Mi acceso\no automática; se da\nel acceso al usuario')),
+             ('rose', T('Expiry', 'Expiração', 'Caducidad'), T('at the end date or after\na denied review, access\nis removed for you', 'na data final ou após\numa revisão negada, o\nacesso é removido', 'en la fecha final o tras\nuna revisión denegada,\nse quita el acceso'))]
+    for i, (col, n, d) in enumerate(steps):
+        x = 30 + i * 176
+        b += box(x, 60, 160, 210, col, 12) + text(x + 80, 92, n[L], 14, 800, C[col][1], wrapn=18) + text(x + 80, 150, d[L], 10, 700, INK)
+        if i < 4:
+            b += arrow(x + 160, 165, x + 176, 165)
+    b += box(30, 292, 860, 100, 'amber', 12) + text(W / 2, 322, T('For partners and suppliers', 'Para parceiros e fornecedores', 'Para socios y proveedores')[L], 13, 800, C['amber'][1])
+    b += text(W / 2, 348, T('a connected organization lets its users request the package; their guest account is created\non approval and removed when their last assignment ends', 'uma organização conectada deixa os usuários dela pedirem o pacote; a conta de convidado é\ncriada na aprovação e removida quando a última atribuição termina', 'una organización conectada permite a sus usuarios solicitar el paquete; la cuenta de invitado se\ncrea al aprobarse y se quita cuando termina su última asignación')[L], 11, 700, INK)
+    return svg(W, H, b, title)
+
+
+def v5_ch17_review(L):
+    title = T('How an access review works', 'Como funciona uma revisão de acesso', 'Cómo funciona una revisión de acceso')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    steps = [('slate', T('1. Scope', '1. Escopo', '1. Ámbito'), T('members of a group,\nusers of an app, an\naccess package or a role', 'membros de um grupo,\nusuários de um app, um\npacote ou uma função', 'miembros de un grupo,\nusuarios de una app, un\npaquete o un rol')),
+             ('blue', T('2. Reviewers', '2. Revisores', '2. Revisores'), T('managers, group owners,\nchosen people, or users\nreviewing themselves', 'gestores, donos do grupo,\npessoas escolhidas ou\nautorrevisão', 'responsables, dueños del\ngrupo, personas elegidas\no autorrevisión')),
+             ('green', T('3. Decide', '3. Decidir', '3. Decidir'), T('approve or deny, helped\nby recommendations such\nas last sign-in', 'aprovar ou negar, com\nrecomendações como o\núltimo login', 'aprobar o denegar, con\nrecomendaciones como el\núltimo inicio de sesión')),
+             ('amber', T('4. Apply', '4. Aplicar', '4. Aplicar'), T('auto-apply removes denied\naccess; choose what\nhappens with no answer', 'aplicar automaticamente\nremove o negado; defina o\nque fazer sem resposta', 'aplicar automáticamente\nquita lo denegado; elija qué\npasa si no hay respuesta')),
+             ('violet', T('5. Repeat', '5. Repetir', '5. Repetir'), T('weekly to yearly; multi-\nstage reviews add a second\nlevel of reviewers', 'semanal a anual; revisões\nem várias etapas somam\noutro nível de revisores', 'semanal a anual; las\nrevisiones por fases añaden\notro nivel de revisores'))]
+    for i, (col, n, d) in enumerate(steps):
+        x = 30 + i * 176
+        b += box(x, 60, 160, 200, col, 12) + text(x + 80, 92, n[L], 14, 800, C[col][1]) + text(x + 80, 146, d[L], 10, 700, INK)
+        if i < 4:
+            b += arrow(x + 160, 160, x + 176, 160)
+    b += box(30, 288, 860, 104, 'rose', 12) + text(W / 2, 318, T('Make reviews easy to answer well', 'Torne as revisões fáceis de responder bem', 'Haga que las revisiones sean fáciles de responder bien')[L], 13, 800, C['rose'][1])
+    b += text(W / 2, 344, T('small scopes, the right reviewer, decision helpers turned on, a clear default for no response,\nand a short note explaining why the review matters', 'escopos pequenos, o revisor certo, auxiliares de decisão ligados, um padrão claro sem resposta\ne uma nota curta explicando por que a revisão importa', 'ámbitos pequeños, el revisor adecuado, ayudas para decidir activadas, un valor claro sin respuesta\ny una nota breve que explique por qué importa la revisión')[L], 11, 700, INK)
+    return svg(W, H, b, title)
+
+
+def v5_ch17_pim(L):
+    title = T('Privileged Identity Management: just-in-time admin access', 'Privileged Identity Management: acesso de admin na hora certa', 'Privileged Identity Management: acceso de administrador justo a tiempo')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    steps = [('slate', T('Eligible', 'Qualificado', 'Elegible'), T('the admin can use the\nrole, but holds no\npermissions until activated', 'o admin pode usar a\nfunção, mas não tem\npermissões até ativar', 'el administrador puede usar\nel rol, pero no tiene\npermisos hasta activarlo')),
+             ('blue', T('Request', 'Pedido', 'Solicitud'), T('in PIM or My Access:\nMFA, justification,\nticket number', 'no PIM ou Meu Acesso:\nMFA, justificativa,\nnúmero do chamado', 'en PIM o Mi acceso:\nMFA, justificación,\nnúmero de ticket')),
+             ('amber', T('Approve', 'Aprovar', 'Aprobar'), T('optional approvers;\ncustom extensions can\ncheck the ticket', 'aprovadores opcionais;\nextensões personalizadas\nconferem o chamado', 'aprobadores opcionales;\nlas extensiones pueden\ncomprobar el ticket')),
+             ('green', T('Active', 'Ativo', 'Activo'), T('permissions for a set\ntime (for example\n2 to 8 hours)', 'permissões por um tempo\ndefinido (por exemplo\n2 a 8 horas)', 'permisos durante un tiempo\nfijado (por ejemplo\nde 2 a 8 horas)')),
+             ('rose', T('Expire and audit', 'Expirar e auditar', 'Caducar y auditar'), T('back to eligible; every\nactivation is in the\naudit history', 'volta a qualificado; toda\nativação fica no\nhistórico de auditoria', 'vuelve a elegible; cada\nactivación queda en el\nhistorial de auditoría'))]
+    for i, (col, n, d) in enumerate(steps):
+        x = 30 + i * 176
+        b += box(x, 60, 160, 200, col, 12) + text(x + 80, 92, n[L], 14, 800, C[col][1]) + text(x + 80, 146, d[L], 10, 700, INK)
+        if i < 4:
+            b += arrow(x + 160, 160, x + 176, 160)
+    b += box(30, 288, 860, 104, 'violet', 12) + text(W / 2, 318, T('What PIM covers', 'O que o PIM cobre', 'Qué cubre PIM')[L], 13, 800, C['violet'][1])
+    b += text(W / 2, 344, T('Microsoft Entra roles, Azure resource roles, and membership or ownership of groups (PIM for Groups);\nemergency access accounts stay permanently active and outside these rules', 'funções do Microsoft Entra, funções de recursos do Azure e associação ou propriedade de grupos (PIM para Grupos);\ncontas de acesso de emergência ficam ativas permanentemente, fora dessas regras', 'roles de Microsoft Entra, roles de recursos de Azure y pertenencia o propiedad de grupos (PIM para grupos);\nlas cuentas de acceso de emergencia siguen activas de forma permanente, fuera de estas reglas')[L], 11, 700, INK)
+    return svg(W, H, b, title)
+
+
+def v5_ch17_lcw(L):
+    title = T('Lifecycle workflows: joiners, movers and leavers', 'Fluxos de ciclo de vida: entradas, mudanças e saídas', 'Flujos de ciclo de vida: altas, cambios y bajas')[L]
+    W, H = 920, 380; b = text(W / 2, 30, title, 19, 700)
+    rows = [('green', T('Before day one (joiner)', 'Antes do primeiro dia (entrada)', 'Antes del primer día (alta)'), T('generate a Temporary Access Pass, email the manager, add to groups and Teams', 'gerar um Passe de Acesso Temporário, avisar o gestor, adicionar a grupos e Teams', 'generar un Pase de acceso temporal, avisar al responsable, añadir a grupos y Teams')),
+            ('blue', T('First day', 'Primeiro dia', 'Primer día'), T('enable the account, send a welcome email, assign licences and access packages', 'ativar a conta, enviar boas-vindas, atribuir licenças e pacotes de acesso', 'habilitar la cuenta, enviar la bienvenida, asignar licencias y paquetes de acceso')),
+            ('amber', T('Change of job (mover)', 'Mudança de cargo', 'Cambio de puesto')
+             , T('department or title changes: remove old access, add new, notify the manager', 'mudança de departamento ou cargo: tirar o acesso antigo, dar o novo, avisar o gestor', 'cambia el departamento o el puesto: quitar el acceso antiguo, dar el nuevo, avisar')),
+            ('rose', T('Last day (leaver)', 'Último dia (saída)', 'Último día (baja)'), T('disable the account, revoke sessions, remove groups, licences and access packages', 'desativar a conta, revogar sessões, remover grupos, licenças e pacotes', 'deshabilitar la cuenta, revocar sesiones, quitar grupos, licencias y paquetes')),
+            ('slate', T('After leaving', 'Depois da saída', 'Después de la baja'), T('delete the account after a set number of days; guests: inactivity and sponsor checks', 'excluir a conta após alguns dias; convidados: inatividade e verificação do responsável', 'eliminar la cuenta tras unos días; invitados: inactividad y comprobación del patrocinador'))]
+    for i, (col, n, d) in enumerate(rows):
+        y = 52 + i * 62
+        b += box(30, y, 860, 54, col, 8) + text(46, y + 23, n[L], 13, 800, C[col][1], anchor='start') + text(46, y + 43, d[L], 10, 700, INK, anchor='start')
+    b += text(W / 2, 370, T('Triggers come from HR attributes such as the hire date and leave date, before or after the day.', 'Os gatilhos vêm de atributos do RH, como as datas de admissão e de saída, antes ou depois do dia.', 'Los desencadenadores salen de atributos de RR. HH., como las fechas de alta y de baja, antes o después del día.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v5-ch17-pillars': v5_ch17_pillars, 'v5-ch17-package': v5_ch17_package, 'v5-ch17-review': v5_ch17_review, 'v5-ch17-pim': v5_ch17_pim, 'v5-ch17-lcw': v5_ch17_lcw})
