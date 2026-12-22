@@ -958,3 +958,89 @@ def v6_ch12_obs(L):
 
 
 FIGS.update({'v6-ch12-types': v6_ch12_types, 'v6-ch12-flow': v6_ch12_flow, 'v6-ch12-layers': v6_ch12_layers, 'v6-ch12-funnel': v6_ch12_funnel, 'v6-ch12-obs': v6_ch12_obs})
+
+
+# ---------------------------------------------------------------- Chapter 13: availability, capacity and continuity
+def v6_ch13_chain(L):
+    title = T('Availability in series and in parallel', 'Disponibilidade em série e em paralelo', 'Disponibilidad en serie y en paralelo')[L]
+    W, H = 920, 400; b = text(W / 2, 30, title, 19, 700)
+    b += text(40, 66, T('In series: every part must work', 'Em série: todas as partes precisam funcionar', 'En serie: todas las partes deben funcionar')[L], 13, 800, C['rose'][1], anchor='start')
+    for i, (n, a) in enumerate([(T('Link', 'Link', 'Enlace'), '99.5%'), (T('Firewall', 'Firewall', 'Cortafuegos'), '99.9%'), (T('Web server', 'Servidor web', 'Servidor web'), '99.0%'), (T('Database', 'Banco de dados', 'Base de datos'), '99.8%')]):
+        x = 40 + i * 190
+        b += box(x, 82, 160, 56, 'rose', 10) + text(x + 80, 106, n[L], 12, 800, C['rose'][1]) + text(x + 80, 126, {'en': a, 'pt': a.replace('.', ','), 'es': a.replace('.', ',').replace('%', ' %')}[L], 11, 700, INK)
+        if i < 3:
+            b += arrow(x + 160, 110, x + 190, 110)
+    b += text(820, 116, {'en': '≈ 98.2%', 'pt': '≈ 98,2%', 'es': '≈ 98,2 %'}[L], 15, 800, C['rose'][1])
+    b += text(40, 186, T('In parallel: one of two is enough', 'Em paralelo: basta uma de duas', 'En paralelo: basta una de dos')[L], 13, 800, C['green'][1], anchor='start')
+    b += box(40, 214, 160, 50, 'green', 10) + text(120, 244, T('Web server A 99.0%', 'Servidor A 99,0%', 'Servidor A 99,0 %')[L], 11, 800, C['green'][1])
+    b += box(40, 280, 160, 50, 'green', 10) + text(120, 310, T('Web server B 99.0%', 'Servidor B 99,0%', 'Servidor B 99,0 %')[L], 11, 800, C['green'][1])
+    b += arrow(200, 239, 300, 270) + arrow(200, 305, 300, 275)
+    b += box(300, 240, 300, 64, 'slate', 10) + text(450, 266, T('Both down at once: 1% × 1%', 'As duas fora juntas: 1% × 1%', 'Ambos caídos a la vez: 1 % × 1 %')[L], 12, 800, C['slate'][1]) + text(450, 288, T('= 0.01% → 99.99% for the pair', '= 0,01% → 99,99% para o par', '= 0,01 % → 99,99 % para el par')[L], 11, 700, INK)
+    b += text(640, 250, T('Remove single points of failure\nwhere the chain is weakest,\nbut watch shared causes:\npower, network, a bad change.', 'Elimine pontos únicos de falha\nonde a corrente é mais fraca,\nmas cuidado com causas comuns:\nenergia, rede, uma mudança ruim.', 'Elimine puntos únicos de fallo\ndonde la cadena es más débil,\npero cuidado con causas comunes:\nenergía, red, un cambio erróneo.')[L], 11, 700, MUTED, anchor='start')
+    b += text(W / 2, 376, T('A chain is weaker than its weakest link; redundancy makes the weak link strong.', 'Uma corrente é mais fraca que seu elo mais fraco; a redundância fortalece o elo fraco.', 'Una cadena es más débil que su eslabón más débil; la redundancia lo fortalece.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v6_ch13_mtbf(L):
+    title = T('Measuring availability over time', 'Medindo a disponibilidade ao longo do tempo', 'Medir la disponibilidad a lo largo del tiempo')[L]
+    W, H = 920, 330; b = text(W / 2, 30, title, 19, 700)
+    segs = [(40, 260, 'green'), (260, 320, 'rose'), (320, 640, 'green'), (640, 690, 'rose'), (690, 880, 'green')]
+    for x1, x2, col in segs:
+        b += f'<rect x="{x1}" y="90" width="{x2 - x1}" height="40" fill="{C[col][0]}" stroke="{C[col][1]}" stroke-width="2"/>'
+    b += text(150, 115, T('working', 'funcionando', 'funcionando')[L], 11, 800, C['green'][1]) + text(480, 115, T('working', 'funcionando', 'funcionando')[L], 11, 800, C['green'][1]) + text(785, 115, T('working', 'funcionando', 'funcionando')[L], 11, 800, C['green'][1])
+    b += text(290, 80, T('down', 'fora', 'caído')[L], 11, 800, C['rose'][1]) + text(665, 80, T('down', 'fora', 'caído')[L], 11, 800, C['rose'][1])
+    b += arrow(260, 150, 320, 150) + arrow(320, 150, 260, 150) + text(290, 172, 'MTRS', 12, 800, C['rose'][1])
+    b += arrow(320, 150, 640, 150) + arrow(640, 150, 320, 150) + text(480, 172, 'MTBF', 12, 800, C['green'][1])
+    rows = [('green', 'MTBF', T('mean time between failures: how reliable (longer is better)', 'tempo médio entre falhas: quão confiável (maior é melhor)', 'tiempo medio entre fallos: cuán fiable (más es mejor)')),
+            ('rose', 'MTRS', T('mean time to restore service: how quickly you recover (shorter is better)', 'tempo médio para restaurar o serviço: quão rápido se recupera (menor é melhor)', 'tiempo medio de restauración del servicio: cuán rápido se recupera (menos es mejor)')),
+            ('blue', T('Availability', 'Disponibilidade', 'Disponibilidad'), T('(agreed time − downtime) ÷ agreed time, or about MTBF ÷ (MTBF + MTRS)', '(tempo acordado − tempo fora) ÷ tempo acordado, ou cerca de MTBF ÷ (MTBF + MTRS)', '(tiempo acordado − caída) ÷ tiempo acordado, o aprox. MTBF ÷ (MTBF + MTRS)'))]
+    for i, (col, n, d) in enumerate(rows):
+        y = 200 + i * 40
+        b += text(60, y + 14, _t6(n, L), 12, 800, C[col][1], anchor='start') + text(200, y + 14, d[L], 11, 700, INK, anchor='start')
+    return svg(W, H, b, title)
+
+
+def v6_ch13_cap(L):
+    title = T('Three levels of capacity', 'Três níveis de capacidade', 'Tres niveles de capacidad')[L]
+    W, H = 920, 360; b = text(W / 2, 30, title, 19, 700)
+    rows = [('green', T('Business capacity', 'Capacidade do negócio', 'Capacidad del negocio'), T('future demand in business terms: passengers on Círio morning, new routes, fare changes, events', 'demanda futura em termos de negócio: passageiros na manhã do Círio, novas linhas, mudanças de tarifa, eventos', 'demanda futura en términos del negocio: pasajeros la mañana del Círio, nuevas líneas, cambios de tarifa, eventos')),
+            ('blue', T('   Service capacity', '   Capacidade do serviço', '   Capacidad del servicio'), T('what each service must handle: card taps per minute, top-ups per hour, response time under load', 'o que cada serviço precisa aguentar: validações por minuto, recargas por hora, tempo de resposta sob carga', 'lo que debe soportar cada servicio: validaciones por minuto, recargas por hora, respuesta bajo carga')),
+            ('violet', T('   Component capacity', '   Capacidade dos componentes', '   Capacidad de los componentes'), T('servers, database, network links, cloud quotas, licences: utilization, limits, scaling', 'servidores, banco de dados, links, cotas de nuvem, licenças: utilização, limites, escalabilidade', 'servidores, base de datos, enlaces, cuotas de nube, licencias: uso, límites, escalado'))]
+    b = _rows6(b, rows, L, y0=56, step=72)
+    b += box(30, 278, 860, 60, 'amber', 10) + text(460, 302, T('Translate down, report up', 'Traduza para baixo, relate para cima', 'Traducir hacia abajo, informar hacia arriba')[L], 13, 800, C['amber'][1]) + text(460, 324, T('business forecasts become component plans; component limits are explained as business risks', 'previsões do negócio viram planos de componentes; limites de componentes são explicados como riscos de negócio', 'las previsiones del negocio se convierten en planes de componentes; los límites se explican como riesgos de negocio')[L], 10, 700, INK)
+    return svg(W, H, b, title)
+
+
+def v6_ch13_rto(L):
+    title = T('Recovery objectives on a timeline', 'Objetivos de recuperação numa linha do tempo', 'Objetivos de recuperación en una línea de tiempo')[L]
+    W, H = 920, 340; b = text(W / 2, 30, title, 19, 700)
+    b += arrow(40, 150, 890, 150)
+    b += f'<line x1="300" y1="80" x2="300" y2="200" stroke="{C["rose"][1]}" stroke-width="4"/>' + text(300, 72, T('Disaster', 'Desastre', 'Desastre')[L], 13, 800, C['rose'][1])
+    b += f'<line x1="140" y1="110" x2="140" y2="190" stroke="{C["blue"][1]}" stroke-width="3"/>' + text(140, 102, T('last good copy', 'última cópia boa', 'última copia buena')[L], 11, 800, C['blue'][1])
+    b += f'<line x1="620" y1="110" x2="620" y2="190" stroke="{C["green"][1]}" stroke-width="3"/>' + text(620, 102, T('service restored', 'serviço restaurado', 'servicio restaurado')[L], 11, 800, C['green'][1])
+    b += f'<line x1="800" y1="110" x2="800" y2="190" stroke="{C["amber"][1]}" stroke-width="3" stroke-dasharray="6 4"/>' + text(800, 102, T('limit of tolerance', 'limite tolerável', 'límite tolerable')[L], 11, 800, C['amber'][1])
+    b += text(220, 176, 'RPO', 14, 800, C['blue'][1]) + text(460, 176, 'RTO', 14, 800, C['green'][1]) + text(550, 222, 'MTPD', 14, 800, C['amber'][1])
+    b += f'<line x1="300" y1="208" x2="800" y2="208" stroke="{C["amber"][1]}" stroke-width="2"/>'
+    rows = [('blue', 'RPO', T('recovery point objective: how much data you can afford to lose', 'objetivo de ponto de recuperação: quantos dados você pode se dar ao luxo de perder', 'objetivo de punto de recuperación: cuántos datos puede permitirse perder')),
+            ('green', 'RTO', T('recovery time objective: how quickly the service must be back', 'objetivo de tempo de recuperação: em quanto tempo o serviço precisa voltar', 'objetivo de tiempo de recuperación: en cuánto tiempo debe volver el servicio')),
+            ('amber', 'MTPD', T('maximum tolerable period of disruption: after this, the damage is unacceptable', 'período máximo tolerável de interrupção: depois disso, o dano é inaceitável', 'periodo máximo tolerable de interrupción: después, el daño es inaceptable'))]
+    for i, (col, n, d) in enumerate(rows):
+        y = 246 + i * 28
+        b += text(60, y + 10, n, 12, 800, C[col][1], anchor='start') + text(140, y + 10, d[L], 11, 700, INK, anchor='start')
+    return svg(W, H, b, title)
+
+
+def v6_ch13_tests(L):
+    title = T('Ways to test a continuity plan', 'Formas de testar um plano de continuidade', 'Formas de probar un plan de continuidad')[L]
+    W, H = 920, 392; b = text(W / 2, 30, title, 19, 700)
+    rows = [('slate', T('Document review', 'Revisão do documento', 'Revisión del documento'), T('is the plan current? contacts, suppliers, systems, priorities', 'o plano está atual? contatos, fornecedores, sistemas, prioridades', '¿está al día el plan? contactos, proveedores, sistemas, prioridades')),
+            ('blue', T('Tabletop exercise', 'Exercício de mesa', 'Ejercicio de mesa'), T('people talk through a scenario: who decides, who calls whom, what is missing', 'as pessoas percorrem um cenário: quem decide, quem liga para quem, o que falta', 'las personas recorren un escenario: quién decide, quién llama a quién, qué falta')),
+            ('violet', T('Component recovery test', 'Teste de recuperação de componente', 'Prueba de recuperación de componente'), T('restore a database from backup, rebuild a server, check the data and the time taken', 'restaurar um banco de dados do backup, recriar um servidor, conferir os dados e o tempo gasto', 'restaurar una base de datos desde copia, reconstruir un servidor, comprobar datos y tiempo')),
+            ('amber', T('Simulation', 'Simulação', 'Simulación'), T('run a realistic scenario with the teams, often unannounced, without touching production', 'executar um cenário realista com as equipes, muitas vezes sem aviso, sem mexer na produção', 'ejecutar un escenario realista con los equipos, a menudo sin aviso, sin tocar producción')),
+            ('rose', T('Full failover', 'Failover completo', 'Conmutación completa'), T('move live service to the recovery site, run it there, then move back', 'levar o serviço real para o site de recuperação, operar lá e depois voltar', 'llevar el servicio real al sitio de recuperación, operarlo allí y volver'))]
+    b = _rows6(b, rows, L, y0=52, step=60)
+    b += text(W / 2, 372, T('Cost, realism and risk rise down the list. An untested plan is a hope, not a plan.', 'Custo, realismo e risco crescem descendo a lista. Um plano não testado é uma esperança, não um plano.', 'El coste, el realismo y el riesgo crecen al bajar. Un plan no probado es una esperanza, no un plan.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v6-ch13-chain': v6_ch13_chain, 'v6-ch13-mtbf': v6_ch13_mtbf, 'v6-ch13-cap': v6_ch13_cap, 'v6-ch13-rto': v6_ch13_rto, 'v6-ch13-tests': v6_ch13_tests})
