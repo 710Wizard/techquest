@@ -1659,3 +1659,103 @@ def v4_ch15_monitor(L):
 
 
 FIGS.update({'v4-ch15-cost': v4_ch15_cost, 'v4-ch15-budget': v4_ch15_budget, 'v4-ch15-govern': v4_ch15_govern, 'v4-ch15-tools': v4_ch15_tools, 'v4-ch15-monitor': v4_ch15_monitor})
+
+
+# ---------- Chapter 16: Cloud operations ----------
+def v4_ch16_observe(L):
+    title = T('Observability: metrics, logs and traces', 'Observabilidade: métricas, logs e traces', 'Observabilidad: métricas, registros y trazas')[L]
+    W, H = 920, 440; b = text(W / 2, 30, title, 19, 700)
+    pil = [('blue', T('Metrics', 'Métricas', 'Métricas'), T('numbers over time', 'números ao longo do tempo', 'números a lo largo del tiempo'), T('CPU 82% · 1,250 req/s', 'CPU 82% · 1.250 req/s', 'CPU 82 % · 1.250 sol/s'), T('cheap, fast alerts, trends', 'baratas, alertas rápidos, tendências', 'baratas, alertas rápidas, tendencias')),
+           ('violet', T('Logs', 'Logs', 'Registros'), T('timestamped events', 'eventos com data e hora', 'eventos con fecha y hora'), '12:04:31 ERROR db timeout', T('detail: what exactly happened', 'detalhe: o que aconteceu exatamente', 'detalle: qué pasó exactamente')),
+           ('teal', T('Traces', 'Traces', 'Trazas'), T('one request across services', 'uma requisição entre serviços', 'una solicitud entre servicios'), 'web 40ms → api 30ms → db 900ms', T('where the time went', 'onde o tempo foi gasto', 'dónde se fue el tiempo'))]
+    for i, (col, n, d, ex, use) in enumerate(pil):
+        x = 30 + i * 290
+        b += box(x, 52, 270, 190, col, 12) + text(x + 135, 82, n[L], 15, 800, C[col][1]) + text(x + 135, 106, d[L], 11, 700, INK)
+        b += box(x + 14, 124, 242, 40, 'slate', 8) + text(x + 135, 149, ex if isinstance(ex, str) else ex[L], 10, 700, INK, mono=True)
+        b += text(x + 135, 196, use[L], 10, 700, MUTED)
+    b += box(30, 260, 860, 156, 'amber', 12) + text(W / 2, 286, T('The four golden signals of a user-facing service', 'Os quatro sinais de ouro de um serviço usado por pessoas', 'Las cuatro señales doradas de un servicio de cara al usuario')[L], 13, 800, C['amber'][1])
+    sig = [(T('Latency', 'Latência', 'Latencia'), T('how long requests take', 'quanto as requisições demoram', 'cuánto tardan las solicitudes')), (T('Traffic', 'Tráfego', 'Tráfico'), T('how much demand', 'quanta demanda', 'cuánta demanda')), (T('Errors', 'Erros', 'Errores'), T('how many requests fail', 'quantas requisições falham', 'cuántas solicitudes fallan')), (T('Saturation', 'Saturação', 'Saturación'), T('how full the resources are', 'quão cheios estão os recursos', 'cuán llenos están los recursos'))]
+    for i, (n, d) in enumerate(sig):
+        x = 50 + i * 210
+        b += box(x, 304, 190, 92, 'slate', 10) + text(x + 95, 340, n[L], 13, 800, INK) + text(x + 95, 366, d[L], 10, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v4_ch16_scale(L):
+    title = T('Scaling: up, out and automatically', 'Escalonamento: vertical, horizontal e automático', 'Escalado: vertical, horizontal y automático')[L]
+    W, H = 920, 440; b = text(W / 2, 30, title, 19, 700)
+    b += box(30, 52, 270, 200, 'blue', 12) + text(165, 78, T('Vertical (scale up)', 'Vertical (scale up)', 'Vertical (scale up)')[L], 13, 800, C['blue'][1])
+    b += box(70, 104, 60, 60, 'slate', 8) + text(100, 139, '2 vCPU', 10, 800, INK) + arrow(136, 134, 160, 134) + box(166, 94, 100, 80, 'slate', 8) + text(216, 139, '8 vCPU', 11, 800, INK)
+    b += text(165, 200, T('bigger machine; often a restart', 'máquina maior; muitas vezes reinicia', 'máquina mayor; a menudo reinicia')[L], 10, 700, INK) + text(165, 222, T('has an upper limit', 'tem um limite máximo', 'tiene un límite superior')[L], 10, 700, MUTED)
+    b += box(320, 52, 270, 200, 'teal', 12) + text(455, 78, T('Horizontal (scale out)', 'Horizontal (scale out)', 'Horizontal (scale out)')[L], 13, 800, C['teal'][1])
+    for i in range(4):
+        b += box(348 + i * 56, 110, 46, 46, 'slate', 8) + text(371 + i * 56, 138, 'VM', 10, 800, INK)
+    b += text(455, 200, T('more machines behind a load balancer', 'mais máquinas atrás de um balanceador', 'más máquinas tras un equilibrador')[L], 10, 700, INK) + text(455, 222, T('needs stateless apps', 'exige apps sem estado', 'exige apps sin estado')[L], 10, 700, MUTED)
+    b += box(610, 52, 280, 200, 'violet', 12) + text(750, 78, T('Autoscaling triggers', 'Gatilhos de autoescala', 'Disparadores de autoescalado')[L], 13, 800, C['violet'][1])
+    for i, t in enumerate([T('metric: CPU > 70% for 5 min', 'métrica: CPU > 70% por 5 min', 'métrica: CPU > 70 % durante 5 min'), T('schedule: 8 VMs at 08:00', 'agenda: 8 VMs às 08:00', 'programa: 8 VM a las 08:00'), T('event: queue > 1,000 messages', 'evento: fila > 1.000 mensagens', 'evento: cola > 1.000 mensajes'), T('limits: min 2, max 10', 'limites: mín. 2, máx. 10', 'límites: mín. 2, máx. 10')]):
+        b += text(630, 112 + i * 34, '• ' + t[L], 11, 700, INK, anchor='start')
+    b += box(30, 270, 860, 146, 'amber', 12) + text(W / 2, 296, T('A good autoscale policy', 'Uma boa política de autoescala', 'Una buena política de autoescalado')[L], 13, 800, C['amber'][1])
+    for i, (n, d) in enumerate([(T('Scale out fast', 'Crescer rápido', 'Crecer rápido'), T('users feel overload at once', 'usuários sentem a sobrecarga na hora', 'los usuarios notan la sobrecarga al instante')), (T('Scale in slowly', 'Encolher devagar', 'Reducir despacio'), T('long cooldown avoids flapping', 'cooldown longo evita oscilação', 'un enfriamiento largo evita oscilar')), (T('Leave a gap', 'Deixe uma folga', 'Deja un margen'), T('e.g. out > 70%, in < 40%', 'ex.: crescer > 70%, encolher < 40%', 'p. ej. crecer > 70 %, reducir < 40 %')), (T('Set min and max', 'Defina mín. e máx.', 'Fija mín. y máx.'), T('availability floor, cost ceiling', 'piso de disponibilidade, teto de custo', 'suelo de disponibilidad, techo de coste'))]):
+        x = 50 + i * 210
+        b += box(x, 314, 190, 84, 'slate', 10) + text(x + 95, 346, n[L], 12, 800, INK) + text(x + 95, 372, d[L], 10, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v4_ch16_patch(L):
+    title = T('Keeping systems current: patch in place or replace', 'Manter os sistemas atualizados: corrigir no lugar ou substituir', 'Mantener los sistemas al día: parchear en el sitio o sustituir')[L]
+    W, H = 920, 430; b = text(W / 2, 30, title, 19, 700)
+    b += box(30, 52, 420, 230, 'blue', 12) + text(240, 78, T('Patch in place (mutable)', 'Corrigir no lugar (mutável)', 'Parchear en el sitio (mutable)')[L], 13, 800, C['blue'][1])
+    st = [T('test the patch on a pilot group', 'testar o patch num grupo piloto', 'probar el parche en un grupo piloto'), T('maintenance window, change approved', 'janela de manutenção, mudança aprovada', 'ventana de mantenimiento, cambio aprobado'), T('rolling: a few servers at a time', 'em ondas: poucos servidores por vez', 'por oleadas: pocos servidores a la vez'), T('check health, then the next batch', 'conferir a saúde e seguir para o próximo lote', 'comprobar el estado y pasar al siguiente lote'), T('risk: servers drift apart', 'risco: os servidores ficam diferentes', 'riesgo: los servidores se desvían')]
+    for i, t in enumerate(st):
+        b += text(50, 112 + i * 34, f'{i + 1}. ' + t[L], 11, 700, INK if i < 4 else C['rose'][1], anchor='start')
+    b += box(470, 52, 420, 230, 'teal', 12) + text(680, 78, T('Replace (immutable)', 'Substituir (imutável)', 'Sustituir (inmutable)')[L], 13, 800, C['teal'][1])
+    flow = [T('build a new golden image', 'gerar uma nova imagem padrão', 'crear una nueva imagen dorada'), T('scan and test it in a pipeline', 'verificar e testar num pipeline', 'analizarla y probarla en una canalización'), T('deploy new instances', 'implantar instâncias novas', 'implementar instancias nuevas'), T('shift traffic, delete the old ones', 'mover o tráfego, apagar as antigas', 'mover el tráfico, eliminar las antiguas'), T('every server identical', 'todos os servidores idênticos', 'todos los servidores idénticos')]
+    for i, t in enumerate(flow):
+        b += text(490, 112 + i * 34, f'{i + 1}. ' + t[L], 11, 700, INK if i < 4 else C['green'][1], anchor='start')
+    b += box(30, 300, 860, 108, 'slate', 12) + text(W / 2, 326, T('Lifecycle you must track', 'Ciclo de vida que você precisa acompanhar', 'Ciclo de vida que debes seguir')[L], 13, 800, INK)
+    for i, (n, d) in enumerate([(T('OS and apps', 'SO e apps', 'SO y apps'), T('security updates', 'atualizações de segurança', 'actualizaciones de seguridad')), (T('Firmware and agents', 'Firmware e agentes', 'Firmware y agentes'), T('hosts, drivers, tools', 'hosts, drivers, ferramentas', 'hosts, controladores, herramientas')), (T('Versions', 'Versões', 'Versiones'), T('runtimes, Kubernetes, DBs', 'runtimes, Kubernetes, bancos', 'runtimes, Kubernetes, BD')), (T('End of life', 'Fim de vida', 'Fin de vida'), T('deprecations and retirements', 'descontinuações e aposentadorias', 'retiradas y fin de soporte'))]):
+        x = 50 + i * 210
+        b += text(x + 95, 360, n[L], 12, 800, INK) + text(x + 95, 382, d[L], 10, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v4_ch16_backup(L):
+    title = T('Backup types and the 3-2-1 rule', 'Tipos de backup e a regra 3-2-1', 'Tipos de copia de seguridad y la regla 3-2-1')[L]
+    W, H = 920, 450; b = text(W / 2, 30, title, 19, 700)
+    days = [T('Sun', 'Dom', 'Dom'), T('Mon', 'Seg', 'Lun'), T('Tue', 'Ter', 'Mar'), T('Wed', 'Qua', 'Mié')]
+    rows = [(T('Incremental', 'Incremental', 'Incremental'), [('full', 150), ('inc', 30), ('inc', 30), ('inc', 30)], T('restore: full + every incremental', 'restaurar: completo + cada incremental', 'restaurar: completa + cada incremental')),
+            (T('Differential', 'Diferencial', 'Diferencial'), [('full', 150), ('diff', 30), ('diff', 60), ('diff', 90)], T('restore: full + the last differential', 'restaurar: completo + o último diferencial', 'restaurar: completa + la última diferencial'))]
+    for r, (n, cells, note) in enumerate(rows):
+        y = 60 + r * 110
+        b += text(40, y + 34, n[L], 13, 800, INK, anchor='start')
+        for i, (k, w) in enumerate(cells):
+            x = 200 + i * 130
+            col = 'blue' if k == 'full' else ('teal' if k == 'inc' else 'violet')
+            b += text(x + 55, y, days[i][L], 10, 800, MUTED)
+            b += box(x, y + 12, max(26, w * 0.7), 40, col, 8)
+            lab = {'full': T('full', 'completo', 'completa'), 'inc': T('changes since yesterday', 'mudanças desde ontem', 'cambios desde ayer'), 'diff': T('since Sunday', 'desde domingo', 'desde el domingo')}[k][L]
+            b += text(x, y + 70, lab, 9, 700, INK, anchor='start')
+        b += text(740, y + 34, note[L], 10, 800, C['rose'][1], anchor='start', wrapn=24)
+    b += box(30, 280, 860, 146, 'green', 12) + text(W / 2, 306, T('3-2-1 (and the extra 1-0)', '3-2-1 (e o 1-0 extra)', '3-2-1 (y el 1-0 adicional)')[L], 13, 800, C['green'][1])
+    for i, (n, d) in enumerate([('3', T('copies of the data', 'cópias dos dados', 'copias de los datos')), ('2', T('different media or services', 'mídias ou serviços diferentes', 'soportes o servicios distintos')), ('1', T('copy off-site / other region', 'cópia fora do local / outra região', 'copia fuera del sitio / otra región')), ('1', T('copy immutable or offline', 'cópia imutável ou offline', 'copia inmutable o sin conexión')), ('0', T('errors in restore tests', 'erros nos testes de restauração', 'errores en las pruebas de restauración'))]):
+        x = 50 + i * 168
+        b += box(x, 324, 150, 84, 'slate', 10) + text(x + 75, 360, n, 22, 800, C['green'][1]) + text(x + 75, 390, d[L], 9, 700, INK, wrapn=22)
+    return svg(W, H, b, title)
+
+
+def v4_ch16_dr(L):
+    title = T('Disaster recovery strategies: cost against recovery time', 'Estratégias de recuperação de desastres: custo contra tempo de recuperação', 'Estrategias de recuperación ante desastres: coste frente a tiempo de recuperación')[L]
+    W, H = 920, 390; b = text(W / 2, 30, title, 19, 700)
+    st = [('slate', T('Backup and restore', 'Backup e restauração', 'Copia y restauración'), T('cold site', 'site frio', 'sitio frío'), T('RTO hours–days', 'RTO horas–dias', 'RTO horas–días'), T('RPO last backup', 'RPO último backup', 'RPO última copia'), '$'),
+          ('blue', T('Pilot light', 'Pilot light', 'Piloto encendido'), T('data replicated, servers off', 'dados replicados, servidores desligados', 'datos replicados, servidores apagados'), T('RTO tens of minutes', 'RTO dezenas de minutos', 'RTO decenas de minutos'), T('RPO minutes', 'RPO minutos', 'RPO minutos'), '$$'),
+          ('teal', T('Warm standby', 'Warm standby', 'Espera en caliente reducida'), T('warm site, small copy running', 'site morno, cópia pequena rodando', 'sitio templado, copia pequeña en marcha'), T('RTO minutes', 'RTO minutos', 'RTO minutos'), T('RPO seconds–minutes', 'RPO segundos–minutos', 'RPO segundos–minutos'), '$$$'),
+          ('violet', T('Active-active', 'Ativo-ativo', 'Activo-activo'), T('hot site, full capacity in both', 'site quente, capacidade total nos dois', 'sitio caliente, capacidad total en ambos'), T('RTO near zero', 'RTO perto de zero', 'RTO casi cero'), T('RPO near zero', 'RPO perto de zero', 'RPO casi cero'), '$$$$')]
+    for i, (col, n, d, rto, rpo, cost) in enumerate(st):
+        x = 30 + i * 218; hgt = 150 + i * 40; y = 288 - hgt
+        b += box(x, y + 40, 200, hgt, col, 12) + text(x + 100, y + 66, n[L], 12, 800, C[col][1]) + text(x + 100, y + 90, d[L], 9, 700, INK, wrapn=30)
+        b += text(x + 100, y + 120, rto[L], 10, 800, INK) + text(x + 100, y + 140, rpo[L], 10, 800, INK) + text(x + 100, y + 172, cost, 16, 800, C['rose'][1])
+    b += arrow(40, 348, 880, 348) + text(W / 2, 372, T('more cost and complexity → faster recovery, less data lost', 'mais custo e complexidade → recuperação mais rápida, menos dados perdidos', 'más coste y complejidad → recuperación más rápida, menos datos perdidos')[L], 11, 800, MUTED)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v4-ch16-observe': v4_ch16_observe, 'v4-ch16-scale': v4_ch16_scale, 'v4-ch16-patch': v4_ch16_patch, 'v4-ch16-backup': v4_ch16_backup, 'v4-ch16-dr': v4_ch16_dr})
