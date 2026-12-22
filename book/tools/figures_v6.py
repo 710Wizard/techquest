@@ -269,3 +269,84 @@ def v6_ch03_ci(L):
 
 
 FIGS.update({'v6-ch03-vs': v6_ch03_vs, 'v6-ch03-principles': v6_ch03_principles, 'v6-ch03-gov': v6_ch03_gov, 'v6-ch03-practices': v6_ch03_practices, 'v6-ch03-ci': v6_ch03_ci})
+
+
+# ---------------------------------------------------------------- Chapter 4: four dimensions and lifecycle
+def v6_ch04_dims(L):
+    title = T('The four dimensions of product and service management', 'As quatro dimensões da gestão de produtos e serviços', 'Las cuatro dimensiones de la gestión de productos y servicios')[L]
+    W, H = 920, 440; b = text(W / 2, 30, title, 19, 700)
+    q = [('violet', 30, 56, T('Organizations and people', 'Organizações e pessoas', 'Organizaciones y personas'), T('structure, roles, skills, culture,\nleadership, and how people\nwork with AI', 'estrutura, papéis, habilidades,\ncultura, liderança, e como as\npessoas trabalham com IA', 'estructura, roles, competencias,\ncultura, liderazgo, y cómo trabajan\nlas personas con la IA')),
+         ('blue', 470, 56, T('Information and technology', 'Informação e tecnologia', 'Información y tecnología'), T('the information and knowledge\nneeded, and the technology\nthat stores and uses it', 'a informação e o conhecimento\nnecessários, e a tecnologia\nque os guarda e usa', 'la información y el conocimiento\nnecesarios, y la tecnología\nque los guarda y usa')),
+         ('amber', 30, 216, T('Partners and suppliers', 'Parceiros e fornecedores', 'Socios y proveedores'), T('other organizations involved:\ncontracts, integration, and what\nto do in-house or buy', 'outras organizações envolvidas:\ncontratos, integração, e o que\nfazer em casa ou comprar', 'otras organizaciones implicadas:\ncontratos, integración, y qué\nhacer en casa o comprar')),
+         ('green', 470, 216, T('Value streams and processes', 'Fluxos de valor e processos', 'Flujos de valor y procesos'), T('how the parts work together:\nthe steps, handoffs and\nactivities that create value', 'como as partes trabalham juntas:\nos passos, repasses e\natividades que criam valor', 'cómo trabajan juntas las partes:\nlos pasos, traspasos y\nactividades que crean valor'))]
+    for col, x, y, n, d in q:
+        b += box(x, y, 420, 144, col, 12) + text(x + 210, y + 32, n[L], 14, 800, C[col][1]) + text(x + 210, y + 72, d[L], 11, 700, INK)
+    b += f'<circle cx="460" cy="216" r="50" fill="#fff" stroke="{LINE}" stroke-width="3"/>' + text(460, 210, T('Value', 'Valor', 'Valor')[L], 13, 800, INK) + text(460, 228, T('for all', 'para todos', 'para todos')[L], 10, 700, MUTED)
+    b += box(30, 378, 860, 46, 'slate', 10) + text(W / 2, 406, T('External factors around all four: political, economic, social, technological, legal, environmental (PESTLE)', 'Fatores externos em volta das quatro: políticos, econômicos, sociais, tecnológicos, legais, ambientais (PESTLE)', 'Factores externos alrededor de las cuatro: políticos, económicos, sociales, tecnológicos, legales, ambientales (PESTLE)')[L], 11, 700, INK)
+    return svg(W, H, b, title)
+
+
+def v6_ch04_pestle(L):
+    title = T('External factors (PESTLE) in IT services', 'Fatores externos (PESTLE) nos serviços de TI', 'Factores externos (PESTLE) en los servicios de TI')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    items = [('violet', T('Political', 'Políticos', 'Políticos'), T('government policy, public\nprocurement rules, trade\nand export controls', 'políticas de governo, regras\nde compras públicas, controles\nde comércio e exportação', 'políticas de gobierno, normas\nde contratación pública, controles\nde comercio y exportación')),
+             ('blue', T('Economic', 'Econômicos', 'Económicos'), T('exchange rates for cloud bills\nin dollars, budgets, interest\nrates, labour costs', 'câmbio nas faturas de nuvem\nem dólar, orçamentos, juros,\ncusto da mão de obra', 'tipo de cambio en facturas de\nnube en dólares, presupuestos,\ntipos de interés, costes laborales')),
+             ('green', T('Social', 'Sociais', 'Sociales'), T('user expectations, remote\nwork, digital skills,\naccessibility, trust', 'expectativas dos usuários,\ntrabalho remoto, habilidades\ndigitais, acessibilidade, confiança', 'expectativas de los usuarios,\nteletrabajo, competencias\ndigitales, accesibilidad, confianza')),
+             ('amber', T('Technological', 'Tecnológicos', 'Tecnológicos'), T('AI, cloud, new devices,\nend of support for\nolder systems', 'IA, nuvem, novos dispositivos,\nfim do suporte de\nsistemas antigos', 'IA, nube, nuevos dispositivos,\nfin del soporte de\nsistemas antiguos')),
+             ('rose', T('Legal', 'Legais', 'Legales'), T('data protection laws (LGPD,\nGDPR), labour law, contracts,\nsector regulators', 'leis de proteção de dados\n(LGPD, GDPR), leis trabalhistas,\ncontratos, reguladores', 'leyes de protección de datos\n(RGPD, LGPD), derecho laboral,\ncontratos, reguladores')),
+             ('slate', T('Environmental', 'Ambientais', 'Ambientales'), T('energy use, e-waste,\nclimate risks to data\ncentres, reporting', 'consumo de energia, lixo\neletrônico, riscos climáticos\naos data centers, relatórios', 'consumo de energía, residuos\nelectrónicos, riesgos climáticos\npara centros de datos, informes'))]
+    b = _grid6(b, items, L)
+    b += text(W / 2, 404, T('The organization can rarely control these factors, but it must design and run services with them in mind.', 'A organização raramente controla esses fatores, mas precisa desenhar e operar os serviços pensando neles.', 'La organización rara vez controla estos factores, pero debe diseñar y operar los servicios teniéndolos en cuenta.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v6_ch04_lifecycle(L):
+    title = T('The ITIL product and service lifecycle', 'O ciclo de vida de produtos e serviços do ITIL', 'El ciclo de vida de productos y servicios de ITIL')[L]
+    W, H = 920, 450; b = text(W / 2, 30, title, 19, 700)
+    acts = [('violet', T('Discover', 'Descobrir', 'Descubrir'), T('needs, opportunities,\nroadmap', 'necessidades,\noportunidades, roadmap', 'necesidades,\noportunidades, hoja de ruta')),
+            ('blue', T('Design', 'Desenhar', 'Diseñar'), T('product, service,\nexperience', 'produto, serviço,\nexperiência', 'producto, servicio,\nexperiencia')),
+            ('slate', T('Acquire', 'Adquirir', 'Adquirir'), T('buy, rent, hire,\nallocate resources', 'comprar, alugar,\ncontratar, alocar', 'comprar, alquilar,\ncontratar, asignar')),
+            ('amber', T('Build', 'Construir', 'Construir'), T('develop, configure,\nintegrate, test', 'desenvolver,\nconfigurar, integrar, testar', 'desarrollar,\nconfigurar, integrar, probar')),
+            ('green', T('Transition', 'Transição', 'Transición'), T('move into live use\nsafely', 'levar ao uso real\ncom segurança', 'pasar al uso real\ncon seguridad')),
+            ('blue', T('Operate', 'Operar', 'Operar'), T('keep the technology\nrunning', 'manter a tecnologia\nfuncionando', 'mantener la tecnología\nfuncionando')),
+            ('violet', T('Deliver', 'Entregar', 'Entregar'), T('make the service\navailable to users', 'disponibilizar o\nserviço aos usuários', 'poner el servicio\na disposición de usuarios')),
+            ('rose', T('Support', 'Suportar', 'Soporte'), T('help users,\nfix issues', 'ajudar os usuários,\nresolver problemas', 'ayudar a los usuarios,\nresolver problemas'))]
+    for i, (col, n, d) in enumerate(acts):
+        r, c = divmod(i, 4)
+        x = 30 + c * 220; y = 56 + r * 150
+        b += box(x, y, 200, 126, col, 12) + text(x + 100, y + 36, n[L], 15, 800, C[col][1]) + text(x + 100, y + 72, d[L], 11, 700, INK)
+        if c < 3:
+            b += arrow(x + 200, y + 63, x + 220, y + 63)
+    b += box(30, 362, 860, 72, 'green', 12) + text(W / 2, 390, T('Not a fixed sequence: activities repeat and overlap. A small fix may go straight from support to build', 'Não é uma sequência fixa: as atividades se repetem e se sobrepõem. Uma correção pequena pode ir direto de suportar para construir', 'No es una secuencia fija: las actividades se repiten y se solapan. Una corrección pequeña puede ir directa de soporte a construir')[L], 11, 700, INK)
+    b += text(W / 2, 412, T('and transition; feedback from operate and support feeds discover. Practices supply the capabilities.', 'e transição; o feedback de operar e suportar alimenta descobrir. As práticas fornecem as capacidades.', 'y transición; lo aprendido en operar y soporte alimenta descubrir. Las prácticas aportan las capacidades.')[L], 11, 700, INK)
+    return svg(W, H, b, title)
+
+
+def v6_ch04_compare(L):
+    title = T('From the ITIL 4 value chain to the Version 5 lifecycle', 'Da cadeia de valor do ITIL 4 ao ciclo de vida da Version 5', 'De la cadena de valor de ITIL 4 al ciclo de vida de Version 5')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    rows = [('slate', T('Plan  →  Discover (and governance)', 'Planejar  →  Descobrir (e governança)', 'Planificar  →  Descubrir (y gobierno)'), T('direction and roadmaps now start from consumer needs and opportunities', 'direção e roadmaps agora partem das necessidades dos consumidores e das oportunidades', 'la dirección y las hojas de ruta parten ahora de las necesidades y las oportunidades')),
+            ('blue', T('Engage  →  across all activities', 'Engajar  →  em todas as atividades', 'Implicar  →  en todas las actividades'), T('working with stakeholders is part of every activity and of the service relationship model', 'trabalhar com as partes interessadas faz parte de toda atividade e do modelo de relação de serviço', 'trabajar con las partes interesadas forma parte de cada actividad y del modelo de relación de servicio')),
+            ('violet', T('Design and transition  →  Design + Transition', 'Desenho e transição  →  Desenhar + Transição', 'Diseño y transición  →  Diseñar + Transición'), T('one combined activity split into two separate ones', 'uma atividade combinada dividida em duas separadas', 'una actividad combinada dividida en dos separadas')),
+            ('amber', T('Obtain/build  →  Acquire + Build', 'Obter/construir  →  Adquirir + Construir', 'Obtener/construir  →  Adquirir + Construir'), T('getting resources and building solutions are now distinct', 'obter recursos e construir soluções agora são distintos', 'obtener recursos y construir soluciones son ahora distintos')),
+            ('green', T('Deliver and support  →  Operate + Deliver + Support', 'Entregar e suportar  →  Operar + Entregar + Suportar', 'Entregar y soporte  →  Operar + Entregar + Soporte'), T('running technology, providing the service and helping users are separated', 'operar a tecnologia, fornecer o serviço e ajudar os usuários ficam separados', 'operar la tecnología, prestar el servicio y ayudar a los usuarios se separan')),
+            ('rose', T('Improve  →  continual improvement component', 'Melhorar  →  componente de melhoria contínua', 'Mejorar  →  componente de mejora continua'), T('improvement runs through the whole value system, not one activity', 'a melhoria atravessa todo o sistema de valor, não uma atividade só', 'la mejora atraviesa todo el sistema de valor, no una sola actividad'))]
+    b = _rows6(b, rows, L)
+    return svg(W, H, b, title)
+
+
+def v6_ch04_stream(L):
+    title = T('A value stream: "new employee ready on day one"', 'Um fluxo de valor: "novo funcionário pronto no primeiro dia"', 'Un flujo de valor: "nuevo empleado listo el primer día"')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    steps = [('violet', T('HR confirms hire', 'RH confirma', 'RR. HH. confirma'), T('work 10 min\nwait 2 days', 'trabalho 10 min\nespera 2 dias', 'trabajo 10 min\nespera 2 días')),
+             ('blue', T('Request created', 'Pedido criado', 'Petición creada'), T('work 15 min\nwait 1 day', 'trabalho 15 min\nespera 1 dia', 'trabajo 15 min\nespera 1 día')),
+             ('slate', T('Laptop assigned', 'Notebook alocado', 'Portátil asignado'), T('work 20 min\nwait 3 days', 'trabalho 20 min\nespera 3 dias', 'trabajo 20 min\nespera 3 días')),
+             ('amber', T('Accounts and apps', 'Contas e apps', 'Cuentas y apps'), T('work 40 min\nwait 1 day', 'trabalho 40 min\nespera 1 dia', 'trabajo 40 min\nespera 1 día')),
+             ('green', T('Handover and training', 'Entrega e treino', 'Entrega y formación'), T('work 30 min\nwait 0', 'trabalho 30 min\nespera 0', 'trabajo 30 min\nespera 0'))]
+    b = _flow6(b, steps, L, h=170, ty=96, dy=150)
+    b += box(30, 252, 860, 150, 'rose', 12) + text(W / 2, 280, T('Flow efficiency = work time / total time', 'Eficiência de fluxo = tempo de trabalho / tempo total', 'Eficiencia de flujo = tiempo de trabajo / tiempo total')[L], 13, 800, C['rose'][1])
+    b += text(W / 2, 314, T('about 2 hours of work spread over 7 days of waiting: less than 2% of the time adds value.\nThe lifecycle activities involved: deliver (the request), acquire (the laptop), support (training).\nShortening the waits, not working faster, is where the improvement is.', 'cerca de 2 horas de trabalho espalhadas por 7 dias de espera: menos de 2% do tempo agrega valor.\nAtividades do ciclo de vida envolvidas: entregar (o pedido), adquirir (o notebook), suportar (treino).\nEncurtar as esperas, e não trabalhar mais rápido, é onde está a melhoria.', 'unas 2 horas de trabajo repartidas en 7 días de espera: menos del 2 % del tiempo aporta valor.\nActividades del ciclo de vida implicadas: entregar (la petición), adquirir (el portátil), soporte (formación).\nAcortar las esperas, no trabajar más rápido, es donde está la mejora.')[L], 11, 700, INK)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v6-ch04-dims': v6_ch04_dims, 'v6-ch04-pestle': v6_ch04_pestle, 'v6-ch04-lifecycle': v6_ch04_lifecycle, 'v6-ch04-compare': v6_ch04_compare, 'v6-ch04-stream': v6_ch04_stream})
