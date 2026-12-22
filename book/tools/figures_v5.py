@@ -306,3 +306,95 @@ def v5_ch03_adfs(L):
 
 
 FIGS.update({'v5-ch03-hybrid': v5_ch03_hybrid, 'v5-ch03-auth': v5_ch03_auth, 'v5-ch03-sync': v5_ch03_sync, 'v5-ch03-match': v5_ch03_match, 'v5-ch03-adfs': v5_ch03_adfs})
+
+
+# ---------------------------------------------------------------- Chapter 4: authentication
+def v5_ch04_ladder(L):
+    title = T('Not all second factors are equal', 'Nem todo segundo fator é igual', 'No todos los segundos factores son iguales')[L]
+    W, H = 920, 470; b = text(W / 2, 30, title, 19, 700)
+    rungs = [('rose', T('Password only', 'Só senha', 'Solo contraseña'), T('phished, sprayed, reused, leaked', 'capturada, pulverizada, reutilizada, vazada', 'capturada, pulverizada, reutilizada, filtrada')),
+             ('amber', T('Password + SMS or voice', 'Senha + SMS ou voz', 'Contraseña + SMS o voz'), T('SIM swap, interception; keep for recovery only', 'troca de SIM, interceptação; só para recuperação', 'cambio de SIM, interceptación; solo para recuperación')),
+             ('amber', T('Password + OATH code', 'Senha + código OATH', 'Contraseña + código OATH'), T('a fake site can relay the six digits', 'um site falso pode repassar os seis dígitos', 'un sitio falso puede reenviar los seis dígitos')),
+             ('blue', T('Authenticator push with number matching', 'Push do Authenticator com correspondência de número', 'Push de Authenticator con coincidencia de números'), T('stops MFA fatigue; still phishable by a real-time proxy', 'barra a fadiga de MFA; ainda vulnerável a proxy em tempo real', 'frena la fatiga de MFA; aún vulnerable a un proxy en tiempo real')),
+             ('green', T('Phishing-resistant', 'Resistente a phishing', 'Resistente al phishing'), T('passkeys (FIDO2) · Windows Hello for Business · certificate-based auth', 'passkeys (FIDO2) · Windows Hello for Business · autenticação por certificado', 'claves de acceso (FIDO2) · Windows Hello para empresas · autenticación por certificado'))]
+    for i, (col, n, d) in enumerate(rungs):
+        y = 380 - i * 76; x = 40 + i * 40; w = 840 - i * 80
+        b += box(x, y, w, 62, col, 10) + text(x + 20, y + 26, n[L], 13, 800, C[col][1], anchor='start') + text(x + 20, y + 48, d[L], 11, 700, INK, anchor='start')
+    b += text(W / 2, 462, T('Aim for the top rung for admins first, then everyone; use authentication strengths to require it.', 'Mire o degrau mais alto, primeiro para administradores, depois para todos; exija-o com forças de autenticação.', 'Apunta al peldaño más alto, primero para administradores y luego para todos; exígelo con las fortalezas de autenticación.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v5_ch04_passkey(L):
+    title = T('Why a passkey can\'t be phished', 'Por que uma passkey não pode ser capturada', 'Por qué una clave de acceso no se puede capturar')[L]
+    W, H = 920, 450; b = text(W / 2, 30, title, 19, 700)
+    nodes = [(130, 'blue', T('Authenticator', 'Autenticador', 'Autenticador'), T('security key, phone\nor Windows Hello', 'chave de segurança,\ncelular ou Windows Hello', 'llave de seguridad,\nmóvil o Windows Hello')),
+             (460, 'slate', T('Browser', 'Navegador', 'Navegador'), T('adds the real site\nname (origin)', 'acrescenta o nome real\ndo site (origem)', 'añade el nombre real\ndel sitio (origen)')),
+             (790, 'violet', 'Microsoft Entra ID', T('holds only the\npublic key', 'guarda só a\nchave pública', 'solo guarda la\nclave pública'))]
+    for x, col, n, d in nodes:
+        b += box(x - 110, 60, 220, 110, col, 12) + text(x, 92, _s(n, L), 13, 800, C[col][1]) + text(x, 124, d[L], 11, 700, INK)
+    steps = [(T('1 · Entra ID sends a random challenge', '1 · o Entra ID envia um desafio aleatório', '1 · Entra ID envía un reto aleatorio'), 790, 460),
+             (T('2 · browser passes challenge + origin login.microsoftonline.com', '2 · o navegador repassa desafio + origem login.microsoftonline.com', '2 · el navegador pasa reto + origen login.microsoftonline.com'), 460, 130),
+             (T('3 · user unlocks with PIN or biometrics; private key signs (never leaves)', '3 · o usuário desbloqueia com PIN ou biometria; a chave privada assina (nunca sai)', '3 · el usuario desbloquea con PIN o biometría; la clave privada firma (nunca sale)'), 130, 460),
+             (T('4 · Entra ID checks the signature with the public key', '4 · o Entra ID confere a assinatura com a chave pública', '4 · Entra ID comprueba la firma con la clave pública'), 460, 790)]
+    for i, (lab, a, z) in enumerate(steps):
+        y = 200 + i * 44
+        b += arrow(a, y, z, y) + text((a + z) / 2, y - 8, lab[L], 11, 700, INK)
+    b += box(60, 386, 800, 50, 'rose', 10) + text(460, 416, T('On a look-alike site the origin is different, so the key for login.microsoftonline.com is never used.', 'Num site imitador a origem é outra, então a chave de login.microsoftonline.com nunca é usada.', 'En un sitio imitador el origen es otro, así que la clave de login.microsoftonline.com nunca se usa.')[L], 12, 800, C['rose'][1])
+    return svg(W, H, b, title)
+
+
+def v5_ch04_whfb(L):
+    title = T('Windows Hello for Business: three ways to trust a key on-premises', 'Windows Hello for Business: três formas de confiar numa chave no local', 'Windows Hello para empresas: tres formas de confiar en una clave en local')[L]
+    W, H = 920, 450; b = text(W / 2, 30, title, 19, 700)
+    b += box(30, 54, 860, 70, 'slate', 12) + text(460, 82, T('Every model: PIN or biometrics unlock a private key in the TPM; the PIN never leaves the device.', 'Em todos os modelos: PIN ou biometria desbloqueiam uma chave privada no TPM; o PIN nunca sai do dispositivo.', 'En todos los modelos: PIN o biometría desbloquean una clave privada en el TPM; el PIN nunca sale del dispositivo.')[L], 12, 800, INK) + text(460, 106, T('Cloud-only Entra joined devices need no trust model for cloud apps.', 'Dispositivos só ingressados no Entra não precisam de modelo de confiança para apps na nuvem.', 'Los dispositivos unidos solo a Entra no necesitan modelo de confianza para apps en la nube.')[L], 11, 700, MUTED)
+    cols = [('green', T('Cloud Kerberos trust', 'Confiança Kerberos na nuvem', 'Confianza Kerberos en la nube'), T('Recommended for hybrid', 'Recomendado para híbrido', 'Recomendado para híbrido'), [T('Entra ID issues partial Kerberos tickets', 'o Entra ID emite tíquetes Kerberos parciais', 'Entra ID emite vales Kerberos parciales'), T('AzureADKerberos object in AD', 'objeto AzureADKerberos no AD', 'objeto AzureADKerberos en AD'), T('no PKI, no key sync wait', 'sem PKI, sem esperar a sincronização', 'sin PKI, sin esperar la sincronización')]),
+            ('blue', T('Key trust', 'Confiança por chave', 'Confianza por clave'), T('Older hybrid model', 'Modelo híbrido mais antigo', 'Modelo híbrido anterior'), [T('public key written back to AD', 'chave pública gravada de volta no AD', 'clave pública escrita de vuelta en AD'), T('DCs need certificates', 'os DCs precisam de certificados', 'los DC necesitan certificados'), T('wait for sync before first use', 'espere a sincronização antes do 1º uso', 'esperar la sincronización antes del primer uso')]),
+            ('amber', T('Certificate trust', 'Confiança por certificado', 'Confianza por certificado'), T('When certificates are required', 'Quando certificados são exigidos', 'Cuando se exigen certificados'), [T('user gets a certificate (PKI)', 'o usuário recebe um certificado (PKI)', 'el usuario recibe un certificado (PKI)'), T('supports RDP with certificates', 'suporta RDP com certificados', 'admite RDP con certificados'), T('most infrastructure to run', 'mais infraestrutura para manter', 'más infraestructura que mantener')])]
+    for i, (col, n, sub, items) in enumerate(cols):
+        x = 30 + i * 290
+        b += box(x, 146, 270, 280, col, 14) + text(x + 135, 176, n[L], 14, 800, C[col][1]) + text(x + 135, 198, sub[L], 11, 700, MUTED)
+        for j, it in enumerate(items):
+            b += box(x + 14, 216 + j * 68, 242, 56, col, 8) + text(x + 135, 249 + j * 68, it[L], 11, 700, INK, wrapn=30)
+    return svg(W, H, b, title)
+
+
+def v5_ch04_sspr(L):
+    title = T('Self-service password reset, end to end', 'Redefinição de senha por autoatendimento, do começo ao fim', 'Autoservicio de restablecimiento de contraseña, de principio a fin')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    steps = [('blue', T('1 Forgot password', '1 Esqueci a senha', '1 He olvidado la contraseña'), T('aka.ms/sspr or the\nWindows sign-in screen', 'aka.ms/sspr ou a tela\nde entrada do Windows', 'aka.ms/sspr o la pantalla\nde inicio de Windows')),
+             ('violet', T('2 Prove identity', '2 Provar identidade', '2 Demostrar identidad'), T('1 or 2 registered methods\n(admins: always 2)', '1 ou 2 métodos registrados\n(administradores: sempre 2)', '1 o 2 métodos registrados\n(administradores: siempre 2)')),
+             ('green', T('3 New password', '3 Nova senha', '3 Nueva contraseña'), T('checked against banned\npassword lists', 'conferida nas listas de\nsenhas proibidas', 'comprobada con las listas\nde contraseñas prohibidas')),
+             ('amber', T('4 Writeback', '4 Write-back', '4 Escritura diferida'), T('synced users: new password\nwritten to AD (P1)', 'usuários sincronizados: a nova\nsenha vai para o AD (P1)', 'usuarios sincronizados: la nueva\ncontraseña se escribe en AD (P1)'))]
+    for i, (col, n, d) in enumerate(steps):
+        x = 24 + i * 222
+        b += box(x, 66, 204, 150, col, 12) + text(x + 102, 100, n[L], 13, 800, C[col][1]) + text(x + 102, 146, d[L], 11, 700, INK)
+        if i < 3:
+            b += arrow(x + 204, 141, x + 222, 141)
+    b += box(30, 250, 860, 140, 'slate', 12) + text(460, 278, T('Design checklist', 'Lista de verificação do projeto', 'Lista de comprobación del diseño')[L], 13, 800, INK)
+    for j, t in enumerate([T('Enable for a pilot group, then all users; require registration at sign-in', 'Ative para um grupo piloto, depois para todos; exija registro na entrada', 'Activa para un grupo piloto y luego para todos; exige el registro al iniciar sesión'), T('Prefer Authenticator and passkeys; avoid security questions', 'Prefira Authenticator e passkeys; evite perguntas de segurança', 'Prefiere Authenticator y claves de acceso; evita las preguntas de seguridad'), T('Notify users and admins when a password is reset', 'Notifique usuários e administradores quando uma senha for redefinida', 'Notifica a usuarios y administradores cuando se restablece una contraseña')]):
+        b += text(460, 308 + j * 26, '• ' + t[L], 11, 700, INK)
+    return svg(W, H, b, title)
+
+
+def v5_ch04_banned(L):
+    title = T('How Entra password protection judges a new password', 'Como a proteção de senha do Entra julga uma senha nova', 'Cómo juzga la protección de contraseñas de Entra una contraseña nueva')[L]
+    W, H = 920, 430; b = text(W / 2, 30, title, 19, 700)
+    steps = [('slate', T('Normalise', 'Normalizar', 'Normalizar'), T('lower case; common\nswaps: 0→o 1→l $→s @→a', 'minúsculas; trocas\ncomuns: 0→o 1→l $→s @→a', 'minúsculas; cambios\nhabituales: 0→o 1→l $→s @→a')),
+             ('blue', T('Fuzzy match', 'Correspondência aproximada', 'Coincidencia aproximada'), T('banned terms within\none edit', 'termos proibidos a\numa edição de distância', 'términos prohibidos a\nuna edición')),
+             ('violet', T('Substring', 'Subcadeia', 'Subcadena'), T('user\'s name and the\ntenant name', 'nome do usuário e\nnome do locatário', 'nombre del usuario y\nnombre del inquilino')),
+             ('green', T('Score', 'Pontuação', 'Puntuación'), T('1 point per banned term,\n1 per other character;\nneeds 5 or more', '1 ponto por termo proibido,\n1 por outro caractere;\nprecisa de 5 ou mais', '1 punto por término prohibido,\n1 por otro carácter;\nnecesita 5 o más'))]
+    for i, (col, n, d) in enumerate(steps):
+        x = 24 + i * 222
+        b += box(x, 66, 204, 150, col, 12) + text(x + 102, 98, n[L], 13, 800, C[col][1]) + text(x + 102, 144, d[L], 11, 700, INK)
+        if i < 3:
+            b += arrow(x + 204, 141, x + 222, 141)
+    ex = [('rose', 'Ex@mple!', T('normalises to "example!": banned term (1) + "!" (1) = 2 → rejected', 'normaliza para "example!": termo proibido (1) + "!" (1) = 2 → recusada', 'se normaliza a "example!": término prohibido (1) + "!" (1) = 2 → rechazada')),
+          ('green', 'Blue-Kettle-Rain-77', T('no banned terms: 19 characters = 19 points → accepted', 'sem termos proibidos: 19 caracteres = 19 pontos → aceita', 'sin términos prohibidos: 19 caracteres = 19 puntos → aceptada'))]
+    for j, (col, pw, d) in enumerate(ex):
+        y = 250 + j * 76
+        b += box(60, y, 800, 60, col, 10) + text(80, y + 26, pw, 14, 800, C[col][1], anchor='start', mono=True) + text(80, y + 48, d[L], 11, 700, INK, anchor='start')
+    b += text(W / 2, 418, T('Global list from Microsoft + custom list (up to 1,000 terms); on-premises agents apply it to AD passwords.', 'Lista global da Microsoft + lista personalizada (até 1.000 termos); agentes locais a aplicam às senhas do AD.', 'Lista global de Microsoft + lista personalizada (hasta 1.000 términos); agentes locales la aplican a las contraseñas de AD.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v5-ch04-ladder': v5_ch04_ladder, 'v5-ch04-passkey': v5_ch04_passkey, 'v5-ch04-whfb': v5_ch04_whfb, 'v5-ch04-sspr': v5_ch04_sspr, 'v5-ch04-banned': v5_ch04_banned})
