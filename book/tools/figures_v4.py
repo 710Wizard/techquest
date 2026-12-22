@@ -1759,3 +1759,108 @@ def v4_ch16_dr(L):
 
 
 FIGS.update({'v4-ch16-observe': v4_ch16_observe, 'v4-ch16-scale': v4_ch16_scale, 'v4-ch16-patch': v4_ch16_patch, 'v4-ch16-backup': v4_ch16_backup, 'v4-ch16-dr': v4_ch16_dr})
+
+
+# ---------- Chapter 17: Cloud security ----------
+def v4_ch17_shared(L):
+    title = T('Shared responsibility: who secures what', 'Responsabilidade compartilhada: quem protege o quê', 'Responsabilidad compartida: quién protege qué')[L]
+    W, H = 920, 470; b = text(W / 2, 30, title, 19, 700)
+    layers = [T('Data and content', 'Dados e conteúdo', 'Datos y contenido'), T('Identities and access', 'Identidades e acesso', 'Identidades y acceso'), T('Applications', 'Aplicações', 'Aplicaciones'), T('Network controls', 'Controles de rede', 'Controles de red'), T('Operating system', 'Sistema operacional', 'Sistema operativo'), T('Virtualization', 'Virtualização', 'Virtualización'), T('Physical hosts, network, datacentre', 'Hosts físicos, rede, datacenter', 'Hosts físicos, red, centro de datos')]
+    # 'c' customer, 's' shared, 'p' provider
+    own = {'On-prem': 'ccccccc', 'IaaS': 'cccccpp', 'PaaS': 'ccsspppp'[:7], 'SaaS': 'ccspppp'}
+    cols = [(T('On-premises', 'Local', 'Local'), 'On-prem'), ('IaaS', 'IaaS'), ('PaaS', 'PaaS'), ('SaaS', 'SaaS')]
+    for i, l in enumerate(layers):
+        b += text(30, 92 + i * 46, l[L], 11, 800, INK, anchor='start')
+    for j, (n, k) in enumerate(cols):
+        x = 300 + j * 150
+        b += text(x + 65, 66, n if isinstance(n, str) else n[L], 13, 800, INK)
+        for i, c in enumerate(own[k]):
+            col = {'c': 'blue', 's': 'violet', 'p': 'green'}[c]
+            b += box(x, 74 + i * 46, 130, 36, col, 8) + text(x + 65, 97 + i * 46, {'c': T('customer', 'cliente', 'cliente'), 's': T('shared', 'compartilhado', 'compartido'), 'p': T('provider', 'provedor', 'proveedor')}[c][L], 10, 800, C[col][1])
+    b += text(W / 2, 420, T('The customer is always responsible for data, identities, access and how services are configured.', 'O cliente é sempre responsável pelos dados, identidades, acessos e pela configuração dos serviços.', 'El cliente siempre es responsable de los datos, las identidades, el acceso y la configuración de los servicios.')[L], 11, 800, C['rose'][1])
+    b += text(W / 2, 444, T('Most cloud breaches are customer misconfigurations, not provider failures.', 'A maioria dos vazamentos na nuvem vem de erros de configuração do cliente, não de falhas do provedor.', 'La mayoría de las brechas en la nube son errores de configuración del cliente, no fallos del proveedor.')[L], 10, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v4_ch17_iam(L):
+    title = T('Cloud IAM: identities, policies and the decision', 'IAM na nuvem: identidades, políticas e a decisão', 'IAM en la nube: identidades, directivas y la decisión')[L]
+    W, H = 920, 450; b = text(W / 2, 30, title, 19, 700)
+    b += box(30, 52, 270, 372, 'blue', 12) + text(165, 78, T('Who', 'Quem', 'Quién')[L], 13, 800, C['blue'][1])
+    for i, (n, d) in enumerate([(T('Users', 'Usuários', 'Usuarios'), T('people, ideally federated (SSO)', 'pessoas, de preferência federadas (SSO)', 'personas, idealmente federadas (SSO)')), (T('Groups', 'Grupos', 'Grupos'), T('assign permissions here', 'atribua permissões aqui', 'asigna permisos aquí')), (T('Roles', 'Funções (roles)', 'Roles'), T('temporary credentials to assume', 'credenciais temporárias para assumir', 'credenciales temporales que se asumen')), (T('Workload identities', 'Identidades de workload', 'Identidades de carga'), T('managed identity, service account', 'identidade gerenciada, conta de serviço', 'identidad administrada, cuenta de servicio'))]):
+        y = 96 + i * 80
+        b += box(48, y, 234, 66, 'slate', 8) + text(165, y + 26, n[L], 12, 800, INK) + text(165, y + 48, d[L], 9, 700, MUTED)
+    b += box(320, 52, 270, 372, 'violet', 12) + text(455, 78, T('Policy statement', 'Declaração da política', 'Instrucción de directiva')[L], 13, 800, C['violet'][1])
+    for i, (k, v) in enumerate([('Effect', 'Allow | Deny'), ('Action', 'storage:Get*'), ('Resource', 'bucket/reports/*'), ('Condition', T('IP, MFA, time, tags', 'IP, MFA, horário, tags', 'IP, MFA, hora, etiquetas'))]):
+        y = 96 + i * 80
+        b += box(338, y, 234, 66, 'slate', 8) + text(455, y + 26, k, 12, 800, INK, mono=True) + text(455, y + 48, v if isinstance(v, str) else v[L], 10, 700, MUTED, mono=isinstance(v, str))
+    b += box(610, 52, 280, 372, 'amber', 12) + text(750, 78, T('How a request is decided', 'Como uma requisição é decidida', 'Cómo se decide una solicitud')[L], 13, 800, C['amber'][1])
+    steps = [('rose', T('1. Any explicit Deny?', '1. Algum Deny explícito?', '1. ¿Algún Deny explícito?'), T('yes → DENY', 'sim → NEGA', 'sí → DENEGAR')), ('green', T('2. Any Allow matches?', '2. Algum Allow combina?', '2. ¿Coincide algún Allow?'), T('yes → ALLOW', 'sim → PERMITE', 'sí → PERMITIR')), ('slate', T('3. Otherwise', '3. Caso contrário', '3. Si no'), T('→ DENY (implicit)', '→ NEGA (implícito)', '→ DENEGAR (implícito)'))]
+    for i, (col, q, a) in enumerate(steps):
+        y = 100 + i * 100
+        b += box(628, y, 244, 76, col, 10) + text(750, y + 30, q[L], 12, 800, INK) + text(750, y + 54, a[L], 11, 800, C[col][1])
+        if i < 2: b += arrow(750, y + 76, 750, y + 100)
+    return svg(W, H, b, title)
+
+
+def v4_ch17_net(L):
+    title = T('Layered network security for a cloud application', 'Segurança de rede em camadas para uma aplicação na nuvem', 'Seguridad de red por capas para una aplicación en la nube')[L]
+    W, H = 920, 460; b = text(W / 2, 30, title, 19, 700)
+    tiers = [('rose', T('Edge', 'Borda', 'Perímetro'), T('DDoS protection · WAF · CDN · TLS', 'proteção DDoS · WAF · CDN · TLS', 'protección DDoS · WAF · CDN · TLS')),
+             ('amber', T('Public subnet', 'Sub-rede pública', 'Subred pública'), T('load balancer only; no VMs with public IPs', 'só o balanceador; nenhuma VM com IP público', 'solo el equilibrador; ninguna VM con IP pública')),
+             ('blue', T('App subnet (private)', 'Sub-rede de app (privada)', 'Subred de app (privada)'), T('accepts 443 from the load balancer only', 'aceita 443 só do balanceador', 'acepta 443 solo del equilibrador')),
+             ('teal', T('Data subnet (private)', 'Sub-rede de dados (privada)', 'Subred de datos (privada)'), T('database port from the app subnet only; private endpoints', 'porta do banco só da sub-rede de app; endpoints privados', 'puerto de BD solo desde la subred de app; puntos de conexión privados'))]
+    for i, (col, n, d) in enumerate(tiers):
+        y = 54 + i * 78
+        b += box(60 + i * 20, y, 560 - i * 40, 64, col, 12) + text(80 + i * 20, y + 26, n[L], 13, 800, C[col][1], anchor='start') + text(80 + i * 20, y + 48, d[L], 10, 700, INK, anchor='start')
+        if i < 3: b += arrow(340, y + 64, 340, y + 78)
+    b += box(650, 54, 240, 298, 'violet', 12) + text(770, 80, T('Admin access', 'Acesso administrativo', 'Acceso de administración')[L], 13, 800, C['violet'][1])
+    for i, t in enumerate([T('no SSH or RDP from the internet', 'nada de SSH/RDP pela internet', 'sin SSH ni RDP desde internet'), T('bastion or session manager', 'bastion ou gerenciador de sessão', 'bastion o administrador de sesiones'), T('just-in-time, MFA, logged', 'just-in-time, MFA, registrado', 'just-in-time, MFA, registrado'), T('VPN or private link for staff', 'VPN ou link privado para a equipe', 'VPN o enlace privado para el personal')]):
+        b += text(668, 118 + i * 40, '• ' + t[L], 10, 700, INK, anchor='start')
+    b += box(30, 372, 860, 64, 'slate', 12) + text(W / 2, 398, T('Zero Trust on top: every request authenticated and authorised; micro-segmentation; egress filtered and logged', 'Zero Trust por cima: toda requisição autenticada e autorizada; microssegmentação; saída filtrada e registrada', 'Zero Trust encima: cada solicitud autenticada y autorizada; microsegmentación; salida filtrada y registrada')[L], 11, 800, INK) + text(W / 2, 420, T('flow logs and firewall logs go to the SIEM', 'flow logs e logs do firewall vão para o SIEM', 'los registros de flujo y del firewall van al SIEM')[L], 10, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v4_ch17_crypto(L):
+    title = T('Protecting data: in transit, at rest and envelope encryption', 'Proteger dados: em trânsito, em repouso e criptografia de envelope', 'Proteger datos: en tránsito, en reposo y cifrado de sobre')[L]
+    W, H = 920, 450; b = text(W / 2, 30, title, 19, 700)
+    b += box(30, 52, 270, 170, 'blue', 12) + text(165, 78, T('In transit', 'Em trânsito', 'En tránsito')[L], 13, 800, C['blue'][1])
+    for i, t in enumerate(['TLS 1.2+ / HTTPS', T('VPN, IPsec, private links', 'VPN, IPsec, links privados', 'VPN, IPsec, enlaces privados'), T('mutual TLS between services', 'TLS mútuo entre serviços', 'TLS mutuo entre servicios')]):
+        b += text(48, 114 + i * 32, '• ' + (t if isinstance(t, str) else t[L]), 11, 700, INK, anchor='start')
+    b += box(320, 52, 270, 170, 'teal', 12) + text(455, 78, T('At rest', 'Em repouso', 'En reposo')[L], 13, 800, C['teal'][1])
+    for i, t in enumerate([T('disks, buckets, databases, backups', 'discos, buckets, bancos, backups', 'discos, buckets, bases de datos, copias'), T('provider-managed keys (default)', 'chaves gerenciadas pelo provedor (padrão)', 'claves administradas por el proveedor (predeterminado)'), T('customer-managed keys in a KMS/HSM', 'chaves do cliente num KMS/HSM', 'claves del cliente en un KMS/HSM')]):
+        b += text(338, 114 + i * 32, '• ' + t[L], 10, 700, INK, anchor='start')
+    b += box(610, 52, 280, 170, 'violet', 12) + text(750, 78, T('In use', 'Em uso', 'En uso')[L], 13, 800, C['violet'][1])
+    for i, t in enumerate([T('confidential computing', 'computação confidencial', 'computación confidencial'), T('memory encrypted by the CPU', 'memória criptografada pela CPU', 'memoria cifrada por la CPU'), T('tokenisation, masking', 'tokenização, mascaramento', 'tokenización, enmascaramiento')]):
+        b += text(628, 114 + i * 32, '• ' + t[L], 11, 700, INK, anchor='start')
+    b += box(30, 240, 860, 186, 'amber', 12) + text(W / 2, 266, T('Envelope encryption', 'Criptografia de envelope', 'Cifrado de sobre')[L], 13, 800, C['amber'][1])
+    b += box(60, 290, 160, 60, 'slate', 10) + text(140, 316, T('Data', 'Dados', 'Datos')[L], 12, 800, INK) + text(140, 336, 'customers.csv', 9, 700, MUTED, mono=True)
+    b += arrow(220, 320, 300, 320) + text(260, 308, 'DEK', 10, 800, C['amber'][1])
+    b += box(300, 290, 170, 60, 'slate', 10) + text(385, 316, T('Encrypted data', 'Dados criptografados', 'Datos cifrados')[L], 11, 800, INK) + text(385, 336, T('stored anywhere', 'guardado em qualquer lugar', 'guardado en cualquier sitio')[L], 9, 700, MUTED)
+    b += box(540, 290, 150, 60, 'slate', 10) + text(615, 316, 'DEK', 12, 800, INK) + text(615, 336, T('data key', 'chave de dados', 'clave de datos')[L], 9, 700, MUTED)
+    b += arrow(690, 320, 740, 320) + text(715, 308, 'KEK', 10, 800, C['amber'][1])
+    b += box(740, 290, 130, 60, 'slate', 10) + text(805, 316, T('Wrapped DEK', 'DEK embrulhada', 'DEK envuelta')[L], 11, 800, INK) + text(805, 336, T('beside the data', 'junto aos dados', 'junto a los datos')[L], 9, 700, MUTED)
+    b += text(W / 2, 382, T('The KEK never leaves the KMS. Rotating it re-wraps small DEKs; deleting it makes the data unreadable (crypto-shredding).', 'A KEK nunca sai do KMS. Rotacioná-la reembrulha DEKs pequenas; apagá-la torna os dados ilegíveis (crypto-shredding).', 'La KEK nunca sale del KMS. Rotarla vuelve a envolver DEK pequeñas; borrarla hace ilegibles los datos (crypto-shredding).')[L], 10, 800, INK)
+    b += text(W / 2, 404, T('Secrets (passwords, tokens) belong in a secrets manager or vault, never in code.', 'Segredos (senhas, tokens) ficam num gerenciador de segredos ou cofre, nunca no código.', 'Los secretos (contraseñas, tokens) van en un gestor de secretos o almacén, nunca en el código.')[L], 10, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v4_ch17_ops(L):
+    title = T('Security operations in the cloud', 'Operações de segurança na nuvem', 'Operaciones de seguridad en la nube')[L]
+    W, H = 920, 440; b = text(W / 2, 30, title, 19, 700)
+    tools = [('blue', 'CSPM', T('finds misconfigurations: public buckets, open ports, no MFA', 'acha erros de configuração: buckets públicos, portas abertas, sem MFA', 'detecta errores de configuración: buckets públicos, puertos abiertos, sin MFA')),
+             ('teal', T('Vulnerability management', 'Gestão de vulnerabilidades', 'Gestión de vulnerabilidades'), T('scan images, VMs, dependencies; patch by risk', 'varrer imagens, VMs, dependências; corrigir por risco', 'analizar imágenes, VM, dependencias; parchear por riesgo')),
+             ('violet', 'CWPP', T('protects running workloads: VMs, containers, serverless', 'protege workloads em execução: VMs, contêineres, serverless', 'protege cargas en ejecución: VM, contenedores, serverless')),
+             ('amber', 'SIEM / SOAR', T('collects logs, correlates, alerts and automates response', 'coleta logs, correlaciona, alerta e automatiza a resposta', 'recopila registros, correlaciona, alerta y automatiza la respuesta'))]
+    for i, (col, n, d) in enumerate(tools):
+        x = 30 + (i % 2) * 435; y = 52 + (i // 2) * 92
+        b += box(x, y, 425, 80, col, 12) + text(x + 212, y + 30, n if isinstance(n, str) else n[L], 13, 800, C[col][1]) + text(x + 212, y + 56, d[L], 10, 700, INK)
+    b += box(30, 246, 860, 170, 'rose', 12) + text(W / 2, 272, T('Incident response, adapted to the cloud', 'Resposta a incidentes, adaptada à nuvem', 'Respuesta a incidentes, adaptada a la nube')[L], 13, 800, C['rose'][1])
+    ph = [(T('Prepare', 'Preparar', 'Preparar'), T('logging on, runbooks, break-glass', 'logs ligados, runbooks, break-glass', 'registros activos, runbooks, break-glass')), (T('Detect', 'Detectar', 'Detectar'), T('alerts, anomalies, reports', 'alertas, anomalias, relatos', 'alertas, anomalías, avisos')), (T('Contain', 'Conter', 'Contener'), T('revoke keys, isolate with NSG', 'revogar chaves, isolar com NSG', 'revocar claves, aislar con NSG')), (T('Eradicate and recover', 'Erradicar e recuperar', 'Erradicar y recuperar'), T('rebuild from clean images', 'reconstruir de imagens limpas', 'reconstruir desde imágenes limpias')), (T('Learn', 'Aprender', 'Aprender'), T('fix the root cause, add controls', 'corrigir a causa raiz, mais controles', 'corregir la causa raíz, más controles'))]
+    for i, (n, d) in enumerate(ph):
+        x = 46 + i * 168
+        b += box(x, 292, 152, 104, 'slate', 10) + text(x + 76, 324, n[L], 11, 800, INK, wrapn=18) + text(x + 76, 362, d[L], 9, 700, MUTED, wrapn=22)
+        if i < 4: b += arrow(x + 152, 344, x + 168, 344)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v4-ch17-shared': v4_ch17_shared, 'v4-ch17-iam': v4_ch17_iam, 'v4-ch17-net': v4_ch17_net, 'v4-ch17-crypto': v4_ch17_crypto, 'v4-ch17-ops': v4_ch17_ops})
