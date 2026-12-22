@@ -1450,3 +1450,74 @@ def v6_ch18_register(L):
 
 
 FIGS.update({'v6-ch18-tree': v6_ch18_tree, 'v6-ch18-types': v6_ch18_types, 'v6-ch18-xmr': v6_ch18_xmr, 'v6-ch18-audience': v6_ch18_audience, 'v6-ch18-register': v6_ch18_register})
+
+
+# ---------------------------------------------------------------- Chapter 19: teams, on-call and communication
+def v6_ch19_teams(L):
+    title = T('Ways to organize operations teams', 'Formas de organizar as equipes de operações', 'Formas de organizar los equipos de operaciones')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    items = [('slate', T('Technology towers', 'Torres de tecnologia', 'Torres tecnológicas'), T('network, servers, database:\ndeep skills, but many\nhandovers per incident', 'rede, servidores, banco:\nconhecimento profundo, mas\nmuitos repasses por incidente', 'red, servidores, base de datos:\nconocimiento profundo, pero\nmuchos traspasos por incidente')),
+             ('blue', T('Service or product teams', 'Equipes por serviço ou produto', 'Equipos por servicio o producto'), T('one team builds and runs\na service end to end;\nclear ownership', 'uma equipe constrói e opera\num serviço de ponta a ponta;\ndono claro', 'un equipo construye y opera\nun servicio de extremo a\nextremo; responsable claro')),
+             ('green', T('Platform team', 'Equipe de plataforma', 'Equipo de plataforma'), T('shared tools and\ninfrastructure offered\nas self-service', 'ferramentas e infraestrutura\ncompartilhadas, oferecidas\ncomo autoatendimento', 'herramientas e infraestructura\ncompartidas, ofrecidas\ncomo autoservicio')),
+             ('violet', T('Site reliability (SRE)', 'Confiabilidade de sites (SRE)', 'Fiabilidad de sitios (SRE)'), T('engineers who improve\nreliability with code,\nSLOs and automation', 'engenheiros que melhoram\na confiabilidade com código,\nSLOs e automação', 'ingenieros que mejoran\nla fiabilidad con código,\nSLO y automatización')),
+             ('amber', T('Operations centres', 'Centros de operações', 'Centros de operaciones'), T('NOC and SOC watch\nevents around the clock\nand coordinate response', 'NOC e SOC vigiam os\neventos 24 horas e\ncoordenam a resposta', 'el NOC y el SOC vigilan\nlos eventos las 24 horas\ny coordinan la respuesta')),
+             ('rose', T('Follow the sun', 'Siga o sol', 'Seguir al sol'), T('teams in different time\nzones hand work over\ninstead of night shifts', 'equipes em fusos diferentes\nrepassam o trabalho em vez\nde turnos noturnos', 'equipos en husos distintos\nse pasan el trabajo en lugar\nde hacer turnos de noche'))]
+    b = _grid6(b, items, L, hh=150, dy=84)
+    b += text(W / 2, 404, T('Most organizations mix these; what matters is clear ownership and few handovers for each service.', 'A maioria das organizações mistura esses modelos; o que importa é dono claro e poucos repasses por serviço.', 'La mayoría de las organizaciones los combina; lo que importa es un responsable claro y pocos traspasos por servicio.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v6_ch19_oncall(L):
+    title = T('A humane on-call arrangement', 'Um plantão humano', 'Una guardia humana')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    rows = [('blue', T('Rota', 'Escala', 'Turnos'), T('enough people (often six or more), primary and secondary, fair rotation, swaps allowed', 'gente suficiente (muitas vezes seis ou mais), primário e secundário, rodízio justo, trocas permitidas', 'suficientes personas (a menudo seis o más), principal y secundario, rotación justa, cambios permitidos')),
+            ('violet', T('Alerts', 'Alertas', 'Alertas'), T('only actionable pages; each with a runbook; review noisy alerts weekly (chapter 12)', 'só acionamentos que exigem ação; cada um com runbook; revisar alertas ruidosos toda semana (capítulo 12)', 'solo avisos accionables; cada uno con runbook; revisar las alertas ruidosas cada semana (capítulo 12)')),
+            ('amber', T('Escalation', 'Escalonamento', 'Escalado'), T('clear path if the primary does not answer; who to call for what; when to declare a major incident', 'caminho claro se o primário não responder; quem chamar para quê; quando declarar incidente grave', 'vía clara si el principal no responde; a quién llamar para qué; cuándo declarar un incidente mayor')),
+            ('green', T('Rest and pay', 'Descanso e pagamento', 'Descanso y pago'), T('time off after night calls; standby paid under labour rules (sobreaviso in Brazil)', 'folga depois de chamados noturnos; sobreaviso pago conforme a legislação trabalhista', 'descanso tras llamadas nocturnas; disponibilidad pagada según la normativa laboral (sobreaviso en Brasil)')),
+            ('slate', T('Handover and learning', 'Passagem e aprendizado', 'Traspaso y aprendizaje'), T('weekly handover, review of pages, fixes for repeat causes, training before joining', 'passagem semanal, revisão dos acionamentos, correção das causas repetidas, treinamento antes de entrar', 'traspaso semanal, revisión de avisos, corrección de causas repetidas, formación antes de entrar'))]
+    b = _rows6(b, rows, L, y0=52, step=66)
+    b += text(W / 2, 400, T('On-call should be sustainable: if people dread it, the system needs fixing, not the people.', 'O plantão deve ser sustentável: se as pessoas o temem, é o sistema que precisa de conserto, não as pessoas.', 'La guardia debe ser sostenible: si la gente la teme, hay que arreglar el sistema, no a las personas.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v6_ch19_handover(L):
+    title = T('A good shift handover', 'Uma boa passagem de turno', 'Un buen traspaso de turno')[L]
+    W, H = 920, 330; b = text(W / 2, 30, title, 19, 700)
+    steps = [('slate', T('Prepare', 'Preparar', 'Preparar'), T('update tickets,\nnote what is\nin progress', 'atualizar chamados,\nanotar o que está\nem andamento', 'actualizar tickets,\nanotar lo que está\nen curso')),
+             ('blue', T('Review', 'Revisar', 'Revisar'), T('open incidents,\nmonitoring status,\nchanges tonight', 'incidentes abertos,\nstatus do\nmonitoramento,\nmudanças da noite', 'incidentes abiertos,\nestado de la\nsupervisión,\ncambios de la noche')),
+             ('amber', T('Warn', 'Alertar', 'Avisar'), T('known risks,\nwatch items,\nwho to call', 'riscos conhecidos,\npontos de atenção,\nquem chamar', 'riesgos conocidos,\npuntos a vigilar,\na quién llamar')),
+             ('violet', T('Confirm', 'Confirmar', 'Confirmar'), T('the next shift\nrepeats back and\naccepts ownership', 'o turno seguinte\nrepete e assume\na responsabilidade', 'el turno siguiente\nrepite y asume\nla responsabilidad')),
+             ('green', T('Record', 'Registrar', 'Registrar'), T('handover note in\nthe tool, linked\nto tickets', 'nota de passagem\nna ferramenta, ligada\naos chamados', 'nota de traspaso\nen la herramienta,\nvinculada a tickets'))]
+    b = _flow6(b, steps, L, h=200)
+    b += text(W / 2, 300, T('Incidents get lost between shifts more often than inside them.', 'Os incidentes se perdem mais entre os turnos do que dentro deles.', 'Los incidentes se pierden más entre turnos que dentro de ellos.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v6_ch19_roles(L):
+    title = T('Roles in a major incident', 'Papéis num incidente grave', 'Roles en un incidente mayor')[L]
+    W, H = 920, 400; b = text(W / 2, 30, title, 19, 700)
+    b += box(330, 52, 260, 70, 'rose', 12) + text(460, 80, T('Incident commander', 'Coordenador do incidente', 'Responsable del incidente')[L], 14, 800, C['rose'][1]) + text(460, 104, T('leads, decides, keeps time', 'lidera, decide, controla o tempo', 'dirige, decide, controla el tiempo')[L], 11, 700, INK)
+    kids = [(140, 'blue', T('Technical lead', 'Líder técnico', 'Líder técnico'), T('coordinates the fix;\nassigns experts', 'coordena a correção;\ndistribui os especialistas', 'coordina la solución;\nasigna a los expertos')),
+            (360, 'green', T('Communications lead', 'Líder de comunicação', 'Responsable de comunicación'), T('updates users, managers,\nstatus page, on time', 'atualiza usuários, gestores\ne página de status no prazo', 'informa a usuarios, directivos\ny página de estado a tiempo')),
+            (580, 'amber', T('Scribe', 'Escriba', 'Relator'), T('timeline, decisions,\nactions, for the review', 'linha do tempo, decisões,\nações, para a revisão', 'cronología, decisiones,\nacciones, para la revisión')),
+            (800, 'violet', T('Supplier liaison', 'Contato com fornecedor', 'Enlace con proveedor'), T('works with suppliers\nand escalates', 'trabalha com os\nfornecedores e escala', 'trabaja con proveedores\ny escala'))]
+    for x, col, n, d in kids:
+        b += arrow(460, 122, x, 170) + box(x - 100, 170, 200, 86, col, 10) + text(x, 196, n[L], 12, 800, C[col][1], wrapn=22) + text(x, 230, d[L], 10, 700, INK)
+    b += box(40, 286, 840, 60, 'slate', 10) + text(460, 310, T('Subject matter experts', 'Especialistas', 'Especialistas')[L], 12, 800, C['slate'][1]) + text(460, 332, T('network, database, application, security: they fix; they do not also run the call or write updates', 'rede, banco, aplicação, segurança: eles corrigem; não conduzem a chamada nem escrevem as atualizações', 'red, base de datos, aplicación, seguridad: ellos reparan; no dirigen la llamada ni escriben las actualizaciones')[L], 10, 700, INK)
+    b += text(W / 2, 376, T('In a small incident one person may hold several roles; in a big one, separate them.', 'Num incidente pequeno, uma pessoa pode acumular papéis; num grande, separe-os.', 'En un incidente pequeño una persona puede tener varios roles; en uno grande, sepárelos.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v6_ch19_comms(L):
+    title = T('Who hears what, how and when', 'Quem fica sabendo do quê, como e quando', 'Quién se entera de qué, cómo y cuándo')[L]
+    W, H = 920, 380; b = text(W / 2, 30, title, 19, 700)
+    rows = [('rose', T('Responders', 'Quem está respondendo', 'Quienes responden'), T('incident channel or bridge call: continuous, technical, focused', 'canal do incidente ou ponte: contínuo, técnico, focado', 'canal del incidente o puente: continuo, técnico, centrado')),
+            ('amber', T('Service desk', 'Central de serviços', 'Mesa de servicio'), T('short brief and script for callers; known error; updates as they change', 'resumo curto e roteiro para quem liga; erro conhecido; atualizações a cada mudança', 'resumen breve y guion para quien llama; error conocido; novedades al cambiar')),
+            ('blue', T('Users and customers', 'Usuários e clientes', 'Usuarios y clientes'), T('status page, app banner, email: impact, workaround, next update time', 'página de status, aviso no app, e-mail: impacto, contorno, próxima atualização', 'página de estado, aviso en la app, correo: impacto, alternativa, próxima novedad')),
+            ('violet', T('Managers and executives', 'Gestores e executivos', 'Directivos'), T('regular summary: business impact, ETA if known, decisions needed', 'resumo regular: impacto no negócio, previsão se houver, decisões necessárias', 'resumen periódico: impacto en el negocio, previsión si la hay, decisiones necesarias')),
+            ('slate', T('Regulators and partners', 'Reguladores e parceiros', 'Reguladores y socios'), T('when required by law or contract, through the agreed channel and owner', 'quando exigido por lei ou contrato, pelo canal e responsável combinados', 'cuando lo exija la ley o el contrato, por el canal y responsable acordados'))]
+    b = _rows6(b, rows, L, y0=52, step=62)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v6-ch19-teams': v6_ch19_teams, 'v6-ch19-oncall': v6_ch19_oncall, 'v6-ch19-handover': v6_ch19_handover, 'v6-ch19-roles': v6_ch19_roles, 'v6-ch19-comms': v6_ch19_comms})
