@@ -869,3 +869,89 @@ def v5_ch09_laps(L):
 
 
 FIGS.update({'v5-ch09-flow': v5_ch09_flow, 'v5-ch09-actions': v5_ch09_actions, 'v5-ch09-epsec': v5_ch09_epsec, 'v5-ch09-mde': v5_ch09_mde, 'v5-ch09-laps': v5_ch09_laps})
+
+
+# ---------------- Chapter 10: Updates ----------------
+def v5_ch10_types(L):
+    title = T('Kinds of Windows updates', 'Tipos de atualização do Windows', 'Tipos de actualizaciones de Windows')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    rows = [('rose', T('Quality update (B release)', 'Atualização de qualidade (versão B)', 'Actualización de calidad (versión B)'), T('monthly, second Tuesday ("Patch Tuesday"); cumulative security and fixes', 'mensal, segunda terça-feira ("Patch Tuesday"); cumulativa, segurança e correções', 'mensual, segundo martes ("Patch Tuesday"); acumulativa, seguridad y correcciones')),
+            ('amber', T('Optional preview', 'Prévia opcional', 'Versión preliminar opcional'), T('later in the month; non-security fixes and new features to test early', 'mais tarde no mês; correções sem segurança e recursos novos para testar', 'más tarde en el mes; correcciones sin seguridad y funciones nuevas para probar')),
+            ('violet', T('Out-of-band', 'Fora de banda', 'Fuera de banda'), T('any day, for urgent fixes; often expedited', 'qualquer dia, para correções urgentes; muitas vezes aceleradas', 'cualquier día, para correcciones urgentes; a menudo aceleradas')),
+            ('blue', T('Feature update', 'Atualização de recursos', 'Actualización de características'), T('yearly, second half (26H2); new version and new support clock', 'anual, segundo semestre (26H2); nova versão e novo prazo de suporte', 'anual, segundo semestre (26H2); nueva versión y nuevo plazo de soporte')),
+            ('green', T('Drivers and firmware', 'Drivers e firmware', 'Controladores y firmware'), T('from OEMs through Windows Update; approve automatically or manually', 'dos OEMs pelo Windows Update; aprovação automática ou manual', 'de los OEM mediante Windows Update; aprobación automática o manual')),
+            ('slate', T('Defender intelligence', 'Inteligência do Defender', 'Inteligencia de Defender'), T('several times a day; keeps antivirus detections current', 'várias vezes ao dia; mantém as detecções do antivírus atuais', 'varias veces al día; mantiene al día las detecciones del antivirus'))]
+    for i, (col, n, d) in enumerate(rows):
+        y = 52 + i * 60
+        b += box(30, y, 860, 52, col, 8) + text(46, y + 22, n[L], 13, 800, C[col][1], anchor='start') + text(46, y + 42, d[L], 10, 700, INK, anchor='start')
+    return svg(W, H, b, title)
+
+
+def v5_ch10_rings(L):
+    title = T('Deployment rings: let a few devices find problems first', 'Anéis de implantação: poucos dispositivos acham os problemas antes', 'Anillos de implementación: pocos dispositivos encuentran antes los problemas')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    rings = [('rose', 'Test', T('IT lab devices', 'dispositivos de laboratório', 'equipos de laboratorio'), '0', '1%'), ('amber', 'Ring 1', T('IT staff and\nvolunteers', 'TI e\nvoluntários', 'TI y\nvoluntarios'), '1', '5%'),
+             ('violet', 'Ring 2', T('a sample of\nevery team', 'amostra de\ncada equipe', 'muestra de\ncada equipo'), '5', '20%'), ('blue', 'Ring 3', T('most users', 'a maioria\ndos usuários', 'la mayoría\nde usuarios'), '9', '70%'), ('slate', 'Last', T('critical or\nfragile devices', 'dispositivos críticos\nou frágeis', 'equipos críticos\no frágiles'), '14', '4%')]
+    for i, (col, n, who, d, pct) in enumerate(rings):
+        x = 30 + i * 176
+        b += box(x, 60, 160, 210, col, 12) + text(x + 80, 92, n, 15, 800, C[col][1]) + text(x + 80, 128, who[L], 11, 700, INK)
+        b += text(x + 80, 196, T('deferral', 'adiamento', 'aplazamiento')[L], 10, 700, MUTED) + text(x + 80, 222, d + (T(' day', ' dia', ' día') if d == '1' else T(' days', ' dias', ' días'))[L], 15, 800, INK) + text(x + 80, 254, pct + T(' of devices', ' dos dispositivos', ' de equipos')[L], 10, 700, MUTED)
+        if i < 4:
+            b += arrow(x + 160, 165, x + 176, 165)
+    b += box(30, 292, 860, 100, 'green', 12) + text(W / 2, 320, T('When something breaks', 'Quando algo quebra', 'Cuando algo se rompe')[L], 13, 800, C['green'][1])
+    b += text(W / 2, 350, T('pause the ring (up to 35 days) so later rings stop; uninstall the update from affected rings; resume when fixed', 'pause o anel (até 35 dias) para os anéis seguintes pararem; desinstale a atualização nos anéis afetados; retome quando corrigir', 'pause el anillo (hasta 35 días) para que se detengan los siguientes; desinstale la actualización en los anillos afectados; reanude al corregir')[L], 11, 700, INK)
+    b += text(W / 2, 374, T('Example values: choose your own deferrals and deadlines', 'Valores de exemplo: escolha os seus adiamentos e prazos', 'Valores de ejemplo: elija sus propios aplazamientos y plazos')[L], 10, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v5_ch10_hotpatch(L):
+    title = T('A hotpatch year', 'Um ano de hotpatch', 'Un año de hotpatch')[L]
+    W, H = 920, 400; b = text(W / 2, 30, title, 19, 700)
+    months = T('Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec', 'jan fev mar abr mai jun jul ago set out nov dez', 'ene feb mar abr may jun jul ago sep oct nov dic')[L].split()
+    for i, m in enumerate(months):
+        base = i % 3 == 0
+        col = 'amber' if base else 'green'
+        x = 30 + i * 72
+        b += box(x, 60, 64, 110, col, 10) + text(x + 32, 92, m, 13, 800, C[col][1]) + text(x + 32, 128, T('baseline', 'base', 'base')[L] if base else 'hotpatch', 10, 800, INK) + text(x + 32, 150, T('restart', 'reinicia', 'reinicia')[L] if base else T('no restart', 'sem reiniciar', 'sin reiniciar')[L], 9, 700, MUTED)
+    b += box(30, 196, 860, 176, 'blue', 12) + text(W / 2, 226, T('Requirements and behaviour', 'Requisitos e comportamento', 'Requisitos y comportamiento')[L], 13, 800, C['blue'][1])
+    req = [T('Windows 11 Enterprise 24H2 or later; Windows Enterprise E3/E5 (or equivalent) licence', 'Windows 11 Enterprise 24H2 ou posterior; licença Windows Enterprise E3/E5 (ou equivalente)', 'Windows 11 Enterprise 24H2 o posterior; licencia Windows Enterprise E3/E5 (o equivalente)'),
+           T('virtualization-based security (VBS) on; managed with Intune quality update policies (Autopatch)', 'segurança baseada em virtualização (VBS) ligada; gerenciado por políticas de qualidade do Intune (Autopatch)', 'seguridad basada en virtualización (VBS) activada; administrado con directivas de calidad de Intune (Autopatch)'),
+           T('on by default since May 2026 for eligible devices not in a quality update policy', 'ligado por padrão desde maio de 2026 para dispositivos elegíveis fora de uma política de qualidade', 'activado por defecto desde mayo de 2026 para equipos aptos sin directiva de calidad'),
+           T('protection applies at once; the restart waits for the next baseline month', 'a proteção vale na hora; o reinício espera o próximo mês de base', 'la protección se aplica al instante; el reinicio espera al siguiente mes base')]
+    for j, r in enumerate(req):
+        b += text(W / 2, 262 + j * 28, '• ' + r[L], 11, 700, INK)
+    return svg(W, H, b, title)
+
+
+def v5_ch10_do(L):
+    title = T('Delivery Optimization: download once, share locally', 'Otimização de Entrega: baixe uma vez, compartilhe localmente', 'Optimización de distribución: descargar una vez, compartir en local')[L]
+    W, H = 920, 430; b = text(W / 2, 30, title, 19, 700)
+    b += box(340, 56, 240, 64, 'slate', 12) + text(460, 94, T('Microsoft cloud (CDN)', 'Nuvem da Microsoft (CDN)', 'Nube de Microsoft (CDN)')[L], 13, 800, INK)
+    b += box(340, 156, 240, 64, 'violet', 12) + text(460, 186, 'Connected Cache', 13, 800, C['violet'][1]) + text(460, 206, T('on-site cache server (optional)', 'servidor de cache local (opcional)', 'servidor de caché local (opcional)')[L], 10, 700, INK)
+    b += arrow(460, 120, 460, 156)
+    for i in range(4):
+        x = 110 + i * 190
+        b += box(x, 262, 130, 60, 'blue', 10) + text(x + 65, 298, 'PC', 13, 800, C['blue'][1])
+        b += arrow(460, 220, x + 65, 262)
+    for i in range(3):
+        x = 110 + i * 190
+        b += f'<line x1="{x + 130}" y1="292" x2="{x + 190}" y2="292" stroke="{C["green"][1]}" stroke-width="3" stroke-dasharray="6 4"/>'
+    b += text(W / 2, 346, T('peers on the same network (or group) share pieces of the update', 'pares na mesma rede (ou grupo) compartilham pedaços da atualização', 'los equipos de la misma red (o grupo) comparten trozos de la actualización')[L], 11, 700, C['green'][1])
+    b += text(W / 2, 384, T('Download modes: 0 HTTP only · 1 LAN · 2 Group (group ID) · 3 Internet · 99 Simple', 'Modos de download: 0 só HTTP · 1 LAN · 2 Grupo (ID de grupo) · 3 Internet · 99 Simples', 'Modos de descarga: 0 solo HTTP · 1 LAN · 2 Grupo (ID de grupo) · 3 Internet · 99 Simple')[L], 11, 800, INK)
+    b += text(W / 2, 410, T('Also: bandwidth limits, cache size and age, minimum RAM and disk for peering', 'Também: limites de banda, tamanho e idade do cache, RAM e disco mínimos', 'También: límites de ancho de banda, tamaño y edad de la caché, RAM y disco mínimos')[L], 10, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v5_ch10_platforms(L):
+    title = T('Updates beyond Windows', 'Atualizações além do Windows', 'Actualizaciones más allá de Windows')[L]
+    W, H = 920, 320; b = text(W / 2, 30, title, 19, 700)
+    cols = [('slate', 'Apple', T('declarative software update\n(only option from OS 27)\n\ntarget version and\nenforcement date/time,\nor "enforce latest" with a delay\n\ndeferrals and notifications\nin Software Update Settings', 'atualização declarativa\n(única opção a partir do OS 27)\n\nversão de destino e\ndata/hora de aplicação,\nou "aplicar a mais recente" com atraso\n\nadiamentos e notificações\nnas Configurações de Atualização', 'actualización declarativa\n(única opción desde OS 27)\n\nversión de destino y\nfecha/hora de aplicación,\no "aplicar la última" con retraso\n\naplazamientos y avisos\nen Ajustes de actualización')),
+            ('green', 'Android', T('system update policy\n(fully managed, dedicated,\ncorporate work profile)\n\nautomatic, postpone,\nor a maintenance window\n\nfreeze periods (up to 90 days);\nvendor FOTA for Samsung, Zebra', 'política de atualização\n(totalmente gerenciado, dedicado,\nperfil de trabalho corporativo)\n\nautomática, adiar\nou janela de manutenção\n\nperíodos de congelamento (até 90 dias);\nFOTA do fabricante: Samsung, Zebra', 'directiva de actualización\n(totalmente administrado, dedicado,\nperfil de trabajo corporativo)\n\nautomática, posponer\no ventana de mantenimiento\n\nperiodos de congelación (hasta 90 días);\nFOTA del fabricante: Samsung, Zebra')),
+            ('blue', T('Microsoft apps', 'Apps da Microsoft', 'Apps de Microsoft'), T('Microsoft 365 Apps channels:\nCurrent, Monthly Enterprise,\nSemi-Annual Enterprise\n\nEdge: automatic updates,\noptional target version\n\nStore apps: updated\nby the Store or Intune', 'canais do Microsoft 365 Apps:\nAtual, Empresarial Mensal,\nEmpresarial Semestral\n\nEdge: atualização automática,\nversão de destino opcional\n\napps da Store: atualizados\npela Store ou pelo Intune', 'canales de Microsoft 365 Apps:\nActual, Empresarial mensual,\nEmpresarial semestral\n\nEdge: actualización automática,\nversión de destino opcional\n\napps de Store: actualizadas\npor la Store o Intune'))]
+    for i, (col, n, d) in enumerate(cols):
+        x = 30 + i * 296
+        b += box(x, 60, 268, 240, col, 12) + text(x + 134, 94, n if isinstance(n, str) else n[L], 16, 800, C[col][1]) + text(x + 134, 134, d[L], 11, 700, INK)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v5-ch10-types': v5_ch10_types, 'v5-ch10-rings': v5_ch10_rings, 'v5-ch10-hotpatch': v5_ch10_hotpatch, 'v5-ch10-do': v5_ch10_do, 'v5-ch10-platforms': v5_ch10_platforms})
