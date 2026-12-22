@@ -692,3 +692,86 @@ def v5_ch07_w365(L):
 
 
 FIGS.update({'v5-ch07-flow': v5_ch07_flow, 'v5-ch07-modes': v5_ch07_modes, 'v5-ch07-esp': v5_ch07_esp, 'v5-ch07-upgrade': v5_ch07_upgrade, 'v5-ch07-w365': v5_ch07_w365})
+
+
+# ---------------- Chapter 8: Configuring devices ----------------
+def v5_ch08_types(L):
+    title = T('Ways to configure devices in Intune', 'Formas de configurar dispositivos no Intune', 'Formas de configurar dispositivos en Intune')[L]
+    W, H = 920, 470; b = text(W / 2, 30, title, 19, 700)
+    rows = [('green', T('Settings catalog', 'Catálogo de configurações', 'Catálogo de configuración'), T('thousands of searchable settings (incl. ADMX); Windows, macOS, iOS/iPadOS', 'milhares de configurações pesquisáveis (inclui ADMX); Windows, macOS, iOS/iPadOS', 'miles de ajustes con búsqueda (incluye ADMX); Windows, macOS, iOS/iPadOS'), T('start here', 'comece aqui', 'empiece aquí')),
+            ('blue', T('Templates', 'Modelos', 'Plantillas'), T('Wi-Fi, VPN, email, certificates, device restrictions, kiosk, Domain Join', 'Wi-Fi, VPN, e-mail, certificados, restrições, quiosque, Domain Join', 'wifi, VPN, correo, certificados, restricciones, quiosco, Domain Join'), T('grouped features', 'recursos agrupados', 'funciones agrupadas')),
+            ('violet', T('Imported ADMX', 'ADMX importado', 'ADMX importado'), T('upload a third-party ADMX/ADML pair, then configure its policies', 'envie um par ADMX/ADML de terceiros e configure as políticas', 'suba un par ADMX/ADML de terceros y configure sus directivas'), T('apps not in catalog', 'apps fora do catálogo', 'apps fuera del catálogo')),
+            ('amber', T('Custom', 'Personalizado', 'Personalizado'), T('OMA-URI (Windows CSPs), .mobileconfig (Apple), OEMConfig (Android)', 'OMA-URI (CSPs do Windows), .mobileconfig (Apple), OEMConfig (Android)', 'OMA-URI (CSP de Windows), .mobileconfig (Apple), OEMConfig (Android)'), T('last resort', 'último recurso', 'último recurso')),
+            ('rose', T('Scripts and remediations', 'Scripts e correções', 'Scripts y correcciones'), T('PowerShell or shell scripts; detect-and-fix script pairs on a schedule', 'scripts PowerShell ou shell; pares detectar-e-corrigir agendados', 'scripts de PowerShell o shell; pares detectar y corregir programados'), T('what policy can\'t do', 'o que política não faz', 'lo que la directiva no hace')),
+            ('slate', T('Endpoint security', 'Segurança de endpoints', 'Seguridad de puntos de conexión'), T('antivirus, firewall, disk encryption, ASR, account protection (Chapter 9)', 'antivírus, firewall, criptografia, ASR, proteção de conta (Capítulo 9)', 'antivirus, firewall, cifrado, ASR, protección de cuentas (capítulo 9)'), T('security teams', 'equipes de segurança', 'equipos de seguridad'))]
+    for i, (col, n, d, u) in enumerate(rows):
+        y = 52 + i * 66
+        b += box(30, y, 860, 58, col, 8) + text(46, y + 24, n[L], 13, 800, C[col][1], anchor='start') + text(46, y + 45, d[L], 10, 700, INK, anchor='start') + text(874, y + 34, u[L], 11, 800, C[col][1], anchor='end')
+    b += text(W / 2, 462, T('The legacy Administrative Templates profile is read-only; its settings live in the settings catalog.', 'O antigo perfil Modelos Administrativos é só leitura; as configurações estão no catálogo.', 'El antiguo perfil Plantillas administrativas es de solo lectura; sus ajustes están en el catálogo.')[L], 11, 700, MUTED)
+    return svg(W, H + 10, b, title)
+
+
+def v5_ch08_assign(L):
+    title = T('How an assignment reaches a device', 'Como uma atribuição chega a um dispositivo', 'Cómo llega una asignación a un dispositivo')[L]
+    W, H = 920, 350; b = text(W / 2, 30, title, 19, 700)
+    cols = [('blue', T('1. Groups', '1. Grupos', '1. Grupos'), T('include: user or device groups,\nor All users / All devices\n\nexclude: groups that must\nnever get it (wins)', 'incluir: grupos de usuários ou\ndispositivos, ou Todos os usuários /\nTodos os dispositivos\n\nexcluir: grupos que nunca\ndevem receber (vence)', 'incluir: grupos de usuarios o\ndispositivos, o Todos los usuarios /\nTodos los dispositivos\n\nexcluir: grupos que nunca\ndeben recibirla (gana)')),
+            ('violet', T('2. Filter', '2. Filtro', '2. Filtro'), T('optional, one per assignment:\ninclude or exclude devices by\nproperties such as OS version,\nmanufacturer, model, ownership,\nenrollment profile', 'opcional, um por atribuição:\nincluir ou excluir por propriedades\ncomo versão do sistema,\nfabricante, modelo, propriedade,\nperfil de registro', 'opcional, uno por asignación:\nincluir o excluir por propiedades\ncomo versión del sistema,\nfabricante, modelo, propiedad,\nperfil de inscripción')),
+            ('green', T('3. Device', '3. Dispositivo', '3. Dispositivo'), T('evaluated at check-in;\nsettings applied; status\nreported: Succeeded, Error,\nConflict, Not applicable,\nPending', 'avaliado no check-in;\nconfigurações aplicadas; status:\nÊxito, Erro, Conflito,\nNão aplicável, Pendente', 'evaluado al sincronizar;\najustes aplicados; estado:\nCorrecto, Error, Conflicto,\nNo aplicable, Pendiente'))]
+    for i, (col, n, d) in enumerate(cols):
+        x = 30 + i * 296
+        b += box(x, 60, 268, 200, col, 12) + text(x + 134, 94, n[L], 15, 800, C[col][1]) + text(x + 134, 140, d[L], 11, 700, INK)
+        if i < 2:
+            b += arrow(x + 268, 160, x + 296, 160)
+    b += box(30, 280, 860, 52, 'amber', 10) + text(W / 2, 312, T('Tip: use filters, not dynamic groups, for simple device properties; they are evaluated instantly at check-in.', 'Dica: use filtros, não grupos dinâmicos, para propriedades simples; são avaliados na hora do check-in.', 'Consejo: use filtros, no grupos dinámicos, para propiedades sencillas; se evalúan al instante al sincronizar.')[L], 11, 700, INK)
+    return svg(W, H, b, title)
+
+
+def v5_ch08_conflict(L):
+    title = T('When policies disagree', 'Quando as políticas discordam', 'Cuando las directivas no coinciden')[L]
+    W, H = 920, 450; b = text(W / 2, 30, title, 19, 700)
+    rows = [('rose', T('Same setting, different values', 'Mesma configuração, valores diferentes', 'Mismo ajuste, valores distintos'), T('two profiles reach one device → status Conflict; the setting may not apply. Fix: one owner per setting.', 'dois perfis chegam ao mesmo dispositivo → status Conflito; a configuração pode não ser aplicada. Solução: um dono por configuração.', 'dos perfiles llegan al mismo dispositivo → estado Conflicto; el ajuste puede no aplicarse. Solución: un dueño por ajuste.')),
+            ('violet', T('Include and exclude', 'Incluir e excluir', 'Incluir y excluir'), T('a device in both an included and an excluded group is excluded. Exclusion wins.', 'um dispositivo num grupo incluído e num excluído fica excluído. A exclusão vence.', 'un dispositivo en un grupo incluido y en uno excluido queda excluido. Gana la exclusión.')),
+            ('blue', T('User and device groups', 'Grupos de usuários e de dispositivos', 'Grupos de usuarios y de dispositivos'), T('don\'t mix them in include/exclude for one assignment; exclude like with like.', 'não misture os dois em incluir/excluir numa atribuição; exclua o mesmo tipo.', 'no los mezcle en incluir/excluir de una asignación; excluya el mismo tipo.')),
+            ('amber', T('Group Policy and MDM', 'Diretiva de Grupo e MDM', 'Directiva de grupo y MDM'), T('on hybrid PCs both can set a value; the MDMWinsOverGP setting makes Intune win.', 'em PCs híbridos os dois definem valores; a configuração MDMWinsOverGP faz o Intune vencer.', 'en PC híbridos ambos fijan valores; el ajuste MDMWinsOverGP hace que gane Intune.')),
+            ('green', T('Compliance and security', 'Conformidade e segurança', 'Cumplimiento y seguridad'), T('the most restrictive compliance value wins; avoid setting one thing in two policy types.', 'o valor de conformidade mais restritivo vence; evite definir algo em dois tipos de política.', 'gana el valor de cumplimiento más restrictivo; evite fijar algo en dos tipos de directiva.'))]
+    for i, (col, n, d) in enumerate(rows):
+        y = 52 + i * 78
+        b += box(30, y, 860, 68, col, 8) + text(46, y + 26, n[L], 13, 800, C[col][1], anchor='start') + text(46, y + 50, d[L], 10, 700, INK, anchor='start')
+    return svg(W, H, b, title)
+
+
+def v5_ch08_rbac(L):
+    title = T('Intune role-based access control', 'Controle de acesso baseado em funções do Intune', 'Control de acceso basado en roles de Intune')[L]
+    W, H = 920, 330; b = text(W / 2, 30, title, 19, 700)
+    parts = [('blue', T('Role', 'Função', 'Rol'), T('WHAT they can do', 'O QUE podem fazer', 'QUÉ pueden hacer'), T('built-in (Help Desk Operator,\nPolicy and Profile Manager,\nApplication Manager...) or\ncustom permissions', 'interna (Help Desk Operator,\nPolicy and Profile Manager,\nApplication Manager...) ou\npermissões personalizadas', 'integrado (Help Desk Operator,\nPolicy and Profile Manager,\nApplication Manager...) o\npermisos personalizados')),
+             ('violet', T('Members', 'Membros', 'Miembros'), T('WHO gets the role', 'QUEM recebe a função', 'QUIÉN recibe el rol'), T('a group of admins,\nfor example\n"IT-Helpdesk-Lisbon"', 'um grupo de administradores,\npor exemplo\n"IT-Helpdesk-Lisbon"', 'un grupo de administradores,\npor ejemplo\n"IT-Helpdesk-Lisbon"')),
+             ('green', T('Scope groups', 'Grupos de escopo', 'Grupos de ámbito'), T('WHICH users and devices', 'QUAIS usuários e dispositivos', 'QUÉ usuarios y dispositivos'), T('they can act on, for\nexample "Lisbon users"\nand "Lisbon devices"', 'em que podem agir, por\nexemplo "Lisbon users"\ne "Lisbon devices"', 'sobre los que pueden actuar,\npor ejemplo "Lisbon users"\ny "Lisbon devices"')),
+             ('amber', T('Scope tags', 'Marcas de escopo', 'Etiquetas de ámbito'), T('WHICH objects they see', 'QUAIS objetos veem', 'QUÉ objetos ven'), T('policies, apps and devices\ntagged "Lisbon" are\nvisible to them;\nothers are hidden', 'políticas, apps e dispositivos\ncom a marca "Lisbon"\nficam visíveis;\nos outros ficam ocultos', 'directivas, apps y dispositivos\ncon la etiqueta "Lisbon"\nson visibles;\nlos demás se ocultan'))]
+    for i, (col, n, q, d) in enumerate(parts):
+        x = 30 + i * 218
+        b += box(x, 60, 202, 210, col, 12) + text(x + 101, 94, n[L], 15, 800, C[col][1]) + text(x + 101, 122, q[L], 11, 800, INK) + text(x + 101, 176, d[L], 11, 700, INK)
+        if i < 3:
+            b += text(x + 210, 170, '+', 18, 800, MUTED)
+    b += text(W / 2, 306, T('Role assignment = role + members + scope groups (+ scope tags). Use the least privilege that does the job.', 'Atribuição de função = função + membros + grupos de escopo (+ marcas de escopo). Use o menor privilégio suficiente.', 'Asignación de rol = rol + miembros + grupos de ámbito (+ etiquetas). Use el mínimo privilegio suficiente.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v5_ch08_remed(L):
+    title = T('Remediations: detect, fix, report', 'Correções: detectar, corrigir, relatar', 'Correcciones: detectar, corregir, informar')[L]
+    W, H = 920, 400; b = text(W / 2, 30, title, 19, 700)
+    steps = [('slate', T('Schedule', 'Agenda', 'Programación'), T('once, hourly or daily,\nassigned to a group', 'uma vez, por hora ou\npor dia, para um grupo', 'una vez, cada hora o\ncada día, a un grupo')),
+             ('blue', T('Detection script', 'Script de detecção', 'Script de detección'), T('exit 0 = fine\nexit 1 = problem found', 'exit 0 = tudo bem\nexit 1 = problema', 'exit 0 = todo bien\nexit 1 = problema')),
+             ('rose', T('Remediation script', 'Script de correção', 'Script de corrección'), T('runs only after exit 1;\nfixes the problem', 'roda só após exit 1;\ncorrige o problema', 'se ejecuta solo tras exit 1;\ncorrige el problema')),
+             ('green', T('Report', 'Relatório', 'Informe'), T('without issues, issue fixed,\nissue recurred, failed;\noutput of each script', 'sem problemas, corrigido,\nvoltou a ocorrer, falhou;\nsaída de cada script', 'sin problemas, corregido,\nrepetido, error;\nsalida de cada script'))]
+    for i, (col, n, d) in enumerate(steps):
+        x = 30 + i * 222
+        b += box(x, 60, 198, 170, col, 12) + text(x + 99, 96, n[L], 14, 800, C[col][1]) + text(x + 99, 144, d[L], 11, 700, INK)
+        if i < 3:
+            b += arrow(x + 198, 145, x + 222, 145)
+    b += box(30, 254, 860, 124, 'amber', 12) + text(W / 2, 284, T('Platform scripts vs remediations', 'Scripts de plataforma x correções', 'Scripts de plataforma frente a correcciones')[L], 13, 800, C['amber'][1])
+    b += text(W / 2, 324, T('Platform script: runs once per device (or again if changed), as system or user, through the Intune Management Extension.', 'Script de plataforma: roda uma vez por dispositivo (ou de novo se mudar), como sistema ou usuário, pela Intune Management Extension.', 'Script de plataforma: se ejecuta una vez por dispositivo (o de nuevo si cambia), como sistema o usuario, mediante Intune Management Extension.')[L], 11, 700, INK)
+    b += text(W / 2, 360, T('Remediation: a detect/fix pair on a schedule, with reporting; needs Windows Enterprise E3/E5 (or equivalent) licences.', 'Correção: par detectar/corrigir agendado, com relatório; exige licenças Windows Enterprise E3/E5 (ou equivalentes).', 'Corrección: par detectar/corregir programado, con informes; requiere licencias Windows Enterprise E3/E5 (o equivalentes).')[L], 11, 700, INK)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v5-ch08-types': v5_ch08_types, 'v5-ch08-assign': v5_ch08_assign, 'v5-ch08-conflict': v5_ch08_conflict, 'v5-ch08-rbac': v5_ch08_rbac, 'v5-ch08-remed': v5_ch08_remed})
