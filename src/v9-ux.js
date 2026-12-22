@@ -143,7 +143,7 @@
   }
 
   // ---------- coverage: domains of each exam, lessons, questions, learner accuracy
-  const EXAMS = [['tp', 'tp'], ['c1', 'ap', '1'], ['c2', 'ap', '2'], ['n', 'n']].concat(['md', 'sc3', 'sec', 'cld', 'ccna', 'lnx', 'itil'].map(x => [x, x])).filter(x => window.CERTMAP && CERTMAP[x[0]]);
+  const EXAMS = [['tp', 'tp'], ['c1', 'ap', '1'], ['c2', 'ap', '2'], ['n', 'n']].concat(['md', 'sc3', 'sec', 'cld', 'ccna', 'lnx', 'itil', 'pjp', 'psm'].map(x => [x, x])).filter(x => window.CERTMAP && CERTMAP[x[0]]);
   function domainsOf(modId) { // -> ['tp:1','c1:3',...]
     const r = (window.TQ_RW || {})[modId]; if (!r) return [];
     return (r.tp || []).map(n => 'tp:' + n).concat((r.ap || []).map(s => 'c' + s)).concat((r.n || []).map(n => 'n:' + n)).concat(r.ex || []);

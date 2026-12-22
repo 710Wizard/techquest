@@ -46,7 +46,7 @@
     writing: TL(`Coming soon|Em breve|Próximamente`), soon: TL(`This chapter is coming soon.|Este capítulo estará disponível em breve.|Este capítulo estará disponible próximamente.`),
     gbH: TL(`Gradebook|Boletim|Calificaciones`), read: TL(`Read|Leitura|Lectura`), review: TL(`Review|Revisão|Repaso`), quiz: TL(`Quiz|Quiz|Cuestionario`), practice: TL(`Practice|Prática|Práctica`), status: TL(`Status|Situação|Estado`),
     done: TL(`Complete|Concluída|Completada`), inprog: TL(`In progress|Em andamento|En curso`), todo: TL(`Not started|Não iniciada|Sin empezar`),
-    libraryH: TL(`TechQuest Library|Biblioteca TechQuest|Biblioteca TechQuest`), libraryP: TL(`This course is Volume 1 of the TechQuest Library. The library also includes Networking, Security, Cloud, Linux and Virtualization, Modern Device Management, and IT Service Management and Operations, with Architecture and Project Leadership coming soon.|Este curso é o Volume 1 da Biblioteca TechQuest. A biblioteca também inclui Redes, Segurança, Nuvem, Linux e Virtualização, Gerenciamento Moderno de Dispositivos, e Gestão de Serviços de TI e Operações, com Arquitetura e Liderança de Projetos em breve.|Este curso es el Volumen 1 de la Biblioteca TechQuest. La biblioteca también incluye Redes, Seguridad, Nube, Linux y Virtualización, Gestión Moderna de Dispositivos, y Gestión de Servicios de TI y Operaciones, con Arquitectura y Liderazgo de Proyectos próximamente.`),
+    libraryH: TL(`TechQuest Library|Biblioteca TechQuest|Biblioteca TechQuest`), libraryP: TL(`This course is Volume 1 of the TechQuest Library. The library also includes Networking, Security, Cloud, Linux and Virtualization, Modern Device Management, IT Service Management and Operations, and Architecture, Delivery and Project Leadership.|Este curso é o Volume 1 da Biblioteca TechQuest. A biblioteca também inclui Redes, Segurança, Nuvem, Linux e Virtualização, Gerenciamento Moderno de Dispositivos, Gestão de Serviços de TI e Operações, e Arquitetura, Entrega e Liderança de Projetos.|Este curso es el Volumen 1 de la Biblioteca TechQuest. La biblioteca también incluye Redes, Seguridad, Nube, Linux y Virtualización, Gestión Moderna de Dispositivos, Gestión de Servicios de TI y Operaciones, y Arquitectura, Entrega y Liderazgo de Proyectos.`),
     // unit page
     tabRead: TL(`Read & listen|Ler e ouvir|Leer y escuchar`), tabRev: TL(`Review questions|Questões de revisão|Preguntas de repaso`), tabQuiz: TL(`Quiz|Quiz|Cuestionario`), tabPrac: TL(`Labs & lessons|Laboratórios e lições|Laboratorios y lecciones`),
     listen: TL(`Listen|Ouvir|Escuchar`), pause: TL(`Pause|Pausar|Pausar`), contents: TL(`Sections|Seções|Índice`), size: TL(`Text size|Tamanho do texto|Tamaño del texto`), speed: TL(`Speed|Velocidade|Velocidad`),
@@ -319,6 +319,51 @@
     `Running IT Operations: Teams, On-Call and Communication|Operando a TI: equipes, plantão e comunicação|Operar la TI: equipos, guardias y comunicación`,
     `Exam Preparation and IT Service Management Careers|Preparação para a prova e carreiras em gestão de serviços de TI|Preparación del examen y carreras en gestión de servicios de TI`,
   ].map(TL);
+  const PJ = ['pjp:1', 'pjp:2', 'pjp:3', 'pjp:4'];
+  const UNITS7 = [
+    { mods: ['pm1', 'pm2'], labs: ['itsm', 'code'], doms: ['pjp:1', 'psm:1', 'arc:1'], kw: /project|program|portfolio|architect|agile|deliver|lead/i },
+    { mods: ['pm1', 'itim1'], labs: ['itsm'], doms: ['pjp:1', 'pjp:4'], kw: /project|program|portfolio|operation|pmo|governance|temporary/i },
+    { mods: ['pm1', 'pm2'], labs: ['itsm'], doms: ['pjp:1', 'psm:1'], kw: /agile|predictive|waterfall|hybrid|scrum|kanban|iterat|approach|methodolog/i },
+    { mods: ['pm1', 'itim1'], labs: ['itsm'], doms: ['pjp:2', 'pjp:3'], kw: /charter|business case|stakeholder|kickoff|raci|sponsor|roi|initiat/i },
+    { mods: ['pm1'], labs: ['itsm', 'code'], doms: ['pjp:1', 'pjp:2', 'pjp:3'], kw: /scope|wbs|schedule|critical path|float|gantt|estimat|requirement/i },
+    { mods: ['pm1', 'itim1'], labs: ['itsm'], doms: ['pjp:1', 'pjp:3'], kw: /budget|cost|resource|vendor|rfq|rfp|rfi|sow|contract|ev\b|cpi|spi/i },
+    { mods: ['pm1'], labs: ['itsm'], doms: ['pjp:1', 'pjp:3'], kw: /risk|issue|quality|transfer|mitigat|register|test/i },
+    { mods: ['pm1', 'itsm2'], labs: ['itsm'], doms: ['pjp:1', 'pjp:2', 'pjp:4'], kw: /communicat|channel|change request|change control|conflict|meeting|stakeholder/i },
+    { mods: ['pm1'], labs: ['itsm'], doms: ['pjp:2', 'pjp:3'], kw: /phase gate|closing|lessons|status|monitor|accept|burndown|report/i },
+    { mods: ['pm2'], labs: ['itsm'], doms: ['psm:1', 'psm:2'], kw: /scrum|sprint|product owner|scrum master|developer|increment|backlog|pillar|value/i },
+    { mods: ['pm2'], labs: ['itsm', 'code'], doms: ['psm:2', 'psm:3'], kw: /backlog|sprint|done|team|scal|stakeholder|estimat/i },
+    { mods: ['pm2', 'itsm2'], labs: ['cloudops', 'code'], doms: ['psm:3', 'pjp:4'], kw: /kanban|lean|flow|ci\/cd|deploy|staging|devops|environment/i },
+    { mods: ['pm2'], labs: ['itsm'], doms: ['psm:3', 'pjp:2'], kw: /product|requirement|stakeholder|value|business case|backlog/i },
+    { mods: ['cl3'], labs: ['cloudops'], doms: ['arc:1'], kw: /architect|decision|quality attribute|capabilit|non-functional/i },
+    { mods: ['itim1'], labs: ['itsm'], doms: ['arc:1'], kw: /togaf|adm|enterprise|capabilit|architect/i },
+    { mods: ['cl3', 'az1', 'az2'], labs: ['cloudops'], doms: ['arc:2'], kw: /cloud|availability zone|well-architected|microservice|rehost|migrat|pillar/i },
+    { mods: ['sec1', 'cl4'], labs: ['cloudops', 'code'], doms: ['arc:3', 'pjp:4'], kw: /zero trust|api|gateway|data|lgpd|pci|integrat|security/i },
+    { mods: ['itim1', 'sec1'], labs: ['itsm'], doms: ['pjp:4'], kw: /governance|compliance|lgpd|pci|steering|portfolio|privacy/i },
+    { mods: ['job1', 'job2', 'job3'], labs: ['itsm', 'desk'], doms: ['pjp:1', 'psm:3'], kw: /conflict|lead|team|change|stakeholder|communicat/i },
+    { mods: [], labs: ['itsm', 'code'], doms: PJ.concat(['psm:1', 'psm:2', 'psm:3', 'arc:1', 'arc:2', 'arc:3']), kw: /./ },
+  ];
+  const TITLES7 = [
+    `The Big Picture: Architecture, Delivery and Project Leadership|O panorama: arquitetura, entrega e liderança de projetos|El panorama: arquitectura, entrega y liderazgo de proyectos`,
+    `Projects, Programs, Portfolios and Operations|Projetos, programas, portfólios e operações|Proyectos, programas, portafolios y operaciones`,
+    `Delivery Approaches: Predictive, Agile and Hybrid|Abordagens de entrega: preditiva, ágil e híbrida|Enfoques de entrega: predictivo, ágil e híbrido`,
+    `Starting a Project: Business Case, Charter and Stakeholders|Iniciando um projeto: caso de negócio, termo de abertura e partes interessadas|Iniciar un proyecto: caso de negocio, acta de constitución e interesados`,
+    `Planning Scope and Schedule|Planejamento do escopo e do cronograma|Planificación del alcance y del cronograma`,
+    `Resources, Budget and Procurement|Recursos, orçamento e aquisições|Recursos, presupuesto y adquisiciones`,
+    `Risk, Issues and Quality|Riscos, questões e qualidade|Riesgos, incidencias y calidad`,
+    `Communication and Change Control|Comunicação e controle de mudanças|Comunicación y control de cambios`,
+    `Executing, Monitoring and Closing Projects|Execução, monitoramento e encerramento de projetos|Ejecución, seguimiento y cierre de proyectos`,
+    `Scrum: The Framework|Scrum: o framework|Scrum: el marco de trabajo`,
+    `Scrum in Practice: Backlogs, Estimation and Scaling|Scrum na prática: backlogs, estimativas e escala|Scrum en la práctica: backlogs, estimación y escalado`,
+    `Kanban, Lean and DevOps Delivery|Kanban, Lean e entrega com DevOps|Kanban, Lean y entrega con DevOps`,
+    `Product Management and Requirements|Gestão de produtos e requisitos|Gestión de productos y requisitos`,
+    `Architecture Fundamentals|Fundamentos de arquitetura|Fundamentos de arquitectura`,
+    `Enterprise Architecture and TOGAF|Arquitetura corporativa e TOGAF|Arquitectura empresarial y TOGAF`,
+    `Solution and Cloud Architecture|Arquitetura de soluções e de nuvem|Arquitectura de soluciones y de nube`,
+    `Security, Data and Integration Architecture|Arquitetura de segurança, dados e integração|Arquitectura de seguridad, datos e integración`,
+    `IT Governance, Compliance and Portfolio Decisions|Governança de TI, conformidade e decisões de portfólio|Gobierno de TI, cumplimiento y decisiones de portafolio`,
+    `Leading People and Change|Liderando pessoas e mudanças|Liderar personas y cambios`,
+    `Exam Preparation and Delivery and Architecture Careers|Preparação para as provas e carreiras em entrega e arquitetura|Preparación de exámenes y carreras en entrega y arquitectura`,
+  ].map(TL);
   // Volumes the reader can open: id, route of its home page, chapter route prefix, label
   const VOLLIST = [
     { v: 'vol1', home: 'course', pfx: 'ch-', l: TL(`Volume 1 · IT Foundations and Support|Volume 1 · Fundamentos e Suporte de TI|Volumen 1 · Fundamentos y Soporte de TI`), units: UNITS1, titles: TITLES1 },
@@ -327,6 +372,7 @@
     { v: 'vol4', home: 'vol4', pfx: 'v4ch-', l: TL(`Volume 4 · Cloud, Linux and Virtualization|Volume 4 · Nuvem, Linux e Virtualização|Volumen 4 · Nube, Linux y Virtualización`), units: UNITS4, titles: TITLES4 },
     { v: 'vol5', home: 'vol5', pfx: 'v5ch-', l: TL(`Volume 5 · Modern Device Management|Volume 5 · Gerenciamento Moderno de Dispositivos|Volumen 5 · Gestión Moderna de Dispositivos`), units: UNITS5, titles: TITLES5 },
     { v: 'vol6', home: 'vol6', pfx: 'v6ch-', l: TL(`Volume 6 · IT Service Management and Operations|Volume 6 · Gestão de Serviços de TI e Operações|Volumen 6 · Gestión de Servicios de TI y Operaciones`), units: UNITS6, titles: TITLES6 },
+    { v: 'vol7', home: 'vol7', pfx: 'v7ch-', l: TL(`Volume 7 · Architecture, Delivery and Project Leadership|Volume 7 · Arquitetura, Entrega e Liderança de Projetos|Volumen 7 · Arquitectura, Entrega y Liderazgo de Proyectos`), units: UNITS7, titles: TITLES7 },
   ];
   let UNITS = UNITS1, TITLES = TITLES1;
   const IDXV = {};

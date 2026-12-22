@@ -1,0 +1,38 @@
+{
+  "short": "Vol7",
+  "series": {
+    "en": "TechQuest Library",
+    "pt": "Biblioteca TechQuest",
+    "es": "Biblioteca TechQuest"
+  },
+  "volume": {
+    "en": "Volume 7",
+    "pt": "Volume 7",
+    "es": "Volumen 7"
+  },
+  "title": {
+    "en": "Architecture, Delivery and Project Leadership",
+    "pt": "Arquitetura, Entrega e Liderança de Projetos",
+    "es": "Arquitectura, Entrega y Liderazgo de Proyectos"
+  },
+  "subtitle": {
+    "en": "Business cases, scope, schedules, budgets, risk and change control; Scrum, Kanban and DevOps; product management; enterprise, solution and cloud architecture; governance and leadership. Prepares for CompTIA Project+ (PK0-005) and Scrum.org Professional Scrum Master I.",
+    "pt": "Casos de negócio, escopo, cronogramas, orçamentos, riscos e controle de mudanças; Scrum, Kanban e DevOps; gestão de produtos; arquitetura corporativa, de soluções e de nuvem; governança e liderança. Prepara para CompTIA Project+ (PK0-005) e Scrum.org Professional Scrum Master I.",
+    "es": "Casos de negocio, alcance, cronogramas, presupuestos, riesgos y control de cambios; Scrum, Kanban y DevOps; gestión de productos; arquitectura empresarial, de soluciones y de nube; gobierno y liderazgo. Prepara para CompTIA Project+ (PK0-005) y Scrum.org Professional Scrum Master I."
+  },
+  "edition": {
+    "en": "Preview edition · December 2026",
+    "pt": "Edição de prévia · dezembro de 2026",
+    "es": "Edición de vista previa · diciembre de 2026"
+  },
+  "legal": {
+    "en": "© 2026 TechQuest. All rights reserved. CompTIA and Project+ are trademarks of CompTIA; Professional Scrum Master and PSM are trademarks of Scrum.org; TOGAF® is a registered trademark of The Open Group; AWS, Microsoft Azure, Jira and other names are trademarks of their owners. This book is independent, is not endorsed by them and doesn't reproduce their publications: all explanations are original. Exam details were checked in December 2026; always confirm the current objectives with the exam provider.",
+    "pt": "© 2026 TechQuest. Todos os direitos reservados. CompTIA e Project+ são marcas da CompTIA; Professional Scrum Master e PSM são marcas da Scrum.org; TOGAF® é marca registrada do The Open Group; AWS, Microsoft Azure, Jira e outros nomes são marcas de seus donos. Este livro é independente, não é endossado por eles e não reproduz suas publicações: todas as explicações são originais. Os detalhes das provas foram conferidos em dezembro de 2026; confirme sempre os objetivos atuais com o fornecedor da prova.",
+    "es": "© 2026 TechQuest. Todos los derechos reservados. CompTIA y Project+ son marcas de CompTIA; Professional Scrum Master y PSM son marcas de Scrum.org; TOGAF® es una marca registrada de The Open Group; AWS, Microsoft Azure, Jira y otros nombres son marcas de sus dueños. Este libro es independiente, no está avalado por ellos y no reproduce sus publicaciones: todas las explicaciones son originales. Los detalles de los exámenes se revisaron en diciembre de 2026; confirma siempre los objetivos actuales con el proveedor del examen."
+  },
+  "chapters": [
+    {
+      "file": "ch01.md"
+    }
+  ]
+}

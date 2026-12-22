@@ -226,3 +226,39 @@ monitoring, assets, printers and end-user devices. ITIL text is never copied; al
 18. Measurement, reporting and continual improvement
 19. Running IT operations: teams, on-call and communication
 20. Exam preparation (ITIL Foundation Version 5) and IT service management careers
+
+## Volume 7 outline: Architecture, Delivery and Project Leadership
+Targets CompTIA **Project+ PK0-005** (V5, launched 8 November 2022; up to 90 questions, 90 minutes, pass 710 on 100–900;
+domains: Project management concepts 33% · Project life cycle phases 30% · Tools and documentation 19% · Basics of IT and governance 18%),
+Scrum.org **Professional Scrum Master I** (80 questions, 60 minutes, pass 85%; based on the 2020 Scrum Guide),
+and architecture foundations (TOGAF Standard, 10th Edition; cloud Well-Architected frameworks). Exam text is never copied; all explanations are original.
+
+**Part I. Foundations**
+1. The big picture: architecture, delivery and project leadership
+2. Projects, programs, portfolios and operations
+3. Delivery approaches: predictive, agile and hybrid
+
+**Part II. Project management**
+4. Starting a project: business case, charter and stakeholders
+5. Planning scope and schedule
+6. Resources, budget and procurement
+7. Risk, issues and quality
+8. Communication and change control
+9. Executing, monitoring and closing projects
+
+**Part III. Agile delivery**
+10. Scrum: the framework
+11. Scrum in practice: backlogs, estimation and scaling
+12. Kanban, Lean and DevOps delivery
+13. Product management and requirements
+
+**Part IV. Architecture**
+14. Architecture fundamentals
+15. Enterprise architecture and TOGAF
+16. Solution and cloud architecture
+17. Security, data and integration architecture
+
+**Part V. Leadership and career**
+18. IT governance, compliance and portfolio decisions
+19. Leading people and change
+20. Exam preparation (Project+, PSM I, architecture) and delivery and architecture careers
