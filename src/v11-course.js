@@ -43,7 +43,7 @@
     certP: TL(`Complete all 18 units and pass both A+ practice exams (Core 1: 675, Core 2: 700 on the 100–900 scale) to earn the TechQuest IT Support Specialist certificate. It shows what you studied; the official A+ certification is awarded by CompTIA after you pass its exams at a test center or online.|Conclua as 18 unidades e passe nos dois simulados A+ (Core 1: 675, Core 2: 700 na escala de 100–900) para ganhar o certificado TechQuest Especialista em Suporte de TI. Ele mostra o que você estudou; a certificação oficial A+ é dada pela CompTIA depois que você passa nas provas dela, num centro de testes ou online.|Completa las 18 unidades y aprueba los dos exámenes de práctica A+ (Core 1: 675, Core 2: 700 en la escala de 100–900) para obtener el certificado TechQuest Especialista en Soporte de TI. Muestra lo que estudiaste; la certificación oficial A+ la otorga CompTIA cuando apruebas sus exámenes en un centro de pruebas o en línea.`),
     examsBtn: TL(`Open the A+ practice exams|Abrir os simulados A+|Abrir los exámenes de práctica A+`), best: TL(`best|melhor|mejor`), notYet: TL(`not taken yet|ainda não feito|aún no presentado`),
     unitsH: TL(`Chapters|Capítulos|Capítulos`), unit: TL(`Chapter|Capítulo|Capítulo`), min: TL(`min|min|min`),
-    writing: TL(`Being written|Em produção|En redacción`), soon: TL(`This unit's chapter is being written and will open here as soon as it is finished.|O capítulo desta unidade está sendo escrito e vai abrir aqui assim que ficar pronto.|El capítulo de esta unidad se está escribiendo y se abrirá aquí en cuanto esté terminado.`),
+    writing: TL(`Coming soon|Em breve|Próximamente`), soon: TL(`This chapter is coming soon.|Este capítulo estará disponível em breve.|Este capítulo estará disponible próximamente.`),
     gbH: TL(`Gradebook|Boletim|Calificaciones`), read: TL(`Read|Leitura|Lectura`), review: TL(`Review|Revisão|Repaso`), quiz: TL(`Quiz|Quiz|Cuestionario`), practice: TL(`Practice|Prática|Práctica`), status: TL(`Status|Situação|Estado`),
     done: TL(`Complete|Concluída|Completada`), inprog: TL(`In progress|Em andamento|En curso`), todo: TL(`Not started|Não iniciada|Sin empezar`),
     libraryH: TL(`TechQuest Library|Biblioteca TechQuest|Biblioteca TechQuest`), libraryP: TL(`This course is Volume 1 of the TechQuest Library. Volumes 2 (Networking) and 3 (Security) are complete, and Volumes 4–7 (cloud and Linux, device management, IT service management, architecture and leadership) are on the way.|Este curso é o Volume 1 da Biblioteca TechQuest. Os Volumes 2 (Redes) e 3 (Segurança) estão completos, e os Volumes 4–7 (nuvem e Linux, gerenciamento de dispositivos, gestão de serviços de TI, arquitetura e liderança) estão a caminho.|Este curso es el Volumen 1 de la Biblioteca TechQuest. Los Volúmenes 2 (Redes) y 3 (Seguridad) están completos, y los Volúmenes 4–7 (nube y Linux, gestión de dispositivos, gestión de servicios de TI, arquitectura y liderazgo) están en camino.`),
@@ -218,11 +218,11 @@
     `Users, Groups, Permissions and Access Control|Usuários, grupos, permissões e controle de acesso|Usuarios, grupos, permisos y control de acceso`,
     `Linux Networking and Remote Access|Redes no Linux e acesso remoto|Redes en Linux y acceso remoto`,
     `Linux Security|Segurança no Linux|Seguridad en Linux`,
-    `Shell Scripting, Automation and Configuration Management|Scripts de shell, automação e gerenciamento de configuração|Scripts de shell, automatización y gestión de configuración`,
+    `Scripting, Automation and Configuration Management|Scripts, automação e gerenciamento de configuração|Scripts, automatización y gestión de la configuración`,
     `Cloud Networking and Storage|Redes e armazenamento na nuvem|Redes y almacenamiento en la nube`,
     `Deploying to the Cloud|Implantando na nuvem|Implementar en la nube`,
-    `Microsoft Azure Architecture and Core Services|Arquitetura e serviços principais do Microsoft Azure|Arquitectura y servicios principales de Microsoft Azure`,
-    `Azure Management, Governance, Pricing and Support|Gerenciamento, governança, preços e suporte no Azure|Administración, gobernanza, precios y soporte en Azure`,
+    `Azure Architecture and Core Services|Arquitetura e serviços principais do Azure|Arquitectura y servicios principales de Azure`,
+    `Azure Management, Governance and Cost|Gerenciamento, governança e custos do Azure|Administración, gobernanza y costes de Azure`,
     `Cloud Operations|Operações na nuvem|Operaciones en la nube`,
     `Cloud Security|Segurança na nuvem|Seguridad en la nube`,
     `DevOps Fundamentals and CI/CD|Fundamentos de DevOps e CI/CD|Fundamentos de DevOps y CI/CD`,
@@ -308,7 +308,7 @@
       <h2>${t(T.unitsH)}</h2>
       <div class="cr-units">${UNITS.map((u, i) => { const n = i + 1; const c = chap(lang, n) || chap('en', n); const s = unitState(A, n); return ready[i]
         ? `<button class="cr-unit ${s}" data-go="${PFX()}${n}"><span class="cr-n">${n}</span><span class="cr-ut"><b>${esc(c ? c.title : t(TITLES[i]))}</b><small>${c ? c.min + ' ' + t(T.min) + ' · ' : ''}${c ? c.rq : 30} ${t(T.tabRev).toLowerCase()} · ${u.labs.length} ${t(T.labs)}</small></span><span class="cr-st ${s}">${s === 'done' ? UIC('check', 16) + ' ' + t(T.done) : s === 'inprog' ? ring(unitPct(A, n), 26) : ''}</span></button>`
-        : `<div class="cr-unit locked"><span class="cr-n">${n}</span><span class="cr-ut"><b>${esc(t(TITLES[i]))}</b><small>${t(T.writing)}</small></span><span class="cr-st">✎</span></div>`; }).join('')}</div>
+        : `<div class="cr-unit locked"><span class="cr-n">${n}</span><span class="cr-ut"><b>${esc(t(TITLES[i]))}</b><small>${t(T.writing)}</small></span><span class="cr-st">◷</span></div>`; }).join('')}</div>
       <div class="cr-cols">
         <div class="panel"><h3>${t(T.outcomesH)}</h3><ul class="cr-list">${T.outcomes.map(o => `<li>${t(o)}</li>`).join('')}</ul></div>
         <div class="panel"><h3>${t(T.howH)}</h3><ol class="cr-list">${T.how.map(o => `<li>${t(o)}</li>`).join('')}</ol></div>
@@ -341,14 +341,14 @@
       <div class="crumb"><button data-go="home">${UIC('home', 16)} ${A.u('home')}</button> › <button data-go="library">${t(T.libraryH)}</button> › <span>${esc(t(VC().l))}</span></div>
       <div class="cr-hero"><div class="cr-hero-t">${volSel(A)}<span class="cr-kicker">${t(T.libraryH)}</span><h1>${esc(ix ? ix.title : t(VC().l))}</h1><p class="cr-sub">${esc(ix ? ix.sub : '')}</p>
         <p>${t(TL(`Every chapter opens here to read or listen to, with its figures, review questions with model answers, a practice quiz and matching labs.|Cada capítulo abre aqui para ler ou ouvir, com figuras, questões de revisão com respostas modelo, um quiz de prática e laboratórios relacionados.|Cada capítulo se abre aquí para leer o escuchar, con sus figuras, preguntas de repaso con respuestas modelo, un cuestionario de práctica y laboratorios relacionados.`))}</p>
-        <div class="cr-stats"><span><b>${nReady}/${UNITS.length}</b> ${t(TL('chapters ready|capítulos prontos|capítulos listos'))}</span><span><b>${Math.round(mins / 60)}</b> ${t(T.hours)}</span><span><b>${qn}</b> ${t(T.tabRev).toLowerCase()}</span></div></div>
+        <div class="cr-stats"><span><b>${nReady}</b> ${t(TL('chapters|capítulos|capítulos'))}</span><span><b>${Math.round(mins / 60)}</b> ${t(T.hours)}</span><span><b>${qn}</b> ${t(T.tabRev).toLowerCase()}</span></div></div>
         <div class="cr-prog"><h3>${t(T.yourProg)}</h3><div class="cr-big">${ring(Math.round(done / UNITS.length * 100), 92)}<div><b>${done}/${UNITS.length}</b><small>${t(T.unitsDone)}</small></div></div>
           <button class="btn cr-cont" data-go="${PFX()}${nextN}">${done || Object.keys(st(A)).length ? t(T.contNext) + ': ' + t(T.unit) + ' ' + nextN : t(T.start)} →</button></div></div>
       ${!ix ? `<div class="fb bad">${t(T.offline)}</div>` : ''}
       <h2>${t(TL('Chapters|Capítulos|Capítulos'))}</h2>
       <div class="cr-units">${UNITS.map((u, i) => { const n = i + 1; const c = chap(lang, n) || chap('en', n); const s = unitState(A, n); return ready[i]
         ? `<button class="cr-unit ${s}" data-go="${PFX()}${n}"><span class="cr-n">${n}</span><span class="cr-ut"><b>${esc(c.title)}</b><small>${c.min} ${t(T.min)} · ${c.rq} ${t(T.tabRev).toLowerCase()}</small></span><span class="cr-st ${s}">${s === 'done' ? UIC('check', 16) + ' ' + t(T.done) : s === 'inprog' ? ring(unitPct(A, n), 30) : '→'}</span></button>`
-        : `<div class="cr-unit locked"><span class="cr-n">${n}</span><span class="cr-ut"><b>${esc(t(TITLES[i]))}</b><small>${t(T.writing)}</small></span><span class="cr-st">✎</span></div>`; }).join('')}</div>
+        : `<div class="cr-unit locked"><span class="cr-n">${n}</span><span class="cr-ut"><b>${esc(t(TITLES[i]))}</b><small>${t(T.writing)}</small></span><span class="cr-st">◷</span></div>`; }).join('')}</div>
       <div class="panel"><h3>${t(T.libraryH)}</h3><p>${t(TL('Switch volumes with the menu at the top of this page or of any chapter.|Troque de volume pelo menu no alto desta página ou de qualquer capítulo.|Cambia de volumen con el menú en la parte superior de esta página o de cualquier capítulo.'))}</p><button class="btn ghost" data-go="library">${t(T.libraryH)} →</button></div>
     </div>`;
     A.bindGo($app); bindVol($app, A);
