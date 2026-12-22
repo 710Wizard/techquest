@@ -1864,3 +1864,101 @@ def v4_ch17_ops(L):
 
 
 FIGS.update({'v4-ch17-shared': v4_ch17_shared, 'v4-ch17-iam': v4_ch17_iam, 'v4-ch17-net': v4_ch17_net, 'v4-ch17-crypto': v4_ch17_crypto, 'v4-ch17-ops': v4_ch17_ops})
+
+
+# ---------- Chapter 18: DevOps and CI/CD ----------
+def v4_ch18_loop(L):
+    title = T('The DevOps loop', 'O ciclo DevOps', 'El ciclo DevOps')[L]
+    W, H = 920, 400; b = text(W / 2, 30, title, 19, 700)
+    left = [T('Plan', 'Planejar', 'Planificar'), T('Code', 'Codificar', 'Codificar'), T('Build', 'Construir', 'Compilar'), T('Test', 'Testar', 'Probar')]
+    right = [T('Release', 'Liberar', 'Publicar'), T('Deploy', 'Implantar', 'Implementar'), T('Operate', 'Operar', 'Operar'), T('Monitor', 'Monitorar', 'Supervisar')]
+    import math
+    for side, items, cx, col in [(0, left, 260, 'blue'), (1, right, 660, 'teal')]:
+        b += f'<ellipse cx="{cx}" cy="200" rx="190" ry="120" fill="none" stroke="{C[col][1]}" stroke-width="3" opacity=".55"/>'
+        for i, it in enumerate(items):
+            ang = math.radians(225 - i * 90) if side == 0 else math.radians(135 - i * 90)
+            x = cx + 190 * math.cos(ang); y = 200 - 120 * math.sin(ang)
+            b += box(x - 62, y - 22, 124, 44, col, 22) + text(x, y + 5, it[L], 12, 800, C[col][1])
+    b += text(260, 196, 'Dev', 22, 800, C['blue'][1]) + text(660, 196, 'Ops', 22, 800, C['teal'][1])
+    b += text(260, 222, T('ideas → working code', 'ideias → código funcionando', 'ideas → código que funciona')[L], 10, 700, MUTED) + text(660, 222, T('running service → feedback', 'serviço no ar → feedback', 'servicio en marcha → feedback')[L], 10, 700, MUTED)
+    b += text(W / 2, 360, T('Small batches, automation, shared ownership and fast feedback in both directions', 'Lotes pequenos, automação, responsabilidade compartilhada e feedback rápido nos dois sentidos', 'Lotes pequeños, automatización, responsabilidad compartida y feedback rápido en ambos sentidos')[L], 11, 800, INK)
+    return svg(W, H, b, title)
+
+
+def v4_ch18_branch(L):
+    title = T('Branching strategies', 'Estratégias de branches', 'Estrategias de ramas')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    def line(x1, y1, x2, y2, col): return f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{C[col][1]}" stroke-width="3"/>'
+    def dot(x, y, col): return f'<circle cx="{x}" cy="{y}" r="7" fill="#fff" stroke="{C[col][1]}" stroke-width="3"/>'
+    b += box(30, 52, 420, 340, 'teal', 12) + text(240, 78, T('Trunk-based development', 'Desenvolvimento baseado em trunk', 'Desarrollo basado en trunk')[L], 13, 800, C['teal'][1])
+    b += line(60, 200, 420, 200, 'teal') + text(60, 186, 'main', 11, 800, C['teal'][1], anchor='start', mono=True)
+    for i, x in enumerate([80, 150, 220, 290, 360, 410]):
+        b += dot(x, 200, 'teal')
+    for x0, x1 in [(110, 150), (250, 290)]:
+        b += f'<path d="M{x0 - 30} 200 Q{x0} 150 {x0 + 5} 150 L{x1 - 15} 150 Q{x1} 150 {x1} 200" fill="none" stroke="{C["blue"][1]}" stroke-width="2.5"/>'
+    b += text(240, 136, T('short-lived branches (hours to a day)', 'branches curtos (horas a um dia)', 'ramas de vida corta (horas a un día)')[L], 10, 700, C['blue'][1])
+    for i, t in enumerate([T('everyone merges to main daily', 'todos fazem merge em main diariamente', 'todos fusionan a main a diario'), T('feature flags hide unfinished work', 'feature flags escondem o que não está pronto', 'las feature flags ocultan lo inacabado'), T('main is always releasable', 'main está sempre pronto para lançar', 'main siempre se puede publicar'), T('fits continuous delivery', 'combina com entrega contínua', 'encaja con la entrega continua')]):
+        b += text(50, 252 + i * 32, '• ' + t[L], 11, 700, INK, anchor='start')
+    b += box(470, 52, 420, 340, 'violet', 12) + text(680, 78, T('Long-lived branches (Gitflow-style)', 'Branches de longa duração (estilo Gitflow)', 'Ramas de larga duración (estilo Gitflow)')[L], 13, 800, C['violet'][1])
+    rows = [('main', 120, 'violet'), ('develop', 165, 'blue'), ('feature/x', 210, 'amber')]
+    for n, y, col in rows:
+        b += line(560, y, 870, y, col) + text(490, y + 4, n, 10, 800, C[col][1], anchor='start', mono=True)
+    for x in (590, 840): b += dot(x, 120, 'violet')
+    for x in (600, 700, 800): b += dot(x, 165, 'blue')
+    for x in (620, 660, 740): b += dot(x, 210, 'amber')
+    b += line(600, 165, 620, 210, 'amber') + line(740, 210, 800, 165, 'amber') + line(800, 165, 840, 120, 'blue')
+    for i, t in enumerate([T('features live for weeks', 'features vivem por semanas', 'las funciones viven semanas'), T('release and hotfix branches', 'branches de release e hotfix', 'ramas de release y hotfix'), T('big, painful merges', 'merges grandes e dolorosos', 'fusiones grandes y dolorosas'), T('suits scheduled releases', 'serve para lançamentos agendados', 'sirve para publicaciones programadas')]):
+        b += text(490, 252 + i * 32, '• ' + t[L], 11, 700, INK, anchor='start')
+    return svg(W, H, b, title)
+
+
+def v4_ch18_pipeline(L):
+    title = T('A CI/CD pipeline', 'Um pipeline de CI/CD', 'Una canalización de CI/CD')[L]
+    W, H = 920, 400; b = text(W / 2, 30, title, 19, 700)
+    st = [('blue', T('Commit', 'Commit', 'Commit'), T('push or pull request', 'push ou pull request', 'push o pull request')), ('blue', T('Build', 'Build', 'Compilar'), T('compile, lint, image', 'compilar, lint, imagem', 'compilar, lint, imagen')), ('blue', T('Test', 'Testar', 'Probar'), T('unit, integration, security', 'unidade, integração, segurança', 'unitarias, integración, seguridad')), ('teal', T('Artifact', 'Artefato', 'Artefacto'), T('versioned, signed, stored', 'versionado, assinado, guardado', 'versionado, firmado, guardado')), ('teal', T('Staging', 'Homologação', 'Preproducción'), T('deploy and verify', 'implantar e verificar', 'implementar y verificar')), ('violet', T('Production', 'Produção', 'Producción'), T('canary, blue-green', 'canary, blue-green', 'canary, blue-green'))]
+    for i, (col, n, d) in enumerate(st):
+        x = 24 + i * 148
+        b += box(x, 120, 134, 90, col, 12) + text(x + 67, 152, n[L], 13, 800, C[col][1]) + text(x + 67, 178, d[L], 9, 700, INK, wrapn=20)
+        if i < 5: b += arrow(x + 134, 165, x + 148, 165)
+    b += f'<rect x="20" y="70" width="440" height="160" rx="14" fill="none" stroke="{C["blue"][1]}" stroke-dasharray="6 5" stroke-width="2"/>' + text(240, 92, T('Continuous integration', 'Integração contínua', 'Integración continua')[L], 12, 800, C['blue'][1])
+    b += f'<rect x="466" y="70" width="438" height="160" rx="14" fill="none" stroke="{C["teal"][1]}" stroke-dasharray="6 5" stroke-width="2"/>' + text(685, 92, T('Continuous delivery / deployment', 'Entrega / implantação contínua', 'Entrega / implementación continua')[L], 12, 800, C['teal'][1])
+    b += box(30, 256, 420, 120, 'amber', 12) + text(240, 282, T('Continuous delivery', 'Entrega contínua', 'Entrega continua')[L], 13, 800, C['amber'][1]) + text(240, 310, T('every change is ready to release;', 'toda mudança fica pronta para lançar;', 'cada cambio queda listo para publicar;')[L], 11, 700, INK) + text(240, 334, T('a person approves the production deploy', 'uma pessoa aprova a implantação em produção', 'una persona aprueba el despliegue a producción')[L], 11, 700, INK)
+    b += box(470, 256, 420, 120, 'rose', 12) + text(680, 282, T('Continuous deployment', 'Implantação contínua', 'Implementación continua')[L], 13, 800, C['rose'][1]) + text(680, 310, T('every change that passes all checks', 'toda mudança que passa em todas as verificações', 'cada cambio que supera todas las comprobaciones')[L], 11, 700, INK) + text(680, 334, T('goes to production automatically', 'vai para a produção automaticamente', 'va a producción automáticamente')[L], 11, 700, INK)
+    return svg(W, H, b, title)
+
+
+def v4_ch18_secure(L):
+    title = T('Testing and DevSecOps: shift left', 'Testes e DevSecOps: shift left', 'Pruebas y DevSecOps: shift left')[L]
+    W, H = 920, 440; b = text(W / 2, 30, title, 19, 700)
+    b += box(30, 52, 340, 360, 'blue', 12) + text(200, 78, T('Test pyramid', 'Pirâmide de testes', 'Pirámide de pruebas')[L], 13, 800, C['blue'][1])
+    lv = [(T('End-to-end / UI', 'Ponta a ponta / UI', 'Extremo a extremo / UI'), T('few, slow', 'poucos, lentos', 'pocas, lentas'), 'rose', 120), (T('Integration / API', 'Integração / API', 'Integración / API'), T('some', 'alguns', 'algunas'), 'amber', 200), (T('Unit tests', 'Testes de unidade', 'Pruebas unitarias'), T('many, fast, cheap', 'muitos, rápidos, baratos', 'muchas, rápidas, baratas'), 'green', 280)]
+    for i, (n, d, col, w) in enumerate(lv):
+        y = 110 + i * 88
+        b += box(200 - w / 2, y, w, 72, col, 10) + text(200, y + 32, n[L], 11, 800, C[col][1]) + text(200, y + 54, d[L], 10, 700, INK)
+    b += text(200, 392, T('plus smoke, load and security tests', 'mais testes de fumaça, carga e segurança', 'más pruebas de humo, carga y seguridad')[L], 10, 700, MUTED)
+    b += box(390, 52, 500, 360, 'violet', 12) + text(640, 78, T('Security checks in the pipeline', 'Verificações de segurança no pipeline', 'Comprobaciones de seguridad en la canalización')[L], 13, 800, C['violet'][1])
+    chk = [(T('Commit', 'Commit', 'Commit'), T('secret scanning, pre-commit hooks', 'varredura de segredos, hooks de pre-commit', 'análisis de secretos, hooks de pre-commit')), ('SAST', T('static analysis of source code', 'análise estática do código-fonte', 'análisis estático del código fuente')), ('SCA', T('known-vulnerable dependencies, licences, SBOM', 'dependências vulneráveis, licenças, SBOM', 'dependencias vulnerables, licencias, SBOM')), (T('IaC and image scan', 'Varredura de IaC e imagens', 'Análisis de IaC e imágenes'), T('misconfigurations, OS packages', 'erros de configuração, pacotes do SO', 'errores de configuración, paquetes del SO')), ('DAST', T('attack the running app in staging', 'atacar o app rodando em homologação', 'atacar la app en marcha en preproducción')), (T('Sign and attest', 'Assinar e atestar', 'Firmar y atestar'), T('only signed artifacts may deploy', 'só artefatos assinados podem ser implantados', 'solo se despliegan artefactos firmados'))]
+    for i, (n, d) in enumerate(chk):
+        y = 98 + i * 50
+        b += box(408, y, 464, 42, 'slate', 8) + text(424, y + 26, n if isinstance(n, str) else n[L], 11, 800, INK, anchor='start') + text(860, y + 26, d[L], 10, 700, MUTED, anchor='end')
+    return svg(W, H, b, title)
+
+
+def v4_ch18_gitops(L):
+    title = T('GitOps and the DORA metrics', 'GitOps e as métricas DORA', 'GitOps y las métricas DORA')[L]
+    W, H = 920, 430; b = text(W / 2, 30, title, 19, 700)
+    b += box(30, 52, 860, 160, 'teal', 12) + text(W / 2, 78, T('GitOps: Git is the source of truth; an agent makes the cluster match it', 'GitOps: o Git é a fonte da verdade; um agente faz o cluster ficar igual a ele', 'GitOps: Git es la fuente de verdad; un agente hace que el clúster coincida')[L], 12, 800, C['teal'][1])
+    nodes = [(T('Pull request', 'Pull request', 'Pull request'), T('review + approval', 'revisão + aprovação', 'revisión + aprobación')), (T('Git repository', 'Repositório Git', 'Repositorio Git'), T('desired state (YAML)', 'estado desejado (YAML)', 'estado deseado (YAML)')), (T('GitOps agent', 'Agente GitOps', 'Agente GitOps'), T('pulls and reconciles', 'puxa e reconcilia', 'extrae y reconcilia')), (T('Cluster', 'Cluster', 'Clúster'), T('actual state', 'estado real', 'estado real'))]
+    for i, (n, d) in enumerate(nodes):
+        x = 50 + i * 212
+        b += box(x, 102, 190, 84, 'slate', 10) + text(x + 95, 136, n[L], 12, 800, INK) + text(x + 95, 160, d[L], 10, 700, MUTED)
+        if i < 3: b += arrow(x + 190, 144, x + 212, 144)
+    b += box(30, 230, 860, 176, 'amber', 12) + text(W / 2, 256, T('DORA metrics: speed and stability together', 'Métricas DORA: velocidade e estabilidade juntas', 'Métricas DORA: velocidad y estabilidad juntas')[L], 13, 800, C['amber'][1])
+    m = [(T('Deployment frequency', 'Frequência de implantação', 'Frecuencia de despliegue'), T('how often you release', 'com que frequência você lança', 'con qué frecuencia publicas'), 'blue'), (T('Lead time for changes', 'Lead time de mudanças', 'Tiempo de entrega de cambios'), T('commit → running in production', 'commit → rodando em produção', 'commit → funcionando en producción'), 'blue'), (T('Change failure rate', 'Taxa de falha de mudanças', 'Tasa de fallos de cambios'), T('% of deploys causing incidents', '% das implantações que causam incidentes', '% de despliegues que causan incidentes'), 'rose'), (T('Time to restore', 'Tempo para restaurar', 'Tiempo de restauración'), T('how fast service comes back', 'quão rápido o serviço volta', 'qué tan rápido vuelve el servicio'), 'rose')]
+    for i, (n, d, col) in enumerate(m):
+        x = 50 + i * 212
+        b += box(x, 278, 190, 108, col, 10) + text(x + 95, 316, n[L], 11, 800, C[col][1], wrapn=22) + text(x + 95, 356, d[L], 9, 700, INK, wrapn=26)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v4-ch18-loop': v4_ch18_loop, 'v4-ch18-branch': v4_ch18_branch, 'v4-ch18-pipeline': v4_ch18_pipeline, 'v4-ch18-secure': v4_ch18_secure, 'v4-ch18-gitops': v4_ch18_gitops})
