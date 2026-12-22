@@ -955,3 +955,85 @@ def v5_ch10_platforms(L):
 
 
 FIGS.update({'v5-ch10-types': v5_ch10_types, 'v5-ch10-rings': v5_ch10_rings, 'v5-ch10-hotpatch': v5_ch10_hotpatch, 'v5-ch10-do': v5_ch10_do, 'v5-ch10-platforms': v5_ch10_platforms})
+
+
+# ---------------- Chapter 11: Apps ----------------
+def v5_ch11_types(L):
+    title = T('App types Intune can deliver', 'Tipos de app que o Intune entrega', 'Tipos de apps que entrega Intune')[L]
+    W, H = 920, 290; b = text(W / 2, 30, title, 19, 700)
+    cols = [('blue', 'Windows', T('Microsoft Store (WinGet)\nWin32 (.intunewin)\nMSI and MSIX (line-of-business)\nMicrosoft 365 Apps, Edge\nEnterprise App Catalog\nweb links', 'Microsoft Store (WinGet)\nWin32 (.intunewin)\nMSI e MSIX (linha de negócios)\nMicrosoft 365 Apps, Edge\nEnterprise App Catalog\nlinks da web', 'Microsoft Store (WinGet)\nWin32 (.intunewin)\nMSI y MSIX (línea de negocio)\nMicrosoft 365 Apps, Edge\nEnterprise App Catalog\nvínculos web')),
+            ('slate', 'iOS/iPadOS', T('App Store apps\nVolume Purchase (Apple Business)\nline-of-business (.ipa)\nweb clips\nbuilt-in apps', 'apps da App Store\ncompra por volume (Apple Business)\nlinha de negócios (.ipa)\nweb clips\napps internos', 'apps de App Store\ncompras por volumen (Apple Business)\nlínea de negocio (.ipa)\nclips web\napps integradas')),
+            ('violet', 'macOS', T('Volume Purchase apps\nPKG and DMG\nMicrosoft 365 Apps, Edge,\nDefender for Endpoint\nshell scripts', 'apps de compra por volume\nPKG e DMG\nMicrosoft 365 Apps, Edge,\nDefender for Endpoint\nscripts de shell', 'apps de compras por volumen\nPKG y DMG\nMicrosoft 365 Apps, Edge,\nDefender for Endpoint\nscripts de shell')),
+            ('green', 'Android', T('managed Google Play:\npublic, private and\nweb apps\nline-of-business (APK)\nsystem apps (dedicated)', 'Google Play gerenciado:\napps públicos, privados\ne da web\nlinha de negócios (APK)\napps do sistema (dedicados)', 'Google Play administrado:\napps públicas, privadas\ny web\nlínea de negocio (APK)\napps del sistema (dedicados)'))]
+    for i, (col, n, d) in enumerate(cols):
+        x = 30 + i * 218
+        b += box(x, 60, 202, 200, col, 12) + text(x + 101, 94, n, 16, 800, C[col][1]) + text(x + 101, 140, d[L], 11, 700, INK)
+    return svg(W, H, b, title)
+
+
+def v5_ch11_win32(L):
+    title = T('The life of a Win32 app in Intune', 'A vida de um app Win32 no Intune', 'La vida de una app Win32 en Intune')[L]
+    W, H = 920, 390; b = text(W / 2, 30, title, 19, 700)
+    steps = [('slate', T('Package', 'Empacotar', 'Empaquetar'), T('IntuneWinAppUtil wraps the\ninstaller into .intunewin', 'o IntuneWinAppUtil empacota\no instalador em .intunewin', 'IntuneWinAppUtil empaqueta\nel instalador en .intunewin')),
+             ('blue', T('Program', 'Programa', 'Programa'), T('install and uninstall\ncommands, system or user,\nreturn codes', 'comandos de instalar e\ndesinstalar, sistema ou\nusuário, códigos de retorno', 'comandos de instalar y\ndesinstalar, sistema o\nusuario, códigos de retorno')),
+             ('violet', T('Requirements', 'Requisitos', 'Requisitos'), T('OS version, architecture,\ndisk, RAM, or a\nscript or registry check', 'versão do sistema, arquitetura,\ndisco, RAM, ou uma\nverificação por script ou registro', 'versión del sistema, arquitectura,\ndisco, RAM, o una\ncomprobación por script o registro')),
+             ('rose', T('Detection', 'Detecção', 'Detección'), T('MSI product code, file or\nfolder, registry value,\nor custom script', 'código de produto MSI, arquivo\nou pasta, valor do registro,\nou script personalizado', 'código de producto MSI, archivo\no carpeta, valor del registro,\no script personalizado')),
+             ('amber', T('Relationships', 'Relações', 'Relaciones'), T('dependencies install first;\nsupersedence updates or\nreplaces older apps', 'dependências instalam antes;\na substituição atualiza\nou troca apps antigos', 'las dependencias se instalan\nantes; el reemplazo actualiza\no sustituye apps antiguas')),
+             ('green', T('Assign and run', 'Atribuir e executar', 'Asignar y ejecutar'), T('Intune Management Extension\ninstalls, detects, reports;\nlogs on the device', 'a Intune Management Extension\ninstala, detecta e relata;\nlogs no dispositivo', 'Intune Management Extension\ninstala, detecta e informa;\nregistros en el dispositivo'))]
+    for i, (col, n, d) in enumerate(steps):
+        r, c = divmod(i, 3)
+        x = 30 + c * 296; y = 60 + r * 156
+        b += box(x, y, 268, 130, col, 12) + text(x + 134, y + 34, n[L], 14, 800, C[col][1]) + text(x + 134, y + 72, d[L], 11, 700, INK)
+        if c < 2:
+            b += arrow(x + 268, y + 65, x + 296, y + 65)
+    b += arrow(30 + 2 * 296 + 134, 190, 30 + 134, 216)
+    b += text(W / 2, 378, T('If detection is wrong, Intune reinstalls forever or reports failure for an app that works.', 'Se a detecção estiver errada, o Intune reinstala sem parar ou informa falha de um app que funciona.', 'Si la detección es errónea, Intune reinstala sin fin o informa de un fallo en una app que funciona.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v5_ch11_intent(L):
+    title = T('Assignment intents', 'Intenções de atribuição', 'Intenciones de asignación')[L]
+    W, H = 920, 280; b = text(W / 2, 30, title, 19, 700)
+    items = [('rose', T('Required', 'Obrigatório', 'Requerido'), T('installed automatically;\nreinstalled if removed', 'instalado automaticamente;\nreinstalado se removido', 'se instala automáticamente;\nse reinstala si se quita')),
+             ('blue', T('Available for enrolled devices', 'Disponível para dispositivos registrados', 'Disponible para dispositivos inscritos'), T('users install it from\nthe Company Portal', 'o usuário instala pelo\nPortal da Empresa', 'el usuario la instala desde\nel Portal de empresa')),
+             ('green', T('Available with or without enrollment', 'Disponível com ou sem registro', 'Disponible con o sin inscripción'), T('for app protection on\npersonal devices (MAM)', 'para proteção de apps em\ndispositivos pessoais (MAM)', 'para protección de apps en\ndispositivos personales (MAM)')),
+             ('slate', T('Uninstall', 'Desinstalar', 'Desinstalar'), T('removed from devices\nin the group', 'removido dos dispositivos\ndo grupo', 'se quita de los dispositivos\ndel grupo'))]
+    for i, (col, n, d) in enumerate(items):
+        x = 30 + i * 218
+        b += box(x, 60, 202, 170, col, 12) + text(x + 101, 96, n[L], 13, 800, C[col][1], wrapn=20) + text(x + 101, 160, d[L], 11, 700, INK)
+    b += text(W / 2, 262, T('In conflicts, Required wins over Uninstall and Available; Uninstall wins over Available. Avoid conflicts.', 'Em conflitos, Obrigatório vence Desinstalar e Disponível; Desinstalar vence Disponível. Evite conflitos.', 'En conflictos, Requerido gana a Desinstalar y Disponible; Desinstalar gana a Disponible. Evite conflictos.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v5_ch11_mam(L):
+    title = T('App protection: a boundary around work data', 'Proteção de apps: um limite em volta dos dados de trabalho', 'Protección de apps: un límite alrededor de los datos de trabajo')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    b += box(30, 60, 460, 320, 'blue', 14) + text(260, 90, T('Policy-managed apps (work data)', 'Apps gerenciados por política (dados de trabalho)', 'Apps administradas por directiva (datos de trabajo)')[L], 13, 800, C['blue'][1])
+    for i, a in enumerate(['Outlook', 'Teams', 'Word', 'Edge', 'OneDrive', 'Excel']):
+        r, c = divmod(i, 3)
+        x = 60 + c * 140; y = 116 + r * 80
+        b += box(x, y, 120, 56, 'slate', 8) + text(x + 60, y + 34, a, 12, 800, INK)
+    b += text(260, 300, T('copy, paste and "open in" allowed\ninside the boundary; data encrypted;\nPIN or biometrics to open', 'copiar, colar e "abrir em" permitidos\ndentro do limite; dados criptografados;\nPIN ou biometria para abrir', 'copiar, pegar y "abrir en" permitidos\ndentro del límite; datos cifrados;\nPIN o biometría para abrir')[L], 11, 700, INK)
+    b += box(560, 60, 330, 150, 'rose', 14) + text(725, 90, T('Personal apps', 'Apps pessoais', 'Apps personales')[L], 13, 800, C['rose'][1]) + text(725, 132, T('personal email, social,\nchat, photo gallery', 'e-mail pessoal, redes sociais,\nchat, galeria de fotos', 'correo personal, redes sociales,\nchat, galería de fotos')[L], 11, 700, INK)
+    b += arrow(490, 150, 560, 150) + text(525, 136, '✕', 18, 800, C['rose'][1])
+    b += box(560, 230, 330, 150, 'amber', 14) + text(725, 260, T('If the rules fail', 'Se as regras falham', 'Si fallan las reglas')[L], 13, 800, C['amber'][1]) + text(725, 300, T('conditional launch: warn, block\naccess or wipe work data\n(jailbreak, old OS, offline too long)', 'inicialização condicional: avisar,\nbloquear ou apagar os dados de trabalho\n(jailbreak, sistema antigo, offline demais)', 'inicio condicional: avisar, bloquear\no borrar los datos de trabajo\n(jailbreak, sistema antiguo, sin conexión)')[L], 11, 700, INK)
+    b += text(W / 2, 406, T('Works on enrolled and personal devices; a selective wipe removes only work data.', 'Funciona em dispositivos registrados e pessoais; o apagamento seletivo remove só os dados de trabalho.', 'Funciona en dispositivos inscritos y personales; el borrado selectivo quita solo los datos de trabajo.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v5_ch11_levels(L):
+    title = T('The app protection data protection framework', 'O framework de proteção de dados das políticas de apps', 'El marco de protección de datos de las directivas de apps')[L]
+    W, H = 920, 290; b = text(W / 2, 30, title, 19, 700)
+    lv = [('green', T('Level 1: basic', 'Nível 1: básico', 'Nivel 1: básico'), T('PIN for access, encrypted\nwork data, selective wipe,\nminimum OS and app\nversions; minimal friction', 'PIN de acesso, dados de\ntrabalho criptografados,\napagamento seletivo, versões\nmínimas; pouco atrito', 'PIN de acceso, datos de\ntrabajo cifrados, borrado\nselectivo, versiones\nmínimas; poca fricción')),
+          ('blue', T('Level 2: enhanced', 'Nível 2: avançado', 'Nivel 2: mejorado'), T('level 1 plus: no data\ntransfer to personal apps,\nno backup, restricted\ncut/copy/paste', 'nível 1 mais: sem\ntransferência para apps pessoais,\nsem backup, copiar/colar\nrestrito', 'nivel 1 más: sin\ntransferencia a apps personales,\nsin copia de seguridad,\ncopiar/pegar restringido')),
+          ('rose', T('Level 3: high', 'Nível 3: alto', 'Nivel 3: alto'), T('level 2 plus: stronger PIN,\nno printing, device threat\nlevel, shorter offline\nperiods, newer OS', 'nível 2 mais: PIN mais forte,\nsem impressão, nível de ameaça\ndo dispositivo, offline mais\ncurto, sistema mais novo', 'nivel 2 más: PIN más fuerte,\nsin impresión, nivel de amenaza\ndel dispositivo, menos tiempo\nsin conexión, sistema más nuevo'))]
+    for i, (col, n, d) in enumerate(lv):
+        x = 30 + i * 296
+        b += box(x, 60, 268, 180, col, 12) + text(x + 134, 94, n[L], 14, 800, C[col][1]) + text(x + 134, 150, d[L], 11, 700, INK)
+        if i < 2:
+            b += arrow(x + 268, 150, x + 296, 150)
+    b += text(W / 2, 272, T('Start with level 2 for most users; use level 3 for people who handle the most sensitive data.', 'Comece com o nível 2 para a maioria; use o nível 3 para quem lida com os dados mais sensíveis.', 'Empiece con el nivel 2 para la mayoría; use el nivel 3 para quien maneja los datos más sensibles.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v5-ch11-types': v5_ch11_types, 'v5-ch11-win32': v5_ch11_win32, 'v5-ch11-intent': v5_ch11_intent, 'v5-ch11-mam': v5_ch11_mam, 'v5-ch11-levels': v5_ch11_levels})
