@@ -1044,3 +1044,82 @@ def v6_ch13_tests(L):
 
 
 FIGS.update({'v6-ch13-chain': v6_ch13_chain, 'v6-ch13-mtbf': v6_ch13_mtbf, 'v6-ch13-cap': v6_ch13_cap, 'v6-ch13-rto': v6_ch13_rto, 'v6-ch13-tests': v6_ch13_tests})
+
+
+# ---------------------------------------------------------------- Chapter 14: suppliers, security and risk
+def v6_ch14_types(L):
+    title = T('Not all suppliers need the same attention', 'Nem todo fornecedor precisa da mesma atenção', 'No todos los proveedores necesitan la misma atención')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    q = [('amber', 150, 56, T('Tactical', 'Tático', 'Táctico'), T('important to some services;\nmanage performance closely:\nprint fleet, field support', 'importante para alguns serviços;\ngerir o desempenho de perto:\nimpressão, suporte de campo', 'importante para algunos servicios;\ngestionar el rendimiento de cerca:\nimpresión, soporte de campo')),
+         ('rose', 530, 56, T('Strategic', 'Estratégico', 'Estratégico'), T('critical and hard to replace;\npartnership, senior contact,\nexit plan: cloud, core software', 'crítico e difícil de substituir;\nparceria, contato sênior,\nplano de saída: nuvem, sistema central', 'crítico y difícil de sustituir;\nalianza, contacto directivo,\nplan de salida: nube, sistema central')),
+         ('slate', 150, 216, T('Commodity', 'Commodity', 'Básico'), T('many alternatives, low impact;\nbuy simply, on price:\ncables, toner, office supplies', 'muitas alternativas, pouco impacto;\ncomprar de forma simples, por preço:\ncabos, toner, material de escritório', 'muchas alternativas, poco impacto;\ncomprar fácil, por precio:\ncables, tóner, material de oficina')),
+         ('blue', 530, 216, T('Operational', 'Operacional', 'Operativo'), T('specific need, few options;\nsecure supply and contracts:\nlicences, specialist repairs', 'necessidade específica, poucas opções;\ngarantir fornecimento e contratos:\nlicenças, reparos especializados', 'necesidad específica, pocas opciones;\nasegurar suministro y contratos:\nlicencias, reparaciones especiales'))]
+    for col, x, y, n, d in q:
+        b += box(x, y, 340, 140, col, 12) + text(x + 170, y + 34, n[L], 14, 800, C[col][1]) + text(x + 170, y + 76, d[L], 11, 700, INK)
+    b += arrow(120, 370, 120, 66) + text(70, 210, T('impact', 'impacto', 'impacto')[L], 12, 800, MUTED)
+    b += arrow(150, 384, 880, 384) + text(W / 2 + 60, 408, T('supply risk and difficulty of replacing', 'risco de fornecimento e dificuldade de substituir', 'riesgo de suministro y dificultad de sustituir')[L], 12, 800, MUTED)
+    return svg(W, H, b, title)
+
+
+def v6_ch14_life(L):
+    title = T('The supplier lifecycle', 'O ciclo de vida do fornecedor', 'El ciclo de vida del proveedor')[L]
+    W, H = 920, 330; b = text(W / 2, 30, title, 19, 700)
+    steps = [('slate', T('Plan', 'Planejar', 'Planificar'), T('needs, strategy,\nmake or buy,\nrisks', 'necessidades,\nestratégia, fazer\nou comprar, riscos', 'necesidades,\nestrategia, hacer\no comprar, riesgos')),
+             ('blue', T('Select', 'Selecionar', 'Seleccionar'), T('requirements,\nsecurity checks,\nreferences', 'requisitos,\nverificações de\nsegurança, referências', 'requisitos,\ncontroles de\nseguridad, referencias')),
+             ('violet', T('Contract', 'Contratar', 'Contratar'), T('targets, data\nprotection, audit\nrights, exit terms', 'metas, proteção\nde dados, direito\nde auditoria, saída', 'objetivos, protección\nde datos, derecho\nde auditoría, salida')),
+             ('green', T('Onboard and manage', 'Integrar e gerir', 'Incorporar y gestionar'), T('access, contacts,\nreviews, scorecards,\nrelationship', 'acessos, contatos,\nrevisões, indicadores,\nrelacionamento', 'accesos, contactos,\nrevisiones, cuadros\nde mando, relación')),
+             ('amber', T('Renew or exit', 'Renovar ou sair', 'Renovar o salir'), T('re-tender, transfer\ndata, remove\naccess', 'nova concorrência,\ntransferir dados,\nremover acessos', 'nueva licitación,\ntransferir datos,\nretirar accesos'))]
+    b = _flow6(b, steps, L, h=200)
+    b += text(W / 2, 300, T('Plan the exit when you sign: data return, transition help and access removal.', 'Planeje a saída ao assinar: devolução de dados, apoio na transição e remoção de acessos.', 'Planifique la salida al firmar: devolución de datos, ayuda en la transición y retirada de accesos.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v6_ch14_cia(L):
+    title = T('What information security protects', 'O que a segurança da informação protege', 'Qué protege la seguridad de la información')[L]
+    W, H = 920, 380; b = text(W / 2, 30, title, 19, 700)
+    items = [('blue', T('Confidentiality', 'Confidencialidade', 'Confidencialidad'), T('only authorized people\nsee the information:\naccess control, encryption,\nleast privilege', 'só pessoas autorizadas\nveem a informação:\ncontrole de acesso,\ncriptografia, menor privilégio', 'solo las personas autorizadas\nven la información:\ncontrol de acceso,\ncifrado, mínimo privilegio')),
+             ('green', T('Integrity', 'Integridade', 'Integridad'), T('information is accurate\nand complete; changes are\nauthorized and traceable:\nlogs, checks, backups', 'a informação é correta\ne completa; as mudanças são\nautorizadas e rastreáveis:\nlogs, verificações, backups', 'la información es exacta\ny completa; los cambios están\nautorizados y son trazables:\nregistros, controles, copias')),
+             ('amber', T('Availability', 'Disponibilidade', 'Disponibilidad'), T('information and services\nare there when needed:\nresilience, backups,\nprotection from ransomware', 'informação e serviços\nestão lá quando necessário:\nresiliência, backups,\nproteção contra ransomware', 'la información y los servicios\nestán cuando se necesitan:\nresiliencia, copias,\nprotección contra ransomware'))]
+    b = _grid6(b, items, L, hh=190, dy=96)
+    b += box(30, 274, 860, 80, 'slate', 10) + text(460, 300, T('Balance prevention, detection and correction', 'Equilibre prevenção, detecção e correção', 'Equilibre prevención, detección y corrección')[L], 13, 800, C['slate'][1])
+    b += text(460, 328, T('no control stops everything: assume something will get through, notice it fast and recover well', 'nenhum controle impede tudo: suponha que algo vai passar, perceba rápido e recupere bem', 'ningún control lo detiene todo: suponga que algo pasará, detéctelo rápido y recupérese bien')[L], 11, 700, INK)
+    return svg(W, H, b, title)
+
+
+def v6_ch14_ir(L):
+    title = T('Responding to a security incident', 'Respondendo a um incidente de segurança', 'Responder a un incidente de seguridad')[L]
+    W, H = 920, 330; b = text(W / 2, 30, title, 19, 700)
+    steps = [('slate', T('Prepare', 'Preparar', 'Preparar'), T('plan, roles,\ncontacts, tools,\nexercises', 'plano, papéis,\ncontatos,\nferramentas, exercícios', 'plan, roles,\ncontactos,\nherramientas, ejercicios')),
+             ('blue', T('Detect and analyse', 'Detectar e analisar', 'Detectar y analizar'), T('alerts, reports,\nscope, severity,\nevidence', 'alertas, relatos,\nescopo, gravidade,\nevidências', 'alertas, avisos,\nalcance, gravedad,\npruebas')),
+             ('rose', T('Contain', 'Conter', 'Contener'), T('isolate devices,\nblock accounts,\ncut supplier access', 'isolar equipamentos,\nbloquear contas,\ncortar acesso\ndo fornecedor', 'aislar equipos,\nbloquear cuentas,\ncortar el acceso\ndel proveedor')),
+             ('amber', T('Eradicate and recover', 'Erradicar e recuperar', 'Erradicar y recuperar'), T('remove the cause,\nrestore from clean\nbackups, monitor', 'remover a causa,\nrestaurar de backups\nlimpos, monitorar', 'eliminar la causa,\nrestaurar desde copias\nlimpias, vigilar')),
+             ('green', T('Learn', 'Aprender', 'Aprender'), T('review, notify\n(LGPD), improve\ncontrols', 'revisar, notificar\n(LGPD), melhorar\ncontroles', 'revisar, notificar\n(LGPD), mejorar\ncontroles'))]
+    b = _flow6(b, steps, L, h=200)
+    b += text(W / 2, 300, T('Security incidents follow incident management, with extra care for evidence, legal duties and communication.', 'Incidentes de segurança seguem a gestão de incidentes, com cuidado extra com evidências, obrigações legais e comunicação.', 'Los incidentes de seguridad siguen la gestión de incidentes, con cuidado extra con pruebas, deberes legales y comunicación.')[L], 11, 700, MUTED, wrapn=120)
+    return svg(W, H, b, title)
+
+
+def v6_ch14_heat(L):
+    title = T('A simple risk matrix', 'Uma matriz de risco simples', 'Una matriz de riesgo sencilla')[L]
+    W, H = 920, 440; b = text(W / 2, 30, title, 19, 700)
+    x0, y0, s = 150, 60, 62
+    for li in range(5):
+        for im in range(5):
+            score = (li + 1) * (im + 1)
+            col = 'rose' if score >= 15 else 'amber' if score >= 8 else 'green'
+            x = x0 + im * s; y = y0 + (4 - li) * s
+            b += f'<rect x="{x}" y="{y}" width="{s - 4}" height="{s - 4}" rx="6" fill="{C[col][0]}" stroke="{C[col][1]}" stroke-width="2"/>' + text(x + (s - 4) / 2, y + 36, str(score), 13, 800, C[col][1])
+    b += text(x0 + 2.5 * s, y0 + 5 * s + 22, T('impact 1 → 5', 'impacto 1 → 5', 'impacto 1 → 5')[L], 12, 800, MUTED)
+    b += text(100, y0 + 2.5 * s, T('likelihood', 'probabilidade', 'probabilidad')[L], 12, 800, MUTED)
+    b += text(100, y0 + 2.5 * s + 18, '1 → 5', 12, 800, MUTED)
+    rows = [('slate', T('Avoid', 'Evitar', 'Evitar'), T('stop the activity: retire the old system', 'parar a atividade: desativar o sistema antigo', 'detener la actividad: retirar el sistema antiguo')),
+            ('green', T('Reduce', 'Reduzir', 'Reducir'), T('add controls: MFA, a second link, training', 'acrescentar controles: MFA, segundo link, treinamento', 'añadir controles: MFA, segundo enlace, formación')),
+            ('blue', T('Transfer or share', 'Transferir ou compartilhar', 'Transferir o compartir'), T('insurance, a supplier contract', 'seguro, contrato com fornecedor', 'seguro, contrato con un proveedor')),
+            ('amber', T('Accept', 'Aceitar', 'Aceptar'), T('within appetite, with an owner who agrees and monitors', 'dentro do apetite, com um dono que concorda e acompanha', 'dentro del apetito, con un responsable que acepta y vigila'))]
+    for i, (col, n, d) in enumerate(rows):
+        y = 70 + i * 74
+        b += box(500, y, 390, 64, col, 10) + text(516, y + 26, n[L], 13, 800, C[col][1], anchor='start') + text(516, y + 48, d[L], 10, 700, INK, anchor='start')
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v6-ch14-types': v6_ch14_types, 'v6-ch14-life': v6_ch14_life, 'v6-ch14-cia': v6_ch14_cia, 'v6-ch14-ir': v6_ch14_ir, 'v6-ch14-heat': v6_ch14_heat})
