@@ -2087,3 +2087,125 @@ def v7_ch18_compliance(L):
 
 
 FIGS.update({'v7-ch18-govmgmt': v7_ch18_govmgmt, 'v7-ch18-portfolio': v7_ch18_portfolio, 'v7-ch18-finance': v7_ch18_finance, 'v7-ch18-threelines': v7_ch18_threelines, 'v7-ch18-compliance': v7_ch18_compliance})
+
+
+# ---------------------------------------------------------------- Chapter 19: leading people and change
+def v7_ch19_situational(L):
+    title = T('Leadership styles: match the style to the person and the task', 'Estilos de liderança: ajuste o estilo à pessoa e à tarefa', 'Estilos de liderazgo: ajuste el estilo a la persona y la tarea')[L]
+    W, H = 920, 470; b = text(W / 2, 30, title, 19, 700)
+    x0, y0, w, h = 90, 60, 440, 340
+    q = [(0, 0, 'rose', T('Directing', 'Direcionar', 'Dirigir'), T('clear instructions, close follow-up; for someone new to the task but keen', 'instruções claras, acompanhamento próximo; para quem é novo na tarefa, mas está animado', 'instrucciones claras, seguimiento cercano; para quien es nuevo en la tarea, pero está motivado')),
+         (1, 0, 'amber', T('Coaching', 'Orientar (coaching)', 'Orientar (coaching)'), T('explain decisions, ask for ideas, encourage; for someone learning who has lost confidence', 'explicar decisões, pedir ideias, encorajar; para quem está aprendendo e perdeu a confiança', 'explicar decisiones, pedir ideas, animar; para quien está aprendiendo y ha perdido confianza')),
+         (1, 1, 'blue', T('Supporting', 'Apoiar', 'Apoyar'), T('listen, share decisions, remove obstacles; for someone capable but unsure', 'ouvir, compartilhar decisões, remover obstáculos; para quem é capaz, mas inseguro', 'escuchar, compartir decisiones, quitar obstáculos; para quien es capaz pero inseguro')),
+         (0, 1, 'green', T('Delegating', 'Delegar', 'Delegar'), T('agree the goal, then step back; for someone capable and confident', 'combinar o objetivo e se afastar; para quem é capaz e confiante', 'acordar el objetivo y apartarse; para quien es capaz y seguro'))]
+    for cx, cy, col, n, d in q:
+        x, y = x0 + cx * w / 2, y0 + cy * h / 2
+        b += box(x + 4, y + 4, w / 2 - 8, h / 2 - 8, col, 10) + text(x + w / 4, y + 34, n[L], 14, 800, C[col][1]) + text(x + w / 4, y + 70, d[L], 11, 700, INK, wrapn=30)
+    b += arrow(x0 - 18, y0 + h, x0 - 18, y0) + arrow(x0, y0 + h + 18, x0 + w, y0 + h + 18)
+    b += f"<text x='{x0 - 28}' y='{y0 + h / 2}' font-size='12' font-weight='700' fill='{MUTED}' text-anchor='middle' transform='rotate(-90 {x0 - 28} {y0 + h / 2})' {FONT}>{T('more direction', 'mais direção', 'más dirección')[L]}</text>"
+    b += text(x0 + w / 2, y0 + h + 40, T('more support', 'mais apoio', 'más apoyo')[L], 12, 700, MUTED)
+    styles = [('violet', T('Servant', 'Servidora', 'De servicio'), T('serves the team first: removes obstacles, grows people', 'serve o time primeiro: remove obstáculos, desenvolve pessoas', 'sirve primero al equipo: quita obstáculos, desarrolla personas')),
+              ('teal', T('Transformational', 'Transformacional', 'Transformacional'), T('inspires with a vision, challenges and develops people', 'inspira com uma visão, desafia e desenvolve as pessoas', 'inspira con una visión, desafía y desarrolla a las personas')),
+              ('slate', T('Transactional', 'Transacional', 'Transaccional'), T('clear goals, rewards and corrections', 'metas claras, recompensas e correções', 'metas claras, recompensas y correcciones')),
+              ('blue', T('Participative', 'Participativa', 'Participativa'), T('decides with the team', 'decide junto com o time', 'decide con el equipo')),
+              ('rose', T('Directive', 'Diretiva', 'Directiva'), T('decides alone; useful in a crisis', 'decide sozinho; útil numa crise', 'decide solo; útil en una crisis')),
+              ('amber', T('Hands-off', 'Liberal (laissez-faire)', 'Liberal (laissez-faire)'), T('little direction; works only with experts', 'pouca direção; só funciona com especialistas', 'poca dirección; solo funciona con expertos'))]
+    b += text(725, 66, T('Other common styles', 'Outros estilos comuns', 'Otros estilos comunes')[L], 13.5, 800, INK)
+    for i, (col, n, d) in enumerate(styles):
+        y = 80 + i * 60
+        b += box(570, y, 320, 52, col, 10) + text(584, y + 21, n[L], 12, 800, C[col][1], anchor='start') + text(584, y + 40, d[L], 10, 700, INK, anchor='start')
+    return svg(W, H, b, title)
+
+
+def v7_ch19_tuckman(L):
+    title = T('Stages of team development', 'Estágios de desenvolvimento de equipes', 'Etapas de desarrollo de los equipos')[L]
+    W, H = 920, 450; b = text(W / 2, 30, title, 19, 700)
+    st = [('slate', T('Forming', 'Formação', 'Formación'), T('polite, unsure; roles unclear', 'educados, inseguros; papéis pouco claros', 'educados, inseguros; roles poco claros'), T('Leader: set goals, roles and ground rules', 'Líder: defina metas, papéis e regras', 'Líder: fije metas, roles y reglas')),
+          ('rose', T('Storming', 'Conflito', 'Conflicto'), T('disagreements about work and ways of working', 'divergências sobre o trabalho e a forma de trabalhar', 'desacuerdos sobre el trabajo y la forma de trabajar'), T('Leader: surface conflict, coach, keep it about the work', 'Líder: traga o conflito à tona, oriente, foque no trabalho', 'Líder: saque el conflicto a la luz, oriente, céntrese en el trabajo')),
+          ('amber', T('Norming', 'Normatização', 'Normalización'), T('agreed norms, trust grows', 'normas combinadas, a confiança cresce', 'normas acordadas, crece la confianza'), T('Leader: support, share decisions', 'Líder: apoie, compartilhe decisões', 'Líder: apoye, comparta decisiones')),
+          ('green', T('Performing', 'Desempenho', 'Desempeño'), T('autonomous, high output, healthy debate', 'autônomos, alta produção, debate saudável', 'autónomos, alto rendimiento, debate sano'), T('Leader: delegate, develop people', 'Líder: delegue, desenvolva pessoas', 'Líder: delegue, desarrolle personas')),
+          ('violet', T('Adjourning', 'Encerramento', 'Disolución'), T('work ends; team disbands or changes', 'o trabalho termina; o time se desfaz ou muda', 'el trabajo termina; el equipo se disuelve o cambia'), T('Leader: recognize, capture lessons', 'Líder: reconheça, registre lições', 'Líder: reconozca, registre lecciones'))]
+    xs = [120, 290, 460, 630, 800]
+    ys = [190, 230, 150, 85, 140]
+    b += f"<line x1='60' y1='250' x2='880' y2='250' stroke='{LINE}' stroke-width='1.5'/>"
+    b += f"<text x='40' y='160' font-size='12' font-weight='700' fill='{MUTED}' text-anchor='middle' transform='rotate(-90 40 160)' {FONT}>{T('team performance', 'desempenho do time', 'rendimiento del equipo')[L]}</text>"
+    path = 'M60,195 C90,190 100,190 120,190 C200,190 220,232 290,230 C360,228 390,160 460,150 C540,138 570,86 630,85 C700,84 740,95 800,140 C830,162 850,175 880,180'
+    b += f"<path d='{path}' fill='none' stroke='{C['blue'][1]}' stroke-width='4'/>"
+    for x, y, (col, n, d, l) in zip(xs, ys, st):
+        b += f"<circle cx='{x}' cy='{y}' r='8' fill='{C[col][1]}'/>"
+        b += box(x - 80, 270, 160, 160, col, 10) + text(x, 296, n[L], 13.5, 800, C[col][1]) + text(x, 324, d[L], 10.5, 700, INK, wrapn=24) + text(x, 380, l[L], 10.5, 800, C[col][1], wrapn=24)
+    b += text(W / 2, 62, T('Teams can fall back to storming when members, goals or leaders change', 'Times podem voltar ao conflito quando mudam membros, metas ou líderes', 'Los equipos pueden volver al conflicto cuando cambian miembros, metas o líderes')[L], 11.5, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v7_ch19_conflict(L):
+    title = T('Five ways to handle conflict', 'Cinco formas de lidar com conflitos', 'Cinco formas de manejar los conflictos')[L]
+    W, H = 920, 470; b = text(W / 2, 30, title, 19, 700)
+    x0, y0, w, h = 110, 60, 760, 350
+    b += f"<rect x='{x0}' y='{y0}' width='{w}' height='{h}' fill='#ffffff' stroke='{LINE}' stroke-width='1.5'/>"
+    b += f"<line x1='{x0 + w / 2}' y1='{y0}' x2='{x0 + w / 2}' y2='{y0 + h}' stroke='{LINE}' stroke-dasharray='5 5'/><line x1='{x0}' y1='{y0 + h / 2}' x2='{x0 + w}' y2='{y0 + h / 2}' stroke='{LINE}' stroke-dasharray='5 5'/>"
+    m = [(0.22, 0.2, 'rose', T('Competing', 'Competir', 'Competir'), T('my way: for emergencies, safety and ethics', 'do meu jeito: para emergências, segurança e ética', 'a mi manera: para emergencias, seguridad y ética')),
+         (0.78, 0.2, 'green', T('Collaborating', 'Colaborar', 'Colaborar'), T('find a solution that fully meets both needs: important issues, time available', 'achar uma solução que atenda os dois lados: temas importantes, com tempo', 'encontrar una solución que satisfaga a ambos: temas importantes, con tiempo')),
+         (0.5, 0.5, 'amber', T('Compromising', 'Ceder em parte (acordo)', 'Transigir (acuerdo)'), T('each side gives something: quick, fair middle ground', 'cada lado cede algo: meio-termo rápido e justo', 'cada parte cede algo: punto medio rápido y justo')),
+         (0.22, 0.8, 'slate', T('Avoiding', 'Evitar', 'Evitar'), T('postpone or step away: trivial issues, emotions too high', 'adiar ou se afastar: temas triviais, ânimos exaltados', 'aplazar o apartarse: temas triviales, ánimos exaltados')),
+         (0.78, 0.8, 'blue', T('Accommodating', 'Acomodar', 'Complacer'), T('give way: when you are wrong or the relationship matters more', 'ceder: quando você está errado ou a relação importa mais', 'ceder: cuando usted se equivoca o la relación importa más'))]
+    for fx, fy, col, n, d in m:
+        x, y = x0 + fx * w, y0 + fy * h
+        b += box(x - 130, y - 44, 260, 88, col, 12) + text(x, y - 18, n[L], 14, 800, C[col][1]) + text(x, y + 6, d[L], 10.5, 700, INK, wrapn=40)
+    b += arrow(x0 - 20, y0 + h, x0 - 20, y0) + arrow(x0, y0 + h + 20, x0 + w, y0 + h + 20)
+    b += f"<text x='{x0 - 34}' y='{y0 + h / 2}' font-size='12' font-weight='700' fill='{MUTED}' text-anchor='middle' transform='rotate(-90 {x0 - 34} {y0 + h / 2})' {FONT}>{T('assertiveness: my concerns', 'assertividade: meus interesses', 'asertividad: mis intereses')[L]}</text>"
+    b += text(x0 + w / 2, y0 + h + 44, T('cooperativeness: their concerns', 'cooperação: interesses do outro', 'cooperación: intereses del otro')[L], 12, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v7_ch19_change(L):
+    title = T('Three change models side by side', 'Três modelos de mudança lado a lado', 'Tres modelos de cambio lado a lado')[L]
+    W, H = 920, 500; b = text(W / 2, 30, title, 19, 700)
+    cols = [(30, 200, 'violet', T('Lewin', 'Lewin', 'Lewin'), T('three phases', 'três fases', 'tres fases')),
+            (250, 380, 'blue', T('Kotter', 'Kotter', 'Kotter'), T('eight steps for leaders', 'oito passos para líderes', 'ocho pasos para líderes')),
+            (650, 240, 'teal', 'ADKAR', T('five outcomes for each person', 'cinco resultados para cada pessoa', 'cinco resultados para cada persona'))]
+    for x, w, col, n, d in cols:
+        b += text(x + w / 2, 62, n if isinstance(n, str) else n[L], 15, 800, C[col][1]) + text(x + w / 2, 80, d[L], 11, 700, MUTED)
+    lew = [(T('Unfreeze', 'Descongelar', 'Descongelar'), T('create the need for change', 'criar a necessidade de mudar', 'crear la necesidad de cambiar'), 96, 150),
+           (T('Change', 'Mudar', 'Cambiar'), T('move to the new way, with support', 'passar para o novo jeito, com apoio', 'pasar a la nueva forma, con apoyo'), 254, 150),
+           (T('Refreeze', 'Recongelar', 'Recongelar'), T('make the new way stick', 'fixar o novo jeito', 'consolidar la nueva forma'), 412, 70)]
+    for n, d, y, hh in lew:
+        b += box(30, y, 200, hh - 8, 'violet', 10) + text(130, y + hh / 2 - 12, n[L], 13, 800, C['violet'][1]) + text(130, y + hh / 2 + 8, d[L], 10.5, 700, INK, wrapn=24)
+    kot = [T('Create a sense of urgency', 'Criar senso de urgência', 'Crear sentido de urgencia'), T('Build a guiding coalition', 'Formar uma coalizão de liderança', 'Formar una coalición que guíe'),
+           T('Form a vision and strategy', 'Definir visão e estratégia', 'Definir visión y estrategia'), T('Communicate and enlist volunteers', 'Comunicar e engajar voluntários', 'Comunicar y sumar voluntarios'),
+           T('Remove barriers to action', 'Remover barreiras à ação', 'Quitar barreras a la acción'), T('Generate short-term wins', 'Gerar vitórias de curto prazo', 'Generar victorias a corto plazo'),
+           T('Keep up the momentum', 'Manter o ritmo', 'Mantener el impulso'), T('Anchor it in the culture', 'Ancorar na cultura', 'Anclarlo en la cultura')]
+    grp = [(96, 142, 4)] * 4 + [(254, 142, 3)] * 3 + [(412, 62, 1)]
+    for i, k in enumerate(kot):
+        g0, gh, gn = grp[i]; j = i - (0 if i < 4 else 4 if i < 7 else 7)
+        y = g0 + j * gh / gn + (gh / gn - 32) / 2
+        b += box(250, y, 380, 32, 'blue', 9) + text(272, y + 21, str(i + 1), 13, 800, C['blue'][1]) + text(292, y + 21, k[L], 12, 700, INK, anchor='start')
+    ad = [('A', T('Awareness of why', 'Consciência do porquê', 'Conciencia del porqué')), ('D', T('Desire to take part', 'Desejo de participar', 'Deseo de participar')),
+          ('K', T('Knowledge of how', 'Conhecimento de como', 'Conocimiento de cómo')), ('A', T('Ability to do it', 'Habilidade para fazer', 'Habilidad para hacerlo')),
+          ('R', T('Reinforcement to sustain it', 'Reforço para sustentar', 'Refuerzo para sostenerlo'))]
+    for i, (k, d) in enumerate(ad):
+        y = 96 + i * 76
+        b += box(650, y, 240, 68, 'teal', 10) + text(682, y + 44, k, 26, 800, C['teal'][1]) + text(710, y + 39, d[L], 11.5, 700, INK, anchor='start', wrapn=22)
+    return svg(W, H, b, title)
+
+
+def v7_ch19_curve(L):
+    title = T('The change curve: how people often react', 'A curva da mudança: como as pessoas costumam reagir', 'La curva del cambio: cómo suele reaccionar la gente')[L]
+    W, H = 920, 440; b = text(W / 2, 30, title, 19, 700)
+    b += f"<line x1='70' y1='270' x2='890' y2='270' stroke='{LINE}' stroke-width='1.5'/>" + arrow(70, 270, 70, 60)
+    b += f"<text x='50' y='170' font-size='12' font-weight='700' fill='{MUTED}' text-anchor='middle' transform='rotate(-90 50 170)' {FONT}>{T('morale and performance', 'moral e desempenho', 'moral y rendimiento')[L]}</text>"
+    b += text(880, 290, T('time', 'tempo', 'tiempo')[L], 12, 700, MUTED, anchor='end')
+    path = 'M70,140 C120,140 140,120 170,130 C230,150 260,240 340,240 C420,240 450,200 520,170 C600,135 680,100 800,80 C840,74 870,72 890,72'
+    b += f"<path d='{path}' fill='none' stroke='{C['blue'][1]}' stroke-width='4'/>"
+    b += f"<line x1='90' y1='98' x2='90' y2='130' stroke='{C['rose'][1]}' stroke-width='2' marker-end='url(#ar)'/>" + text(90, 92, T('change announced', 'mudança anunciada', 'cambio anunciado')[L], 11, 800, C['rose'][1], anchor='start')
+    ph = [(150, 'slate', T('Shock and denial', 'Choque e negação', 'Choque y negación'), T('Inform: explain why, what, when', 'Informe: explique por quê, o quê, quando', 'Informe: explique por qué, qué, cuándo')),
+          (330, 'rose', T('Resistance and frustration', 'Resistência e frustração', 'Resistencia y frustración'), T('Listen and support: hear concerns, be honest', 'Ouça e apoie: escute as preocupações, seja honesto', 'Escuche y apoye: oiga las preocupaciones, sea honesto')),
+          (530, 'amber', T('Exploration', 'Exploração', 'Exploración'), T('Involve and train: let people try the new way', 'Envolva e treine: deixe as pessoas testarem', 'Involucre y forme: deje que prueben la nueva forma')),
+          (730, 'green', T('Commitment', 'Compromisso', 'Compromiso'), T('Celebrate and reinforce: recognize progress', 'Celebre e reforce: reconheça o progresso', 'Celebre y refuerce: reconozca el progreso'))]
+    for x, col, n, d in ph:
+        b += box(x - 85, 300, 170, 120, col, 10) + text(x, 326, n[L], 12.5, 800, C[col][1], wrapn=20) + text(x, 370, d[L], 10.5, 700, INK, wrapn=24)
+    b += text(340, 262, T('the dip: support matters most here', 'o vale: o apoio é mais importante aqui', 'el valle: aquí el apoyo importa más')[L], 11, 800, C['rose'][1])
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v7-ch19-situational': v7_ch19_situational, 'v7-ch19-tuckman': v7_ch19_tuckman, 'v7-ch19-conflict': v7_ch19_conflict, 'v7-ch19-change': v7_ch19_change, 'v7-ch19-curve': v7_ch19_curve})
