@@ -1169,3 +1169,144 @@ def v7_ch11_scaling(L):
 
 
 FIGS.update({'v7-ch11-story': v7_ch11_story, 'v7-ch11-backlog': v7_ch11_backlog, 'v7-ch11-poker': v7_ch11_poker, 'v7-ch11-burn': v7_ch11_burn, 'v7-ch11-scaling': v7_ch11_scaling})
+
+
+# ---------------------------------------------------------------- Chapter 12: Kanban, Lean and DevOps
+def v7_ch12_board(L):
+    title = T('A Kanban board with WIP limits', 'Um quadro Kanban com limites de WIP', 'Un tablero Kanban con límites de WIP')[L]
+    W, H = 920, 440; b = text(W / 2, 30, title, 19, 700)
+    cols = [(T('Ready', 'Pronto p/ começar', 'Listo')[L], 8, 6, 'slate'), (T('Analysis', 'Análise', 'Análisis')[L], 3, 2, 'violet'),
+            (T('Development', 'Desenvolvimento', 'Desarrollo')[L], 4, 4, 'blue'), (T('Test', 'Teste', 'Prueba')[L], 3, 3, 'amber'),
+            (T('Deploy', 'Implantação', 'Despliegue')[L], 2, 1, 'teal'), (T('Done', 'Concluído', 'Hecho')[L], 0, 5, 'green')]
+    for i, (n, lim, cnt, col) in enumerate(cols):
+        x = 30 + i * 146
+        b += f"<rect x='{x}' y='52' width='136' height='300' rx='8' fill='{C[col][0]}' stroke='{C[col][1]}' stroke-width='1.4'/>"
+        b += text(x + 68, 74, n, 12.5, 800, C[col][1] if col != 'slate' else INK)
+        if lim:
+            b += f"<rect x='{x + 44}' y='82' width='48' height='20' rx='10' fill='#ffffff' stroke='{C[col][1]}'/>" + text(x + 68, 96, f'WIP {lim}', 10, 800, INK)
+        for k in range(min(cnt, 6)):
+            y = 112 + k * 38
+            blocked = (i == 2 and k == 1)
+            old = (i == 2 and k == 0)
+            fill = C['rose'][0] if blocked else '#ffffff'
+            b += f"<rect x='{x + 12}' y='{y}' width='112' height='30' rx='4' fill='{fill}' stroke='{C['rose'][1] if blocked else LINE}' stroke-width='{1.8 if blocked else 1}'/>"
+            b += f"<rect x='{x + 12}' y='{y}' width='5' height='30' fill='{C[col][1]}'/>" + text(x + 22, y + 19, f'T-{120 + i * 7 + k}', 10.5, 700, INK, anchor='start')
+            if blocked:
+                b += text(x + 118, y + 19, T('blocked', 'bloqueado', 'bloqueado')[L], 9.5, 800, C['rose'][1], anchor='end')
+            if old:
+                b += f"<circle cx='{x + 112}' cy='{y + 15}' r='9' fill='{C['amber'][0]}' stroke='{C['amber'][1]}'/>" + text(x + 112, y + 19, '9d', 8.5, 800, C['amber'][1])
+    for i in range(4):
+        x = 30 + (i + 1) * 146
+        b += f"<path d='M{x + 40},370 L{x - 34},370' fill='none' stroke='{C['green'][1]}' stroke-width='2' marker-end='url(#ar)'/>"
+    b += text(W / 2, 396, T('Work is pulled from the left when there is capacity, never pushed. A column at its limit means: stop starting, start finishing.', 'O trabalho é puxado da esquerda quando há capacidade, nunca empurrado. Coluna no limite significa: pare de começar, comece a terminar.', 'El trabajo se tira desde la izquierda cuando hay capacidad, nunca se empuja. Una columna en su límite significa: deje de empezar, empiece a terminar.')[L], 11.5, 800, INK, wrapn=120)
+    b += text(W / 2, 424, T('Card age (9d) and blocked cards make problems visible early.', 'A idade do cartão (9d) e os cartões bloqueados mostram os problemas cedo.', 'La edad de la tarjeta (9d) y las tarjetas bloqueadas muestran pronto los problemas.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v7_ch12_cfd(L):
+    title = T('Reading a cumulative flow diagram', 'Lendo um diagrama de fluxo cumulativo', 'Leer un diagrama de flujo acumulado')[L]
+    W, H = 920, 440; b = text(W / 2, 30, title, 19, 700)
+    x0, y0, w, h = 70, 60, 560, 300
+    n = 12
+    done = [0, 3, 7, 11, 15, 19, 22, 24, 26, 28, 31, 35, 39]
+    test = [2, 6, 11, 15, 20, 25, 30, 34, 38, 41, 44, 48, 52]
+    dev = [5, 10, 15, 20, 26, 31, 37, 42, 47, 51, 55, 59, 63]
+    arr = [9, 15, 20, 26, 32, 37, 43, 48, 53, 58, 63, 67, 72]
+    sx = lambda i: x0 + i * w / n
+    sy = lambda v: y0 + h - v / 80 * h
+    def band(top, bot, col):
+        d = 'M' + ' L'.join(f'{sx(i):.1f},{sy(v):.1f}' for i, v in enumerate(top)) + ' L' + ' L'.join(f'{sx(i):.1f},{sy(v):.1f}' for i, v in reversed(list(enumerate(bot)))) + ' Z'
+        return f"<path d='{d}' fill='{C[col][0]}' stroke='{C[col][1]}' stroke-width='1.6'/>"
+    zero = [0] * 13
+    b += band(arr, dev, 'violet') + band(dev, test, 'blue') + band(test, done, 'amber') + band(done, zero, 'green')
+    for v in range(0, 81, 20):
+        b += text(x0 - 8, sy(v) + 4, str(v), 10, 600, MUTED, anchor='end')
+    for i in range(0, 13, 2):
+        b += text(sx(i), y0 + h + 16, str(i), 10, 600, MUTED)
+    b += text(x0 + w / 2, y0 + h + 34, T('week', 'semana', 'semana')[L], 10.5, 700, MUTED) + text(x0 - 40, y0 - 10, T('items', 'itens', 'elementos')[L], 10.5, 700, MUTED, anchor='start')
+    b += f"<line x1='{sx(10)}' y1='{sy(58)}' x2='{sx(10)}' y2='{sy(31)}' stroke='{INK}' stroke-width='2' marker-end='url(#ar)'/>" + text(sx(10) + 6, sy(46), 'WIP', 11, 800, INK, anchor='start')
+    b += f"<line x1='{sx(4.3)}' y1='{sy(28)}' x2='{sx(9)}' y2='{sy(28)}' stroke='{INK}' stroke-width='2' stroke-dasharray='5 4' marker-end='url(#ar)'/>" + text(sx(6.6), sy(28) - 8, T('≈ cycle time', '≈ tempo de ciclo', '≈ tiempo de ciclo')[L], 11, 800, INK)
+    leg = [('violet', T('Analysis', 'Análise', 'Análisis')), ('blue', T('Development', 'Desenvolvimento', 'Desarrollo')), ('amber', T('Test', 'Teste', 'Prueba')), ('green', T('Done', 'Concluído', 'Hecho'))]
+    for i, (col, n2) in enumerate(leg):
+        b += f"<rect x='660' y='{64 + i * 28}' width='18' height='18' rx='3' fill='{C[col][0]}' stroke='{C[col][1]}'/>" + text(686, 78 + i * 28, n2[L], 11.5, 700, INK, anchor='start')
+    notes = [T('Vertical distance between the top and the Done line = work in progress.', 'Distância vertical entre o topo e a linha de Concluído = trabalho em andamento.', 'Distancia vertical entre la parte superior y la línea de Hecho = trabajo en curso.'),
+             T('Horizontal distance = approximate time an item takes to get through.', 'Distância horizontal = tempo aproximado que um item leva para passar.', 'Distancia horizontal = tiempo aproximado que tarda un elemento en pasar.'),
+             T('A band that keeps widening (Test, from week 6) shows a bottleneck.', 'Uma faixa que só se alarga (Teste, a partir da semana 6) mostra um gargalo.', 'Una banda que no deja de ensancharse (Prueba, desde la semana 6) muestra un cuello de botella.'),
+             T('A flat Done line means nothing is being delivered.', 'Uma linha de Concluído plana significa que nada está sendo entregue.', 'Una línea de Hecho plana significa que no se entrega nada.')]
+    for i, t in enumerate(notes):
+        b += text(660, 200 + i * 48, '• ' + t[L], 11, 700, INK, anchor='start', wrapn=36)
+    return svg(W, H, b, title)
+
+
+def v7_ch12_vsm(L):
+    title = T('A value stream map: from request to production', 'Um mapa do fluxo de valor: do pedido à produção', 'Un mapa del flujo de valor: de la petición a producción')[L]
+    W, H = 920, 400; b = text(W / 2, 30, title, 19, 700)
+    steps = [(T('Request approved', 'Pedido aprovado', 'Petición aprobada'), 2, 120), (T('Analysis', 'Análise', 'Análisis'), 4, 72), (T('Development', 'Desenvolvimento', 'Desarrollo'), 16, 96),
+             (T('Test', 'Teste', 'Prueba'), 6, 120), (T('Change board', 'Comitê de mudanças', 'Comité de cambios'), 1, 168), (T('Deploy', 'Implantação', 'Despliegue'), 3, 0)]
+    for i, (n, pt, wt) in enumerate(steps):
+        x = 24 + i * 148
+        b += box(x, 60, 128, 70, 'blue', 10) + text(x + 64, 92, n[L], 12, 800, C['blue'][1], wrapn=16) + text(x + 64, 120, T(f'work {pt} h', f'trabalho {pt} h', f'trabajo {pt} h')[L], 10.5, 700, INK)
+        if wt:
+            b += f"<path d='M{x + 104},166 L{x + 148},166 L{x + 126},146 Z' fill='{C['amber'][0]}' stroke='{C['amber'][1]}'/>" + text(x + 126, 186, T(f'wait {wt} h', f'espera {wt} h', f'espera {wt} h')[L], 10.5, 800, C['amber'][1])
+            b += arrow(x + 128, 95, x + 148, 95)
+    b += f"<path d='M24,220 " + ' '.join(f'L{24 + i * 148 + 128},220 L{24 + i * 148 + 128},244 L{24 + (i + 1) * 148},244 L{24 + (i + 1) * 148},220' for i in range(5)) + f" L{24 + 5 * 148 + 128},220' fill='none' stroke='{INK}' stroke-width='2'/>"
+    b += text(W / 2, 270, T('process time (top of the line) vs waiting time (bottom)', 'tempo de processo (em cima) x tempo de espera (embaixo)', 'tiempo de proceso (arriba) frente a tiempo de espera (abajo)')[L], 11, 700, MUTED)
+    tot_p = sum(s[1] for s in steps); tot_w = sum(s[2] for s in steps)
+    b += box(60, 290, 240, 80, 'blue', 12) + text(180, 318, T('Process time', 'Tempo de processo', 'Tiempo de proceso')[L], 12, 800, C['blue'][1]) + text(180, 350, f'{tot_p} h', 20, 800, INK)
+    b += box(340, 290, 240, 80, 'amber', 12) + text(460, 318, T('Lead time', 'Lead time', 'Lead time')[L], 12, 800, C['amber'][1]) + text(460, 350, f'{tot_p + tot_w} h ≈ {round((tot_p + tot_w) / 24)} ' + T('days', 'dias', 'días')[L], 20, 800, INK)
+    eff = tot_p / (tot_p + tot_w) * 100
+    b += box(620, 290, 240, 80, 'rose', 12) + text(740, 318, T('Flow efficiency', 'Eficiência do fluxo', 'Eficiencia del flujo')[L], 12, 800, C['rose'][1]) + text(740, 350, f'{eff:.0f}%'.replace('.', ','), 20, 800, INK)
+    return svg(W, H, b, title)
+
+
+def v7_ch12_pipeline(L):
+    title = T('A deployment pipeline (CI/CD)', 'Um pipeline de implantação (CI/CD)', 'Un pipeline de despliegue (CI/CD)')[L]
+    W, H = 920, 444; b = text(W / 2, 30, title, 19, 700)
+    st = [('slate', T('Commit to main', 'Commit na main', 'Commit en main'), T('small changes, several times a day', 'mudanças pequenas, várias vezes ao dia', 'cambios pequeños, varias veces al día')),
+          ('blue', T('Build', 'Build', 'Build'), T('compile and package once', 'compila e empacota uma vez', 'compila y empaqueta una vez')),
+          ('blue', T('Automated tests', 'Testes automatizados', 'Pruebas automatizadas'), T('unit, integration, security scan', 'unidade, integração, varredura de segurança', 'unitarias, integración, análisis de seguridad')),
+          ('amber', T('Deploy to staging', 'Implantar em homologação', 'Desplegar en preproducción'), T('same artifact, same scripts', 'mesmo artefato, mesmos scripts', 'mismo artefacto, mismos scripts')),
+          ('amber', T('Acceptance tests', 'Testes de aceitação', 'Pruebas de aceptación'), T('automated, plus exploratory', 'automatizados e exploratórios', 'automatizadas y exploratorias')),
+          ('green', T('Production', 'Produção', 'Producción'), T('canary or blue/green; feature flags', 'canário ou blue/green; feature flags', 'canario o blue/green; feature flags'))]
+    for i, (col, n, d) in enumerate(st):
+        x = 22 + i * 149
+        b += box(x, 94, 130, 100, col, 12) + text(x + 65, 126, n[L], 12.5, 800, C[col][1] if col != 'slate' else INK, wrapn=16) + text(x + 65, 160, d[L], 10.2, 700, INK, wrapn=20)
+        if i < 5:
+            b += arrow(x + 130, 144, x + 149, 144)
+    b += f"<path d='M{22 + 4 * 149 + 65},194 L{22 + 4 * 149 + 65},218 L{22 + 5 * 149 + 65},218 L{22 + 5 * 149 + 65},196' fill='none' stroke='{INK}' stroke-width='1.6' stroke-dasharray='5 4'/>"
+    b += text(22 + 4.5 * 149 + 65, 234, T('approval step?', 'etapa de aprovação?', '¿paso de aprobación?')[L], 10.5, 800, INK)
+    b += f"<path d='M{22 + 3 * 149 + 65},92 C{22 + 3 * 149 + 65},70 87,70 87,90' fill='none' stroke='{C['rose'][1]}' stroke-width='2' stroke-dasharray='6 4' marker-end='url(#ar)'/>" + text(310, 60, T('fast feedback: a failure stops the line and goes back to the developer in minutes', 'feedback rápido: uma falha para a linha e volta ao desenvolvedor em minutos', 'retroalimentación rápida: un fallo detiene la línea y vuelve al desarrollador en minutos')[L], 10.5, 800, C['rose'][1])
+    rows = [('blue', 'CI', T('Continuous integration: everyone merges small changes into the main branch often; each merge is built and tested automatically.', 'Integração contínua: todos integram pequenas mudanças na branch principal com frequência; cada integração é compilada e testada automaticamente.', 'Integración continua: todos integran cambios pequeños en la rama principal a menudo; cada integración se compila y se prueba automáticamente.')),
+            ('amber', 'CD', T('Continuous delivery: every change that passes the pipeline is ready to release; a person decides when to deploy to production.', 'Entrega contínua: toda mudança que passa pelo pipeline está pronta para liberar; uma pessoa decide quando implantar em produção.', 'Entrega continua: todo cambio que supera el pipeline está listo para publicarse; una persona decide cuándo desplegar en producción.')),
+            ('green', 'CD', T('Continuous deployment: every change that passes the pipeline goes to production automatically, with no manual step.', 'Implantação contínua: toda mudança que passa pelo pipeline vai para produção automaticamente, sem etapa manual.', 'Despliegue continuo: todo cambio que supera el pipeline pasa a producción automáticamente, sin paso manual.'))]
+    for i, (col, k, d) in enumerate(rows):
+        y = 260 + i * 58
+        b += f"<rect x='30' y='{y}' width='860' height='48' rx='10' fill='{C[col][0]}' stroke='{C[col][1]}'/>" + text(66, y + 30, k, 15, 800, C[col][1]) + text(110, y + 29, d[L], 11.5, 700, INK, anchor='start', wrapn=112)
+    return svg(W, H, b, title)
+
+
+def v7_ch12_dora(L):
+    title = T('DevOps: the Three Ways and the four key metrics', 'DevOps: os Três Caminhos e as quatro métricas-chave', 'DevOps: las Tres Vías y las cuatro métricas clave')[L]
+    W, H = 920, 430; b = text(W / 2, 30, title, 19, 700)
+    ways = [('blue', T('1 · Flow', '1 · Fluxo', '1 · Flujo'), T('fast flow from development to operations to the customer: small batches, limit WIP, automate', 'fluxo rápido do desenvolvimento à operação e ao cliente: lotes pequenos, limite de WIP, automação', 'flujo rápido de desarrollo a operaciones y al cliente: lotes pequeños, límite de WIP, automatización')),
+            ('amber', T('2 · Feedback', '2 · Feedback', '2 · Retroalimentación'), T('fast feedback from right to left: monitoring, telemetry, stopping the line when something breaks', 'feedback rápido da direita para a esquerda: monitoramento, telemetria, parar a linha quando algo quebra', 'retroalimentación rápida de derecha a izquierda: monitorización, telemetría, detener la línea cuando algo falla')),
+            ('violet', T('3 · Continual learning', '3 · Aprendizado contínuo', '3 · Aprendizaje continuo'), T('experimentation, blameless post-incident reviews, time to improve daily work', 'experimentação, revisões pós-incidente sem culpa, tempo para melhorar o trabalho diário', 'experimentación, revisiones posteriores a incidentes sin culpa, tiempo para mejorar el trabajo diario'))]
+    for i, (col, n, d) in enumerate(ways):
+        x = 30 + i * 296
+        b += box(x, 52, 268, 110, col, 12) + text(x + 134, 80, n[L], 14, 800, C[col][1]) + text(x + 134, 106, d[L], 10.8, 700, INK, wrapn=40)
+    b += text(W / 2, 196, T('The four key metrics (DORA)', 'As quatro métricas-chave (DORA)', 'Las cuatro métricas clave (DORA)')[L], 15, 800, INK)
+    mets = [('green', T('Throughput', 'Vazão', 'Rendimiento'), [(T('Deployment frequency', 'Frequência de implantação', 'Frecuencia de despliegue'), T('how often you release to production', 'com que frequência você libera para produção', 'con qué frecuencia publica en producción')),
+                                                                (T('Lead time for changes', 'Lead time de mudanças', 'Lead time de los cambios'), T('from commit to running in production', 'do commit até rodar em produção', 'del commit a estar en producción'))]),
+            ('rose', T('Stability', 'Estabilidade', 'Estabilidad'), [(T('Change failure rate', 'Taxa de falha de mudanças', 'Tasa de fallo de los cambios'), T('% of deployments that cause a failure', '% de implantações que causam falha', '% de despliegues que causan un fallo')),
+                                                            (T('Time to restore service', 'Tempo para restaurar o serviço', 'Tiempo para restaurar el servicio'), T('how fast you recover from a failure', 'com que rapidez você se recupera de uma falha', 'con qué rapidez se recupera de un fallo'))])]
+    for i, (col, g, ms) in enumerate(mets):
+        x = 30 + i * 444
+        b += box(x, 212, 416, 168, col, 12) + text(x + 208, 238, g[L], 13.5, 800, C[col][1])
+        for k, (m, d) in enumerate(ms):
+            y = 258 + k * 58
+            b += f"<rect x='{x + 16}' y='{y}' width='384' height='50' rx='8' fill='#ffffff' stroke='{C[col][1]}'/>" + text(x + 30, y + 21, m[L], 12.5, 800, INK, anchor='start') + text(x + 30, y + 40, d[L], 10.8, 700, MUTED, anchor='start')
+    b += text(W / 2, 410, T('High performers improve speed and stability together: small, frequent changes are safer than big, rare ones.', 'Os melhores times melhoram velocidade e estabilidade juntas: mudanças pequenas e frequentes são mais seguras do que grandes e raras.', 'Los mejores equipos mejoran velocidad y estabilidad a la vez: los cambios pequeños y frecuentes son más seguros que los grandes y raros.')[L], 11.5, 800, INK, wrapn=120)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v7-ch12-board': v7_ch12_board, 'v7-ch12-cfd': v7_ch12_cfd, 'v7-ch12-vsm': v7_ch12_vsm, 'v7-ch12-pipeline': v7_ch12_pipeline, 'v7-ch12-dora': v7_ch12_dora})
