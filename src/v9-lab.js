@@ -59,7 +59,9 @@
       const words = norm(q).split(/\s+/).filter(Boolean);
       const hit = id => !words.length || words.every(w => norm(A.t(LABS[id].t) + ' ' + A.t(LABS[id].d)).includes(w));
       const groups = cats.filter(c => cur === 'all' || words.length || c.k === cur).map(c => ({ c, ids: c.ids.filter(hit) })).filter(g => g.ids.length);
-      $list.innerHTML = groups.length ? groups.map(g => `<section class="lab-grp" style="--c:${g.c.c}"><h2><span class="lab-gic">${UIC(g.c.ic, 18)}</span>${A.esc(A.t(g.c.t))}<small>${done(g.c.ids)}/${g.c.ids.length} ${A.t(LT.of)}</small></h2><div class="lab-cards">${g.ids.map(card).join('')}</div></section>`).join('') : `<p class="panel">${A.t(LT.none)}</p>`;
+      S.hs = S.hs || {}; const forceOpen = words.length || cur !== 'all' || groups.length === 1;
+      $list.innerHTML = groups.length ? groups.map(g => `<details class="lab-grp fold" data-k="${g.c.k}" style="--c:${g.c.c}" ${forceOpen || S.hs['lab:' + g.c.k] ? 'open' : ''}><summary class="fold-h"><h2><span class="lab-gic">${UIC(g.c.ic, 18)}</span>${A.esc(A.t(g.c.t))}<small>${done(g.c.ids)}/${g.c.ids.length} ${A.t(LT.of)}</small></h2><span class="hs-chev" aria-hidden="true"></span></summary><div class="lab-cards">${g.ids.map(card).join('')}</div></details>`).join('') : `<p class="panel">${A.t(LT.none)}</p>`;
+      if (!forceOpen) $list.querySelectorAll('details.lab-grp').forEach(d => d.addEventListener('toggle', () => { S.hs['lab:' + d.dataset.k] = d.open ? 1 : 0; A.save(); }));
       A.bindGo($list);
     }
     $app.querySelector('.lab-q').oninput = e => { q = e.target.value; draw(); };

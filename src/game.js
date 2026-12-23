@@ -95,7 +95,8 @@
     let stage = force ? 'choose' : 'cover';
     const draw = () => {
       if (stage === 'cover') {
-        d.innerHTML = `<button class="sp-cover" aria-label="TechQuest: ${A.esc(A.t(CH.tap))}"><span class="sp-cbot">${UIC.logo(132)}</span><span class="sp-title sp-ctitle">TechQuest</span><span class="sp-ctag">${A.esc(A.t(G.tagline))}</span>${back ? `<span class="sp-wb">${A.t(G.welcome)}${S.name ? ', <b>' + A.esc(S.name) + '</b>' : ''}!</span>` : ''}<span class="sp-tap">${A.esc(A.t(CH.tap))}</span></button>`;
+        d.innerHTML = `<button class="sp-cover" aria-label="TechQuest: ${A.esc(A.t(CH.tap))}"><span class="sp-cbot">${UIC.logo(132)}</span><span class="sp-title sp-ctitle">TechQuest</span><span class="sp-ctag">${A.esc(A.t(G.tagline))}</span>${back ? `<span class="sp-wb">${A.t(G.welcome)}${S.name ? ', <b>' + A.esc(S.name) + '</b>' : ''}!</span>` : ''}<span class="sp-tap">${A.esc(A.t(CH.tap))}</span></button><div class="sp-clangs" role="group" aria-label="Language · Idioma"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>${['en', 'pt', 'es'].map(l => `<button type="button" data-cl="${l}" class="${S.lang === l ? 'on' : ''}" aria-pressed="${S.lang === l}" lang="${l}">${{ en: 'English', pt: 'Português', es: 'Español' }[l]}</button>`).join('')}</div>`;
+        d.querySelectorAll('[data-cl]').forEach(b => b.onclick = e => { e.stopPropagation(); S.lang = b.dataset.cl; A.setLang(b.dataset.cl); A.save(); draw(); });
         d.querySelector('.sp-cover').onclick = () => { FX.unlock(); A.play('click'); stage = 'choose'; draw(); const f = d.querySelector('.sp-name') || d.querySelector('.sp-go'); if (f) f.focus(); };
         return;
       }

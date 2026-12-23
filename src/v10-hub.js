@@ -26,14 +26,14 @@
   const WRITTEN = 18; // chapters of Volume 1 written in all three languages (update as the book grows)
   // The library is a bookshelf: one spine per volume plus the Complete Edition. Tap a book to see what it is and open it.
   const SHELF = [
-    { v: 'vol1', go: 'course', c: '#15803D', sp: TL(`IT Foundations|Fundamentos de TI|Fundamentos de TI`), h: 214 },
-    { v: 'vol2', go: 'vol2', c: '#1D4ED8', sp: TL(`Networking|Redes|Redes`), h: 200 },
-    { v: 'vol3', go: 'vol3', c: '#BE123C', sp: TL(`Security|Segurança|Seguridad`), h: 222 },
-    { v: 'vol4', go: 'vol4', c: '#0E7490', sp: TL(`Cloud & Linux|Nuvem e Linux|Nube y Linux`), h: 206 },
-    { v: 'vol5', go: 'vol5', c: '#7C3AED', sp: TL(`Devices|Dispositivos|Dispositivos`), h: 226 },
-    { v: 'vol6', go: 'vol6', c: '#B45309', sp: TL(`IT Services|Serviços de TI|Servicios de TI`), h: 210 },
-    { v: 'vol7', go: 'vol7', c: '#0F766E', sp: TL(`Architecture|Arquitetura|Arquitectura`), h: 230 },
-    { v: 'all', go: '', c: '#1E3A8A', sp: TL(`Complete Edition|Edição Completa|Edición Completa`), h: 236 },
+    { v: 'vol1', go: 'course', c: '#15803D', sp: TL(`IT Foundations|Fundamentos de TI|Fundamentos de TI`) },
+    { v: 'vol2', go: 'vol2', c: '#1D4ED8', sp: TL(`Networking|Redes|Redes`) },
+    { v: 'vol3', go: 'vol3', c: '#BE123C', sp: TL(`Security|Segurança|Seguridad`) },
+    { v: 'vol4', go: 'vol4', c: '#0E7490', sp: TL(`Cloud & Linux|Nuvem e Linux|Nube y Linux`) },
+    { v: 'vol5', go: 'vol5', c: '#7C3AED', sp: TL(`Devices|Dispositivos|Dispositivos`) },
+    { v: 'vol6', go: 'vol6', c: '#B45309', sp: TL(`IT Services|Serviços de TI|Servicios de TI`) },
+    { v: 'vol7', go: 'vol7', c: '#0F766E', sp: TL(`Architecture|Arquitetura|Arquitectura`) },
+    { v: 'all', go: '', c: '#1E3A8A', sp: TL(`Complete Edition|Edição Completa|Edición Completa`) },
   ];
   const SHELF_D = [
       TL(`18 chapters for CompTIA A+: hardware, Windows, macOS and Linux, mobile devices, troubleshooting and the service desk. Includes the exam objective map, port and command cheat sheets and a trilingual glossary.|18 capítulos para a CompTIA A+: hardware, Windows, macOS e Linux, dispositivos móveis, solução de problemas e central de serviços. Inclui o mapa dos objetivos da prova, resumos de portas e comandos e um glossário trilíngue.|18 capítulos para CompTIA A+: hardware, Windows, macOS y Linux, dispositivos móviles, solución de problemas y centro de servicio. Incluye el mapa de objetivos del examen, chuletas de puertos y comandos y un glosario trilingüe.`),
@@ -52,7 +52,7 @@
     $app.innerHTML = `<div class="wrap lib"><div class="crumb"><button data-go="home">${UIC('home', 16)} ${t(T.home)}</button></div>
       <h1>${UIC('book', 30)} ${t(TL(`TechQuest Library|Biblioteca TechQuest|Biblioteca TechQuest`))}</h1>
       <p class="lead">${t(TL(`Seven books in English, Portuguese and Spanish, from your first help desk ticket to architecture. Tap a book to open it.|Sete livros em português, inglês e espanhol, do primeiro chamado de suporte até arquitetura. Toque num livro para abri-lo.|Siete libros en español, inglés y portugués, del primer ticket de soporte a la arquitectura. Toca un libro para abrirlo.`))}</p>
-      <div class="shelf" role="group" aria-label="${esc(t(TL('Bookshelf|Estante|Estantería')))}"><div class="shelf-row">${SHELF.map((b, i) => `<button class="spine${b.v === shelfPick ? ' on' : ''}${b.v === 'all' ? ' sp-all' : ''}" data-b="${b.v}" style="--c:${b.c};--h:${b.h}px" aria-pressed="${b.v === shelfPick}" aria-label="${esc(volName(i))}"><span class="sp-n">${i < 7 ? i + 1 : '★'}</span><span class="sp-t">${esc(t(b.sp))}</span><span class="sp-logo">${UIC.logo ? UIC.logo(18) : ''}</span></button>`).join('')}</div><div class="shelf-board"></div></div>
+      <div class="shelf" role="group" aria-label="${esc(t(TL('Bookshelf|Estante|Estantería')))}"><div class="shelf-row">${SHELF.map((b, i) => `<button class="spine${b.v === shelfPick ? ' on' : ''}${b.v === 'all' ? ' sp-all' : ''}" data-b="${b.v}" style="--c:${b.c}" aria-pressed="${b.v === shelfPick}" aria-label="${esc(volName(i))}"><span class="sp-n">${i < 7 ? i + 1 : '★'}</span><span class="sp-t">${esc(t(b.sp))}</span><span class="sp-logo">${UIC.logo ? UIC.logo(18) : ''}</span></button>`).join('')}</div><div class="shelf-board"></div></div>
       <div class="bk-detail" aria-live="polite"></div>
       <div class="lib-more"><button class="lib-link" data-go="gallery">${UIC('devices', 18)} <span><b>${t(V12G.T.title)}</b><small>${t(TL(`Labelled drawings of real equipment|Desenhos com legendas de equipamentos reais|Dibujos con etiquetas de equipos reales`))}</small></span> →</button>
         <button class="lib-link" data-go="toolkit">${UIC('folder', 18)} <span><b>${t(T.tk)}</b><small>${t(TL(`Fixes, commands, ports and templates|Soluções, comandos, portas e modelos|Soluciones, comandos, puertos y plantillas`))}</small></span> →</button></div></div>`;
