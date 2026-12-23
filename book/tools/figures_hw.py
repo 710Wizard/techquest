@@ -739,10 +739,10 @@ FIGS.update({'hw-tools': hw_tools, 'hw-ports': hw_ports, 'hw-memstore': hw_memst
 
 
 # ================================================================ Batch 2
-def nums(b, pts):
+def nums(b, pts, start=1):
     """Numbered badges at (x, y) positions; returns body."""
     for i, (x, y) in enumerate(pts):
-        b += badge(x, y, i + 1)
+        b += badge(x, y, i + start)
     return b
 
 
@@ -1770,3 +1770,603 @@ def hw_phone(L):
 
 
 FIGS.update({'hw-server': hw_server, 'hw-ups': hw_ups, 'hw-phone': hw_phone})
+
+
+# ================================================================ batch 1, realistic redraws
+def rj45_jack(x, y, w=30, h=26, shield=True, leds=True, body='#0b0f17'):
+    """Front view of a real RJ45 jack: metal shield, cavity, latch notch at the bottom, 8 gold contacts."""
+    s = ''
+    if shield:
+        s += R(x - 3, y - 3, w + 6, h + 6, 'url(#gAlu)', '#475569', 0.8, 2)
+    s += R(x, y, w, h, body, '#020617', 0.8, 1)
+    s += R(x + w * 0.3, y + h - 7, w * 0.4, 7, '#2a3140', 'none', 0, 0)
+    for i in range(8):
+        cx = x + 4 + i * (w - 8) / 7
+        s += LN(cx, y + 3, cx, y + 9, '#facc15', 1.1)
+    if leds:
+        s += R(x + 1, y + h - 5, 5, 3, '#22c55e', 'none', 0, 0.5) + R(x + w - 6, y + h - 5, 5, 3, '#f59e0b', 'none', 0, 0.5)
+    return s
+
+
+def rj11_jack(x, y, w=20, h=18):
+    s = R(x, y, w, h, '#0b0f17', '#64748b', 1, 1) + R(x + w * 0.32, y + h - 5, w * 0.36, 5, '#2a3140', 'none', 0, 0)
+    for i in range(4):
+        s += LN(x + 5 + i * (w - 10) / 3, y + 3, x + 5 + i * (w - 10) / 3, y + 8, '#facc15', 1.1)
+    return s
+
+
+def dc_jack(x, y, r=9):
+    return CIR(x, y, r + 3, '#9ca3af', '#475569', 1) + CIR(x, y, r, '#0b0f17', '#020617', 1) + CIR(x, y, r * 0.3, '#d1d5db', 'none', 0)
+
+
+def usb_a(x, y, w=26, h=11, tongue='#2563eb'):
+    return R(x - 2, y - 2, w + 4, h + 4, 'url(#gAlu)', '#475569', 0.8, 1) + R(x, y, w, h, '#0b0f17', 'none', 0, 0) + R(x + 2, y + 1.5, w - 4, h * 0.42, tongue, 'none', 0, 0.5)
+
+
+def antenna(x, y, h, w=13):
+    """Hinged dipole antenna seen from the front, standing up from point (x, y) (the hinge)."""
+    s = R(x - w * 0.62, y - 4, w * 1.24, 14, '#1f2937', '#020617', 1, 3) + CIR(x, y + 3, 4, '#374151', '#020617', 0.8)
+    d = f"M{x - w / 2},{y - 4} L{x - w / 2 + 1.5},{y - h + 8} Q{x},{y - h - 2} {x + w / 2 - 1.5},{y - h + 8} L{x + w / 2},{y - 4} Z"
+    s += PATH(d, 'url(#gCase)', '#020617', 1.2) + LN(x - w / 2 + 3, y - 10, x - w / 2 + 4, y - h + 12, '#64748b', 1.2)
+    return s
+
+
+def hw_router(L):
+    t = lab3(L)
+    title = t('A home or small-office Wi-Fi router', 'Um roteador Wi-Fi doméstico ou de pequeno escritório', 'Un router wifi doméstico o de pequeña oficina')
+    W, H = 1000, 700
+    # front view
+    x0, y0, w = 290, 210, 420
+    b = ''
+    for ax in (x0 + 34, x0 + 140, x0 + 280, x0 + 386):
+        b += antenna(ax, y0 - 4, 150)
+    body = f"M{x0 + 14},{y0} L{x0 + w - 14},{y0} Q{x0 + w},{y0} {x0 + w + 4},{y0 + 14} L{x0 + w + 10},{y0 + 52} Q{x0 + w + 10},{y0 + 62} {x0 + w - 4},{y0 + 62} L{x0 + 4},{y0 + 62} Q{x0 - 10},{y0 + 62} {x0 - 10},{y0 + 52} L{x0 - 4},{y0 + 14} Q{x0},{y0} {x0 + 14},{y0} Z"
+    b += PATH(body, 'url(#gCase)', '#020617', 2, "filter='url(#fSh)'") + PATH(f"M{x0 + 6},{y0 + 8} L{x0 + w - 6},{y0 + 8}", 'none', '#64748b', 1.5)
+    for i in range(36):
+        b += R(x0 + 30 + i * 10, y0 + 14, 5, 10, '#11151c', 'none', 0, 2)
+    icons = ['⏻', '◍', '2.4', '5G', '6G', '⇄', 'WPS']
+    for i, ic in enumerate(icons):
+        cx = x0 + 70 + i * 47
+        b += CIR(cx, y0 + 40, 3, '#22c55e' if i != 1 else '#f8fafc', '#020617', 0.5) + silk(cx, y0 + 55, ic, 7, 'middle', 0, '#cbd5e1')
+    b += CIR(x0 + 117, y0 + 40, 3, '#ffffff', 'none', 0)
+    b += silk(x0 + w / 2, y0 + 84, t('FRONT', 'FRENTE', 'FRENTE'), 9, 'middle', 0, '#64748b')
+    # back view
+    bx, by, bw, bh = 170, 340, 660, 92
+    b += R(bx, by, bw, bh, 'url(#gCase)', '#020617', 2, 10, "filter='url(#fSh)'") + R(bx + 10, by + 10, bw - 20, bh - 20, '#262c37', '#11151c', 1, 6)
+    b += dc_jack(bx + 50, by + 46) + silk(bx + 50, by + 76, 'DC 12V 1.5A', 6, 'middle')
+    b += R(bx + 86, by + 34, 26, 24, '#0b0f17', '#64748b', 1, 3) + R(bx + 92, by + 38, 14, 16, '#1f2937', '#9ca3af', 0.8, 2) + silk(bx + 99, by + 76, 'ON/OFF', 6, 'middle')
+    b += CIR(bx + 140, by + 46, 4, '#0b0f17', '#64748b', 1) + silk(bx + 140, by + 76, 'RESET', 6, 'middle')
+    b += usb_a(bx + 168, by + 40) + silk(bx + 181, by + 76, 'USB 3.0', 6, 'middle')
+    b += R(bx + 232, by + 24, 50, 48, '#1e3a8a', 'none', 0, 3) + rj45_jack(bx + 242, by + 32) + silk(bx + 257, by + 22, 'WAN', 7, 'middle', 0, '#93c5fd')
+    b += R(bx + 300, by + 24, 200, 48, '#3f3a1e', 'none', 0, 3)
+    for i in range(4):
+        b += rj45_jack(bx + 312 + i * 47, by + 32) + silk(bx + 327 + i * 47, by + 22, str(i + 1), 7, 'middle', 0, '#fde68a')
+    b += silk(bx + 400, by + 84, 'LAN', 7, 'middle', 0, '#fde68a')
+    b += CIR(bx + 540, by + 46, 9, '#374151', '#9ca3af', 1.2) + silk(bx + 540, by + 76, 'WPS', 6, 'middle')
+    b += R(bx + 580, by + 30, 50, 34, '#e5e7eb', '#9ca3af', 0.8, 2)
+    for i in range(4):
+        b += LN(bx + 586, by + 37 + i * 7, bx + 624, by + 37 + i * 7, '#64748b', 1.2)
+    b += silk(bx + bw / 2, by + bh + 18, t('BACK', 'TRASEIRA', 'PARTE TRASERA'), 9, 'middle', 0, '#64748b')
+    top = [(t('Antennas: hinged, point them straight up for the best coverage', 'Antenas articuladas: deixe-as na vertical para melhor cobertura', 'Antenas articuladas: póngalas en vertical para mejor cobertura'), x0 + 140, y0 - 110),
+           (t('Vents: never cover them or stack things on top', 'Ventilação: nunca cubra nem empilhe coisas em cima', 'Ventilación: nunca la tape ni apile cosas encima'), x0 + 60, y0 + 19)]
+    topr = [(t('Status lights: power, internet, Wi-Fi bands, LAN, WPS. Internet light off or red: check the WAN cable and the modem', 'Luzes de status: energia, internet, bandas Wi-Fi, LAN, WPS. Luz de internet apagada ou vermelha: verifique o cabo WAN e o modem', 'Luces de estado: energía, internet, bandas wifi, LAN, WPS. Luz de internet apagada o roja: revise el cable WAN y el módem'), x0 + 117, y0 + 40)]
+    b = leader_list(b, top, 'left', 220, 80, 100, 1, 24)
+    b = leader_list(b, topr, 'right', 780, 120, 100, 3, 30)
+    pts = [(bx + 50, by + 46), (bx + 99, by + 46), (bx + 140, by + 46), (bx + 181, by + 45), (bx + 257, by + 45), (bx + 327, by + 45), (bx + 540, by + 46), (bx + 605, by + 47)]
+    b += ''.join(LN(px, py, px, by - 14, '#be123c', 1.2) + CIR(px, py, 3, '#be123c', '#ffffff', 1) + badge(px, by - 26, i + 4) for i, (px, py) in enumerate(pts))
+    b += legend([t('Power input (DC adapter)', 'Entrada de energia (fonte DC)', 'Entrada de alimentación (adaptador DC)'),
+                 t('Power switch', 'Botão liga/desliga', 'Interruptor'),
+                 t('Reset hole: hold 10 s with a pin = factory settings', 'Furo de reset: segure 10 s com um clipe = padrão de fábrica', 'Orificio de reset: 10 s con un clip = valores de fábrica'),
+                 t('USB: share a disk or printer', 'USB: compartilhar disco ou impressora', 'USB: compartir disco o impresora'),
+                 t('WAN / Internet: cable to the modem or fiber ONT', 'WAN / Internet: cabo para o modem ou a ONT de fibra', 'WAN / Internet: cable al módem o a la ONT de fibra'),
+                 t('LAN 1–4: computers, TVs, switches. Each jack has link and activity lights', 'LAN 1–4: computadores, TVs, switches. Cada porta tem luzes de link e atividade', 'LAN 1–4: ordenadores, TV, switches. Cada toma tiene luces de enlace y actividad'),
+                 t('WPS button: better disabled for security', 'Botão WPS: melhor desativado por segurança', 'Botón WPS: mejor desactivado por seguridad'),
+                 t('Label: default Wi-Fi name, password and admin address; change them', 'Etiqueta: nome e senha Wi-Fi e endereço de administração padrão; troque-os', 'Etiqueta: nombre y clave wifi y dirección de administración por defecto; cámbielos')], 40, 500, colw=480, rows=4, size=10.5, wrapn=86, start=4)
+    note = t('Many internet providers supply a single box that is modem and router in one; the ports are the same.', 'Muitos provedores entregam um único aparelho que é modem e roteador ao mesmo tempo; as portas são as mesmas.', 'Muchos proveedores entregan un solo equipo que es módem y router a la vez; los puertos son los mismos.')
+    return hw_svg2(W, H, b, title, note)
+
+
+def sc_apc(x, y, s=1.0, color='#16a34a'):
+    """SC/APC connector (green) plugged into a port, seen from the front with the boot pointing down."""
+    o = R(x - 9 * s, y - 9 * s, 18 * s, 18 * s, '#9ca3af', '#475569', 1, 2)
+    o += R(x - 7 * s, y - 7 * s, 14 * s, 26 * s, color, '#14532d', 1, 2) + R(x - 4 * s, y + 19 * s, 8 * s, 18 * s, color, '#14532d', 1, 2)
+    return o
+
+
+def hw_modems(L):
+    t = lab3(L)
+    title = t('Three kinds of "modem": fiber ONT, cable and DSL', 'Três tipos de "modem": ONT de fibra, a cabo e DSL', 'Tres tipos de "módem": ONT de fibra, de cable y DSL')
+    W, H = 1000, 760
+    b = ''
+    cols = [(60, t('Fiber modem (ONT / ONU)', 'Modem de fibra (ONT / ONU)', 'Módem de fibra (ONT / ONU)'), ['POWER', 'PON', 'LOS', 'LAN']),
+            (380, t('Cable modem (DOCSIS)', 'Modem a cabo (DOCSIS)', 'Módem de cable (DOCSIS)'), ['POWER', 'DS', 'US', 'ONLINE', 'LINK']),
+            (700, t('DSL modem', 'Modem DSL', 'Módem DSL'), ['POWER', 'DSL', 'INTERNET', 'LAN'])]
+    for k, (cx, name, leds) in enumerate(cols):
+        b += text(cx + 120, 66, name, 14, 800, INK)
+        # front (box standing) with LED column
+        fx, fy = cx + 10, 84
+        fill = 'url(#gPlastic)' if k == 0 else 'url(#gCase)'
+        lc = '#334155' if k == 0 else '#cbd5e1'
+        b += R(fx, fy, 220, 150, fill, '#64748b' if k == 0 else '#020617', 1.8, 14, "filter='url(#fSh)'")
+        b += R(fx + 14, fy + 14, 192, 6, '#cbd5e1' if k == 0 else '#11151c', 'none', 0, 3)
+        for i, ld in enumerate(leds):
+            on = not (ld == 'LOS')
+            b += CIR(fx + 34, fy + 38 + i * 22, 4.5, '#22c55e' if on else '#e5e7eb', '#64748b', 0.8) + silk(fx + 48, fy + 42 + i * 22, ld, 8, 'start', 0, lc)
+        if k == 0:
+            b += R(fx + 120, fy + 40, 80, 86, '#f8fafc', '#cbd5e1', 1, 3)
+            for i in range(6):
+                b += LN(fx + 128, fy + 52 + i * 11, fx + 190 - (i % 3) * 12, fy + 52 + i * 11, '#94a3b8', 1.5)
+            b += R(fx + 128, fy + 112, 40, 8, 'none', '#94a3b8', 1, 0)
+        # back panel
+        by = 290
+        b += R(cx, by, 260, 76, 'url(#gCase)', '#020617', 2, 8) + R(cx + 8, by + 8, 244, 60, '#262c37', '#11151c', 1, 5)
+        b += dc_jack(cx + 30, by + 38, 7)
+        b += rj45_jack(cx + 156, by + 24)
+        if k == 0:
+            b += rj45_jack(cx + 196, by + 24)
+            b += sc_apc(cx + 90, by + 32)
+            b += PATH(f"M{cx + 90},{by + 69} C{cx + 90},{by + 120} {cx + 60},{by + 130} {cx + 40},{by + 170}", 'none', '#facc15', 4)
+            b += silk(cx + 90, by + 18, 'PON', 7, 'middle')
+        elif k == 1:
+            b += rj45_jack(cx + 196, by + 24)
+            b += PATH(f"M{cx + 78},{by + 24} l9,-5 l9,5 v14 l-9,5 l-9,-5 Z", 'url(#gGold)', '#78350f', 1.2) + CIR(cx + 87, by + 31, 4, '#d1d5db', '#64748b', 1) + CIR(cx + 87, by + 31, 1.2, '#78350f', 'none', 0)
+            b += R(cx + 80, by + 44, 14, 20, '#6b7280', '#374151', 1, 2) + PATH(f"M{cx + 87},{by + 64} C{cx + 87},{by + 120} {cx + 50},{by + 130} {cx + 40},{by + 170}", 'none', '#111827', 6)
+            b += silk(cx + 87, by + 18, 'CABLE IN', 7, 'middle')
+        else:
+            b += rj45_jack(cx + 196, by + 24)
+            b += rj11_jack(cx + 78, by + 28) + R(cx + 80, by + 34, 16, 26, '#e5e7eb', '#94a3b8', 1, 2)
+            b += PATH(f"M{cx + 88},{by + 60} C{cx + 88},{by + 120} {cx + 50},{by + 130} {cx + 40},{by + 170}", 'none', '#cbd5e1', 3.5)
+            b += silk(cx + 88, by + 18, 'DSL', 7, 'middle')
+        b += silk(cx + 170, by + 18, 'LAN', 7, 'middle')
+        b += silk(cx + 130, by + 90, t('back panel', 'painel traseiro', 'panel trasero'), 8, 'middle', 0, '#64748b')
+    pts = [(cx0, cy0) for cx0, cy0 in [(60 + 90, 322), (60 + 44, 84 + 82), (60 + 160, 140 - 4), (380 + 87, 321), (380 + 44, 84 + 104), (700 + 88, 330), (700 + 171, 337)]]
+    offs = [(-26, 14), (-24, 0), (0, -18), (-26, 14), (-24, 0), (-24, 10), (0, 26)]
+    b = nums(b, [(x + dx, y + dy) for (x, y), (dx, dy) in zip(pts, offs)])
+    b += legend([t('Green SC/APC fiber connector: angled polish, never mix it with blue (UPC)', 'Conector de fibra SC/APC verde: polimento angular, não misture com o azul (UPC)', 'Conector de fibra SC/APC verde: pulido angular, no lo mezcle con el azul (UPC)'),
+                 t('LOS light: red or blinking = no light arriving; call the provider', 'Luz LOS: vermelha ou piscando = não chega luz; chame o provedor', 'Luz LOS: roja o parpadeando = no llega luz; llame al proveedor'),
+                 t('Label: serial number and GPON ID the provider uses to activate the box', 'Etiqueta: número de série e ID GPON usados pelo provedor para ativar', 'Etiqueta: número de serie e ID GPON que usa el proveedor para activar'),
+                 t('Coaxial F connector: screws on; finger-tight, then a quarter turn', 'Conector coaxial F: rosqueado; aperte com os dedos e mais um quarto de volta', 'Conector coaxial F: roscado; apriete con los dedos y un cuarto de vuelta más'),
+                 t('DS and US lights: downstream and upstream channels locked', 'Luzes DS e US: canais de descida e subida sincronizados', 'Luces DS y US: canales de bajada y subida sincronizados'),
+                 t('RJ11 phone jack: narrower than RJ45, 4 contacts used', 'Tomada telefônica RJ11: mais estreita que a RJ45, 4 contatos', 'Toma telefónica RJ11: más estrecha que la RJ45, 4 contactos'),
+                 t('LAN (RJ45): Ethernet cable to the router\'s WAN port', 'LAN (RJ45): cabo de rede até a porta WAN do roteador', 'LAN (RJ45): cable de red al puerto WAN del router')], 40, 486, colw=480, rows=4, size=10.5, wrapn=84)
+    steps = [t('Provider network', 'Rede do provedor', 'Red del proveedor'), t('Wall outlet / fiber box', 'Tomada / caixa de fibra', 'Toma / caja de fibra'), t('Modem or ONT', 'Modem ou ONT', 'Módem u ONT'), t('Router (WAN port)', 'Roteador (porta WAN)', 'Router (puerto WAN)'), t('Your devices', 'Seus aparelhos', 'Sus dispositivos')]
+    for i, s in enumerate(steps):
+        x = 40 + i * 190
+        b += R(x, 624, 160, 44, '#f1f5f9', '#94a3b8', 1.2, 8) + text(x + 80, 650, s, 11.5, 700, INK, wrapn=22)
+        if i < 4:
+            b += arrow(x + 162, 646, x + 188, 646)
+    b += text(W / 2, 694, t('The modem converts the provider\'s signal (light, radio over coax, or phone line) into Ethernet.', 'O modem converte o sinal do provedor (luz, rádio pelo coaxial ou linha telefônica) em Ethernet.', 'El módem convierte la señal del proveedor (luz, radio por coaxial o línea telefónica) en Ethernet.'), 11.5, 600, MUTED)
+    note = t('Never look into a fiber end; the laser light is invisible and can damage your eyes.', 'Nunca olhe dentro de uma ponta de fibra; a luz do laser é invisível e pode ferir os olhos.', 'Nunca mire el extremo de una fibra; la luz láser es invisible y puede dañar los ojos.')
+    return hw_svg2(W, H, b, title, note)
+
+
+FIGS.update({'hw-router': hw_router, 'hw-modems': hw_modems})
+
+
+PAIR25 = [('#f8fafc', '#2563eb'), ('#f8fafc', '#f97316'), ('#f8fafc', '#16a34a'), ('#f8fafc', '#92400e'), ('#f8fafc', '#94a3b8'),
+          ('#dc2626', '#2563eb'), ('#dc2626', '#f97316'), ('#dc2626', '#16a34a'), ('#dc2626', '#92400e'), ('#dc2626', '#94a3b8'),
+          ('#111827', '#2563eb'), ('#111827', '#f97316')]
+
+
+def wire(x1, y1, x2, y2, base, stripe, w=3.4, d=None):
+    path = d or f"M{x1},{y1} L{x2},{y2}"
+    return PATH(path, 'none', '#0f172a', w + 1.2) + PATH(path, 'none', base, w) + PATH(path, 'none', stripe, w * 0.45, "stroke-dasharray='4 4'")
+
+
+def clip66(x, y):
+    """One 66-block clip seen from the front: a metal fork with a slot at the top."""
+    return (PATH(f"M{x - 5},{y + 16} L{x - 5},{y + 2} L{x - 1.2},{y} L{x - 1.2},{y + 9} L{x + 1.2},{y + 9} L{x + 1.2},{y} L{x + 5},{y + 2} L{x + 5},{y + 16} Z", 'url(#gAlu)', '#475569', 0.9))
+
+
+def hw_blocks(L):
+    t = lab3(L)
+    title = t('Punch-down blocks: the 66 block and the 110 block', 'Blocos de inserção: o bloco 66 e o bloco 110', 'Bloques de inserción: el bloque 66 y el bloque 110')
+    W, H = 1000, 800
+    b = ''
+    # ---- 66 block (top half of a 50-pair block, M66 style, on its standoff bracket)
+    bx, by, bw = 150, 92, 250
+    rows = 22
+    rh = 22
+    bh = rows * rh + 40
+    b += text(bx + bw / 2, 64, t('66 block (telephone, legacy)', 'Bloco 66 (telefonia, legado)', 'Bloque 66 (telefonía, heredado)'), 14, 800, INK)
+    b += R(bx - 14, by - 10, bw + 28, bh + 20, '#cbd5e1', '#64748b', 1.5, 3) + screw(bx - 4, by, 4) + screw(bx + bw + 4, by, 4) + screw(bx - 4, by + bh, 4) + screw(bx + bw + 4, by + bh, 4)
+    b += R(bx, by, bw, bh, '#f5f0e6', '#a8a29e', 1.8, 4, "filter='url(#fSh)'")
+    # fanning strips (teeth) on both sides
+    for side in (bx + 4, bx + bw - 18):
+        b += R(side, by + 14, 14, bh - 28, '#ece4d4', '#a8a29e', 1, 2)
+        for r in range(rows):
+            b += R(side + 2, by + 22 + r * rh + 12, 10, 4, '#d6cbb6', 'none', 0, 1)
+    cols = [bx + 50, bx + 98, bx + 152, bx + 200]
+    for r in range(rows):
+        y = by + 20 + r * rh
+        for cx in cols:
+            b += clip66(cx, y)
+        if r % 5 == 4:
+            b += LN(bx + 30, y + rh - 1.5, bx + bw - 30, y + rh - 1.5, '#a8a29e', 1)
+    # bridging clips on the first pairs
+    for r in range(8):
+        y = by + 20 + r * rh
+        b += R(cols[1] - 6, y + 4, cols[2] - cols[1] + 12, 9, 'url(#gAlu)', '#475569', 0.9, 2) + R(cols[1] + 14, y + 2, cols[2] - cols[1] - 28, 13, '#1f2937', '#020617', 0.8, 2)
+    # incoming 25-pair cable from the left, wires to the left clips
+    cxc, cyc = 40, by + 330
+    b += R(cxc - 18, cyc, 36, 220, '#9ca3af', '#4b5563', 1.5, 8) + R(cxc - 18, cyc - 8, 36, 12, '#6b7280', '#374151', 1, 3)
+    for r in range(12):
+        y = by + 20 + r * rh + 10
+        base, stripe = PAIR25[r // 2]
+        if r % 2:
+            base, stripe = stripe, base
+        d = f"M{cxc - 8 + (r % 6) * 3},{cyc - 4} C{cxc},{cyc - 120 + r * 6} {bx - 30},{y} {cols[0]},{y}"
+        b += wire(0, 0, 0, 0, base, stripe, 3.2, d)
+    # cross-connect wires leaving to the right clips
+    for r in range(6):
+        y = by + 20 + r * rh + 10
+        b += wire(0, 0, 0, 0, '#f8fafc', '#2563eb' if r % 2 == 0 else '#f8fafc', 2.6, f"M{cols[3]},{y} C{bx + bw + 20},{y} {bx + bw + 40},{y + 40} {bx + bw + 60},{y + 60}")
+    left = [(t('25-pair cable from the street or phone system', 'Cabo de 25 pares vindo da rua ou da central', 'Cable de 25 pares desde la calle o la centralita'), cxc, cyc + 110),
+            (t('Fanning strip: each wire passes between two teeth before its clip', 'Pente guia: cada fio passa entre dois dentes antes do clipe', 'Peine guía: cada cable pasa entre dos dientes antes de su clip'), bx + 11, by + 300),
+            (t('50 rows × 4 clips. The two left clips of a row are joined, and so are the two right ones', '50 linhas × 4 clipes. Os dois clipes da esquerda de uma linha são ligados, e os dois da direita também', '50 filas × 4 clips. Los dos clips izquierdos de una fila están unidos, y los dos derechos también'), cols[0], by + 20 + 15 * rh + 8)]
+    right = [(t('Bridging clip: joins the left and right halves; pull it to isolate a line for testing', 'Clipe de ponte: une as metades esquerda e direita; retire-o para isolar a linha e testar', 'Clip puente: une las mitades izquierda y derecha; quítelo para aislar la línea y probar'), (cols[1] + cols[2]) / 2, by + 20 + 3 * rh + 8),
+             (t('Cross-connect wire to the phones or the next block', 'Fio de jumper para os telefones ou o próximo bloco', 'Cable de puente hacia los teléfonos o el siguiente bloque'), bx + bw + 40, by + 20 + 3 * rh + 40),
+             (t('Standoff bracket screwed to the plywood backboard', 'Suporte espaçador parafusado na placa de madeira', 'Soporte separador atornillado al tablero de madera'), bx + bw + 10, by + bh)]
+    # numbered badges near the parts, legend below
+    marks = [(cxc + 26, cyc + 110), (bx + 11, by + 300), (cols[0] - 20, by + 20 + 15 * rh + 8), ((cols[1] + cols[2]) / 2, by + 20 + 3 * rh - 6), (bx + bw + 58, by + 20 + 3 * rh + 60), (bx + bw + 24, by + bh + 6)]
+    for i, ((lab, px, py), (mx, my)) in enumerate(zip(left + right, marks)):
+        b += badge(mx, my, i + 1)
+    # ---- 110 block
+    qx, qy, qw = 560, 100, 380
+    b += text(qx + qw / 2, 64, t('110 block (data and voice, Cat 5e/6)', 'Bloco 110 (dados e voz, Cat 5e/6)', 'Bloque 110 (datos y voz, Cat 5e/6)'), 14, 800, INK)
+    b += R(qx, qy, qw, 300, '#1f2937', '#020617', 2, 4, "filter='url(#fSh)'")
+    b += R(qx - 10, qy + 6, 10, 288, '#111827', '#020617', 1, 2) + R(qx + qw, qy + 6, 10, 288, '#111827', '#020617', 1, 2)
+    colors = ['#2563eb', '#f97316', '#16a34a', '#92400e', '#64748b']
+    for r in range(4):
+        y = qy + 16 + r * 70
+        # index strip with teeth and laid-in wires
+        b += R(qx + 12, y + 30, qw - 24, 26, '#f1f5f9', '#64748b', 1, 2)
+        for k in range(48):
+            px = qx + 22 + k * 7.1
+            pc = PAIR25[(k // 2) % 4]
+            col = [colors[(k // 2) % 4], '#f8fafc'][k % 2]
+            b += LN(px, y + 32, px, y + 54, '#0f172a', 3.4) + LN(px, y + 32, px, y + 54, col, 2.3)
+        # connecting blocks (C-4) pressed on top, only on first rows
+        if r < 3:
+            for k in range(6):
+                cx = qx + 18 + k * 57
+                b += R(cx, y, 54, 30, '#f8fafc', '#475569', 1.2, 3)
+                for j in range(4):
+                    b += R(cx + 3 + j * 12.5, y + 4, 10, 22, colors[j], '#0f172a', 0.6, 1.5)
+                b += LN(cx + 2, y + 15, cx + 52, y + 15, '#ffffff', 1.2, "opacity='0.6'")
+        else:
+            b += R(qx + 12, y, qw - 24, 26, '#334155', '#020617', 1, 2)
+            for k in range(48):
+                b += R(qx + 20 + k * 7.1, y + 6, 3, 14, '#0b0f17', 'none', 0, 0.5)
+        b += R(qx + 12, y + 58, qw - 24, 8, '#e5e7eb', '#9ca3af', 0.6, 1)
+    marks2 = [(qx + 18 + 1 * 57 + 27, qy + 6), (qx + 70, qy + 16 + 3 * 70 + 43), (qx + qw + 18, qy + 16 + 3 * 70 + 12), (qx + qw + 18, qy + 16 + 62)]
+    for i, (mx, my) in enumerate(marks2):
+        b += badge(mx, my, i + 7)
+    # punch-down tool
+    tx, ty = 590, 436
+    b += PATH(f"M{tx},{ty + 6} Q{tx},{ty} {tx + 8},{ty} L{tx + 170},{ty + 4} L{tx + 170},{ty + 34} L{tx + 8},{ty + 38} Q{tx},{ty + 38} {tx},{ty + 32} Z", '#f59e0b', '#92400e', 1.8, "filter='url(#fSh)'")
+    for i in range(9):
+        b += LN(tx + 20 + i * 14, ty + 5, tx + 20 + i * 14, ty + 33, '#b45309', 2)
+    b += R(tx + 170, ty + 8, 26, 22, '#1f2937', '#020617', 1.2, 2) + R(tx + 196, ty + 12, 46, 14, 'url(#gAlu)', '#475569', 1, 1)
+    b += PATH(f"M{tx + 242},{ty + 12} L{tx + 262},{ty + 14} L{tx + 262},{ty + 19} L{tx + 248},{ty + 19} L{tx + 248},{ty + 26} L{tx + 242},{ty + 26} Z", 'url(#gAlu)', '#334155', 1)
+    b += badge(tx + 280, ty + 19, 11)
+    leg = [t('25-pair cable from the street or phone system', 'Cabo de 25 pares vindo da rua ou da central', 'Cable de 25 pares desde la calle o la centralita'),
+           t('Fanning strip: each wire passes between two teeth', 'Pente guia: cada fio passa entre dois dentes', 'Peine guía: cada cable pasa entre dos dientes'),
+           t('Split clips: the two left clips of a row are joined; so are the two right ones', 'Clipes divididos: os dois da esquerda são ligados; os dois da direita também', 'Clips divididos: los dos izquierdos están unidos; los dos derechos también'),
+           t('Bridging clip: joins both halves; pull it to isolate a line for testing', 'Clipe de ponte: une as metades; retire-o para isolar a linha e testar', 'Clip puente: une las mitades; quítelo para aislar la línea y probar'),
+           t('Cross-connect wire to the phones or the next block', 'Fio de jumper para os telefones ou o próximo bloco', 'Cable de puente hacia los teléfonos u otro bloque'),
+           t('Standoff bracket on the plywood backboard', 'Suporte espaçador na placa de madeira', 'Soporte separador en el tablero de madera'),
+           t('Connecting blocks (C-4 or C-5) pressed over the wires, colour-coded by pair', 'Blocos de conexão (C-4 ou C-5) prensados sobre os fios, com cores por par', 'Bloques de conexión (C-4 o C-5) prensados sobre los cables, con colores por par'),
+           t('Index strip: wires laid in pair order before the block goes on', 'Régua de índice: fios na ordem dos pares antes do bloco', 'Regleta índice: cables en orden de pares antes del bloque'),
+           t('Black 110 wiring base with legs', 'Base 110 preta com pés', 'Base 110 negra con patas'),
+           t('Label strip for circuit numbers', 'Régua de etiquetas para os circuitos', 'Regleta de etiquetas para los circuitos'),
+           t('Impact punch-down tool: the blade\'s cutting edge faces the wire end', 'Ferramenta de impacto: o corte da lâmina fica para a ponta do fio', 'Herramienta de impacto: el filo mira al extremo del cable')]
+    b += legend(leg, 560, 512, colw=430, rows=11, size=10.5, wrapn=78, step=23)
+    note = t('66 blocks are found in older phone rooms and are not rated for modern data; 110 blocks (and the back of patch panels) carry Ethernet.', 'Blocos 66 aparecem em salas de telefonia antigas e não servem para dados modernos; blocos 110 (e o verso dos patch panels) levam Ethernet.', 'Los bloques 66 están en salas telefónicas antiguas y no sirven para datos modernos; los 110 (y la parte trasera de los paneles) llevan Ethernet.')
+    return hw_svg2(W, H, b, title, note)
+
+
+FIGS.update({'hw-blocks': hw_blocks})
+
+
+W568B = [('#f8fafc', '#f97316'), ('#f97316', '#f97316'), ('#f8fafc', '#16a34a'), ('#2563eb', '#2563eb'),
+         ('#f8fafc', '#2563eb'), ('#16a34a', '#16a34a'), ('#f8fafc', '#92400e'), ('#92400e', '#92400e')]
+
+
+def swatch(x, y, base, stripe, w=30, h=14):
+    s = R(x, y, w, h, base, '#475569', 1, 3)
+    if base != stripe:
+        for k in range(4):
+            s += PATH(f"M{x + 2 + k * 8},{y + h} L{x + 6 + k * 8},{y}", 'none', stripe, 3.2)
+        s += R(x, y, w, h, 'none', '#475569', 1, 3)
+    return s
+
+
+def plug_small(x, y, flip=False, boot='#2563eb'):
+    """Patch-cable end seen from above: snagless boot plus clear plug. flip: plug points left."""
+    sgn = -1 if flip else 1
+    s = ''
+    bx = x if not flip else x - 46
+    s += R(bx, y - 9, 46, 18, boot, '#1e3a8a', 1.2, 5)
+    px = x + 46 if not flip else x - 46 - 40
+    s += R(px, y - 11, 40, 22, '#e2e8f0', '#94a3b8', 1.2, 2, "opacity='0.9'")
+    for i in range(8):
+        s += LN(px + (2 if not flip else 6), y - 8 + i * 2.3, px + 34, y - 8 + i * 2.3, W568B[i][0] if W568B[i][0] != '#f8fafc' else W568B[i][1], 1)
+    tip = px + 36 if not flip else px + 1
+    s += R(tip, y - 10, 3, 20, '#facc15', 'none', 0, 0)
+    return s
+
+
+def hw_patch(L):
+    t = lab3(L)
+    title = t('A network patch cable and its RJ45 plug', 'Um patch cord de rede e seu conector RJ45', 'Un latiguillo de red y su conector RJ45')
+    W, H = 1000, 760
+    b = ''
+    # whole cable
+    b += PATH("M196,110 C330,40 430,170 520,110 S700,50 800,110", 'none', '#1e3a8a', 13) + PATH("M196,110 C330,40 430,170 520,110 S700,50 800,110", 'none', '#3b82f6', 10) + PATH("M196,106 C330,36 430,166 520,106 S700,46 800,106", 'none', '#93c5fd', 2, "opacity='0.7'")
+    b += plug_small(150, 110, True) + plug_small(800, 110, False)
+    b += silk(500, 152, 'CAT6 U/UTP 24AWG 4PR ISO/IEC 11801   1.5 m', 7.5, 'middle', 0, '#334155')
+    # big plug, top view (contacts facing you), tip to the left
+    px, py, pl, pw = 120, 250, 300, 160
+    b += text(px + pl / 2 + 60, 236, t('RJ45 plug, enlarged (contacts facing you)', 'Conector RJ45 ampliado (contatos para você)', 'Conector RJ45 ampliado (contactos hacia usted)'), 12.5, 800, INK)
+    # boot and cable jacket
+    b += R(px + pl + 70, py + 40, 150, 80, '#3b82f6', '#1e3a8a', 1.5, 10)
+    b += PATH(f"M{px + pl - 10},{py + 18} L{px + pl + 80},{py + 30} L{px + pl + 80},{py + 130} L{px + pl - 10},{py + 142} Z", '#2563eb', '#1e3a8a', 1.5)
+    # jacket inside plug
+    b += R(px + 170, py + 44, 150, 72, '#3b82f6', '#1e40af', 1.2, 6)
+    # conductors
+    for i in range(8):
+        y = py + 22 + i * 16.5
+        base, stripe = W568B[i]
+        b += wire(0, 0, 0, 0, base, stripe, 7, f"M{px + 44},{y} L{px + 150},{y} C{px + 165},{y} {px + 170},{py + 60 + i * 5.5} {px + 190},{py + 60 + i * 5.5}")
+    # clear plastic body
+    body = f"M{px},{py} L{px + pl},{py} L{px + pl},{py + pw} L{px},{py + pw} Z"
+    b += PATH(body, '#dbeafe', '#64748b', 1.8, "fill-opacity='0.28' filter='url(#fSh)'")
+    b += R(px + 6, py + 6, pl - 12, 8, '#ffffff', 'none', 0, 2, "opacity='0.55'")
+    # contact blades and ribs
+    for i in range(8):
+        y = py + 22 + i * 16.5
+        b += R(px + 6, y - 5, 34, 10, 'url(#gGold)', '#78350f', 0.9, 1) + silk(px - 8, y + 3, str(i + 1), 9, 'end', 0, '#334155')
+    for i in range(9):
+        b += LN(px + 4, py + 13.5 + i * 16.5, px + 44, py + 13.5 + i * 16.5, '#94a3b8', 1)
+    # strain-relief bar (crimped)
+    b += R(px + 196, py + 34, 22, 92, '#e2e8f0', '#64748b', 1.2, 2, "fill-opacity='0.75'")
+    b += R(px + 98, py + 12, 16, 136, '#e2e8f0', '#64748b', 1.2, 2, "fill-opacity='0.55'")
+    # side view with latch
+    sx, sy = 120, 470
+    b += text(sx + 210, sy - 10, t('Side view: the latch clicks into the jack', 'Vista lateral: a trava encaixa na tomada', 'Vista lateral: la pestaña encaja en la toma'), 11.5, 700, MUTED)
+    b += R(sx, sy, 160, 44, '#dbeafe', '#64748b', 1.5, 3, "fill-opacity='0.4'") + PATH(f"M{sx + 20},{sy + 44} L{sx + 140},{sy + 64} L{sx + 146},{sy + 58} L{sx + 60},{sy + 44}", '#dbeafe', '#64748b', 1.5, "fill-opacity='0.6'")
+    b += R(sx + 160, sy + 4, 60, 36, '#2563eb', '#1e3a8a', 1.2, 4) + PATH(f"M{sx + 150},{sy + 44} L{sx + 178},{sy + 66} L{sx + 200},{sy + 60} L{sx + 186},{sy + 44} Z", '#2563eb', '#1e3a8a', 1.2)
+    b += R(sx + 220, sy + 10, 180, 24, '#3b82f6', '#1e3a8a', 1.2, 10)
+    for i in range(8):
+        b += R(sx + 4, sy + 3, 30, 4, 'url(#gGold)', 'none', 0, 0)
+    marks = [(px + 23, py + 14), (px + 106, py + 4), (px + 207, py + 28), (px + 120, py + 100), (px + pl + 145, py + 42), (sx + 120, sy + 74), (500, 70)]
+    b = nums(b, marks)
+    # T568B / A tables
+    tx = 610
+    names = [t('white-orange', 'branco-laranja', 'blanco-naranja'), t('orange', 'laranja', 'naranja'), t('white-green', 'branco-verde', 'blanco-verde'), t('blue', 'azul', 'azul'),
+             t('white-blue', 'branco-azul', 'blanco-azul'), t('green', 'verde', 'verde'), t('white-brown', 'branco-marrom', 'blanco-marrón'), t('brown', 'marrom', 'marrón')]
+    amap = [2, 5, 0, 3, 4, 1, 6, 7]
+    for k, (hdr, idx, x0) in enumerate([('T568B', list(range(8)), tx), ('T568A', amap, tx + 190)]):
+        b += text(x0 + 70, 270, hdr, 15, 800, '#1d4ed8' if k == 0 else '#15803d')
+        for i, j in enumerate(idx):
+            y = 286 + i * 26
+            b += swatch(x0, y, *W568B[j]) + text(x0 + 38, y + 12, f'{i + 1}  {names[j]}', 11.5, 600, INK, anchor='start')
+    b += text(tx + 180, 512, t('Same standard on both ends = straight-through (normal).', 'Mesmo padrão nas duas pontas = direto (normal).', 'Mismo estándar en ambos extremos = directo (normal).'), 11, 700, INK)
+    b += text(tx + 180, 530, t('A on one end and B on the other = crossover.', 'A numa ponta e B na outra = cruzado.', 'A en un extremo y B en el otro = cruzado.'), 11, 700, INK)
+    b += legend([t('Gold contact blades, pins 1 to 8: pressed down into the wires when crimped', 'Lâminas de contato douradas, pinos 1 a 8: descem sobre os fios na crimpagem', 'Cuchillas de contacto doradas, pines 1 a 8: bajan sobre los cables al crimpar'),
+                 t('Conductor channels: each wire must reach the end of its channel', 'Canais dos condutores: cada fio deve chegar ao fim do canal', 'Canales de los conductores: cada cable debe llegar al final del canal'),
+                 t('Strain relief: crimped onto the jacket, not onto bare wires', 'Alívio de tensão: prende a capa do cabo, não os fios soltos', 'Alivio de tensión: sujeta la cubierta, no los cables sueltos'),
+                 t('Wires in T568B order, untwisted as little as possible', 'Fios na ordem T568B, destrançados o mínimo possível', 'Cables en orden T568B, destrenzados lo mínimo posible'),
+                 t('Snagless boot: protects the latch from breaking', 'Capa protetora (boot): evita que a trava quebre', 'Funda (boot): evita que la pestaña se rompa'),
+                 t('Latch: press it to release the plug', 'Trava: pressione para soltar o conector', 'Pestaña: presiónela para soltar el conector'),
+                 t('Jacket print: category, shielding, wire gauge and length', 'Impressão na capa: categoria, blindagem, bitola e comprimento', 'Impresión en la cubierta: categoría, blindaje, calibre y longitud')], 40, 586, colw=480, rows=4, size=11, wrapn=82)
+    note = t('Hold the plug with the latch away from you and the contacts up: pin 1 is on the left.', 'Segure o conector com a trava para longe de você e os contatos para cima: o pino 1 fica à esquerda.', 'Sujete el conector con la pestaña hacia el otro lado y los contactos hacia arriba: el pin 1 queda a la izquierda.')
+    return hw_svg2(W, H, b, title, note)
+
+
+FIGS.update({'hw-patch': hw_patch})
+
+
+def fan120(x, y, s, frame='#111827'):
+    """Square case fan (s = frame size in px) seen from the front, centred at x, y."""
+    import math
+    o = R(x - s / 2, y - s / 2, s, s, frame, '#020617', 1.4, s * 0.08)
+    for dx in (-1, 1):
+        for dy in (-1, 1):
+            o += CIR(x + dx * s * 0.41, y + dy * s * 0.41, s * 0.035, '#374151', '#020617', 0.6)
+    r = s * 0.46
+    o += CIR(x, y, r, '#0b0f17', '#020617', 1)
+    for a in range(0, 360, 40):
+        t = math.radians(a)
+        x1, y1 = x + r * 0.3 * math.cos(t), y + r * 0.3 * math.sin(t)
+        x2, y2 = x + r * 0.95 * math.cos(t + 0.55), y + r * 0.95 * math.sin(t + 0.55)
+        x3, y3 = x + r * 0.95 * math.cos(t + 0.95), y + r * 0.95 * math.sin(t + 0.95)
+        x4, y4 = x + r * 0.3 * math.cos(t + 0.5), y + r * 0.3 * math.sin(t + 0.5)
+        o += PATH(f"M{x1:.1f},{y1:.1f} Q{x + r * 0.8 * math.cos(t + 0.15):.1f},{y + r * 0.8 * math.sin(t + 0.15):.1f} {x2:.1f},{y2:.1f} L{x3:.1f},{y3:.1f} Q{x + r * 0.7 * math.cos(t + 0.6):.1f},{y + r * 0.7 * math.sin(t + 0.6):.1f} {x4:.1f},{y4:.1f} Z", '#3f4756', '#1f2937', 0.6)
+    return o + CIR(x, y, r * 0.3, '#1f2937', '#4b5563', 1) + CIR(x, y, r * 0.12, '#4b5563', 'none', 0)
+
+
+def cable_bundle(d, n=4, color='#111827', w=3):
+    return PATH(d, 'none', '#020617', w * n + 2) + PATH(d, 'none', color, w * n) + PATH(d, 'none', '#4b5563', 1, "stroke-dasharray='2 5'")
+
+
+def fan_side(x, y, w, h):
+    """Case fan seen edge-on (its frame side): x, y top-left; w = thickness, h = size."""
+    o = R(x, y, w, h, '#111827', '#020617', 1.2, 3) + R(x + 3, y + 6, w - 6, h - 12, '#1f2937', 'none', 0, 2)
+    for i in range(7):
+        yy = y + 12 + i * (h - 24) / 6
+        o += LN(x + 4, yy + 6, x + w - 4, yy - 6, '#4b5563', 2.2)
+    o += R(x + w * 0.3, y + h / 2 - 9, w * 0.4, 18, '#374151', '#020617', 0.8, 2)
+    return o + R(x - 1, y, w + 2, 8, '#0b0f17', 'none', 0, 2) + R(x - 1, y + h - 8, w + 2, 8, '#0b0f17', 'none', 0, 2)
+
+
+def hw_pc_inside(L):
+    t = lab3(L)
+    title = t('Inside a desktop PC (side panel removed)', 'Por dentro de um PC de mesa (sem a tampa lateral)', 'Dentro de un PC de sobremesa (sin el panel lateral)')
+    W, H = 1000, 650
+    k = 1.15
+    cx0, cy0, cw, ch = 250, 50, 500, 560
+    b = R(cx0, cy0, cw, ch, 'url(#gCase)', '#020617', 2.5, 10, "filter='url(#fSh)'") + R(cx0 + 12, cy0 + 12, cw - 24, ch - 24, '#1a1e26', '#0b0f17', 1, 6)
+    # rear (left): I/O shield and PCI brackets; front (right): intake fans behind mesh
+    b += R(cx0 + 16, cy0 + 116, 14, 110, 'url(#gAlu)', '#475569', 1, 1)
+    for i in range(7):
+        b += R(cx0 + 14, cy0 + 236 + i * 23, 14, 19, '#9ca3af', '#475569', 0.8, 1)
+    b += fan_side(cx0 + 14, cy0 + 16, 22, 94)
+    for i in range(3):
+        b += fan_side(cx0 + cw - 50, cy0 + 50 + i * 146, 30, 138)
+    b += R(cx0 + cw - 18, cy0 + 40, 8, ch - 80, '#0b0f17', 'none', 0, 2)
+    # motherboard
+    mx, my = cx0 + 32, cy0 + 40
+    mw, mh = 244 * k, 305 * k
+    b += R(mx, my, mw, mh, 'url(#gPcb)', '#0b0f17', 1.2, 2) + R(mx, my, mw, mh, 'url(#pTrace)', 'none', 0, 2)
+    for hx, hy in [(mx + 10, my + 10), (mx + mw - 10, my + 10), (mx + 10, my + mh - 10), (mx + mw - 10, my + mh - 10), (mx + mw * 0.55, my + mh * 0.5)]:
+        b += mhole(hx, hy)
+    # VRM heatsinks
+    b += R(mx + 8, my + 40, 22, 120, 'url(#pFins)', '#475569', 1, 3) + R(mx + 52, my + 8, 110, 20, 'url(#pFinsH)', '#475569', 1, 3)
+    # tower cooler over socket: seen from the side as fin stack + fan
+    sx, sy = mx + 66, my + 52
+    b += R(sx + 22, sy + 96, 52, 16, 'url(#gAlu)', '#475569', 1, 2)
+    b += heatpipe(f"M{sx + 34},{sy + 104} L{sx + 34},{sy - 6} Q{sx + 34},{sy - 14} {sx + 42},{sy - 14} L{sx + 46},{sy - 14}", 5)
+    b += heatpipe(f"M{sx + 62},{sy + 104} L{sx + 62},{sy - 6} Q{sx + 62},{sy - 14} {sx + 54},{sy - 14} L{sx + 50},{sy - 14}", 5)
+    b += R(sx + 14, sy - 10, 68, 106, 'url(#pFinsH)', '#475569', 1.2, 2) + R(sx + 14, sy - 12, 68, 6, 'url(#gAlu)', '#475569', 1, 2)
+    b += fan_side(sx - 12, sy - 6, 24, 100)
+    # 8-pin EPS
+    b += R(mx + 26, my + 6, 22, 12, '#f8fafc', '#475569', 0.8, 1)
+    b += cable_bundle(f"M{mx + 37},{my + 6} C{mx + 37},{my - 20} {cx0 + 200},{cy0 + 22} {cx0 + 220},{cy0 + 30}", 2)
+    # DIMMs
+    for i in range(4):
+        dx = mx + 182 + i * 13
+        b += dimm_slot(dx, my + 30, 128, 9, '#111827', '#e5e7eb') + R(dx + 1, my + 30, 7, 128, '#334155', '#020617', 0.6, 1) + R(dx + 1, my + 34, 7, 120, '#0f172a', 'none', 0, 0)
+    # 24-pin
+    b += R(mx + mw - 18, my + 70, 12, 60, '#f8fafc', '#475569', 0.8, 1)
+    b += cable_bundle(f"M{mx + mw - 6},{my + 100} C{mx + mw + 30},{my + 100} {mx + mw + 30},{my + 300} {mx + mw + 10},{cy0 + ch - 150}", 4)
+    # M.2 slot with heatsink
+    b += R(mx + 60, my + 172, 120, 16, 'url(#pFinsH)', '#475569', 1, 2) + screw(mx + 186, my + 180, 2.5)
+    # PCIe x16 with GPU (seen from side: long card with shroud and fans hanging below the slot)
+    b += pcie_slot(mx + 30, my + 202, 140, True)
+    gx, gy = cx0 + 28, my + 212
+    b += R(gx, gy, 300, 52, '#1f2937', '#020617', 1.5, 5) + R(gx + 4, gy + 4, 292, 8, '#374151', 'none', 0, 2)
+    b += R(gx + 4, gy + 44, 292, 6, 'url(#pFins)', 'none', 0, 1) + PATH(f"M{gx + 40},{gy + 24} L{gx + 120},{gy + 24} L{gx + 132},{gy + 34} L{gx + 260},{gy + 34}", 'none', '#64748b', 2)
+    b += R(gx + 6, gy + 14, 6, 26, '#6b7280', 'none', 0, 1)
+    b += R(gx + 260, gy - 8, 22, 12, '#111827', '#475569', 0.8, 1)
+    b += cable_bundle(f"M{gx + 271},{gy - 8} C{gx + 271},{gy - 30} {gx + 330},{gy - 30} {gx + 340},{cy0 + ch - 150}", 3)
+    # lower board: chipset, PCIe x1, CMOS battery, SATA
+    b += pcie_slot(mx + 30, my + 300, 40, False)
+    b += R(mx + 150, my + 290, 50, 40, 'url(#gAlu)', '#475569', 1, 4)
+    b += CIR(mx + 112, my + 314, 11, 'url(#gCoin)', '#475569', 1) + silk(mx + 112, my + 317, 'CR2032', 4.5, 'middle', 0, '#334155')
+    for i in range(2):
+        b += R(mx + mw - 20, my + 250 + i * 18, 12, 14, '#111827', '#475569', 0.8, 1)
+    b += header(mx + 120, my + mh - 18, 5, 2, 4.2)
+    # PSU shroud with PSU at the rear, drive cage at the front
+    sy2 = cy0 + ch - 140
+    b += R(cx0 + 14, sy2, cw - 150, 126, '#20252e', '#0b0f17', 1.2, 4)
+    b += R(cx0 + 28, sy2 + 22, 180, 92, 'url(#gCase)', '#020617', 1.2, 4) + R(cx0 + 40, sy2 + 34, 140, 6, '#475569', 'none', 0, 2) + silk(cx0 + 118, sy2 + 76, '750W 80+ GOLD', 8, 'middle', 0, '#cbd5e1')
+    b += CIR(cx0 + 300, sy2 + 22, 9, '#0b0f17', '#475569', 1) + CIR(cx0 + 220, my + 24, 9, '#0b0f17', '#475569', 1)
+    # drive cage
+    dx0 = cx0 + cw - 136
+    b += R(dx0, sy2 - 70, 110, 196, '#9ca3af', '#4b5563', 1.2, 3)
+    b += R(dx0 + 8, sy2 - 60, 94, 120, 'url(#gAlu)', '#475569', 1, 4) + CIR(dx0 + 55, sy2 - 4, 30, '#cbd5e1', '#64748b', 1) + CIR(dx0 + 55, sy2 - 4, 6, '#64748b', 'none', 0)
+    b += R(dx0 + 10, sy2 + 70, 90, 46, '#1f2937', '#020617', 1, 3) + R(dx0 + 20, sy2 + 80, 50, 10, '#e5e7eb', 'none', 0, 1)
+    b += PATH(f"M{mx + mw - 14},{my + 264} C{mx + mw + 60},{my + 264} {dx0 - 20},{sy2 - 30} {dx0 + 8},{sy2 - 30}", 'none', '#dc2626', 3)
+    left = [(t('Rear exhaust fan (seen edge-on)', 'Ventoinha traseira de exaustão (vista de lado)', 'Ventilador trasero de extracción (visto de canto)'), cx0 + 25, cy0 + 60),
+            (t('Rear I/O ports (USB, network, audio, video)', 'Portas traseiras (USB, rede, áudio, vídeo)', 'Puertos traseros (USB, red, audio, vídeo)'), cx0 + 23, cy0 + 170),
+            (t('CPU under its tower cooler: heat pipes carry heat up into the fin stack; the fan blows across it toward the rear', 'CPU sob o cooler torre: os heat pipes levam o calor às aletas; a ventoinha sopra para trás', 'CPU bajo su disipador torre: los heat pipes llevan el calor a las aletas; el ventilador sopla hacia atrás'), sx + 48, sy + 40),
+            (t('M.2 NVMe SSD under its heatsink', 'SSD M.2 NVMe sob o dissipador', 'SSD M.2 NVMe bajo su disipador'), mx + 120, my + 180),
+            (t('Graphics card in the PCIe x16 slot (fans face down), with its power cable', 'Placa de vídeo no slot PCIe x16 (ventoinhas para baixo), com seu cabo de energia', 'Tarjeta gráfica en la ranura PCIe x16 (ventiladores hacia abajo), con su cable'), gx + 150, gy + 26),
+            (t('CMOS battery (CR2032)', 'Bateria do CMOS (CR2032)', 'Pila del CMOS (CR2032)'), mx + 112, my + 314),
+            (t('Power supply (PSU) under the shroud', 'Fonte (PSU) sob a cobertura', 'Fuente (PSU) bajo la cubierta'), cx0 + 118, sy2 + 60)]
+    right = [(t('8-pin CPU power (EPS)', 'Energia da CPU de 8 pinos (EPS)', 'Alimentación de CPU de 8 pines (EPS)'), mx + 37, my + 12),
+             (t('RAM in four DIMM slots', 'RAM em quatro slots DIMM', 'RAM en cuatro ranuras DIMM'), mx + 201, my + 90),
+             (t('24-pin ATX power connector', 'Conector de energia ATX de 24 pinos', 'Conector de alimentación ATX de 24 pines'), mx + mw - 12, my + 100),
+             (t('Front intake fans (seen edge-on)', 'Ventoinhas frontais de entrada (vistas de lado)', 'Ventiladores frontales de entrada (vistos de canto)'), cx0 + cw - 35, cy0 + 120),
+             (t('Chipset under a heatsink, SATA ports at the board edge', 'Chipset sob dissipador, portas SATA na borda da placa', 'Chipset bajo disipador, puertos SATA en el borde de la placa'), mx + 175, my + 310),
+             (t('3.5" hard disk drive', 'Disco rígido de 3,5"', 'Disco duro de 3,5"'), dx0 + 55, sy2 - 4),
+             (t('2.5" SATA SSD', 'SSD SATA de 2,5"', 'SSD SATA de 2,5"'), dx0 + 55, sy2 + 92)]
+    b = leader_list(b, left, 'left', 222, 70, 84, 1, 24)
+    b = leader_list(b, right, 'right', 778, 70, 84, 8, 22)
+    note = t('Always unplug the power cable and touch bare metal (or wear an ESD strap) before touching parts. Air flows in at the front and out at the back and top.', 'Sempre desligue o cabo de energia e toque em metal sem pintura (ou use pulseira antiestática) antes de mexer nas peças. O ar entra pela frente e sai por trás e por cima.', 'Desenchufe siempre el cable y toque metal sin pintar (o use pulsera antiestática) antes de tocar las piezas. El aire entra por delante y sale por detrás y por arriba.')
+    return hw_svg2(W, H, b, title, note)
+
+
+FIGS.update({'hw-pc-inside': hw_pc_inside})
+
+
+def lc_conn(x, y, housing='#1d4ed8', dark='#1e3a8a', boot='#facc15'):
+    """LC connector side view, ferrule pointing left; (x, y) = ferrule tip centre."""
+    o = R(x, y - 3, 16, 6, '#f8fafc', '#94a3b8', 0.8, 1.5)
+    o += R(x + 16, y - 9, 34, 18, housing, dark, 1.2, 2)
+    o += PATH(f"M{x + 22},{y - 9} L{x + 56},{y - 20} L{x + 60},{y - 16} L{x + 40},{y - 9}", housing, dark, 1.2)
+    o += R(x + 50, y - 8, 30, 16, housing, dark, 1.2, 3) + PATH(f"M{x + 80},{y - 7} L{x + 120},{y - 4} L{x + 120},{y + 4} L{x + 80},{y + 7} Z", boot, '#a16207', 1.2)
+    return o
+
+
+def sc_conn(x, y, housing='#16a34a', dark='#14532d', boot='#facc15'):
+    o = R(x, y - 4, 18, 8, '#f8fafc', '#94a3b8', 0.8, 2)
+    o += R(x + 18, y - 16, 56, 32, housing, dark, 1.4, 3) + R(x + 24, y - 12, 44, 4, '#ffffff', 'none', 0, 1, "opacity='0.35'")
+    for i in range(5):
+        o += LN(x + 44 + i * 6, y - 15, x + 44 + i * 6, y + 15, dark, 1)
+    o += PATH(f"M{x + 74},{y - 10} L{x + 140},{y - 5} L{x + 140},{y + 5} L{x + 74},{y + 10} Z", boot, '#a16207', 1.2)
+    return o
+
+
+def hw_fiber(L):
+    t = lab3(L)
+    title = t('Fiber optic cable, connectors and transceivers', 'Fibra óptica: cabo, conectores e transceptores', 'Fibra óptica: cable, conectores y transceptores')
+    W, H = 1000, 720
+    b = ''
+    # stripped cable, layer by layer
+    y0 = 110
+    b += text(250, 66, t('A fiber patch cord, stripped', 'Um cordão de fibra, decapado', 'Un latiguillo de fibra, pelado'), 13, 800, INK)
+    b += R(40, y0 - 14, 200, 28, '#facc15', '#a16207', 1.4, 12) + R(46, y0 - 10, 188, 5, '#fde68a', 'none', 0, 2)
+    for i in range(14):
+        b += PATH(f"M{240},{y0 - 9 + i * 1.3} C{270},{y0 - 16 + i * 2.4} {300},{y0 - 2 + i * 0.6} {330},{y0 - 8 + i * 1.2}", 'none', '#e9d5a1', 1.1)
+    b += R(240, y0 - 5, 170, 10, '#f8fafc', '#94a3b8', 1, 5)
+    b += R(410, y0 - 2.5, 50, 5, '#e0f2fe', '#7dd3fc', 0.8, 2) + LN(460, y0, 490, y0, '#38bdf8', 1.4)
+    b += silk(80, y0 + 34, '3.0 mm', 8, 'middle', 0, '#475569') + silk(325, y0 + 26, '900 µm', 8, 'middle', 0, '#475569') + silk(450, y0 + 18, '250 / 125 µm', 7, 'middle', 0, '#475569')
+    b = nums(b, [(120, y0 - 28), (290, y0 - 26), (360, y0 - 20), (440, y0 - 18)])
+    # cross-section
+    cx, cy = 140, 270
+    for r, c in [(80, '#facc15'), (64, '#efe2b8'), (44, '#f8fafc'), (26, '#e0f2fe'), (6, '#38bdf8')]:
+        b += CIR(cx, cy, r, c, '#475569', 1.2)
+    for i in range(36):
+        import math
+        a = math.radians(i * 10)
+        b += CIR(cx + 54 * math.cos(a), cy + 54 * math.sin(a), 1.4, '#c8a95a', 'none', 0)
+    b += silk(cx, cy + 100, t('cross-section (not to scale)', 'corte transversal (fora de escala)', 'sección (no a escala)'), 8, 'middle', 0, '#64748b')
+    pts = [(cx, cy), (cx + 18, cy - 12), (cx + 34, cy + 22), (cx + 54, cy), (cx + 72, cy + 26)]
+    b = leader_list(b, [(t('Core: the light travels here (9 µm single-mode, 50 µm multimode)', 'Núcleo: a luz viaja aqui (9 µm monomodo, 50 µm multimodo)', 'Núcleo: la luz viaja aquí (9 µm monomodo, 50 µm multimodo)'), *pts[0]),
+                        (t('Cladding (125 µm): reflects the light back into the core', 'Casca (125 µm): reflete a luz de volta ao núcleo', 'Revestimiento (125 µm): refleja la luz hacia el núcleo'), *pts[1]),
+                        (t('Tight buffer (900 µm)', 'Buffer apertado (900 µm)', 'Buffer ajustado (900 µm)'), *pts[2]),
+                        (t('Aramid yarn: takes the pulling strain', 'Fios de aramida: suportam a tração', 'Hilos de aramida: soportan la tracción'), *pts[3]),
+                        (t('Jacket: yellow = single-mode; aqua, orange or violet = multimode', 'Capa: amarela = monomodo; água, laranja ou violeta = multimodo', 'Cubierta: amarilla = monomodo; aguamarina, naranja o violeta = multimodo'), *pts[4])], 'right', 260, 210, 30, 5, 44, 10.5)
+    # connectors
+    b += text(780, 66, t('Connectors (side view)', 'Conectores (vista lateral)', 'Conectores (vista lateral)'), 13, 800, INK)
+    b += lc_conn(640, 110) + lc_conn(640, 136)
+    b += R(668, 98, 14, 50, '#1d4ed8', '#1e3a8a', 1, 2)
+    b += text(700, 172, t('LC duplex (single-mode, UPC): 1.25 mm ferrule, latch on top; used on SFPs and switches', 'LC duplex (monomodo, UPC): ferrolho de 1,25 mm, trava em cima; usado em SFPs e switches', 'LC dúplex (monomodo, UPC): férula de 1,25 mm, pestaña arriba; se usa en SFP y switches'), 10.5, 700, INK, wrapn=48)
+    b += sc_conn(640, 236) + text(720, 278, t('SC/APC: 2.5 mm ferrule, square push-pull body; green = angled polish (APC), blue = flat (UPC). Common on Brazilian FTTH drops and ONTs.', 'SC/APC: ferrolho de 2,5 mm, corpo quadrado de encaixe; verde = polimento angular (APC), azul = plano (UPC). Comum nas instalações FTTH e ONTs no Brasil.', 'SC/APC: férula de 2,5 mm, cuerpo cuadrado de presión; verde = pulido angular (APC), azul = plano (UPC). Común en instalaciones FTTH y ONT.'), 10.5, 700, INK, wrapn=50)
+    b += lc_conn(640, 350, '#06b6d4', '#155e75', '#06b6d4') + text(720, 388, t('Aqua LC: multimode (OM3/OM4)', 'LC água: multimodo (OM3/OM4)', 'LC aguamarina: multimodo (OM3/OM4)'), 10.5, 700, INK)
+    # SFP+ module, top view
+    fx, fy = 80, 470
+    b += text(fx + 220, fy - 18, t('SFP+ transceiver (top view)', 'Transceptor SFP+ (vista de cima)', 'Transceptor SFP+ (vista superior)'), 13, 800, INK)
+    b += R(fx - 22, fy + 18, 24, 44, 'url(#gPcbG)', '#052e16', 1, 1)
+    for i in range(8):
+        b += R(fx - 20, fy + 21 + i * 5, 14, 3, 'url(#gGold)', 'none', 0, 0)
+    b += R(fx, fy, 300, 80, 'url(#gAlu)', '#475569', 1.6, 4, "filter='url(#fSh)'") + R(fx + 30, fy + 14, 170, 52, '#f8fafc', '#94a3b8', 1, 2)
+    b += f"<text x='{fx + 40}' y='{fy + 34}' font-size='11' font-weight='700' fill='#0f172a' font-family='DejaVu Sans Mono, monospace'>10GBASE-LR  SFP+</text>"
+    b += f"<text x='{fx + 40}' y='{fy + 50}' font-size='9' fill='#334155' font-family='DejaVu Sans Mono, monospace'>1310 nm  10 km  SMF  LC</text>"
+    b += R(fx + 300, fy + 6, 54, 68, '#111827', '#020617', 1.4, 3) + R(fx + 310, fy + 14, 34, 22, '#0b0f17', '#475569', 1, 2) + R(fx + 310, fy + 44, 34, 22, '#0b0f17', '#475569', 1, 2)
+    b += CIR(fx + 327, fy + 25, 3, '#f8fafc', 'none', 0) + CIR(fx + 327, fy + 55, 3, '#f8fafc', 'none', 0) + silk(fx + 352, fy + 28, 'TX', 7, 'start', 0, '#e5e7eb') + silk(fx + 352, fy + 58, 'RX', 7, 'start', 0, '#e5e7eb')
+    b += PATH(f"M{fx + 300},{fy - 2} L{fx + 380},{fy - 2} Q{fx + 392},{fy - 2} {fx + 392},{fy + 10} L{fx + 392},{fy + 70} Q{fx + 392},{fy + 82} {fx + 380},{fy + 82} L{fx + 300},{fy + 82}", 'none', '#2563eb', 5)
+    b = nums(b, [(fx - 30, fy + 8), (fx + 115, fy + 6), (fx + 368, fy + 2), (fx + 408, fy + 40)], 10)
+    b += legend([t('Edge connector: slides into the switch\'s SFP cage', 'Conector de borda: encaixa na gaiola SFP do switch', 'Conector de borde: entra en la jaula SFP del switch'),
+                 t('Label: speed, standard, wavelength, reach', 'Etiqueta: velocidade, padrão, comprimento de onda, alcance', 'Etiqueta: velocidad, estándar, longitud de onda, alcance'),
+                 t('Bail latch: pull it to remove the module (colour often shows the type)', 'Alavanca: puxe para retirar o módulo (a cor costuma indicar o tipo)', 'Palanca: tire de ella para sacar el módulo (el color suele indicar el tipo)'),
+                 t('Duplex LC port: TX on one fiber, RX on the other; cross them end to end', 'Porta LC duplex: TX numa fibra, RX na outra; cruze de ponta a ponta', 'Puerto LC dúplex: TX en una fibra, RX en la otra; crúcelos de extremo a extremo')], 520, 470, colw=460, rows=4, size=10.5, wrapn=74, start=10)
+    b += legend([t('Jacket', 'Capa', 'Cubierta'), t('Aramid yarn', 'Aramida', 'Aramida'), t('900 µm buffer', 'Buffer de 900 µm', 'Buffer de 900 µm'), t('Glass fiber (coated)', 'Fibra de vidro (revestida)', 'Fibra de vidrio (recubierta)')], 520, 600, colw=230, rows=2, size=10.5, wrapn=30)
+    note = t('Dust is the most common cause of fiber problems: clean and inspect every connector before mating it. Never look into a fiber end.', 'A poeira é a causa mais comum de problemas na fibra: limpe e inspecione cada conector antes de encaixar. Nunca olhe dentro de uma ponta de fibra.', 'El polvo es la causa más común de problemas en la fibra: limpie e inspeccione cada conector antes de conectarlo. Nunca mire el extremo de una fibra.')
+    return hw_svg2(W, H, b, title, note)
+
+
+FIGS.update({'hw-fiber': hw_fiber})
