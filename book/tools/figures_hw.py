@@ -2076,8 +2076,8 @@ W568B = [('#f8fafc', '#f97316'), ('#f97316', '#f97316'), ('#f8fafc', '#16a34a'),
 def swatch(x, y, base, stripe, w=30, h=14):
     s = R(x, y, w, h, base, '#475569', 1, 3)
     if base != stripe:
-        for k in range(4):
-            s += PATH(f"M{x + 2 + k * 8},{y + h} L{x + 6 + k * 8},{y}", 'none', stripe, 3.2)
+        for k in range(max(1, int(w / 8))):
+            s += PATH(f"M{x + 2 + k * 8},{y + h} L{x + min(w - 1, 6 + k * 8)},{y}", 'none', stripe, 3.2 if w > 20 else 2.2)
         s += R(x, y, w, h, 'none', '#475569', 1, 3)
     return s
 
@@ -2370,3 +2370,493 @@ def hw_fiber(L):
 
 
 FIGS.update({'hw-fiber': hw_fiber})
+
+
+def ear_screws(x0, x1, y, h):
+    """Rack ears: one screw at each side of a 1U/2U device."""
+    o = ''
+    for x in (x0, x1):
+        o += screw(x, y + h / 2, 4)
+    return o
+
+
+def hw_rack(L):
+    t = lab3(L)
+    title = t('A 19-inch network rack (12U), front view to scale', 'Um rack de rede de 19 polegadas (12U), vista frontal em escala', 'Un rack de red de 19 pulgadas (12U), vista frontal a escala')
+    W, H = 1000, 660
+    U = 44.45
+    rx, ry = 259, 70            # left edge of the 19" (482.6 mm) mounting width, k = 1 px/mm
+    rw = 482.6
+    b = ''
+    # frame and rails
+    b += R(rx - 30, ry - 24, rw + 60, 12 * U + 48, '#1f2937', '#020617', 2, 6, "filter='url(#fSh)'")
+    b += R(rx - 22, ry, rw + 44, 12 * U, '#0b0f17', 'none', 0, 0)
+    for side in (rx - 20, rx + rw + 4):
+        b += R(side, ry, 16, 12 * U, '#4b5563', '#1f2937', 1, 1)
+        for u in range(12):
+            for k in (6.35, 22.225, 38.1):
+                b += R(side + 4.5, ry + u * U + k - 4.75, 7, 7, '#0b0f17', 'none', 0, 0.5)
+            b += LN(side, ry + (u + 1) * U, side + 16, ry + (u + 1) * U, '#6b7280', 0.6)
+    for u in range(12):
+        b += silk(rx - 24, ry + u * U + U / 2 + 3, str(12 - u), 7, 'end', 0, '#9ca3af')
+    def dev(u, n, fill='#1f2937'):
+        y = ry + u * U
+        return y, R(rx, y + 1, rw, n * U - 2, fill, '#020617', 1.2, 2) + ear_screws(rx + 7, rx + rw - 7, y, n * U)
+    # U12: patch panel
+    y, s = dev(0, 1, '#111827'); b += s
+    for i in range(24):
+        gx = rx + 34 + i * 17.6 + (i // 6) * 4
+        b += R(gx, y + 14, 14, 13, '#0b0f17', '#4b5563', 0.6, 1) + R(gx + 4, y + 24, 6, 3, '#2a3140', 'none', 0, 0) + silk(gx + 7, y + 10, str(i + 1), 5, 'middle', 0, '#cbd5e1')
+        b += R(gx, y + 30, 14, 8, '#f8fafc', 'none', 0, 1)
+    # U11: horizontal cable manager with D-rings
+    y, s = dev(1, 1, '#111827'); b += s
+    for i in range(5):
+        b += R(rx + 40 + i * 98, y + 6, 22, 32, 'none', '#4b5563', 3, 6)
+    # U10: switch
+    y, s = dev(2, 1, '#1f2937'); b += s
+    for i in range(24):
+        gx = rx + 30 + (i // 2) * 27 + (i // 12) * 8
+        gy = y + (6 if i % 2 == 0 else 23)
+        b += R(gx, gy, 18, 15, '#0b0f17', '#64748b', 0.6, 1) + CIR(gx + 3, gy + 13, 1.2, '#22c55e', 'none', 0)
+    for i in range(4):
+        b += R(rx + 372 + i * 20, y + 12, 16, 20, '#9ca3af', '#475569', 0.8, 1) + R(rx + 375 + i * 20, y + 16, 10, 12, '#0b0f17', 'none', 0, 0)
+    b += R(rx + 455, y + 14, 14, 12, '#2563eb', '#1e3a8a', 0.8, 1)
+    # U9: cable manager (brush)
+    y, s = dev(3, 1, '#111827'); b += s
+    b += R(rx + 30, y + 16, rw - 60, 12, '#0b0f17', '#374151', 0.8, 2)
+    for i in range(90):
+        b += LN(rx + 32 + i * 4.7, y + 17, rx + 34 + i * 4.7, y + 27, '#374151', 0.8)
+    # patch cables panel -> switch
+    cols = ['#2563eb', '#2563eb', '#facc15', '#2563eb', '#dc2626', '#16a34a', '#2563eb', '#2563eb']
+    for i, c in enumerate(cols):
+        x1 = rx + 41 + i * 17.6 + (i // 6) * 4
+        x2 = rx + 39 + (i // 2) * 27 + (0 if i < 12 else 8)
+        y2 = ry + 2 * U + (6 if i % 2 == 0 else 23) + 2
+        d = f"M{x1},{ry + 26} C{x1},{ry + U + 30} {x2 + 4},{ry + U + 6} {x2},{y2}"
+        b += PATH(d, 'none', '#0f172a', 5) + PATH(d, 'none', c, 3.6)
+    # U8: blank panel
+    y, s = dev(4, 1, '#111827'); b += s + silk(rx + rw / 2, y + 26, t('blank panel (keeps airflow front to back)', 'tampa cega (mantém o fluxo de ar)', 'panel ciego (mantiene el flujo de aire)'), 7, 'middle', 0, '#6b7280')
+    # U7-U6: 2U server
+    y, s = dev(5, 2, '#262c37'); b += s
+    for i in range(8):
+        b += R(rx + 30 + i * 40, y + 10, 36, 68, '#374151', '#0b0f17', 0.8, 2) + R(rx + 34 + i * 40, y + 60, 28, 12, '#1f2937', 'none', 0, 1) + CIR(rx + 36 + i * 40, y + 16, 1.6, '#22c55e', 'none', 0)
+    b += CIR(rx + 380, y + 30, 8, '#0b0f17', '#9ca3af', 1.2) + CIR(rx + 410, y + 30, 5, '#1d4ed8', '#93c5fd', 1) + R(rx + 360, y + 56, 90, 22, 'url(#pGrille)', '#0b0f17', 0.6, 2)
+    # U5: blank; U4: PDU
+    y, s = dev(7, 1, '#111827'); b += s
+    y, s = dev(8, 1, '#111827'); b += s
+    for i in range(8):
+        b += R(rx + 40 + i * 46, y + 6, 32, 32, '#1f2937', '#4b5563', 0.8, 4) + CIR(rx + 50 + i * 46, y + 26, 2.6, '#0b0f17', 'none', 0) + CIR(rx + 62 + i * 46, y + 26, 2.6, '#0b0f17', 'none', 0) + CIR(rx + 56 + i * 46, y + 16, 2.6, '#0b0f17', 'none', 0)
+    b += R(rx + 420, y + 12, 22, 20, '#dc2626', '#7f1d1d', 0.8, 2)
+    # U3-U1: 2U UPS + 1U spare... use U2-U1 for UPS, U3 blank
+    y, s = dev(9, 1, '#111827'); b += s
+    y, s = dev(10, 2, 'url(#gCase)'); b += s
+    b += R(rx + 40, y + 22, 90, 44, '#0b1220', '#334155', 1, 3) + f"<text x='{rx + 85}' y='{y + 50}' font-size='13' font-weight='700' fill='#4ade80' text-anchor='middle' font-family='DejaVu Sans Mono, monospace'>100%</text>"
+    b += CIR(rx + 170, y + 44, 12, '#374151', '#9ca3af', 1.5)
+    for i in range(14):
+        b += R(rx + 220 + i * 16, y + 18, 8, 52, '#1a1e26', 'none', 0, 2)
+    right = [(t('Patch panel (1U): building cables are punched down on the back; numbered ports on the front', 'Patch panel (1U): os cabos do prédio são inseridos atrás; portas numeradas na frente', 'Panel de parcheo (1U): los cables del edificio se insertan detrás; puertos numerados delante'), rx + 300, ry + 20),
+             (t('Patch cables: short cords from panel to switch, coloured by use', 'Patch cords: cabos curtos do painel ao switch, com cor por uso', 'Latiguillos: cables cortos del panel al switch, con color por uso'), rx + 110, ry + U + 22),
+             (t('Switch: 24 ports with link lights, 4 SFP+ uplinks, console port', 'Switch: 24 portas com luzes de link, 4 uplinks SFP+, porta de console', 'Switch: 24 puertos con luces de enlace, 4 enlaces SFP+, puerto de consola'), rx + 400, ry + 2 * U + 22),
+             (t('Cable managers (D-rings and brush strip) keep the cords tidy', 'Organizadores de cabos (argolas e escova) arrumam os cabos', 'Organizadores (anillas y cepillo) ordenan los cables'), rx + 250, ry + 3 * U + 22),
+             (t('Server (2U): hot-swap drive bays at the front', 'Servidor (2U): baias hot-swap na frente', 'Servidor (2U): bahías hot-swap delante'), rx + 200, ry + 6 * U),
+             (t('PDU (1U): power outlets for the rack, with a breaker', 'PDU (1U): tomadas de energia do rack, com disjuntor', 'PDU (1U): tomas de energía del rack, con disyuntor'), rx + 300, ry + 8 * U + 22),
+             (t('UPS (2U) at the bottom: it is the heaviest item', 'Nobreak (2U) embaixo: é o item mais pesado', 'SAI (2U) abajo: es el equipo más pesado'), rx + 170, ry + 11 * U)]
+    b = leader_list(b, right, 'right', 790, 90, 74, 1, 22, 10.5)
+    left = [(t('Rail with square holes: 3 per U, for cage nuts', 'Trilho com furos quadrados: 3 por U, para porcas-gaiola', 'Riel con agujeros cuadrados: 3 por U, para tuercas enjauladas'), rx - 12, ry + 4 * U + 22.2),
+            (t('1U = 1.75 in (44.45 mm); mounting width 19 in (482.6 mm)', '1U = 1,75 pol (44,45 mm); largura de montagem 19 pol (482,6 mm)', '1U = 1,75 pulg (44,45 mm); ancho de montaje 19 pulg (482,6 mm)'), rx - 26, ry + 7.5 * U),
+            (t('Blank panels fill empty spaces', 'Tampas cegas fecham os espaços vazios', 'Paneles ciegos cubren los huecos'), rx + 40, ry + 4.5 * U)]
+    b = leader_list(b, left, 'left', 210, 260, 110, 8, 18, 10.5)
+    note = t('Label both ends of every cable and keep a port map ("panel 12 = room 204, desk 3"). Heavy items go at the bottom.', 'Etiquete as duas pontas de cada cabo e mantenha um mapa de portas ("painel 12 = sala 204, mesa 3"). Itens pesados vão embaixo.', 'Etiquete ambos extremos de cada cable y mantenga un mapa de puertos ("panel 12 = sala 204, puesto 3"). Lo pesado va abajo.')
+    return hw_svg2(W, H, b, title, note)
+
+
+FIGS.update({'hw-rack': hw_rack})
+
+
+def hw_tools(L):
+    t = lab3(L)
+    title = t('A network technician\'s tool kit', 'O kit de ferramentas do técnico de redes', 'El kit de herramientas del técnico de redes')
+    W, H = 1000, 800
+    b = ''
+    cells = []
+    # 1 crimper (ratchet, side view)
+    def crimper(x, y):
+        o = PATH(f"M{x + 10},{y + 40} L{x + 120},{y + 20} L{x + 128},{y + 34} L{x + 20},{y + 60} Z", 'url(#gAluDark)', '#020617', 1.4)
+        o += PATH(f"M{x + 120},{y + 20} L{x + 250},{y - 10} Q{x + 262},{y - 12} {x + 262},{y} L{x + 262},{y + 10} L{x + 128},{y + 34} Z", '#dc2626', '#7f1d1d', 1.4)
+        o += PATH(f"M{x + 20},{y + 60} L{x + 128},{y + 40} L{x + 250},{y + 74} Q{x + 262},{y + 78} {x + 258},{y + 88} L{x + 250},{y + 94} L{x + 116},{y + 60} Z", '#1f2937', '#020617', 1.4)
+        o += R(x + 30, y + 30, 26, 18, '#9ca3af', '#475569', 1, 2, f"transform='rotate(-12 {x + 43} {y + 39})'") + R(x + 62, y + 24, 20, 16, '#9ca3af', '#475569', 1, 2, f"transform='rotate(-12 {x + 72} {y + 32})'")
+        o += CIR(x + 124, y + 37, 9, 'url(#gAlu)', '#334155', 1.2) + CIR(x + 124, y + 37, 3, '#334155', 'none', 0)
+        o += silk(x + 43, y + 26, '8P', 7, 'middle', 0, '#111827') + silk(x + 72, y + 20, '6P', 7, 'middle', 0, '#111827')
+        return o
+    def punch(x, y):
+        o = PATH(f"M{x},{y + 46} Q{x},{y + 30} {x + 14},{y + 30} L{x + 170},{y + 34} L{x + 170},{y + 62} L{x + 14},{y + 66} Q{x},{y + 66} {x},{y + 52} Z", '#f59e0b', '#92400e', 1.6)
+        for i in range(9):
+            o += LN(x + 22 + i * 15, y + 33, x + 22 + i * 15, y + 63, '#b45309', 2)
+        o += R(x + 170, y + 36, 26, 24, '#1f2937', '#020617', 1.2, 2) + R(x + 196, y + 41, 50, 14, 'url(#gAlu)', '#475569', 1, 1)
+        o += PATH(f"M{x + 246},{y + 41} L{x + 268},{y + 43} L{x + 268},{y + 48} L{x + 252},{y + 48} L{x + 252},{y + 55} L{x + 246},{y + 55} Z", 'url(#gAlu)', '#334155', 1)
+        return o
+    def tester(x, y):
+        o = R(x, y, 120, 92, '#facc15', '#a16207', 1.6, 12) + R(x + 12, y + 10, 96, 30, '#0b1220', '#334155', 1, 3)
+        o += f"<text x='{x + 60}' y='{y + 30}' font-size='9' font-weight='700' fill='#4ade80' text-anchor='middle' font-family='DejaVu Sans Mono, monospace'>1 2 3 4 5 6 7 8 G</text>"
+        for i in range(9):
+            o += CIR(x + 18 + i * 10.5, y + 52, 3.4, '#22c55e' if i < 8 else '#e5e7eb', '#14532d', 0.6)
+        o += R(x + 36, y + 66, 48, 16, '#1f2937', '#020617', 1, 4)
+        o += R(x + 140, y + 30, 64, 62, '#facc15', '#a16207', 1.6, 10)
+        for i in range(8):
+            o += CIR(x + 150 + i * 6.3, y + 44, 2.2, '#22c55e', '#14532d', 0.4)
+        o += rj45_jack(x + 158, y + 58, 28, 22, True, False)
+        o += rj45_jack(x + 46, y + 92 - 2, 28, 0.1, False, False) if False else ''
+        o += PATH(f"M{x + 60},{y + 92} C{x + 60},{y + 130} {x + 172},{y + 130} {x + 172},{y + 92}", 'none', '#2563eb', 4)
+        return o
+    def toner(x, y):
+        o = R(x, y, 72, 90, '#dc2626', '#7f1d1d', 1.6, 10) + R(x + 12, y + 12, 48, 18, '#7f1d1d', 'none', 0, 3) + CIR(x + 36, y + 56, 10, '#1f2937', '#020617', 1)
+        o += PATH(f"M{x + 20},{y + 90} C{x + 20},{y + 120} {x + 4},{y + 120} {x + 2},{y + 136}", 'none', '#111827', 2.4) + PATH(f"M{x + 52},{y + 90} C{x + 52},{y + 120} {x + 66},{y + 120} {x + 70},{y + 136}", 'none', '#dc2626', 2.4)
+        o += R(x - 6, y + 134, 14, 20, '#111827', '#020617', 1, 2) + R(x + 62, y + 134, 14, 20, '#dc2626', '#7f1d1d', 1, 2)
+        # probe wand
+        o += PATH(f"M{x + 130},{y + 150} L{x + 200},{y + 20} L{x + 222},{y + 30} L{x + 156},{y + 160} Z", '#facc15', '#a16207', 1.6)
+        o += PATH(f"M{x + 200},{y + 20} L{x + 214},{y - 8} L{x + 222},{y - 4} L{x + 216},{y + 26}", '#111827', '#020617', 1.2)
+        o += CIR(x + 168, y + 110, 6, '#1f2937', '#020617', 1) + R(x + 176, y + 66, 18, 8, '#111827', 'none', 0, 1, f"transform='rotate(62 {x + 185} {y + 70})'")
+        for r in (10, 18, 26):
+            o += PATH(f"M{x + 220 + r * 0.6},{y - 14 - r * 0.5} a{r},{r} 0 0,1 {r * 0.5},{r * 0.9}", 'none', '#dc2626', 1.5)
+        return o
+    def stripper(x, y):
+        o = PATH(f"M{x},{y + 20} Q{x},{y} {x + 20},{y} L{x + 120},{y} Q{x + 140},{y} {x + 140},{y + 20} L{x + 140},{y + 60} Q{x + 140},{y + 80} {x + 120},{y + 80} L{x + 20},{y + 80} Q{x},{y + 80} {x},{y + 60} Z", '#2563eb', '#1e3a8a', 1.6)
+        o += CIR(x + 40, y + 40, 22, '#e5e7eb', '#475569', 1.2) + CIR(x + 40, y + 40, 12, '#ffffff', '#475569', 1) + R(x + 36, y + 18, 8, 12, 'url(#gAlu)', '#334155', 0.8, 1)
+        o += R(x + 80, y + 18, 46, 44, '#1e40af', '#172554', 1, 4) + R(x + 90, y + 34, 26, 12, '#0b0f17', 'none', 0, 2)
+        o += silk(x + 70, y + 94, 'UTP / COAX', 8, 'middle', 0, '#334155')
+        return o
+    def loopback(x, y):
+        o = R(x, y, 46, 30, '#e0f2fe', '#94a3b8', 1.4, 3) + R(x + 46, y + 4, 34, 22, '#dc2626', '#7f1d1d', 1.4, 5)
+        o += PATH(f"M{x + 80},{y + 10} C{x + 104},{y - 6} {x + 104},{y + 36} {x + 80},{y + 20}", 'none', '#7f1d1d', 4)
+        for i in range(8):
+            o += LN(x + 4, y + 4 + i * 3, x + 40, y + 4 + i * 3, '#facc15' if i in (0, 1, 2, 5) else '#e0f2fe', 1)
+        return o
+    def vfl(x, y):
+        o = R(x, y, 180, 30, '#e5e7eb', '#64748b', 1.4, 14) + R(x + 120, y + 4, 34, 22, '#dc2626', '#7f1d1d', 1, 4) + R(x + 180, y + 8, 22, 14, 'url(#gAlu)', '#475569', 1, 2) + CIR(x + 30, y + 15, 6, '#1f2937', 'none', 0)
+        o += PATH(f"M{x + 204},{y + 15} L{x + 270},{y - 4} M{x + 204},{y + 15} L{x + 270},{y + 15} M{x + 204},{y + 15} L{x + 270},{y + 34}", 'none', '#ef4444', 1.5, "stroke-dasharray='5 4'")
+        o += silk(x + 137, y + 18, '650nm', 6.5, 'middle', 0, '#ffffff')
+        o += R(x + 20, y + 60, 150, 26, '#06b6d4', '#155e75', 1.4, 12) + R(x + 170, y + 66, 26, 14, '#e5e7eb', '#64748b', 1, 3) + silk(x + 95, y + 77, t('CLICK', 'CLIQUE', 'CLIC'), 8, 'middle', 0, '#ffffff')
+        return o
+    items = [(crimper, 40, 120, t('Crimping tool (ratchet)', 'Alicate de crimpagem (catraca)', 'Crimpadora (de trinquete)'), t('Dies for 8P (RJ45) and 6P (RJ11) plugs, a cutter and a stripping blade', 'Matrizes para plugues 8P (RJ45) e 6P (RJ11), corte e decapagem', 'Matrices para conectores 8P (RJ45) y 6P (RJ11), corte y pelado')),
+             (punch, 360, 110, t('Punch-down tool (impact)', 'Ferramenta de inserção (impacto)', 'Herramienta de inserción (impacto)'), t('Seats wires in jacks, patch panels and 110/66 blocks, and trims them', 'Assenta os fios em tomadas, patch panels e blocos 110/66 e corta a sobra', 'Asienta los cables en tomas, paneles y bloques 110/66 y corta el sobrante')),
+             (tester, 700, 100, t('Cable tester: main unit and remote', 'Testador de cabos: unidade principal e remota', 'Comprobador de cables: unidad principal y remota'), t('Lights 1 to 8 in order on both units = wired correctly', 'Luzes 1 a 8 em ordem nas duas unidades = ligação correta', 'Luces 1 a 8 en orden en ambas unidades = cableado correcto')),
+             (toner, 60, 330, t('Tone generator and probe', 'Gerador de tom e sonda', 'Generador de tono y sonda'), t('Clip the tone on one end; the probe beeps near the right cable', 'Prenda o gerador numa ponta; a sonda apita perto do cabo certo', 'Conecte el tono en un extremo; la sonda pita cerca del cable correcto')),
+             (stripper, 420, 350, t('Cable stripper', 'Decapador de cabos', 'Pelacables'), t('Rotate it once to cut the jacket without nicking the wires', 'Gire uma vez para cortar a capa sem ferir os fios', 'Gírelo una vez para cortar la cubierta sin dañar los cables')),
+             (loopback, 740, 380, t('Loopback plug', 'Plugue de loopback', 'Conector de loopback'), t('Sends a port\'s output back to its input to test the port alone', 'Devolve a saída da porta para a entrada, para testar só a porta', 'Devuelve la salida del puerto a su entrada para probar solo el puerto')),
+             (vfl, 60, 590, t('Visual fault locator and fiber cleaner', 'Localizador visual de falhas e limpador de fibra', 'Localizador visual de fallos y limpiador de fibra'), t('Red laser light leaks out at breaks and tight bends; the click cleaner wipes ferrule ends', 'A luz laser vermelha escapa em quebras e curvas fechadas; o limpador de clique limpa os ferrolhos', 'La luz láser roja escapa en roturas y curvas cerradas; el limpiador de clic limpia las férulas'))]
+    for fn, x, y, name, desc in items:
+        if fn is loopback:
+            b += f"<g transform='translate({x - 30},{y - 10}) scale(1.9)'>" + fn(0, 0) + '</g>'
+        else:
+            b += fn(x, y)
+    pos = [(170, 250), (500, 250), (820, 250), (170, 530), (500, 530), (820, 530), (180, 720)]
+    for (fn, x, y, name, desc), (px, py) in zip(items, pos):
+        b += text(px, py, name, 13, 800, INK) + text(px, py + 18, desc, 10.5, 600, MUTED, wrapn=44)
+    b += R(560, 600, 400, 110, '#f1f5f9', '#cbd5e1', 1, 10)
+    b += text(760, 630, t('Also in the bag', 'Também na bolsa', 'También en la bolsa'), 12.5, 800, INK)
+    b += text(760, 654, t('Multimeter, label maker, flashlight, cable ties and Velcro, spare plugs, and a laptop with a USB-to-serial console cable.', 'Multímetro, rotuladora, lanterna, abraçadeiras e velcro, plugues extras e um notebook com cabo de console USB-serial.', 'Multímetro, rotuladora, linterna, bridas y velcro, conectores de repuesto y un portátil con cable de consola USB-serie.'), 10.5, 600, MUTED, wrapn=62)
+    note = t('Test every cable you make before you leave the site, and label it.', 'Teste cada cabo que você fizer antes de sair do local e etiquete-o.', 'Pruebe cada cable que haga antes de irse y etiquételo.')
+    return hw_svg2(W, H, b, title, note)
+
+
+FIGS.update({'hw-tools': hw_tools})
+
+
+def _shell(d, inner=None):
+    """Metal port shell from an SVG path drawn around (0,0); inner = dark cavity path."""
+    o = PATH(d, 'url(#gAlu)', '#475569', 1.2)
+    if inner:
+        o += PATH(inner, '#0b0f17', '#020617', 0.8)
+    return o
+
+
+def hw_ports(L):
+    t = lab3(L)
+    title = t('Ports you will find on computers and displays (drawn to the same scale)', 'Portas encontradas em computadores e monitores (na mesma escala)', 'Puertos que encontrará en ordenadores y monitores (a la misma escala)')
+    W, H = 1000, 600
+    k = 4.2  # px per mm
+    def rr(w, h, r):
+        return f"M{-w / 2 + r},{-h / 2} H{w / 2 - r} Q{w / 2},{-h / 2} {w / 2},{-h / 2 + r} V{h / 2 - r} Q{w / 2},{h / 2} {w / 2 - r},{h / 2} H{-w / 2 + r} Q{-w / 2},{h / 2} {-w / 2},{h / 2 - r} V{-h / 2 + r} Q{-w / 2},{-h / 2} {-w / 2 + r},{-h / 2} Z"
+    shapes = []
+    # USB-A 12 x 4.5 mm
+    w, h = 12 * k, 4.5 * k
+    shapes.append(_shell(rr(w + 4, h + 4, 1), rr(w, h, 0.5)) + R(-w / 2 + 2, -h / 2 + 2, w - 4, h * 0.42, '#2563eb', 'none', 0, 0.5) + ''.join(R(-w / 2 + 6 + i * 6, -h / 2 + 2 + h * 0.42, 3, 2, '#facc15', 'none', 0, 0) for i in range(4)))
+    # USB-C 8.4 x 2.6 mm
+    w, h = 8.4 * k, 2.6 * k
+    shapes.append(_shell(rr(w + 4, h + 4, (h + 4) / 2), rr(w, h, h / 2)) + R(-w * 0.32, -1.6, w * 0.64, 3.2, '#9ca3af', 'none', 0, 1.6))
+    shapes.append(_shell(rr(w + 4, h + 4, (h + 4) / 2), rr(w, h, h / 2)) + R(-w * 0.32, -1.6, w * 0.64, 3.2, '#9ca3af', 'none', 0, 1.6) + PATH(f"M{w / 2 + 14},-12 L{w / 2 + 8},1 L{w / 2 + 15},1 L{w / 2 + 9},13", 'none', '#334155', 2.2))
+    # HDMI 14 x 4.55 mm, tapered bottom
+    w, h = 14 * k, 4.55 * k
+    hd = lambda w, h, c: f"M{-w / 2},{-h / 2} H{w / 2} V{h / 2 - c} L{w / 2 - c},{h / 2} H{-w / 2 + c} L{-w / 2},{h / 2 - c} Z"
+    shapes.append(_shell(hd(w + 5, h + 5, 6), hd(w, h, 4.5)) + R(-w * 0.38, -3, w * 0.76, 5, '#1f2937', 'none', 0, 0.5) + ''.join(LN(-w * 0.36 + i * (w * 0.72 / 9), -2.5, -w * 0.36 + i * (w * 0.72 / 9), 1, '#facc15', 1) for i in range(10)))
+    # DisplayPort 16 x 4.8, one corner cut
+    w, h = 16 * k, 4.8 * k
+    dp = lambda w, h, c: f"M{-w / 2},{-h / 2} H{w / 2} V{h / 2} H{-w / 2 + c} L{-w / 2},{h / 2 - c} Z"
+    shapes.append(_shell(dp(w + 5, h + 5, 8), dp(w, h, 6)) + R(-w * 0.36, -3, w * 0.72, 5, '#1f2937', 'none', 0, 0.5))
+    # VGA DE-15: shell ~ 16.9 x 8.4 mm trapezoid, screws 25 mm apart
+    def dsub(wt, wb, h):
+        return f"M{-wt / 2},{-h / 2} H{wt / 2} L{wb / 2},{h / 2} H{-wb / 2} Z"
+    s = CIR(-12.5 * k, 0, 5, '#9ca3af', '#475569', 1) + CIR(12.5 * k, 0, 5, '#9ca3af', '#475569', 1) + CIR(-12.5 * k, 0, 2, '#334155', 'none', 0) + CIR(12.5 * k, 0, 2, '#334155', 'none', 0)
+    s += _shell(dsub(19 * k, 17 * k, 9.6 * k), dsub(16.9 * k, 15.2 * k, 8 * k))
+    for row, n, off in ((-2.3, 5, 0), (0, 5, 1.15), (2.3, 5, 0)):
+        for j in range(5):
+            s += CIR((-4.6 + j * 2.3 + (1.15 if row == 0 else 0) - (0.6 if row == 0 else 0)) * k * 0.98, row * k, 2.4, '#d1d5db', 'none', 0)
+    shapes.append(s)
+    # DVI-D: 24+1, shell ~ 26 x 9 mm (white insert)
+    s = CIR(-16 * k, 0, 5, '#9ca3af', '#475569', 1) + CIR(16 * k, 0, 5, '#9ca3af', '#475569', 1)
+    s += _shell(dsub(28 * k, 26 * k, 10 * k), dsub(25 * k, 23.5 * k, 8.4 * k)) + PATH(dsub(23 * k, 22 * k, 7 * k), '#f1f5f9', '#94a3b8', 0.8)
+    for r2 in range(3):
+        for j in range(8):
+            s += R((-9.5 + j * 2) * k, (-2.6 + r2 * 2) * k - 1.5, 4, 3, '#0b0f17', 'none', 0, 0)
+    s += R(7.2 * k, -1.5, 8, 3, '#0b0f17', 'none', 0, 0)
+    shapes.append(s)
+    # RJ45 11.7 x 13.5 mm opening
+    shapes.append(rj45_jack(-5.85 * k, -6.75 * k + 4, 11.7 * k, 11.5 * k))
+    # RJ11 9.6 x 10
+    shapes.append(R(-5.4 * k, -5 * k, 10.8 * k, 10 * k, '#e5e7eb', '#9ca3af', 1, 2) + R(-4.8 * k, -4.4 * k, 9.6 * k, 8.4 * k, '#0b0f17', '#020617', 0.8, 1) + ''.join(LN((-1.8 + i * 1.2) * k, -4 * k, (-1.8 + i * 1.2) * k, -2 * k, '#facc15', 1.2) for i in range(4)) + R(-1.6 * k, 2.6 * k, 3.2 * k, 1.4 * k, '#2a3140', 'none', 0, 0))
+    # 3.5 mm audio jacks
+    s = ''
+    for x0, c in ((-5 * k, '#16a34a'), (5 * k, '#ec4899')):
+        s += CIR(x0, 0, 4.2 * k, c, '#475569', 1.2) + CIR(x0, 0, 2.6 * k, 'url(#gAlu)', '#475569', 0.8) + CIR(x0, 0, 1.75 * k, '#0b0f17', 'none', 0)
+    shapes.append(s)
+    # SD slot 24 x 2.1
+    shapes.append(R(-13 * k, -2 * k, 26 * k, 4 * k, '#1f2937', '#475569', 1, 3) + R(-12 * k, -1.05 * k, 24 * k, 2.1 * k, '#0b0f17', 'none', 0, 1))
+    # DC barrel 5.5 mm
+    shapes.append(CIR(0, 0, 4.4 * k, 'url(#gAlu)', '#475569', 1.2) + CIR(0, 0, 2.75 * k, '#0b0f17', '#020617', 1) + CIR(0, 0, 1.05 * k, '#d1d5db', 'none', 0))
+    names = [('USB-A', t('the classic rectangle; blue inside = USB 3', 'o retângulo clássico; azul por dentro = USB 3', 'el rectángulo clásico; azul dentro = USB 3')),
+             ('USB-C', t('small oval, reversible: data, video and power', 'oval pequeno e reversível: dados, vídeo e energia', 'óvalo pequeño y reversible: datos, vídeo y energía')),
+             ('Thunderbolt / USB4', t('same USB-C shape, marked with a lightning bolt', 'mesmo formato USB-C, marcado com um raio', 'misma forma USB-C, marcada con un rayo')),
+             ('HDMI', t('TVs and monitors: video + audio; bottom corners angled', 'TVs e monitores: vídeo + áudio; cantos de baixo chanfrados', 'TV y monitores: vídeo + audio; esquinas inferiores en ángulo')),
+             ('DisplayPort', t('monitors; only one corner cut off', 'monitores; só um canto cortado', 'monitores; solo una esquina cortada')),
+             ('VGA (DE-15)', t('old analog video: 15 pins in 3 rows, two screws', 'vídeo analógico antigo: 15 pinos em 3 fileiras, dois parafusos', 'vídeo analógico antiguo: 15 pines en 3 filas, dos tornillos')),
+             ('DVI-D', t('older digital video: wide, white insert, flat blade', 'vídeo digital antigo: largo, inserto branco, lâmina plana', 'vídeo digital antiguo: ancho, inserto blanco, lámina plana')),
+             ('RJ45', t('wired network (Ethernet), 8 contacts', 'rede cabeada (Ethernet), 8 contatos', 'red cableada (Ethernet), 8 contactos')),
+             ('RJ11', t('phone line: narrower, 4 contacts used', 'linha telefônica: mais estreita, 4 contatos', 'línea telefónica: más estrecha, 4 contactos')),
+             (t('3.5 mm audio', 'Áudio 3,5 mm', 'Audio 3,5 mm'), t('green = headphones/speakers, pink = microphone', 'verde = fone/caixas, rosa = microfone', 'verde = auriculares/altavoces, rosa = micrófono')),
+             (t('SD card slot', 'Leitor de cartão SD', 'Ranura de tarjeta SD'), t('cameras and memory cards', 'câmeras e cartões de memória', 'cámaras y tarjetas de memoria')),
+             (t('DC power input', 'Entrada de energia DC', 'Entrada de corriente DC'), t('round barrel jack on older laptops and devices', 'conector redondo em notebooks e aparelhos antigos', 'conector redondo en portátiles y equipos antiguos'))]
+    b = ''
+    for i, (sh, (n, d)) in enumerate(zip(shapes, names)):
+        x = 130 + (i % 4) * 247
+        y = 120 + (i // 4) * 170
+        b += R(x - 115, y - 52, 230, 84, '#262c37', '#020617', 1.4, 8) + R(x - 109, y - 46, 218, 72, '#1f2430', 'none', 0, 6)
+        b += f"<g transform='translate({x},{y - 10})'>{sh}</g>"
+        b += text(x, y + 52, n, 13.5, 800, INK) + text(x, y + 70, d, 10.5, 700, MUTED, wrapn=36)
+    note = t('All twelve are drawn at the same scale (about 4 px per mm), so you can compare their real sizes.', 'As doze estão na mesma escala (cerca de 4 px por mm), para comparar os tamanhos reais.', 'Los doce están a la misma escala (unos 4 px por mm), para comparar sus tamaños reales.')
+    return hw_svg2(W, H, b, title, note)
+
+
+FIGS.update({'hw-ports': hw_ports})
+
+
+def gold_fingers(x, y, w, h, n, notch_at=None, notch_w=6):
+    o = ''
+    step = w / n
+    for i in range(n):
+        xx = x + i * step
+        if notch_at is not None and notch_at - notch_w / 2 <= xx - x <= notch_at + notch_w / 2:
+            continue
+        o += R(xx + step * 0.15, y, step * 0.7, h, 'url(#gGold)', 'none', 0, 0)
+    return o
+
+
+def hw_memstore(L):
+    t = lab3(L)
+    title = t('Memory and storage, drawn to the same scale', 'Memória e armazenamento na mesma escala', 'Memoria y almacenamiento a la misma escala')
+    W, H = 1000, 650
+    k = 2.5
+    b = ''
+    # DIMM 133.35 x 31.25 mm
+    dx, dy = 40, 70
+    dw, dh = 133.35 * k, 31.25 * k
+    b += PATH(f"M{dx},{dy} H{dx + dw} V{dy + dh} H{dx + dw * 0.55 + 4} V{dy + dh - 8} H{dx + dw * 0.55 - 4} V{dy + dh} H{dx} Z", 'url(#gPcbG)', '#052e16', 1.2)
+    b += R(dx - 0.01, dy + dh * 0.42, 4, 10, '#ffffff', 'none', 0, 0) + R(dx + dw - 4, dy + dh * 0.42, 4, 10, '#ffffff', 'none', 0, 0)
+    for i in range(8):
+        b += R(dx + 14 + i * 38, dy + 10, 30, 22, '#111827', '#020617', 0.8, 1) + silk(dx + 29 + i * 38, dy + 24, 'DDR5', 4.5, 'middle', 0, '#6b7280')
+    b += R(dx + 140, dy + 38, 60, 14, '#111827', '#020617', 0.8, 1) + R(dx + 210, dy + 36, 24, 12, '#111827', 'none', 0, 1)
+    b += R(dx + 250, dy + 36, 70, 22, '#f8fafc', '#cbd5e1', 0.6, 1) + silk(dx + 285, dy + 46, '16GB DDR5-5600', 5, 'middle', 0, '#334155') + silk(dx + 285, dy + 54, 'CL46 1.1V', 4.5, 'middle', 0, '#334155')
+    b += gold_fingers(dx + 6, dy + dh - 8, dw - 12, 8, 72, dw * 0.55 - 6, 10)
+    b += text(dx + dw / 2, dy + dh + 22, t('DIMM: desktop memory, 133 mm', 'DIMM: memória de desktop, 133 mm', 'DIMM: memoria de sobremesa, 133 mm'), 12.5, 800, INK)
+    # SO-DIMM 69.6 x 30 mm
+    sx, sy = 440, 70
+    sw, sh = 69.6 * k, 30 * k
+    b += PATH(f"M{sx},{sy} H{sx + sw} V{sy + sh} H{sx + sw * 0.43 + 4} V{sy + sh - 8} H{sx + sw * 0.43 - 4} V{sy + sh} H{sx} Z", 'url(#gPcbG)', '#052e16', 1.2)
+    b += PATH(f"M{sx},{sy + 30} a6,6 0 0,0 0,12", '#ffffff', 'none', 0) + PATH(f"M{sx + sw},{sy + 30} a6,6 0 0,1 0,12", '#ffffff', 'none', 0)
+    for i in range(4):
+        b += R(sx + 12 + i * 38, sy + 10, 30, 22, '#111827', '#020617', 0.8, 1)
+    b += gold_fingers(sx + 6, sy + sh - 8, sw - 12, 8, 40, sw * 0.43 - 6, 10)
+    b += text(sx + sw / 2, sy + sh + 22, t('SO-DIMM: laptop memory, 70 mm', 'SO-DIMM: memória de notebook, 70 mm', 'SO-DIMM: memoria de portátil, 70 mm'), 12.5, 800, INK)
+    # M.2 2280: 22 x 80 mm
+    mx, my = 680, 96
+    mw, mh = 80 * k, 22 * k
+    b += PATH(f"M{mx},{my} H{mx + mw - 4} a{mh / 2 - 6},{mh / 2 - 6} 0 0,1 0,0 V{my + mh / 2 - 5} a5,5 0 0,0 0,10 V{my + mh} H{mx} V{my + mh * 0.62} H{mx + 4} V{my + mh * 0.5} H{mx} Z", 'url(#gPcb)', '#0b0f17', 1.2)
+    b += gold_fingers(mx, my + 2, 9, mh - 4, 1) if False else ''
+    for i in range(20):
+        yy = my + 3 + i * (mh - 6) / 20
+        if my + mh * 0.5 - 2 <= yy <= my + mh * 0.62:
+            continue
+        b += R(mx - 0.01, yy, 9, (mh - 6) / 20 * 0.7, 'url(#gGold)', 'none', 0, 0)
+    b += R(mx + 22, my + 10, 30, 30, '#111827', '#475569', 0.8, 1) + silk(mx + 37, my + 28, 'CTRL', 5, 'middle', 0, '#9ca3af')
+    b += R(mx + 62, my + 8, 44, 36, '#111827', '#020617', 0.8, 1) + R(mx + 112, my + 8, 44, 36, '#111827', '#020617', 0.8, 1)
+    b += R(mx + 64, my + 14, 40, 6, '#f8fafc', 'none', 0, 0, "opacity='0.15'")
+    b += text(mx + mw / 2, my + mh + 30, t('M.2 2280 NVMe SSD (22 × 80 mm)', 'SSD NVMe M.2 2280 (22 × 80 mm)', 'SSD NVMe M.2 2280 (22 × 80 mm)'), 12.5, 800, INK)
+    b += text(mx + mw / 2, my + mh + 48, t('One notch (M key) = usually NVMe; two notches (B+M) = usually SATA. Held by one screw at the round end.', 'Um entalhe (chave M) = em geral NVMe; dois (B+M) = em geral SATA. Preso por um parafuso na ponta redonda.', 'Una muesca (llave M) = normalmente NVMe; dos (B+M) = normalmente SATA. Sujeto por un tornillo en el extremo redondo.'), 10.5, 600, MUTED, wrapn=40)
+    # 3.5" HDD 147 x 101.6 mm, cover removed
+    hx, hy = 40, 270
+    hw_, hh = 147 * k, 101.6 * k
+    b += R(hx, hy, hw_, hh, 'url(#gAlu)', '#475569', 1.4, 6, "filter='url(#fSh)'") + R(hx + 8, hy + 8, hw_ - 16, hh - 16, '#cbd5e1', '#94a3b8', 1, 10)
+    for sx_, sy_ in [(hx + 10, hy + 10), (hx + hw_ - 10, hy + 10), (hx + 10, hy + hh - 10), (hx + hw_ - 10, hy + hh - 10)]:
+        b += screw(sx_, sy_, 3.5)
+    pcx, pcy, pr = hx + 50 * k, hy + hh / 2, 47.5 * k
+    b += CIR(pcx, pcy, pr, 'url(#gCoin)', '#64748b', 1.2) + CIR(pcx, pcy, pr * 0.94, 'none', '#e2e8f0', 0.8) + CIR(pcx, pcy, pr * 0.5, 'none', '#94a3b8', 0.6)
+    b += CIR(pcx, pcy, 14 * k, 'url(#gAlu)', '#475569', 1.2)
+    for a in range(6):
+        import math
+        b += screw(pcx + 9 * k * math.cos(a * math.pi / 3), pcy + 9 * k * math.sin(a * math.pi / 3), 2.4)
+    # actuator
+    ax, ay = hx + 118 * k, hy + 72 * k
+    b += PATH(f"M{ax + 10 * k},{ay - 6 * k} L{ax + 24 * k},{ay + 2 * k} L{ax + 20 * k},{ay + 20 * k} L{ax + 2 * k},{ay + 22 * k} Z", '#64748b', '#334155', 1.2)
+    b += PATH(f"M{ax},{ay} L{pcx + 20 * k},{pcy - 28 * k} L{pcx + 23 * k},{pcy - 24 * k} L{ax + 4 * k},{ay + 6 * k} Z", 'url(#gAlu)', '#334155', 1.2)
+    b += R(pcx + 18 * k, pcy - 30 * k, 6, 6, '#111827', 'none', 0, 1)
+    b += CIR(ax + 2 * k, ay + 3 * k, 7 * k, 'url(#gAlu)', '#334155', 1.2) + CIR(ax + 2 * k, ay + 3 * k, 2.5 * k, '#475569', 'none', 0)
+    b += flex(f"M{ax + 6 * k},{ay + 10 * k} C{ax + 14 * k},{ay + 18 * k} {hx + hw_ - 30},{hy + hh - 40} {hx + hw_ - 16},{hy + hh - 26}", 6, '#d97706')
+    b += text(hx + hw_ / 2, hy + hh + 24, t('3.5" hard disk drive, cover removed (147 × 102 mm)', 'Disco rígido de 3,5" sem tampa (147 × 102 mm)', 'Disco duro de 3,5" sin tapa (147 × 102 mm)'), 12.5, 800, INK)
+    b = leader_list(b, [(t('Platter: spins at 5,400 or 7,200 rpm', 'Prato: gira a 5.400 ou 7.200 rpm', 'Plato: gira a 5.400 o 7.200 rpm'), pcx - 60, pcy + 40),
+                        (t('Read/write head on the arm: never move or bump a running disk', 'Cabeça de leitura/gravação no braço: nunca mova um disco ligado', 'Cabeza de lectura/escritura en el brazo: nunca mueva un disco encendido'), pcx + 21 * k, pcy - 27 * k),
+                        (t('Voice-coil actuator moves the arm', 'Atuador de bobina move o braço', 'El actuador de bobina mueve el brazo'), ax + 14 * k, ay + 8 * k),
+                        (t('Spindle motor and clamp', 'Motor do eixo e grampo', 'Motor del eje y abrazadera'), pcx, pcy)], 'right', 440, 300, 52, 1, 30, 10.5)
+    # 2.5" SSD 100 x 69.85 mm
+    ssx, ssy = 740, 270
+    ssw, ssh = 69.85 * k, 100 * k
+    b += R(ssx, ssy, ssw, ssh, 'url(#gCase)', '#020617', 1.4, 6, "filter='url(#fSh)'") + R(ssx + 14, ssy + 30, ssw - 28, 120, '#f8fafc', '#cbd5e1', 0.8, 3)
+    b += silk(ssx + ssw / 2, ssy + 60, 'SSD 1TB', 11, 'middle', 0, '#111827') + silk(ssx + ssw / 2, ssy + 78, 'SATA III 6Gb/s', 8, 'middle', 0, '#334155') + silk(ssx + ssw / 2, ssy + 92, '2.5"  7 mm', 8, 'middle', 0, '#334155')
+    for i in range(5):
+        b += LN(ssx + 26, ssy + 108 + i * 8, ssx + ssw - 26 - (i % 2) * 30, ssy + 108 + i * 8, '#94a3b8', 1.4)
+    # connector edge
+    b += R(ssx + 18, ssy + ssh, 46, 8, '#111827', '#475569', 0.8, 1) + R(ssx + 70, ssy + ssh, 80, 8, '#111827', '#475569', 0.8, 1)
+    b += silk(ssx + 41, ssy + ssh + 18, t('data', 'dados', 'datos'), 7, 'middle', 0, '#334155') + silk(ssx + 110, ssy + ssh + 18, t('power', 'energia', 'energía'), 7, 'middle', 0, '#334155')
+    b += text(ssx + ssw / 2, ssy + ssh + 40, t('2.5" SATA SSD (100 × 70 mm)', 'SSD SATA de 2,5" (100 × 70 mm)', 'SSD SATA de 2,5" (100 × 70 mm)'), 12.5, 800, INK)
+    b += text(dx + dw / 2, dy + dh + 40, t('The notch sits in a different place on DDR4 and DDR5, so the wrong type will not fit.', 'O entalhe fica em lugar diferente no DDR4 e no DDR5; o tipo errado não encaixa.', 'La muesca está en otro lugar en DDR4 y DDR5; el tipo equivocado no encaja.'), 10.5, 600, MUTED, wrapn=60)
+    note = t('Speed, roughly: HDD about 150 MB/s, SATA SSD about 550 MB/s, NVMe SSD 3,000 MB/s and up.', 'Velocidade aproximada: HD cerca de 150 MB/s, SSD SATA cerca de 550 MB/s, SSD NVMe a partir de 3.000 MB/s.', 'Velocidad aproximada: HDD unos 150 MB/s, SSD SATA unos 550 MB/s, SSD NVMe desde 3.000 MB/s.')
+    return hw_svg2(W, H, b, title, note)
+
+
+FIGS.update({'hw-memstore': hw_memstore})
+
+
+def idc_tower(x, y, color, stripe=None):
+    o = R(x, y, 16, 26, '#e5e7eb', '#64748b', 1, 2) + R(x + 6.5, y + 2, 3, 22, '#0b0f17', 'none', 0, 0) + R(x + 6, y + 4, 4, 18, 'url(#gGold)', 'none', 0, 0)
+    return o + swatch(x, y + 30, color, stripe or color, 16, 8)
+
+
+def hw_jack(L):
+    t = lab3(L)
+    title = t('Wall plate and keystone jack', 'Espelho de tomada e conector keystone', 'Placa de pared y conector keystone')
+    W, H = 1000, 540
+    b = ''
+    # Brazilian 4x2 plate with two keystones
+    px, py = 70, 70
+    b += R(px, py, 170, 290, 'url(#gPlastic)', '#94a3b8', 1.6, 12, "filter='url(#fSh)'") + R(px + 10, py + 10, 150, 270, 'none', '#e2e8f0', 1, 8)
+    b += screw(px + 85, py + 24, 4.5) + screw(px + 85, py + 266, 4.5)
+    for i, yy in enumerate((py + 56, py + 166)):
+        b += R(px + 42, yy, 86, 76, '#f1f5f9', '#94a3b8', 1.2, 4) + rj45_jack(px + 61, yy + 16, 48, 40, False, False)
+        b += R(px + 46, yy + 64, 78, 8, '#e2e8f0', 'none', 0, 2)
+    b += R(px + 44, py + 140, 82, 20, '#ffffff', '#94a3b8', 1, 2) + f"<text x='{px + 85}' y='{py + 155}' font-size='12' font-weight='700' fill='#0f172a' text-anchor='middle' font-family='DejaVu Sans Mono, monospace'>204-03</text>"
+    b += text(px + 85, py + 316, t('Wall plate (4×2 box, two keystones)', 'Espelho 4×2 com dois keystones', 'Placa 4×2 con dos keystones'), 12, 800, INK)
+    # keystone back, enlarged
+    kx, ky = 470, 80
+    b += text(kx + 130, 62, t('Keystone jack, back (enlarged): where the cable is punched down', 'Keystone, parte traseira (ampliada): onde o cabo é inserido', 'Keystone, parte trasera (ampliada): donde se inserta el cable'), 12.5, 800, INK)
+    b += R(kx, ky, 260, 230, '#f8fafc', '#64748b', 1.8, 10, "filter='url(#fSh)'") + R(kx + 12, ky + 12, 236, 206, '#eef2f7', '#cbd5e1', 1, 6)
+    # T568B layout on a typical jack: upper row pairs 1-2 / 3-6, lower 4-5 / 7-8
+    up = [('#f8fafc', '#f97316'), ('#f97316', '#f97316'), ('#f8fafc', '#16a34a'), ('#16a34a', '#16a34a')]
+    lo = [('#f8fafc', '#2563eb'), ('#2563eb', '#2563eb'), ('#f8fafc', '#92400e'), ('#92400e', '#92400e')]
+    for row, cols, yy in ((0, up, ky + 30), (1, lo, ky + 120)):
+        for i, (c1, c2) in enumerate(cols):
+            x = kx + 40 + i * 48 + (16 if i > 1 else 0)
+            b += idc_tower(x, yy, c1, c2)
+    # wires laid into two of the towers
+    b += wire(0, 0, 0, 0, '#f8fafc', '#f97316', 3.4, f"M{kx + 130},{ky + 330} C{kx + 120},{ky + 260} {kx + 52},{ky + 120} {kx + 48},{ky + 44}")
+    b += wire(0, 0, 0, 0, '#f97316', '#f97316', 3.4, f"M{kx + 134},{ky + 330} C{kx + 126},{ky + 260} {kx + 98},{ky + 120} {kx + 96},{ky + 44}")
+    b += R(kx + 116, ky + 300, 36, 70, '#3b82f6', '#1e3a8a', 1.2, 8)
+    b += R(kx + 90, ky + 196, 80, 16, '#cbd5e1', '#64748b', 0.8, 3) + silk(kx + 130, ky + 207, 'T568A | T568B', 7, 'middle', 0, '#334155')
+    # punch-down cap
+    b += R(kx + 290, ky + 70, 110, 60, '#f8fafc', '#64748b', 1.2, 6) + R(kx + 300, ky + 80, 90, 40, '#e2e8f0', 'none', 0, 4)
+    b += text(kx + 345, ky + 150, t('Dust/strain cap snaps on after punching', 'A tampa encaixa depois da inserção', 'La tapa encaja tras insertar'), 10.5, 700, MUTED, wrapn=22)
+    b = leader_list(b, [(t('RJ45 jack: plug the patch cable from the computer here', 'Tomada RJ45: aqui se liga o patch cord do computador', 'Toma RJ45: aquí se conecta el latiguillo del ordenador'), px + 85, py + 92),
+                        (t('Label matches the patch panel port', 'A etiqueta corresponde à porta do patch panel', 'La etiqueta coincide con el puerto del panel'), px + 120, py + 150)], 'right', 290, 140, 70, 1, 22, 10.5)
+    b = leader_list(b, [(t('IDC slots: each wire is pushed in with a punch-down tool, which also trims it', 'Fendas IDC: cada fio é inserido com a ferramenta punch-down, que corta a sobra', 'Ranuras IDC: cada cable se inserta con la herramienta punch-down, que corta el sobrante'), kx + 48, ky + 40),
+                        (t('Colour labels show where each wire goes (A or B scheme)', 'Etiquetas coloridas mostram onde vai cada fio (esquema A ou B)', 'Etiquetas de color indican dónde va cada cable (esquema A o B)'), kx + 104, ky + 64),
+                        (t('Cable from the wall: keep the twists up to the jack', 'Cabo da parede: mantenha as tranças até o conector', 'Cable de la pared: mantenga los trenzados hasta la toma'), kx + 134, ky + 360)], 'right', 900, 300, 66, 3, 14, 10.5) if False else b
+    b += legend([t('IDC slots: each wire is pushed in with a punch-down tool, which also trims it', 'Fendas IDC: cada fio é inserido com a ferramenta punch-down, que corta a sobra', 'Ranuras IDC: cada cable se inserta con la herramienta punch-down, que corta el sobrante'),
+                 t('Colour labels show where each wire goes (A or B scheme)', 'Etiquetas coloridas mostram onde vai cada fio (esquema A ou B)', 'Etiquetas de color indican dónde va cada cable (esquema A o B)'),
+                 t('Cable from the wall: keep the twists right up to the jack', 'Cabo da parede: mantenha as tranças até o conector', 'Cable de la pared: mantenga los trenzados hasta la toma')], 40, 430, colw=500, rows=3, size=11, wrapn=66, start=3)
+    b = nums(b, [(kx + 48, ky + 20), (kx + 22, ky + 66), (kx + 168, ky + 340)], 3)
+    note = t('Untwist no more than about 13 mm (1/2 in) of each pair, or the link may fail certification.', 'Não destrance mais que cerca de 13 mm de cada par, ou o link pode falhar na certificação.', 'No destrence más de unos 13 mm de cada par, o el enlace puede fallar la certificación.')
+    return hw_svg2(W, H, b, title, note)
+
+
+FIGS.update({'hw-jack': hw_jack})
+
+
+def hw_ap(L):
+    t = lab3(L)
+    title = t('Ceiling access point powered over Ethernet (PoE)', 'Ponto de acesso de teto alimentado por Ethernet (PoE)', 'Punto de acceso de techo alimentado por Ethernet (PoE)')
+    W, H = 1000, 620
+    b = ''
+    # ceiling cross-section: grid tile with the AP below, cable above
+    cy = 120
+    b += R(20, cy - 70, 960, 70, '#f8fafc', 'none', 0, 0) + silk(40, cy - 50, t('space above the ceiling', 'espaço acima do forro', 'espacio sobre el falso techo'), 8, 'start', 0, '#94a3b8')
+    b += R(20, cy, 960, 12, '#e5e7eb', '#cbd5e1', 1, 0)
+    for x in (20, 340, 660, 980):
+        b += R(x - 5, cy - 4, 10, 20, '#9ca3af', '#64748b', 0.8, 1)
+    # AP (side view), mounted under the tile
+    ax = 260
+    b += R(ax - 40, cy + 12, 80, 10, 'url(#gAlu)', '#475569', 1, 2)
+    b += PATH(f"M{ax - 120},{cy + 24} Q{ax - 120},{cy + 22} {ax - 110},{cy + 22} L{ax + 110},{cy + 22} Q{ax + 120},{cy + 22} {ax + 120},{cy + 24} L{ax + 116},{cy + 46} Q{ax + 110},{cy + 56} {ax + 90},{cy + 56} L{ax - 90},{cy + 56} Q{ax - 110},{cy + 56} {ax - 116},{cy + 46} Z", 'url(#gPlastic)', '#94a3b8', 1.6, "filter='url(#fSh)'")
+    b += R(ax - 30, cy + 52, 60, 4, '#38bdf8', 'none', 0, 2)
+    # AP seen from below (inset)
+    bx, by = 120, 300
+    b += text(bx + 140, by - 20, t('Seen from below', 'Vista de baixo', 'Vista desde abajo'), 11.5, 700, MUTED)
+    b += R(bx + 40, by, 200, 200, 'url(#gPlastic)', '#94a3b8', 1.6, 40, "filter='url(#fSh)'") + CIR(bx + 140, by + 100, 70, 'none', '#e2e8f0', 1.2) + CIR(bx + 140, by + 100, 16, 'none', '#38bdf8', 4)
+    # wave arcs
+    for r in (40, 70, 100):
+        b += PATH(f"M{ax - r},{cy + 80 + r * 0.25} Q{ax},{cy + 80 + r * 0.9} {ax + r},{cy + 80 + r * 0.25}", 'none', '#38bdf8', 2, "opacity='0.7'")
+    # cable from AP up through the tile and across to the switch
+    b += PATH(f"M{ax},{cy + 12} L{ax},{cy - 20} C{ax},{cy - 50} {ax + 60},{cy - 50} {ax + 120},{cy - 50} L{630},{cy - 50} C{680},{cy - 50} {693},{cy - 30} {693},{cy + 30} L{693},{350}", 'none', '#1e3a8a', 6)
+    b += PATH(f"M{ax},{cy + 12} L{ax},{cy - 20} C{ax},{cy - 50} {ax + 60},{cy - 50} {ax + 120},{cy - 50} L{630},{cy - 50} C{680},{cy - 50} {693},{cy - 30} {693},{cy + 30} L{693},{350}", 'none', '#3b82f6', 4)
+    # PoE switch, front panel
+    sx, sy = 470, 330
+    b += R(sx, sy, 480, 70, 'url(#gCase)', '#020617', 2, 6, "filter='url(#fSh)'") + R(sx + 10, sy + 8, 460, 54, '#262c37', '#11151c', 1, 4)
+    for i in range(8):
+        b += rj45_jack(sx + 24 + i * 46, sy + 22, 30, 26) + CIR(sx + 39 + i * 46, sy + 14, 2.4, '#f59e0b' if i < 5 else '#374151', 'none', 0)
+    for i in range(2):
+        b += R(sx + 400 + i * 30, sy + 22, 24, 26, '#9ca3af', '#475569', 0.8, 1) + R(sx + 404 + i * 30, sy + 26, 16, 18, '#0b0f17', 'none', 0, 0)
+    b += silk(sx + 210, sy + 66, 'PoE+  802.3at  120 W', 7, 'middle', 0, '#fbbf24')
+    # injector
+    ix, iy = 780, 420
+    b += R(ix, iy, 160, 70, 'url(#gPlastic)', '#94a3b8', 1.6, 10, "filter='url(#fSh)'")
+    b += rj45_jack(ix + 22, iy + 22, 30, 26, False) + rj45_jack(ix + 104, iy + 22, 30, 26, False)
+    b += silk(ix + 37, iy + 16, 'LAN', 7, 'middle', 0, '#334155') + silk(ix + 119, iy + 16, 'PoE', 7, 'middle', 0, '#334155')
+    b += PATH(f"M{ix + 160},{iy + 40} L{ix + 190},{iy + 40}", 'none', '#111827', 5) + R(ix + 186, iy + 30, 14, 20, '#111827', '#020617', 1, 3)
+    b = leader_list(b, [(t('Access point: one Ethernet cable brings both data and power', 'Ponto de acesso: um único cabo Ethernet leva dados e energia', 'Punto de acceso: un solo cable Ethernet lleva datos y energía'), ax + 90, cy + 40),
+                        (t('Status light ring: colour shows on, connecting or fault', 'Anel de luz: a cor indica ligado, conectando ou falha', 'Anillo de luz: el color indica encendido, conectando o fallo'), bx + 156, by + 100),
+                        (t('Mounting bracket clips to the ceiling grid', 'O suporte prende-se ao perfil do forro', 'El soporte se sujeta a la perfilería del techo'), ax + 30, cy + 16)], 'left', 70, 200, 0.1, 1, 1) if False else b
+    pts = [(ax + 100, cy + 40), (bx + 156, by + 100), (ax + 40, cy + 17), (sx + 39, sy + 14), (sx + 412, sy + 35), (ix + 119, iy + 35)]
+    b = nums(b, [(x + 14, y - 14) for x, y in pts])
+    b += legend([t('Access point: one Ethernet cable brings both data and power', 'Ponto de acesso: um único cabo Ethernet leva dados e energia', 'Punto de acceso: un solo cable Ethernet lleva datos y energía'),
+                 t('Status light ring: colour shows on, connecting or fault', 'Anel de luz: a cor indica ligado, conectando ou falha', 'Anillo de luz: el color indica encendido, conectando o fallo'),
+                 t('Mounting bracket clips onto the ceiling grid', 'O suporte prende-se ao perfil do forro', 'El soporte se sujeta a la perfilería del techo'),
+                 t('PoE switch: amber light = this port is supplying power (802.3af/at/bt)', 'Switch PoE: luz âmbar = esta porta está fornecendo energia (802.3af/at/bt)', 'Switch PoE: luz ámbar = este puerto suministra energía (802.3af/at/bt)'),
+                 t('SFP uplink ports', 'Portas SFP de uplink', 'Puertos SFP de enlace'),
+                 t('PoE injector, when the switch has no PoE: "LAN" from the switch, "PoE" to the AP', 'Injetor PoE, quando o switch não tem PoE: "LAN" vem do switch, "PoE" vai para o AP', 'Inyector PoE, si el switch no tiene PoE: "LAN" desde el switch, "PoE" hacia el AP')], 470, 410 + 150, colw=500, rows=6, size=10.5, wrapn=80, step=0.01) if False else ''
+    b += legend([t('Access point: one Ethernet cable brings both data and power', 'Ponto de acesso: um único cabo Ethernet leva dados e energia', 'Punto de acceso: un solo cable Ethernet lleva datos y energía'),
+                 t('Status light ring: colour shows on, connecting or fault', 'Anel de luz: a cor indica ligado, conectando ou falha', 'Anillo de luz: el color indica encendido, conectando o fallo'),
+                 t('Mounting bracket clips onto the ceiling grid', 'O suporte prende-se ao perfil do forro', 'El soporte se sujeta a la perfilería del techo'),
+                 t('PoE switch: amber light = port is supplying power (802.3af/at/bt)', 'Switch PoE: luz âmbar = porta fornecendo energia (802.3af/at/bt)', 'Switch PoE: luz ámbar = puerto suministrando energía (802.3af/at/bt)'),
+                 t('SFP uplink ports', 'Portas SFP de uplink', 'Puertos SFP de enlace'),
+                 t('PoE injector (if the switch has no PoE): "LAN" from switch, "PoE" to AP', 'Injetor PoE (se o switch não tiver PoE): "LAN" do switch, "PoE" para o AP', 'Inyector PoE (si el switch no tiene PoE): "LAN" del switch, "PoE" al AP')], 30, 530, colw=480, rows=3, size=10, wrapn=80, step=24)
+    note = t('PoE budget: add up what every device needs (watts) and check the switch can supply it all.', 'Orçamento PoE: some o consumo de cada aparelho (watts) e confira se o switch fornece tudo.', 'Presupuesto PoE: sume lo que consume cada equipo (vatios) y compruebe que el switch puede suministrarlo.')
+    return hw_svg2(W, H, b, title, note)
+
+
+FIGS.update({'hw-ap': hw_ap})
