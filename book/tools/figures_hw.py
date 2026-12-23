@@ -64,12 +64,12 @@ def badge(x, y, n):
     return CIR(x, y, 11, '#be123c', '#ffffff', 2) + text(x, y + 4.5, str(n), 12, 800, '#ffffff')
 
 
-def legend(items, x0, y0, colw=440, rows=4, size=12.5, wrapn=52):
+def legend(items, x0, y0, colw=440, rows=4, size=12.5, wrapn=52, start=1, step=30):
     s = ''
     for i, lab in enumerate(items):
         c, r = divmod(i, rows)
-        x, y = x0 + c * colw, y0 + r * 30
-        s += badge(x, y, i + 1) + text(x + 18, y + 4.5, lab, size, 700, INK, anchor='start', wrapn=wrapn)
+        x, y = x0 + c * colw, y0 + r * step
+        s += badge(x, y, i + start) + text(x + 18, y + 4.5, lab, size, 700, INK, anchor='start', wrapn=wrapn)
     return s
 
 
@@ -736,3 +736,1037 @@ HW.update({'hw-tools': ('tools', T('Network tool kit', 'Kit de ferramentas de re
            'hw-fiber': ('cable', T('Fiber cable, connectors and SFP', 'Fibra, conectores e SFP', 'Fibra, conectores y SFP')),
            'hw-ap': ('net', T('Access point and PoE', 'Ponto de acesso e PoE', 'Punto de acceso y PoE'))})
 FIGS.update({'hw-tools': hw_tools, 'hw-ports': hw_ports, 'hw-memstore': hw_memstore, 'hw-fiber': hw_fiber, 'hw-ap': hw_ap})
+
+
+# ================================================================ Batch 2
+def nums(b, pts):
+    """Numbered badges at (x, y) positions; returns body."""
+    for i, (x, y) in enumerate(pts):
+        b += badge(x, y, i + 1)
+    return b
+
+
+# ---------------------------------------------------------------- Inside a laptop
+def hw_laptop(L):
+    t = lab3(L)
+    title = t('Inside a laptop (bottom cover removed)', 'Por dentro de um notebook (sem a tampa inferior)', 'Dentro de un portátil (sin la tapa inferior)')
+    W, H = 940, 640
+    lx, ly, lw, lh = 140, 60, 660, 380
+    b = R(lx - 10, ly - 10, lw + 20, lh + 20, 'url(#gDark)', '#020617', 2, 22) + R(lx, ly, lw, lh, '#1e293b', '#334155', 1.5, 16)
+    # mainboard (top area)
+    b += PATH(f'M{lx + 20},{ly + 20} L{lx + 640},{ly + 20} L{lx + 640},{ly + 170} L{lx + 420},{ly + 170} L{lx + 420},{ly + 120} L{lx + 20},{ly + 120} Z', 'url(#gBoard)', '#052e16', 2)
+    # fan + heatpipe + CPU
+    b += fan(lx + 90, ly + 72, 40)
+    b += R(lx + 150, ly + 60, 230, 14, 'url(#gCopper)', '#92400e', 1, 7)
+    b += R(lx + 300, ly + 40, 60, 54, 'url(#gMetal)', '#334155', 1.5, 4)
+    # vents
+    for i in range(10):
+        b += LN(lx + 40 + i * 9, ly + 2, lx + 40 + i * 9, ly + 14, '#475569', 2)
+    # SO-DIMM
+    b += R(lx + 430, ly + 34, 150, 34, 'url(#gBoard)', '#052e16', 1.5, 2) + R(lx + 436, ly + 40, 30, 18, '#0f172a', 'none', 0, 1) + R(lx + 474, ly + 40, 30, 18, '#0f172a', 'none', 0, 1) + R(lx + 512, ly + 40, 30, 18, '#0f172a', 'none', 0, 1)
+    # M.2 SSD
+    b += R(lx + 440, ly + 92, 150, 26, '#0f172a', '#64748b', 1.2, 2) + R(lx + 452, ly + 97, 30, 16, '#334155', 'none', 0, 1) + R(lx + 490, ly + 97, 30, 16, '#334155', 'none', 0, 1)
+    # Wi-Fi card + antenna cables
+    b += R(lx + 440, ly + 130, 50, 30, '#0f172a', '#64748b', 1.2, 2) + PATH(f'M{lx + 460},{ly + 130} C{lx + 460},{ly + 10} {lx + 600},{ly + 10} {lx + 640},{ly + 6}', 'none', '#f8fafc', 2) + PATH(f'M{lx + 476},{ly + 130} C{lx + 476},{ly + 20} {lx + 620},{ly + 18} {lx + 650},{ly + 14}', 'none', '#111827', 2)
+    # ports on sides
+    for i, y in enumerate([ly + 60, ly + 90]):
+        b += R(lx - 4, y, 14, 18, '#0f172a', '#94a3b8', 1.2, 6)
+    b += R(lx + lw - 10, ly + 60, 14, 22, '#0f172a', '#94a3b8', 1.2, 2)
+    # CMOS / RTC coin cell
+    b += CIR(lx + 400, ly + 145, 10, 'url(#gMetal)', '#334155', 1.2)
+    # battery (bottom area)
+    bx, by = lx + 120, ly + 190
+    b += R(bx, by, 420, 150, '#111827', '#475569', 2, 8)
+    for k in range(3):
+        b += R(bx + 12 + k * 136, by + 14, 124, 122, '#1f2937', '#374151', 1, 6)
+    b += R(bx + 170, by - 16, 60, 18, '#f8fafc', '#475569', 1, 2)
+    # speakers
+    b += R(lx + 30, ly + 230, 70, 100, '#0f172a', '#334155', 1.5, 8) + R(lx + 560, ly + 230, 70, 100, '#0f172a', '#334155', 1.5, 8)
+    # trackpad ribbon / keyboard connector
+    b += R(lx + 280, ly + 350, 100, 14, '#f59e0b', '#92400e', 1, 2)
+    b = nums(b, [(lx + 90, ly + 72 - 52), (lx + 330, ly + 30), (lx + 505, ly + 22), (lx + 515, ly + 82), (lx + 465, ly + 172), (lx + 400, ly + 124),
+                 (bx + 210, by + 75), (bx + 200, by - 28), (lx + 65, ly + 280), (lx + 330, ly + 340), (lx - 18, ly + 75)])
+    b += legend([t('Cooling fan; it blows hot air out of the vents', 'Ventoinha: sopra o ar quente pelas saídas', 'Ventilador: expulsa el aire caliente por las rejillas'),
+                 t('CPU under a copper heat pipe (often soldered)', 'CPU sob um tubo de calor de cobre (muitas vezes soldada)', 'CPU bajo un tubo de calor de cobre (a menudo soldada)'),
+                 t('SO-DIMM memory slot (RAM may be soldered instead)', 'Slot de memória SO-DIMM (a RAM pode ser soldada)', 'Ranura SO-DIMM (la RAM puede ir soldada)'),
+                 t('M.2 NVMe SSD, held by one screw', 'SSD NVMe M.2, preso por um parafuso', 'SSD NVMe M.2, sujeto con un tornillo'),
+                 t('Wi-Fi card with two antenna cables to the screen', 'Placa Wi-Fi com dois cabos de antena até a tela', 'Tarjeta wifi con dos cables de antena a la pantalla'),
+                 t('Coin cell for the clock and firmware settings', 'Bateria de relógio para hora e configurações', 'Pila para el reloj y la configuración'),
+                 t('Lithium-ion battery: never puncture or bend it', 'Bateria de íons de lítio: nunca fure nem dobre', 'Batería de iones de litio: nunca la perfore ni doble'),
+                 t('Battery connector: unplug it first, before any repair', 'Conector da bateria: desligue-o antes de qualquer reparo', 'Conector de batería: desconéctelo antes de cualquier reparación'),
+                 t('Speakers', 'Alto-falantes', 'Altavoces'),
+                 t('Ribbon cable to keyboard and touchpad (lift the latch)', 'Cabo flat do teclado e touchpad (levante a trava)', 'Cable plano al teclado y touchpad (levante el cierre)'),
+                 t('USB-C ports for charging, data and display', 'Portas USB-C para carga, dados e vídeo', 'Puertos USB-C para carga, datos y pantalla')], 50, 482, colw=440, rows=6, size=11.5, wrapn=62)
+    return hw_svg(W, H, b, title)
+
+
+# ---------------------------------------------------------------- Motherboard close-up
+def hw_motherboard(L):
+    t = lab3(L)
+    title = t('A desktop motherboard (ATX), seen from above', 'Uma placa-mãe de desktop (ATX), vista de cima', 'Una placa base de sobremesa (ATX), vista desde arriba')
+    W, H = 940, 700
+    mx, my, mw, mh = 230, 50, 480, 440
+    b = R(mx, my, mw, mh, 'url(#gBoard)', '#052e16', 2, 6)
+    for i in range(12):
+        b += LN(mx + 12, my + 30 + i * 34, mx + mw - 12, my + 26 + i * 35, '#166534', 1, "opacity='0.6'")
+    # rear I/O cover
+    b += R(mx + 8, my + 10, 60, 150, 'url(#gDark)', '#020617', 1.5, 4)
+    # VRM heatsinks
+    b += R(mx + 80, my + 12, 150, 26, 'url(#gMetalH)', '#334155', 1.5, 4) + R(mx + 76, my + 44, 26, 120, 'url(#gMetalH)', '#334155', 1.5, 4)
+    # CPU socket
+    sx, sy = mx + 120, my + 56
+    b += R(sx, sy, 110, 110, 'url(#gMetal)', '#334155', 2, 4) + R(sx + 16, sy + 16, 78, 78, '#b45309', '#78350f', 1.2, 2)
+    for i in range(8):
+        for k in range(8):
+            b += CIR(sx + 22 + i * 9.5, sy + 22 + k * 9.5, 1.2, '#fde68a', 'none', 0)
+    b += LN(sx + 112, sy + 10, sx + 112, sy + 100, '#cbd5e1', 3)
+    # 8-pin EPS
+    b += R(mx + 20, my + 170, 40, 18, '#0f172a', '#cbd5e1', 1.2, 2)
+    # DIMM slots
+    for i in range(4):
+        x = mx + 270 + i * 22
+        b += R(x, my + 30, 12, 190, '#1e293b' if i % 2 == 0 else '#334155', '#94a3b8', 1, 2) + R(x, my + 30, 12, 10, '#e2e8f0', 'none', 0, 1)
+        b += text(x + 6, my + 236, ['A1', 'A2', 'B1', 'B2'][i], 9, 800, '#bbf7d0')
+    # 24-pin ATX
+    b += R(mx + 380, my + 60, 22, 90, '#0f172a', '#cbd5e1', 1.2, 2)
+    # fan headers
+    b += R(mx + 240, my + 20, 18, 8, '#f8fafc', 'none', 0, 1) + R(mx + 420, my + 30, 18, 8, '#f8fafc', 'none', 0, 1)
+    # USB 3 header
+    b += R(mx + 418, my + 180, 16, 44, '#1d4ed8', '#93c5fd', 1, 2)
+    # PCIe x16 + x1 + M.2 heatsinks
+    b += R(mx + 40, my + 262, 300, 16, '#0f172a', '#cbd5e1', 1.5, 2) + R(mx + 40, my + 262, 26, 16, '#cbd5e1', 'none', 0, 1)
+    b += R(mx + 40, my + 330, 90, 12, '#0f172a', '#cbd5e1', 1.2, 2)
+    b += R(mx + 40, my + 230, 260, 22, 'url(#gMetalH)', '#334155', 1.5, 4) + R(mx + 150, my + 300, 210, 22, 'url(#gMetalH)', '#334155', 1.5, 4)
+    # chipset heatsink
+    b += R(mx + 330, my + 340, 70, 60, 'url(#gMetalH)', '#334155', 1.5, 6)
+    # SATA ports
+    for i in range(4):
+        b += R(mx + 440, my + 290 + i * 18, 26, 12, '#0f172a', '#cbd5e1', 1, 1)
+    # CMOS battery
+    b += CIR(mx + 200, my + 380, 16, 'url(#gMetal)', '#334155', 1.5)
+    # BIOS chip
+    b += R(mx + 250, my + 372, 26, 18, '#0f172a', '#64748b', 1, 1)
+    # front panel + USB 2 headers
+    b += R(mx + 380, my + 420, 50, 12, '#0f172a', '#cbd5e1', 1, 1) + R(mx + 300, my + 420, 34, 12, '#0f172a', '#cbd5e1', 1, 1)
+    # audio header
+    b += R(mx + 30, my + 420, 34, 12, '#0f172a', '#cbd5e1', 1, 1)
+    pts = [(mx + 175, my + 111), (mx + 155, my + 25), (mx + 314, my + 125), (mx + 391, my + 105), (mx + 40, my + 179), (mx + 190, my + 270),
+           (mx + 85, my + 336), (mx + 170, my + 241), (mx + 365, my + 370), (mx + 453, my + 317), (mx + 426, my + 202), (mx + 200, my + 380),
+           (mx + 263, my + 381), (mx + 405, my + 426), (mx + 38, my + 85), (mx + 249, my + 24)]
+    # leader badges offset slightly so they do not hide the part
+    b = nums(b, [(x + 14, y - 14) for x, y in pts])
+    b += legend([t('CPU socket (LGA) with retention lever', 'Soquete da CPU (LGA) com alavanca de fixação', 'Zócalo de la CPU (LGA) con palanca'),
+                 t('VRM heatsinks: power for the CPU', 'Dissipadores dos VRMs: energia para a CPU', 'Disipadores VRM: energía para la CPU'),
+                 t('DIMM slots: with two sticks use A2 and B2 (dual channel)', 'Slots DIMM: com dois pentes use A2 e B2 (dual channel)', 'Ranuras DIMM: con dos módulos use A2 y B2 (doble canal)'),
+                 t('24-pin ATX main power connector', 'Conector de energia ATX de 24 pinos', 'Conector de alimentación ATX de 24 pines'),
+                 t('8-pin EPS CPU power connector', 'Conector EPS de 8 pinos (energia da CPU)', 'Conector EPS de 8 pines (CPU)'),
+                 t('PCIe x16 slot for the graphics card', 'Slot PCIe x16 para a placa de vídeo', 'Ranura PCIe x16 para la tarjeta gráfica'),
+                 t('PCIe x1 slot for small cards', 'Slot PCIe x1 para placas pequenas', 'Ranura PCIe x1 para tarjetas pequeñas'),
+                 t('M.2 slots under heatsinks', 'Slots M.2 sob dissipadores', 'Ranuras M.2 bajo disipadores'),
+                 t('Chipset under its heatsink', 'Chipset sob o dissipador', 'Chipset bajo su disipador'),
+                 t('SATA ports for drives', 'Portas SATA para unidades', 'Puertos SATA para unidades'),
+                 t('USB 3 front-panel header (blue)', 'Conector USB 3 do painel frontal (azul)', 'Conector USB 3 del panel frontal (azul)'),
+                 t('CMOS battery (CR2032)', 'Bateria do CMOS (CR2032)', 'Pila CMOS (CR2032)'),
+                 t('Firmware (BIOS/UEFI) chip', 'Chip do firmware (BIOS/UEFI)', 'Chip del firmware (BIOS/UEFI)'),
+                 t('Front-panel header: power button, reset, LEDs', 'Conector do painel frontal: botão, reset, LEDs', 'Conector del panel frontal: botón, reset, LED'),
+                 t('Rear I/O ports (USB, network, audio, video)', 'Portas traseiras (USB, rede, áudio, vídeo)', 'Puertos traseros (USB, red, audio, vídeo)'),
+                 t('CPU fan header (CPU_FAN)', 'Conector da ventoinha da CPU (CPU_FAN)', 'Conector del ventilador CPU (CPU_FAN)')], 40, 520, colw=450, rows=8, size=11.5, wrapn=62)
+    return hw_svg(W, H, b, title)
+
+
+# ---------------------------------------------------------------- Laser printer
+def hw_laser(L):
+    t = lab3(L)
+    title = t('Inside a laser printer: the paper path', 'Por dentro de uma impressora a laser: o caminho do papel', 'Dentro de una impresora láser: el recorrido del papel')
+    W, H = 940, 660
+    px, py, pw, ph = 140, 60, 660, 380
+    b = R(px, py, pw, ph, 'url(#gPlastic)', '#64748b', 2, 16)
+    # paper tray bottom
+    b += R(px + 40, py + 300, 520, 50, '#e2e8f0', '#64748b', 1.5, 4)
+    for i in range(5):
+        b += LN(px + 50, py + 310 + i * 6, px + 540, py + 310 + i * 6, '#ffffff', 3)
+    # pickup roller
+    b += CIR(px + 560, py + 290, 18, '#334155', '#0f172a', 1.5)
+    # paper path curve
+    b += PATH(f'M{px + 560},{py + 310} C{px + 640},{py + 300} {px + 640},{py + 200} {px + 560},{py + 190} L{px + 120},{py + 190} C{px + 60},{py + 190} {px + 60},{py + 60} {px + 140},{py + 40}', 'none', '#94a3b8', 3, "stroke-dasharray='8 6'")
+    # laser scanner unit
+    b += R(px + 300, py + 30, 180, 56, '#cbd5e1', '#475569', 1.5, 6) + PATH(f'M{px + 390},{py + 86} L{px + 380},{py + 140}', 'none', '#ef4444', 2.5) + CIR(px + 330, py + 58, 12, '#94a3b8', '#475569', 1)
+    # toner cartridge with drum
+    b += R(px + 300, py + 100, 200, 70, '#111827', '#475569', 2, 10)
+    b += CIR(px + 380, py + 168, 22, '#16a34a', '#14532d', 2)
+    b += CIR(px + 440, py + 150, 14, '#334155', '#0f172a', 1.5)
+    # transfer roller under the path
+    b += CIR(px + 380, py + 214, 14, '#475569', '#0f172a', 1.5)
+    # fuser
+    b += R(px + 140, py + 150, 110, 80, '#fee2e2', '#b91c1c', 2, 8) + CIR(px + 180, py + 176, 16, '#f87171', '#7f1d1d', 1.5) + CIR(px + 180, py + 206, 16, '#cbd5e1', '#475569', 1.5)
+    b += text(px + 215, py + 170, '180 °C', 11, 800, '#b91c1c')
+    # output tray
+    b += R(px + 120, py + 18, 260, 10, '#e2e8f0', '#64748b', 1.5, 3)
+    b = nums(b, [(px + 300, py + 325), (px + 560, py + 262), (px + 480, py + 30), (px + 340, py + 115), (px + 360, py + 168), (px + 380, py + 240), (px + 150, py + 150), (px + 250, py + 18)])
+    b += legend([t('Paper tray', 'Bandeja de papel', 'Bandeja de papel'),
+                 t('Pickup roller (and separation pad): worn rollers cause jams and double feeds', 'Rolo de tração (e almofada separadora): rolos gastos causam atolamentos', 'Rodillo de arrastre (y almohadilla): rodillos gastados causan atascos'),
+                 t('Laser scanner: a laser and spinning mirror draw the page on the drum', 'Scanner laser: laser e espelho giratório desenham a página no cilindro', 'Escáner láser: láser y espejo giratorio dibujan la página en el tambor'),
+                 t('Toner cartridge: fine plastic powder, often with the drum inside', 'Cartucho de toner: pó plástico fino, muitas vezes com o cilindro', 'Cartucho de tóner: polvo plástico fino, a menudo con el tambor'),
+                 t('Imaging drum: light-sensitive; keep it out of bright light', 'Cilindro fotossensível: proteja da luz forte', 'Tambor fotosensible: protéjalo de la luz intensa'),
+                 t('Transfer roller: pulls the toner from the drum onto the paper', 'Rolo de transferência: puxa o toner do cilindro para o papel', 'Rodillo de transferencia: pasa el tóner del tambor al papel'),
+                 t('Fuser: heat and pressure melt the toner into the paper. HOT!', 'Fusor: calor e pressão derretem o toner no papel. QUENTE!', 'Fusor: calor y presión funden el tóner en el papel. ¡CALIENTE!'),
+                 t('Output tray', 'Bandeja de saída', 'Bandeja de salida')], 50, 470, colw=440, rows=4, size=11.5, wrapn=62)
+    b += text(W / 2, 600, t('The seven steps: processing, charging, exposing, developing, transferring, fusing, cleaning.', 'Os sete passos: processamento, carga, exposição, revelação, transferência, fusão e limpeza.', 'Los siete pasos: procesamiento, carga, exposición, revelado, transferencia, fusión y limpieza.'), 12.5, 800, INK)
+    note = t('Toner spills: use a toner-rated vacuum, never an ordinary one; turn the printer off and let the fuser cool first.', 'Toner derramado: use aspirador próprio para toner, nunca um comum; desligue a impressora e espere o fusor esfriar.', 'Tóner derramado: use una aspiradora apta para tóner, nunca una normal; apague la impresora y deje enfriar el fusor.')
+    return hw_svg(W, H, b, title, note)
+
+
+# ---------------------------------------------------------------- Inkjet printer
+def hw_inkjet(L):
+    t = lab3(L)
+    title = t('Inside an inkjet printer', 'Por dentro de uma impressora jato de tinta', 'Dentro de una impresora de inyección de tinta')
+    W, H = 940, 560
+    px, py, pw, ph = 120, 70, 700, 260
+    b = R(px, py, pw, ph, 'url(#gPlastic)', '#64748b', 2, 14) + R(px + 20, py + 20, pw - 40, ph - 70, '#e2e8f0', '#94a3b8', 1, 8)
+    # stabilizer bar + belt
+    b += R(px + 40, py + 70, pw - 80, 10, 'url(#gMetalH)', '#334155', 1.2, 5)
+    b += LN(px + 40, py + 96, px + pw - 40, py + 96, '#0f172a', 3)
+    b += CIR(px + 50, py + 96, 10, '#334155', '#0f172a', 1.2) + CIR(px + pw - 50, py + 96, 10, '#334155', '#0f172a', 1.2)
+    b += R(px + pw - 90, py + 110, 40, 30, '#475569', '#0f172a', 1.5, 4)
+    # carriage with cartridges
+    cx = px + 260
+    b += R(cx, py + 50, 150, 80, '#cbd5e1', '#334155', 2, 8)
+    for i, c in enumerate(['#0f172a', '#06b6d4', '#ec4899', '#facc15']):
+        b += R(cx + 10 + i * 34, py + 58, 28, 54, c, '#1e293b', 1.2, 4)
+    b += R(cx + 10, py + 118, 130, 8, '#94a3b8', '#334155', 1, 2)
+    # paper and rollers
+    b += R(px + 200, py + 180, 300, 30, '#ffffff', '#94a3b8', 1, 2)
+    for x in (px + 190, px + 520):
+        b += CIR(x, py + 195, 12, '#334155', '#0f172a', 1.2)
+    # maintenance station
+    b += R(px + 560, py + 140, 100, 50, '#94a3b8', '#334155', 1.5, 6) + R(px + 575, py + 150, 70, 12, '#0f172a', 'none', 0, 3)
+    # ink tank variant at right outside
+    b += R(px + pw + 10, py + 80, 40, 170, '#f8fafc', '#64748b', 1.5, 6)
+    for i, c in enumerate(['#0f172a', '#06b6d4', '#ec4899', '#facc15']):
+        b += R(px + pw + 14, py + 90 + i * 40, 32, 32, c, '#1e293b', 1, 3)
+    b = nums(b, [(cx + 75, py + 38), (cx + 160, py + 120), (px + 120, py + 70), (px + 200, py + 96), (px + pw - 70, py + 152), (px + 350, py + 222), (px + 610, py + 128), (px + pw + 30, py + 66)])
+    b += legend([t('Ink cartridges: black, cyan, magenta, yellow (CMYK)', 'Cartuchos: preto, ciano, magenta, amarelo (CMYK)', 'Cartuchos: negro, cian, magenta, amarillo (CMYK)'),
+                 t('Printhead: tiny nozzles fire drops of ink (sometimes built into the cartridge)', 'Cabeça de impressão: bicos minúsculos lançam gotas (às vezes no próprio cartucho)', 'Cabezal: boquillas diminutas lanzan gotas (a veces en el propio cartucho)'),
+                 t('Stabilizer bar the carriage slides on', 'Barra estabilizadora onde o carro desliza', 'Barra estabilizadora por la que se desliza el carro'),
+                 t('Belt that moves the carriage left and right', 'Correia que move o carro para os lados', 'Correa que mueve el carro de lado a lado'),
+                 t('Stepper motor', 'Motor de passo', 'Motor paso a paso'),
+                 t('Feed rollers move the paper one line at a time', 'Rolos de alimentação avançam o papel linha a linha', 'Rodillos de alimentación avanzan el papel línea a línea'),
+                 t('Maintenance station: cleans and caps the nozzles so they do not dry out', 'Estação de manutenção: limpa e tampa os bicos para não secarem', 'Estación de mantenimiento: limpia y tapa las boquillas para que no se sequen'),
+                 t('Ink tank models: refillable bottles, much lower cost per page', 'Modelos com tanque: frascos recarregáveis, custo por página bem menor', 'Modelos con tanque: botellas recargables, costo por página mucho menor')], 50, 380, colw=440, rows=4, size=11.5, wrapn=62)
+    note = t('Faded or streaky prints: run the nozzle check and head cleaning from the printer software before replacing anything.', 'Impressão falhada ou riscada: rode o teste de bicos e a limpeza da cabeça pelo software da impressora antes de trocar peças.', 'Impresión desvaída o con rayas: ejecute la comprobación de boquillas y la limpieza del cabezal antes de cambiar piezas.')
+    return hw_svg(W, H, b, title, note)
+
+
+# ---------------------------------------------------------------- Rack server
+def hw_server(L):
+    t = lab3(L)
+    title = t('A rack server: front, inside and back', 'Um servidor de rack: frente, interior e traseira', 'Un servidor de rack: delante, dentro y detrás')
+    W, H = 940, 720
+    fx, fy = 120, 60
+    # front
+    b = R(fx, fy, 700, 70, 'url(#gDark)', '#020617', 2, 6)
+    for i in range(8):
+        x = fx + 20 + i * 66
+        b += R(x, fy + 10, 58, 50, '#334155', '#94a3b8', 1.2, 3) + CIR(x + 8, fy + 18, 3, '#22c55e', 'none', 0) + CIR(x + 18, fy + 18, 3, '#38bdf8', 'none', 0) + R(x + 6, fy + 40, 46, 6, '#475569', 'none', 0, 2)
+    b += CIR(fx + 580, fy + 35, 12, '#0f172a', '#94a3b8', 2) + CIR(fx + 620, fy + 35, 8, '#1d4ed8', '#93c5fd', 1.5) + R(fx + 650, fy + 22, 32, 26, '#0f172a', '#94a3b8', 1, 2)
+    b += text(fx + 350, fy + 90, t('FRONT', 'FRENTE', 'FRENTE'), 11, 800, MUTED)
+    # inside (top view)
+    ix, iy = fx, fy + 110
+    b += R(ix, iy, 700, 300, '#1e293b', '#020617', 2, 6)
+    for i in range(6):
+        b += fan(ix + 70 + i * 100, iy + 30, 22)
+    for k, cx in enumerate([ix + 150, ix + 420]):
+        b += R(cx, iy + 90, 110, 110, 'url(#gMetal)', '#334155', 1.5, 4)
+        for j in range(10):
+            b += LN(cx + 6, iy + 96 + j * 10, cx + 104, iy + 96 + j * 10, '#64748b', 1)
+        for d in range(6):
+            b += R(cx - 60 + d * 9, iy + 80, 6, 140, '#1d4ed8', '#0f172a', 0.8, 1)
+            b += R(cx + 120 + d * 9, iy + 80, 6, 140, '#1d4ed8', '#0f172a', 0.8, 1)
+    b += R(ix + 600, iy + 90, 80, 50, '#0f172a', '#64748b', 1.5, 3)
+    b += R(ix + 600, iy + 230, 80, 60, '#111827', '#64748b', 1.5, 3) + R(ix + 520, iy + 230, 70, 60, '#111827', '#64748b', 1.5, 3)
+    b += R(ix + 20, iy + 240, 150, 40, '#0f172a', '#64748b', 1.5, 3)
+    b += text(fx + 350, iy + 320, t('INSIDE (cover off)', 'INTERIOR (sem tampa)', 'INTERIOR (sin tapa)'), 11, 800, MUTED)
+    # back
+    bx, by = fx, iy + 340
+    b += R(bx, by, 700, 70, 'url(#gDark)', '#020617', 2, 6)
+    for k in range(2):
+        x = bx + 520 + k * 88
+        b += R(x, by + 8, 80, 54, '#334155', '#94a3b8', 1.5, 4) + fan(x + 24, by + 35, 14) + R(x + 48, by + 24, 22, 22, '#0f172a', '#94a3b8', 1, 2)
+    for k in range(4):
+        b += port_rj45(bx + 160 + k * 36, by + 30, 26, 22, True)
+    b += R(bx + 320, by + 24, 40, 30, '#64748b', '#cbd5e1', 1, 2) + R(bx + 368, by + 24, 40, 30, '#64748b', '#cbd5e1', 1, 2)
+    b += R(bx + 60, by + 28, 34, 26, '#16a34a', '#14532d', 1.2, 2) + port_rj45(bx + 64, by + 32, 26, 20, False)
+    b += R(bx + 430, by + 30, 30, 14, '#0f172a', '#94a3b8', 1, 1) + R(bx + 470, by + 26, 30, 22, '#1d4ed8', '#93c5fd', 1, 2)
+    b += text(fx + 350, by + 90, t('BACK', 'TRASEIRA', 'PARTE TRASERA'), 11, 800, MUTED)
+    b = nums(b, [(fx + 50, fy - 4), (fx + 580, fy + 6), (ix + 370, iy + 12), (ix + 205, iy + 78), (ix + 110, iy + 72), (ix + 640, iy + 78), (ix + 95, iy + 228), (bx + 560, by - 4), (bx + 77, by + 18), (bx + 210, by + 12), (bx + 360, by + 12)])
+    b += legend([t('Hot-swap drive bays: replace a failed disk without shutting down', 'Baias de disco hot-swap: troque um disco com defeito sem desligar', 'Bahías hot-swap: cambie un disco averiado sin apagar'),
+                 t('Power button, ID light and front USB/video', 'Botão liga, luz de identificação e USB/vídeo frontais', 'Botón, luz de identificación y USB/vídeo frontales'),
+                 t('Fan wall: front-to-back airflow', 'Parede de ventoinhas: fluxo de ar da frente para trás', 'Pared de ventiladores: flujo de aire de delante a atrás'),
+                 t('Two CPUs under passive heatsinks', 'Duas CPUs sob dissipadores passivos', 'Dos CPU bajo disipadores pasivos'),
+                 t('Many DIMM slots for ECC memory', 'Muitos slots DIMM para memória ECC', 'Muchas ranuras DIMM para memoria ECC'),
+                 t('RAID controller', 'Controladora RAID', 'Controladora RAID'),
+                 t('Network and expansion cards (risers)', 'Placas de rede e expansão (risers)', 'Tarjetas de red y expansión (risers)'),
+                 t('Redundant hot-swap power supplies', 'Fontes redundantes hot-swap', 'Fuentes redundantes hot-swap'),
+                 t('Management port (BMC): remote console even when the server is off', 'Porta de gerenciamento (BMC): console remoto mesmo com o servidor desligado', 'Puerto de gestión (BMC): consola remota incluso con el servidor apagado'),
+                 t('Network ports (1/10 GbE)', 'Portas de rede (1/10 GbE)', 'Puertos de red (1/10 GbE)'),
+                 t('SFP+ slots for fiber or DAC cables', 'Slots SFP+ para fibra ou cabos DAC', 'Ranuras SFP+ para fibra o cables DAC')], 40, 548, colw=450, rows=6, size=11.5, wrapn=62)
+    return hw_svg(W, H, b, title)
+
+
+# ---------------------------------------------------------------- UPS
+def hw_ups(L):
+    t = lab3(L)
+    title = t('An uninterruptible power supply (UPS)', 'Um nobreak (UPS)', 'Un sistema de alimentación ininterrumpida (SAI/UPS)')
+    W, H = 940, 640
+    # front of tower UPS
+    ux, uy = 100, 70
+    b = R(ux, uy, 160, 300, 'url(#gDark)', '#020617', 2, 14) + R(ux + 30, uy + 30, 100, 56, '#0f172a', '#334155', 1.5, 4)
+    b += text(ux + 80, uy + 54, '230V  58%', 12, 800, '#22c55e', mono=True) + text(ux + 80, uy + 74, 'BAT ▮▮▮▯', 11, 800, '#22c55e', mono=True)
+    b += CIR(ux + 80, uy + 130, 16, '#334155', '#94a3b8', 2) + CIR(ux + 50, uy + 170, 5, '#22c55e', 'none', 0) + CIR(ux + 80, uy + 170, 5, '#f59e0b', 'none', 0) + CIR(ux + 110, uy + 170, 5, '#ef4444', 'none', 0)
+    b += text(ux + 80, uy + 330, t('FRONT', 'FRENTE', 'FRENTE'), 11, 800, MUTED)
+    # back panel
+    bx, by = 330, 70
+    b += R(bx, by, 520, 300, 'url(#gDark)', '#020617', 2, 14)
+    def outlet(x, y, col):
+        return R(x, y, 46, 46, col, '#020617', 1.5, 23) + CIR(x + 15, y + 20, 4, '#020617', 'none', 0) + CIR(x + 31, y + 20, 4, '#020617', 'none', 0) + CIR(x + 23, y + 32, 4, '#020617', 'none', 0)
+    b += R(bx + 20, by + 20, 230, 130, '#14532d', '#22c55e', 1.5, 8) + text(bx + 135, by + 40, t('Battery + surge', 'Bateria + surto', 'Batería + sobretensión'), 11, 800, '#bbf7d0')
+    b += R(bx + 270, by + 20, 230, 130, '#1e3a8a', '#60a5fa', 1.5, 8) + text(bx + 385, by + 40, t('Surge only', 'Só proteção contra surto', 'Solo sobretensión'), 11, 800, '#bfdbfe')
+    for i in range(4):
+        b += outlet(bx + 30 + (i % 2) * 110, by + 52 + (i // 2) * 48, '#e2e8f0')
+        b += outlet(bx + 280 + (i % 2) * 110, by + 52 + (i // 2) * 48, '#e2e8f0')
+    b += R(bx + 30, by + 180, 70, 50, '#cbd5e1', '#475569', 1.5, 6) + PATH(f'M{bx + 65},{by + 230} C{bx + 65},{by + 290} {bx + 10},{by + 270} {bx - 20},{by + 300}', 'none', '#111827', 6)
+    b += R(bx + 130, by + 190, 26, 18, '#0f172a', '#94a3b8', 1.2, 2) + CIR(bx + 190, by + 200, 10, '#0f172a', '#94a3b8', 1.5)
+    b += R(bx + 240, by + 180, 120, 70, '#334155', '#94a3b8', 1.5, 4) + port_rj45(bx + 285, by + 205, 26, 22, False)
+    b += R(bx + 390, by + 190, 20, 20, '#0f172a', '#94a3b8', 1.2, 2) + R(bx + 420, by + 190, 20, 20, '#0f172a', '#94a3b8', 1.2, 2)
+    b += text(bx + 260, by + 330, t('BACK', 'TRASEIRA', 'PARTE TRASERA'), 11, 800, MUTED)
+    b = nums(b, [(ux + 80, uy + 18), (ux + 112, uy + 120), (bx + 135, by + 8), (bx + 385, by + 8), (bx + 65, by + 168), (bx + 143, by + 178), (bx + 190, by + 182), (bx + 300, by + 168), (bx + 415, by + 178)])
+    b += legend([t('Display: input voltage, load and battery charge', 'Visor: tensão de entrada, carga e bateria', 'Pantalla: tensión de entrada, carga y batería'),
+                 t('Power button and status lights (on line / on battery / fault)', 'Botão e luzes de status (rede / bateria / falha)', 'Botón y luces de estado (red / batería / fallo)'),
+                 t('Battery-backed outlets: servers, switches, the modem', 'Tomadas com bateria: servidores, switches, modem', 'Tomas con batería: servidores, switches, módem'),
+                 t('Surge-only outlets: printers and non-critical devices', 'Tomadas só com proteção: impressoras e itens não críticos', 'Tomas solo con protección: impresoras y equipos no críticos'),
+                 t('Input power cord', 'Cabo de entrada de energia', 'Cable de entrada de corriente'),
+                 t('USB or serial port: tells the server to shut down safely', 'Porta USB ou serial: avisa o servidor para desligar com segurança', 'Puerto USB o serie: avisa al servidor para apagarse con seguridad'),
+                 t('Circuit breaker reset', 'Rearme do disjuntor', 'Rearme del disyuntor'),
+                 t('Network management card: alerts and remote monitoring', 'Placa de gerenciamento de rede: alertas e monitoramento remoto', 'Tarjeta de gestión de red: alertas y monitorización remota'),
+                 t('Data line surge protection (in/out)', 'Proteção contra surto da linha de dados (entrada/saída)', 'Protección de la línea de datos (entrada/salida)')], 50, 410, colw=440, rows=5, size=11.5, wrapn=62)
+    b += text(W / 2, 580, t('Types: standby (switches to battery on failure), line-interactive (also corrects voltage), online double-conversion (always runs from the inverter).', 'Tipos: standby (passa para a bateria na falha), interativo (também corrige a tensão), online de dupla conversão (sempre pelo inversor).', 'Tipos: standby (pasa a batería al fallar), interactivo (también corrige la tensión), online de doble conversión (siempre por el inversor).'), 11.5, 800, INK, wrapn=120)
+    note = t('Never plug a laser printer into the battery side: its fuser draws far more power than the UPS can supply.', 'Nunca ligue uma impressora a laser no lado da bateria: o fusor consome muito mais do que o nobreak fornece.', 'Nunca conecte una impresora láser al lado de batería: el fusor consume mucho más de lo que el SAI puede dar.')
+    return hw_svg(W, H, b, title, note)
+
+
+# ---------------------------------------------------------------- Smartphone inside
+def hw_phone(L):
+    t = lab3(L)
+    title = t('Inside a smartphone (back cover removed)', 'Por dentro de um smartphone (sem a tampa traseira)', 'Dentro de un smartphone (sin la tapa trasera)')
+    W, H = 940, 620
+    px, py, pw, ph = 300, 60, 240, 480
+    b = R(px, py, pw, ph, 'url(#gDark)', '#020617', 3, 34) + R(px + 10, py + 10, pw - 20, ph - 20, '#1e293b', '#334155', 1.5, 26)
+    # logic board top
+    b += R(px + 22, py + 24, pw - 44, 120, 'url(#gBoard)', '#052e16', 1.5, 10)
+    b += R(px + 40, py + 40, 60, 60, '#0f172a', '#334155', 1.5, 8) + CIR(px + 58, py + 58, 13, '#111827', '#64748b', 2) + CIR(px + 84, py + 84, 11, '#111827', '#64748b', 2) + CIR(px + 84, py + 56, 5, '#fde68a', 'none', 0)
+    b += R(px + 120, py + 50, 50, 40, 'url(#gMetal)', '#334155', 1.2, 3) + R(px + 120, py + 100, 70, 30, 'url(#gMetal)', '#334155', 1.2, 3)
+    # SIM tray
+    b += R(px + pw - 14, py + 160, 10, 50, '#cbd5e1', '#475569', 1.2, 3)
+    # battery
+    b += R(px + 30, py + 160, pw - 60, 230, '#111827', '#475569', 1.5, 8) + text(px + pw / 2, py + 280, 'Li-ion', 13, 800, '#64748b')
+    # wireless charging coil overlay
+    b += f"<circle cx='{px + pw / 2}' cy='{py + 270}' r='60' fill='none' stroke='url(#gCopper)' stroke-width='6' opacity='0.8'/>" + f"<circle cx='{px + pw / 2}' cy='{py + 270}' r='44' fill='none' stroke='url(#gCopper)' stroke-width='5' opacity='0.8'/>"
+    # bottom: speaker, USB-C, antenna lines
+    b += R(px + 30, py + 404, pw - 60, 50, 'url(#gBoard)', '#052e16', 1.5, 8)
+    b += R(px + pw / 2 - 18, py + ph - 14, 36, 10, '#0f172a', '#94a3b8', 1.2, 5) + R(px + 40, py + 414, 60, 30, '#0f172a', '#334155', 1, 4)
+    for y in (py + 150, py + 396):
+        b += LN(px + 6, y, px + 14, y, '#94a3b8', 3)
+        b += LN(px + pw - 14, y, px + pw - 6, y, '#94a3b8', 3)
+    b += R(px + 140, py + 414, 50, 30, '#0f172a', '#334155', 1, 4)
+    pts = [(px + 70, py + 30), (px + 145, py + 40), (px + 155, py + 96), (px + pw, py + 150), (px + 60, py + 230), (px + pw / 2, py + 200), (px + 70, py + 410), (px + pw / 2, py + ph + 4), (px + 165, py + 410), (px - 4, py + 150)]
+    b = nums(b, pts)
+    left = [t('Camera modules (wide, ultra-wide) and flash', 'Módulos de câmera (grande-angular, ultra) e flash', 'Módulos de cámara (gran angular, ultra) y flash'),
+            t('System-on-chip (CPU, GPU, modem) under a shield', 'System-on-chip (CPU, GPU, modem) sob blindagem', 'System-on-chip (CPU, GPU, módem) bajo blindaje'),
+            t('Storage and RAM chips (soldered, not upgradeable)', 'Chips de armazenamento e RAM (soldados, sem upgrade)', 'Chips de almacenamiento y RAM (soldados, no ampliables)'),
+            t('SIM tray (or eSIM inside)', 'Gaveta do SIM (ou eSIM interno)', 'Bandeja SIM (o eSIM interno)'),
+            t('Battery: glued in; swollen = stop using it', 'Bateria: colada; inchada = pare de usar', 'Batería: pegada; hinchada = deje de usarla'),
+            t('Wireless charging coil (Qi)', 'Bobina de carregamento sem fio (Qi)', 'Bobina de carga inalámbrica (Qi)'),
+            t('Loudspeaker', 'Alto-falante', 'Altavoz'),
+            t('USB-C port: charging and data; clean lint gently', 'Porta USB-C: carga e dados; limpe o pó com cuidado', 'Puerto USB-C: carga y datos; limpie la pelusa con cuidado'),
+            t('Vibration motor', 'Motor de vibração', 'Motor de vibración'),
+            t('Antenna bands in the frame (cellular, Wi-Fi, NFC nearby)', 'Faixas de antena na moldura (celular, Wi-Fi, NFC)', 'Bandas de antena en el marco (celular, wifi, NFC)')]
+    b += legend(left[:5], 30, 110, colw=260, rows=5, size=11, wrapn=30, step=80)
+    b += legend(left[5:], 590, 110, colw=340, rows=5, size=11, wrapn=34, start=6, step=80)
+    note = t('Tablets have the same parts, larger. Phones are sealed with adhesive: repairs need heat, picks and replacement seals.', 'Tablets têm as mesmas peças, maiores. Celulares são vedados com adesivo: reparos exigem calor, espátulas e vedações novas.', 'Las tabletas tienen las mismas piezas, más grandes. Los móviles van sellados con adhesivo: las reparaciones requieren calor, púas y juntas nuevas.')
+    return hw_svg(W, H, b, title, note)
+
+
+HW.update({'hw-laptop': ('pc', T('Inside a laptop', 'Por dentro de um notebook', 'Dentro de un portátil')),
+           'hw-motherboard': ('pc', T('Motherboard close-up', 'Placa-mãe em detalhe', 'Placa base en detalle')),
+           'hw-phone': ('pc', T('Inside a smartphone', 'Por dentro de um smartphone', 'Dentro de un smartphone')),
+           'hw-laser': ('print', T('Inside a laser printer', 'Por dentro de uma impressora a laser', 'Dentro de una impresora láser')),
+           'hw-inkjet': ('print', T('Inside an inkjet printer', 'Por dentro de uma jato de tinta', 'Dentro de una impresora de tinta')),
+           'hw-server': ('net', T('Rack server', 'Servidor de rack', 'Servidor de rack')),
+           'hw-ups': ('net', T('UPS (battery backup)', 'Nobreak (UPS)', 'SAI / UPS'))})
+FIGS.update({'hw-laptop': hw_laptop, 'hw-motherboard': hw_motherboard, 'hw-phone': hw_phone, 'hw-laser': hw_laser, 'hw-inkjet': hw_inkjet, 'hw-server': hw_server, 'hw-ups': hw_ups})
+
+
+# ================================================================ Realistic detail helpers (v2)
+DEFS2 = ("<defs>"
+         "<linearGradient id='gSlot' x1='0' y1='0' x2='1' y2='0'><stop offset='0' stop-color='#0b0f17'/><stop offset='0.5' stop-color='#2a3140'/><stop offset='1' stop-color='#0b0f17'/></linearGradient>"
+         "<linearGradient id='gSlotV' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#0b0f17'/><stop offset='0.5' stop-color='#2a3140'/><stop offset='1' stop-color='#0b0f17'/></linearGradient>"
+         "<linearGradient id='gAlu' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#f1f5f9'/><stop offset='0.35' stop-color='#a8b3c2'/><stop offset='0.6' stop-color='#d7dee8'/><stop offset='1' stop-color='#7c8899'/></linearGradient>"
+         "<linearGradient id='gAluDark' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#64748b'/><stop offset='0.5' stop-color='#334155'/><stop offset='1' stop-color='#1e293b'/></linearGradient>"
+         "<linearGradient id='gPcb' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#1d2b26'/><stop offset='1' stop-color='#0f1a16'/></linearGradient>"
+         "<linearGradient id='gPcbG' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#166534'/><stop offset='1' stop-color='#0b3d21'/></linearGradient>"
+         "<radialGradient id='gCap' cx='0.4' cy='0.35' r='0.7'><stop offset='0' stop-color='#e2e8f0'/><stop offset='0.6' stop-color='#64748b'/><stop offset='1' stop-color='#1e293b'/></radialGradient>"
+         "<radialGradient id='gCoin' cx='0.4' cy='0.35' r='0.7'><stop offset='0' stop-color='#ffffff'/><stop offset='0.7' stop-color='#b8c2cf'/><stop offset='1' stop-color='#6b7787'/></radialGradient>"
+         "<linearGradient id='gGold' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#fde68a'/><stop offset='1' stop-color='#b45309'/></linearGradient>"
+         "<linearGradient id='gPouch' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#2b2f36'/><stop offset='1' stop-color='#111318'/></linearGradient>"
+         "<linearGradient id='gCase' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#3b4250'/><stop offset='1' stop-color='#232832'/></linearGradient>"
+         "<pattern id='pFins' width='4' height='10' patternUnits='userSpaceOnUse'><rect width='4' height='10' fill='#c7cfd9'/><rect width='1.4' height='10' fill='#7c8899'/></pattern>"
+         "<pattern id='pFinsH' width='10' height='4' patternUnits='userSpaceOnUse'><rect width='10' height='4' fill='#c7cfd9'/><rect width='10' height='1.4' fill='#7c8899'/></pattern>"
+         "<pattern id='pGrille' width='6' height='6' patternUnits='userSpaceOnUse'><rect width='6' height='6' fill='#1f2937'/><circle cx='3' cy='3' r='1.4' fill='#0b0f17'/></pattern>"
+         "<pattern id='pTrace' width='24' height='24' patternUnits='userSpaceOnUse'><path d='M0,12 H8 L12,8 H24 M12,24 V16 L16,12' fill='none' stroke='#26443a' stroke-width='0.8'/></pattern>"
+         "<pattern id='pTraceG' width='24' height='24' patternUnits='userSpaceOnUse'><path d='M0,12 H8 L12,8 H24 M12,24 V16 L16,12' fill='none' stroke='#1f7a45' stroke-width='0.8'/></pattern>"
+         "<filter id='fSh' x='-10%' y='-10%' width='130%' height='130%'><feDropShadow dx='1.5' dy='2' stdDeviation='1.6' flood-color='#000' flood-opacity='0.45'/></filter>"
+         "</defs>")
+
+
+def silk(x, y, s, size=6.5, anchor='start', rot=0, color='#e5e7eb'):
+    tr = f" transform='rotate({rot} {x} {y})'" if rot else ''
+    return f"<text x='{x}' y='{y}' font-size='{size}' font-weight='700' fill='{color}' text-anchor='{anchor}' font-family='Arial, Helvetica, sans-serif' letter-spacing='0.3'{tr}>{esc(s)}</text>"
+
+
+def screw(x, y, r=4.5):
+    return CIR(x, y, r, 'url(#gCoin)', '#475569', 1) + LN(x - r * 0.6, y - r * 0.6, x + r * 0.6, y + r * 0.6, '#475569', 1.2) + LN(x - r * 0.6, y + r * 0.6, x + r * 0.6, y - r * 0.6, '#475569', 1.2)
+
+
+def mhole(x, y):
+    return CIR(x, y, 6, '#c9a227', '#7c5f10', 1) + CIR(x, y, 3, '#0b0f17', 'none', 0)
+
+
+def cap(x, y, r=4):
+    return CIR(x, y, r, 'url(#gCap)', '#0f172a', 0.8) + LN(x - r * 0.5, y, x + r * 0.5, y, '#334155', 0.8) + LN(x, y - r * 0.5, x, y + r * 0.5, '#334155', 0.8)
+
+
+def choke(x, y, s=11):
+    return R(x, y, s, s, '#4b5563', '#111827', 0.8, 1.5) + silk(x + s / 2, y + s * 0.62, 'R22', 3.6, 'middle', 0, '#cbd5e1')
+
+
+def smd(x, y, w=3, h=1.6, c='#a16207'):
+    return f"<rect x='{x}' y='{y}' width='{w}' height='{h}' fill='{c}'/>"
+
+
+def header(x, y, cols, rows, pitch=4.2, shroud=True, color='#111827'):
+    w, h = cols * pitch + 2, rows * pitch + 2
+    s = R(x, y, w, h, color, '#020617', 0.8, 1) if shroud else ''
+    for i in range(cols):
+        for k in range(rows):
+            s += f"<rect x='{x + 1.6 + i * pitch}' y='{y + 1.6 + k * pitch}' width='1.6' height='1.6' fill='url(#gGold)'/>"
+    return s
+
+
+def dimm_slot(x, y, length, w=9, color='#111827', latch='#e5e7eb', vertical=True):
+    if vertical:
+        s = R(x, y, w, length, color, '#020617', 1, 1.5) + R(x + w * 0.35, y + 4, w * 0.3, length - 8, '#020617', 'none', 0, 1)
+        s += R(x - 1, y - 6, w + 2, 8, latch, '#475569', 0.8, 1.5) + R(x - 1, y + length - 2, w + 2, 8, latch, '#475569', 0.8, 1.5)
+        s += R(x + w * 0.35, y + length * 0.58, w * 0.3, 3, color, 'none', 0, 0)
+        return s
+    s = R(x, y, length, w, color, '#020617', 1, 1.5)
+    return s
+
+
+def pcie_slot(x, y, length, reinforced=True, label=''):
+    s = ''
+    if reinforced:
+        s += R(x - 2, y - 2, length + 4, 13, 'url(#gAlu)', '#475569', 0.8, 2)
+    s += R(x, y, length, 9, '#111827', '#020617', 1, 1.5) + R(x + 3, y + 3.5, length - 6, 2, '#020617', 'none', 0, 0)
+    s += R(x + length * 0.13, y, 2, 9, '#2a3140', 'none', 0, 0)
+    s += R(x + length, y - 1, 9, 11, '#d1d5db', '#475569', 0.8, 1.5)
+    if label:
+        s += silk(x, y - 5, label, 5.5)
+    return s
+
+
+def sata(x, y, rot=0):
+    s = f"<g transform='rotate({rot} {x} {y})'>" + R(x, y, 18, 9, '#111827', '#020617', 0.8, 1) + PATH(f'M{x + 3},{y + 3} h10 v3 h-12 z', '#020617', 'none', 0) + "</g>"
+    return s
+
+
+def socket_lga(x, y, s=78):
+    o = R(x - 8, y - 8, s + 16, s + 16, '#1f2937', '#020617', 1, 2)
+    o += R(x - 4, y - 4, s + 8, s + 8, 'url(#gAlu)', '#475569', 1, 3)
+    o += R(x + 8, y + 8, s - 16, s - 16, '#3b2f1e', '#0b0f17', 1, 1)
+    for i in range(14):
+        for k in range(14):
+            o += f"<rect x='{x + 11 + i * 4}' y='{y + 11 + k * 4}' width='1.4' height='1.4' fill='#d4a017'/>"
+    o += R(x + 8 + (s - 16) / 2 - 7, y + 8 + (s - 16) / 2 - 7, 14, 14, '#3b2f1e', 'none', 0, 0)
+    o += LN(x + s + 10, y - 2, x + s + 10, y + s + 2, '#cbd5e1', 2.4) + LN(x + s + 10, y + s + 2, x + s + 4, y + s + 8, '#cbd5e1', 2.4)
+    o += screw(x - 2, y - 2, 3) + screw(x + s + 2, y - 2, 3) + screw(x - 2, y + s + 2, 3)
+    o += f"<path d='M{x - 4},{y + s + 4} l7,0 l-7,-7 z' fill='#facc15'/>"
+    return o
+
+
+def finsink(x, y, w, h, horizontal=False, rx=3):
+    return R(x, y, w, h, 'url(#pFinsH)' if horizontal else 'url(#pFins)', '#475569', 1, rx)
+
+
+def hw_svg2(W, H, body, title, note=None):
+    b = DEFS + DEFS2 + text(W / 2, 30, title, 19, 700) + body
+    if note:
+        b += text(W / 2, H - 14, note, 11.5, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+# ---------------------------------------------------------------- Motherboard (realistic ATX, 1.5 px per mm)
+def hw_motherboard(L):
+    t = lab3(L)
+    title = t('A desktop motherboard (ATX), seen from above', 'Uma placa-mãe de desktop (ATX), vista de cima', 'Una placa base de sobremesa (ATX), vista desde arriba')
+    W, H = 1000, 700
+    k = 1.9
+    ox, oy = 272, 52                 # board origin; board is 244 x 305 mm (portrait, rear I/O on the left edge)
+    X = lambda mm: ox + mm * k
+    Y = lambda mm: oy + mm * k
+    b = f"<rect x='{X(0)}' y='{Y(0)}' width='{244 * k}' height='{305 * k}' rx='4' fill='url(#gPcb)' stroke='#020617' stroke-width='2' filter='url(#fSh)'/>"
+    b += f"<rect x='{X(0)}' y='{Y(0)}' width='{244 * k}' height='{305 * k}' rx='4' fill='url(#pTrace)' opacity='0.8'/>"
+    for mx, my in [(6.35, 10.16), (6.35, 165.1), (6.35, 288), (163.83, 10.16), (163.83, 165.1), (163.83, 288), (238, 10.16), (238, 165.1), (238, 288)]:
+        b += mhole(X(mx), Y(my))
+    # rear I/O shroud (on the left edge)
+    b += R(X(-6), Y(10), 30 * k, 160 * k, 'url(#gAluDark)', '#020617', 1.5, 3)
+    ports = [('#1f2937', 14, 8), ('#1d4ed8', 14, 10), ('#1d4ed8', 14, 10), ('#111827', 16, 12), ('#111827', 14, 14), ('#f8fafc', 14, 9), ('#16a34a', 10, 10), ('#ec4899', 10, 10)]
+    py = 14
+    for col, w, h in ports:
+        b += R(X(-2), Y(py), w, h, col, '#94a3b8', 0.8, 1.5)
+        py += h / k + 6
+    # VRM: chokes, caps and heatsinks
+    for i in range(7):
+        b += choke(X(30), Y(36 + i * 10), 11)
+    for i in range(6):
+        b += choke(X(62 + i * 10), Y(14), 11)
+    b += finsink(X(25), Y(28), 13 * k, 88 * k, horizontal=True) + finsink(X(56), Y(2), 72 * k, 10 * k)
+    for i in range(6):
+        b += cap(X(48), Y(40 + i * 11), 3.6)
+    # EPS 8-pin
+    b += header(X(16), Y(2.5), 4, 2, 5.4, color='#e5e7eb') + silk(X(16), Y(13.5), 'EATX12V', 5)
+    # CPU socket
+    b += socket_lga(X(72), Y(36), 72 * k * 0.72)
+    b += silk(X(72), Y(30), 'CPU', 6) + silk(X(126), Y(102), 'LGA', 5)
+    # CPU fan header
+    b += header(X(140), Y(6), 4, 1, 4.2, color='#f8fafc') + silk(X(140), Y(14), 'CPU_FAN', 5)
+    # DIMM slots (133 mm long)
+    for i, lab in enumerate(['DIMM_A1', 'DIMM_A2', 'DIMM_B1', 'DIMM_B2']):
+        x = X(160 + i * 9.5)
+        b += dimm_slot(x, Y(18), 133 * k, 9, '#111827' if i % 2 == 0 else '#3f4654')
+        b += silk(x + 7, Y(160), lab, 4.6, 'start', -90)
+    # 24-pin ATX
+    b += header(X(228), Y(64), 2, 12, 5.4, color='#e5e7eb') + silk(X(226), Y(64), 'ATX 24PIN', 5, 'end', -90)
+    # system fan, USB 3 front header, USB-C header
+    b += header(X(214), Y(6), 4, 1, 4.2, color='#f8fafc') + silk(X(214), Y(14), 'SYS_FAN1', 5)
+    b += header(X(229), Y(150), 2, 10, 4.2, color='#1d4ed8') + silk(X(226), Y(150), 'USB3_12', 5, 'end', -90)
+    b += R(X(228), Y(128), 8 * k, 12 * k, '#111827', '#64748b', 0.8, 1.5) + silk(X(226), Y(128), 'USB_C', 5, 'end', -90)
+    # M.2 slot with heatsink (between socket and first PCIe)
+    b += R(X(40), Y(147), 82 * k, 14 * k, 'url(#gAluDark)', '#020617', 1, 3) + silk(X(42), Y(156), 'M.2_1 (PCIe 5.0 x4)', 5.5, 'start', 0, '#cbd5e1') + screw(X(124), Y(154), 3)
+    # PCIe slots
+    b += pcie_slot(X(20), Y(170), 89 * k, True, 'PCIEX16_1')
+    b += pcie_slot(X(20), Y(192), 25 * k, False, 'PCIEX1_1')
+    b += R(X(40), Y(204), 82 * k, 14 * k, 'url(#gAluDark)', '#020617', 1, 3) + silk(X(42), Y(213), 'M.2_2', 5.5, 'start', 0, '#cbd5e1')
+    b += pcie_slot(X(20), Y(232), 89 * k, False, 'PCIEX16_2 (x4)')
+    # chipset heatsink
+    b += R(X(158), Y(196), 52 * k, 44 * k, 'url(#gAlu)', '#475569', 1.2, 6) + silk(X(184), Y(220), 'CHIPSET', 6, 'middle', 0, '#334155')
+    # SATA ports (right-angle on the right edge)
+    for i in range(4):
+        b += sata(X(224), Y(204 + i * 9.5))
+    b += silk(X(222), Y(200), 'SATA6G_1-4', 5, 'end')
+    # CMOS battery, BIOS chip, clear CMOS jumper
+    b += CIR(X(126), Y(262), 10 * k, 'url(#gCoin)', '#475569', 1.2) + silk(X(126), Y(264), 'CR2032', 5, 'middle', 0, '#334155')
+    b += R(X(146), Y(256), 8 * k, 6 * k, '#111827', '#64748b', 0.8, 1) + silk(X(146), Y(253), 'BIOS', 5)
+    b += header(X(170), Y(258), 1, 2, 4.2) + silk(X(176), Y(262), 'CLR_CMOS', 5)
+    # audio codec + capacitors
+    b += R(X(14), Y(258), 9 * k, 9 * k, '#111827', '#64748b', 0.8, 1) + cap(X(32), Y(262), 4) + cap(X(40), Y(262), 4)
+    # bottom headers
+    b += header(X(12), Y(292), 5, 2, 4.2) + silk(X(12), Y(290), 'AAFP', 5)
+    b += header(X(120), Y(292), 5, 2, 4.2) + silk(X(120), Y(290), 'USB_E12', 5)
+    b += header(X(150), Y(292), 5, 2, 4.2) + silk(X(150), Y(290), 'USB_E34', 5)
+    b += header(X(196), Y(292), 5, 2, 4.2) + silk(X(196), Y(290), 'F_PANEL', 5)
+    b += header(X(222), Y(292), 4, 1, 4.2, color='#f8fafc') + silk(X(222), Y(290), 'SYS_FAN2', 5)
+    # callouts (badges outside the board, leader lines)
+    items = [(t('CPU socket (LGA) with load plate and lever; the triangle marks pin 1', 'Soquete da CPU (LGA) com moldura e alavanca; o triângulo marca o pino 1', 'Zócalo de la CPU (LGA) con marco y palanca; el triángulo marca el pin 1'), X(100), Y(64)),
+             (t('VRM: chokes and heatsinks that power the CPU', 'VRM: indutores e dissipadores que alimentam a CPU', 'VRM: bobinas y disipadores que alimentan la CPU'), X(28), Y(70)),
+             (t('8-pin EPS (EATX12V) CPU power', 'EPS de 8 pinos (EATX12V): energia da CPU', 'EPS de 8 pines (EATX12V): energía de la CPU'), X(26), Y(6)),
+             (t('Rear I/O: USB, network, video and audio ports', 'Painel traseiro: USB, rede, vídeo e áudio', 'Panel trasero: USB, red, vídeo y audio'), X(4), Y(100)),
+             (t('M.2 slots under heatsinks for NVMe SSDs', 'Slots M.2 sob dissipadores, para SSDs NVMe', 'Ranuras M.2 bajo disipadores, para SSD NVMe'), X(60), Y(154)),
+             (t('PCIe x16 slot (reinforced) for the graphics card', 'Slot PCIe x16 (reforçado) para a placa de vídeo', 'Ranura PCIe x16 (reforzada) para la tarjeta gráfica'), X(70), Y(174)),
+             (t('PCIe x1 slot', 'Slot PCIe x1', 'Ranura PCIe x1'), X(32), Y(196)),
+             (t('Front audio header (AAFP)', 'Conector de áudio frontal (AAFP)', 'Conector de audio frontal (AAFP)'), X(20), Y(296)),
+             (t('DIMM slots: with two sticks, use A2 and B2', 'Slots DIMM: com dois pentes, use A2 e B2', 'Ranuras DIMM: con dos módulos, use A2 y B2'), X(178), Y(80)),
+             (t('24-pin ATX main power', 'Energia principal ATX de 24 pinos', 'Alimentación principal ATX de 24 pines'), X(231), Y(95)),
+             (t('Fan headers (CPU_FAN, SYS_FAN)', 'Conectores de ventoinha (CPU_FAN, SYS_FAN)', 'Conectores de ventilador (CPU_FAN, SYS_FAN)'), X(148), Y(8)),
+             (t('USB 3 (blue) and USB-C front-panel headers', 'Conectores frontais USB 3 (azul) e USB-C', 'Conectores frontales USB 3 (azul) y USB-C'), X(232), Y(160)),
+             (t('Chipset under its heatsink', 'Chipset sob o dissipador', 'Chipset bajo su disipador'), X(184), Y(212)),
+             (t('SATA ports for drives', 'Portas SATA para unidades', 'Puertos SATA para unidades'), X(230), Y(220)),
+             (t('CMOS battery, BIOS chip and clear-CMOS jumper', 'Bateria do CMOS, chip do BIOS e jumper de limpar CMOS', 'Pila CMOS, chip BIOS y puente para borrar CMOS'), X(140), Y(262)),
+             (t('Front-panel header: power button, reset and LEDs', 'Conector do painel frontal: botão, reset e LEDs', 'Conector del panel frontal: botón, reset y LED'), X(206), Y(296))]
+    left = items[:8]
+    right = items[8:]
+    for i, (lab, px, py) in enumerate(left):
+        ly = 80 + i * 72
+        b += LN(px, py, 252, ly, '#be123c', 1.2) + CIR(px, py, 3, '#be123c', '#ffffff', 1) + badge(240, ly, i + 1) + text(224, ly + 4, lab, 11, 700, INK, anchor='end', wrapn=30)
+    for i, (lab, px, py) in enumerate(right):
+        ly = 80 + i * 72
+        b += LN(px, py, 748, ly, '#be123c', 1.2) + CIR(px, py, 3, '#be123c', '#ffffff', 1) + badge(760, ly, i + 9) + text(776, ly + 4, lab, 11, 700, INK, anchor='start', wrapn=28)
+    note = t('Real boards differ in details, but the layout above is the common ATX pattern. The board manual shows the exact header pins.', 'As placas reais variam nos detalhes, mas o arranjo acima é o padrão ATX comum. O manual da placa mostra os pinos exatos.', 'Las placas reales varían en los detalles, pero la disposición de arriba es el patrón ATX habitual. El manual de la placa muestra los pines exactos.')
+    return hw_svg2(W, H, b, title, note)
+
+
+FIGS.update({'hw-motherboard': hw_motherboard})
+
+
+def leader_list(b, items, side, x_badge, y0, step, start=1, wrapn=30, size=11):
+    """items: (label, px, py). Badges in a column with leader lines to the part."""
+    for i, (lab, px, py) in enumerate(items):
+        ly = y0 + i * step
+        if side == 'left':
+            b += LN(px, py, x_badge + 12, ly, '#be123c', 1.2) + CIR(px, py, 3, '#be123c', '#ffffff', 1) + badge(x_badge, ly, i + start) + text(x_badge - 16, ly + 4, lab, size, 700, INK, anchor='end', wrapn=wrapn)
+        else:
+            b += LN(px, py, x_badge - 12, ly, '#be123c', 1.2) + CIR(px, py, 3, '#be123c', '#ffffff', 1) + badge(x_badge, ly, i + start) + text(x_badge + 16, ly + 4, lab, size, 700, INK, anchor='start', wrapn=wrapn)
+    return b
+
+
+def heatpipe(d, w=7):
+    return PATH(d, 'none', '#7c2d12', w + 2) + PATH(d, 'none', 'url(#gCopper)', w) + PATH(d, 'none', '#fde68a', 1.2, "opacity='0.6'")
+
+
+def blower(x, y, r):
+    s = CIR(x, y, r + 6, '#111827', '#020617', 1.2) + CIR(x, y, r, '#1f2937', '#020617', 1)
+    import math
+    for a in range(0, 360, 15):
+        t = math.radians(a)
+        s += LN(x + r * 0.35 * math.cos(t), y + r * 0.35 * math.sin(t), x + r * 0.95 * math.cos(t + 0.35), y + r * 0.95 * math.sin(t + 0.35), '#4b5563', 2)
+    return s + CIR(x, y, r * 0.32, '#374151', '#9ca3af', 1) + silk(x, y + 2, 'DC 5V', 4.2, 'middle', 0, '#d1d5db')
+
+
+def flex(d, w=10, c='#d97706'):
+    return PATH(d, 'none', '#92400e', w + 1.5) + PATH(d, 'none', c, w)
+
+
+# ---------------------------------------------------------------- Laptop (realistic, 2 px per mm, 320 x 215 mm)
+def hw_laptop(L):
+    t = lab3(L)
+    title = t('Inside a laptop (bottom cover removed)', 'Por dentro de um notebook (sem a tampa inferior)', 'Dentro de un portátil (sin la tapa inferior)')
+    W, H = 1000, 640
+    k = 2.0
+    ox, oy = 180, 70
+    X = lambda mm: ox + mm * k
+    Y = lambda mm: oy + mm * k
+    b = f"<rect x='{X(-4)}' y='{Y(-4)}' width='{328 * k}' height='{223 * k}' rx='22' fill='url(#gCase)' stroke='#0b0f17' stroke-width='2' filter='url(#fSh)'/>"
+    b += f"<rect x='{X(2)}' y='{Y(2)}' width='{316 * k}' height='{211 * k}' rx='16' fill='#2a303b' stroke='#11151c' stroke-width='1.2'/>"
+    # hinges (top corners) and display cable
+    for hx in (X(12), X(278)):
+        b += R(hx, Y(2), 30 * k, 14 * k, 'url(#gAluDark)', '#0b0f17', 1, 3) + screw(hx + 10, Y(9), 3.5) + screw(hx + 48, Y(9), 3.5)
+    # mainboard
+    mb = f"M{X(50)},{Y(6)} H{X(270)} V{Y(30)} H{X(305)} V{Y(100)} H{X(225)} V{Y(92)} H{X(95)} V{Y(100)} H{X(12)} V{Y(30)} H{X(50)} Z"
+    b += PATH(mb, 'url(#pcbmix)', '#0b0f17', 1.5).replace("url(#pcbmix)", "url(#gPcb)") + PATH(mb, 'url(#pTrace)', 'none', 0, "opacity='0.8'")
+    # fans and fin stacks at the rear vents
+    b += blower(X(40), Y(55), 34) + blower(X(276), Y(58), 34)
+    b += R(X(16), Y(18), 18 * k, 8 * k, 'url(#pFins)', '#475569', 0.8, 1) + R(X(286), Y(20), 18 * k, 8 * k, 'url(#pFins)', '#475569', 0.8, 1)
+    # SoC with heat pipes to both fans
+    b += R(X(140), Y(40), 34 * k, 30 * k, '#0f172a', '#020617', 1, 2) + R(X(146), Y(45), 22 * k, 20 * k, 'url(#gAlu)', '#475569', 1, 2)
+    b += heatpipe(f"M{X(60)},{Y(52)} C{X(100)},{Y(48)} {X(120)},{Y(52)} {X(150)},{Y(54)}") + heatpipe(f"M{X(60)},{Y(60)} C{X(100)},{Y(62)} {X(120)},{Y(60)} {X(150)},{Y(60)}")
+    b += heatpipe(f"M{X(165)},{Y(56)} C{X(200)},{Y(56)} {X(230)},{Y(58)} {X(258)},{Y(58)}")
+    b += R(X(144), Y(42), 26 * k, 26 * k, 'url(#gAlu)', '#475569', 1, 3) + screw(X(144), Y(42), 3) + screw(X(170), Y(42), 3) + screw(X(144), Y(68), 3) + screw(X(170), Y(68), 3)
+    # soldered RAM chips + SO-DIMM
+    for i in range(4):
+        b += R(X(100 + i * 9), Y(76), 7 * k, 6 * k, '#111827', '#4b5563', 0.8, 1)
+    b += R(X(185), Y(66), 69 * k, 15 * k, 'url(#gPcbG)', '#052e16', 1, 2) + R(X(185) - 6, Y(66), 6, 15 * k, '#d1d5db', '#475569', 0.8, 1) + R(X(254), Y(66), 6, 15 * k, '#d1d5db', '#475569', 0.8, 1)
+    for i in range(4):
+        b += R(X(190 + i * 15), Y(68), 12 * k, 10 * k, '#111827', 'none', 0, 1)
+    b += silk(X(186), Y(64), 'SO-DIMM DDR5', 5.5)
+    # M.2 SSD 2280 with label
+    b += R(X(196), Y(10), 80 * k, 22 * k, '#111827', '#475569', 1, 2) + R(X(206), Y(13), 50 * k, 16 * k, '#e5e7eb', '#9ca3af', 0.8, 2) + silk(X(208), Y(22), 'NVMe SSD 1TB  M.2 2280', 5, 'start', 0, '#111827') + screw(X(276), Y(21), 3)
+    # Wi-Fi M.2 2230 with antenna leads
+    b += R(X(96), Y(10), 30 * k, 22 * k, '#1e3a8a', '#0b0f17', 1, 2) + silk(X(98), Y(18), 'Wi-Fi 7', 5, 'start', 0, '#e5e7eb') + CIR(X(110), Y(26), 3, '#d4a017', 'none', 0) + CIR(X(118), Y(26), 3, '#d4a017', 'none', 0)
+    b += PATH(f"M{X(110)},{Y(26)} C{X(110)},{Y(4)} {X(90)},{Y(5)} {X(46)},{Y(4)}", 'none', '#f8fafc', 1.6) + PATH(f"M{X(118)},{Y(26)} C{X(118)},{Y(3)} {X(140)},{Y(3)} {X(190)},{Y(3)}", 'none', '#111827', 1.6)
+    # CMOS / RTC cell
+    b += CIR(X(232), Y(85), 6 * k, 'url(#gCoin)', '#475569', 1) + silk(X(232), Y(86), 'RTC', 4.5, 'middle', 0, '#334155')
+    # USB-C ports on sides
+    for yy in (Y(40), Y(58)):
+        b += R(X(-4) - 4, yy, 12, 10 * k, '#0b0f17', '#94a3b8', 1, 5)
+    b += R(X(320) - 6, Y(50), 12, 10 * k, '#0b0f17', '#94a3b8', 1, 3)
+    # battery (pouch cells with label)
+    bx, by, bw, bh = X(48), Y(112), 226 * k, 82 * k
+    b += R(bx, by, bw, bh, 'url(#gPouch)', '#0b0f17', 1.5, 6)
+    for i in range(4):
+        b += R(bx + 8 + i * (bw - 16) / 4, by + 8, (bw - 16) / 4 - 6, bh - 16, '#23272e', '#3a3f48', 0.8, 4)
+    b += R(bx + bw / 2 - 90, by + bh / 2 - 26, 180, 52, '#e5e7eb', '#9ca3af', 0.8, 3)
+    b += silk(bx + bw / 2, by + bh / 2 - 10, 'Li-ion  11.55 V  57 Wh', 7, 'middle', 0, '#111827') + silk(bx + bw / 2, by + bh / 2 + 4, t('Do not puncture, crush or heat', 'Não furar, esmagar nem aquecer', 'No perforar, aplastar ni calentar'), 6, 'middle', 0, '#b91c1c') + silk(bx + bw / 2, by + bh / 2 + 16, '4S1P', 6, 'middle', 0, '#111827')
+    for sx in (bx + 10, bx + bw - 10):
+        b += screw(sx, by + 10, 3.5) + screw(sx, by + bh - 10, 3.5)
+    b += flex(f"M{bx + bw / 2},{by} L{bx + bw / 2},{Y(98)}", 14, '#f1f5f9') + R(bx + bw / 2 - 16, Y(94), 32, 12, '#e5e7eb', '#475569', 1, 2)
+    # speakers
+    b += R(X(10), Y(130), 30 * k, 56 * k, 'url(#pGrille)', '#0b0f17', 1, 8) + R(X(280), Y(130), 30 * k, 56 * k, 'url(#pGrille)', '#0b0f17', 1, 8)
+    # keyboard / touchpad flex
+    b += flex(f"M{X(120)},{Y(100)} L{X(120)},{Y(108)}", 18, '#d97706') + flex(f"M{X(200)},{Y(100)} L{X(200)},{Y(108)}", 12, '#d97706')
+    # perimeter screw posts
+    for sx, sy in [(8, 108), (8, 200), (160, 206), (312, 108), (312, 200), (90, 206), (230, 206)]:
+        b += screw(X(sx), Y(sy), 4)
+    left = [(t('Cooling fans: they blow air through copper fin stacks at the rear vents', 'Ventoinhas: sopram ar pelas aletas de cobre nas saídas traseiras', 'Ventiladores: soplan aire por las aletas de cobre de las rejillas traseras'), X(40), Y(55)),
+            (t('Heat pipes carry heat from the processor to the fins', 'Tubos de calor levam o calor do processador às aletas', 'Los tubos de calor llevan el calor del procesador a las aletas'), X(110), Y(52)),
+            (t('Wi-Fi card (M.2 2230) with two antenna cables to the screen', 'Placa Wi-Fi (M.2 2230) com dois cabos de antena até a tela', 'Tarjeta wifi (M.2 2230) con dos cables de antena a la pantalla'), X(108), Y(18)),
+            (t('USB-C ports: charging, data and display', 'Portas USB-C: carga, dados e vídeo', 'Puertos USB-C: carga, datos y pantalla'), X(-4), Y(45)),
+            (t('Speakers', 'Alto-falantes', 'Altavoces'), X(24), Y(160)),
+            (t('Ribbon (flex) cables to keyboard and touchpad: lift the latch before pulling', 'Cabos flat do teclado e touchpad: levante a trava antes de puxar', 'Cables planos del teclado y touchpad: levante el cierre antes de tirar'), X(120), Y(104))]
+    right = [(t('M.2 2280 NVMe SSD, held by one screw', 'SSD NVMe M.2 2280, preso por um parafuso', 'SSD NVMe M.2 2280, sujeto con un tornillo'), X(236), Y(21)),
+             (t('Processor (SoC) under the cooling plate; usually soldered', 'Processador (SoC) sob a placa de resfriamento; em geral soldado', 'Procesador (SoC) bajo la placa de refrigeración; normalmente soldado'), X(157), Y(55)),
+             (t('Memory: a SO-DIMM slot, or chips soldered to the board', 'Memória: slot SO-DIMM, ou chips soldados na placa', 'Memoria: ranura SO-DIMM, o chips soldados en la placa'), X(220), Y(73)),
+             (t('Coin cell for the clock (RTC)', 'Bateria do relógio (RTC)', 'Pila del reloj (RTC)'), X(232), Y(85)),
+             (t('Battery connector: unplug it first, before any repair', 'Conector da bateria: desligue-o antes de qualquer reparo', 'Conector de la batería: desconéctelo antes de cualquier reparación'), X(160), Y(100)),
+             (t('Lithium-ion battery (pouch cells): never puncture or bend; swollen = replace', 'Bateria de íons de lítio: nunca fure nem dobre; inchada = troque', 'Batería de iones de litio: nunca la perfore ni doble; hinchada = cámbiela'), X(230), Y(150))]
+    b = leader_list(b, left, 'left', 160, 90, 84, 1, 22)
+    b = leader_list(b, right, 'right', 842, 90, 84, 7, 20)
+    note = t('Use a plastic spudger to open the cover, keep screws in order (they often differ in length), and wear an ESD strap.', 'Use uma espátula plástica para abrir a tampa, guarde os parafusos em ordem (costumam ter tamanhos diferentes) e use pulseira antiestática.', 'Use una espátula de plástico para abrir la tapa, guarde los tornillos en orden (suelen tener longitudes distintas) y use pulsera antiestática.')
+    return hw_svg2(W, H, b, title, note)
+
+
+FIGS.update({'hw-laptop': hw_laptop})
+
+
+def roller(x, y, r, core='#9ca3af', rubber='#1f2937'):
+    return CIR(x, y, r, rubber, '#020617', 1) + CIR(x, y, r * 0.35, core, '#475569', 0.8)
+
+
+# ---------------------------------------------------------------- Laser printer (realistic cross-section)
+def hw_laser(L):
+    t = lab3(L)
+    title = t('Inside a laser printer (side cutaway)', 'Por dentro de uma impressora a laser (corte lateral)', 'Dentro de una impresora láser (corte lateral)')
+    W, H = 1000, 640
+    x0, y0 = 220, 70
+    b = PATH(f"M{x0},{y0 + 40} Q{x0},{y0} {x0 + 40},{y0} H{x0 + 520} Q{x0 + 560},{y0} {x0 + 560},{y0 + 40} V{y0 + 420} H{x0} Z", 'url(#gPlastic)', '#64748b', 2, "filter='url(#fSh)'")
+    b += PATH(f"M{x0 + 16},{y0 + 50} Q{x0 + 16},{y0 + 18} {x0 + 48},{y0 + 18} H{x0 + 512} Q{x0 + 544},{y0 + 18} {x0 + 544},{y0 + 50} V{y0 + 404} H{x0 + 16} Z", '#f1f5f9', '#cbd5e1', 1)
+    # output tray (top, recessed)
+    b += PATH(f"M{x0 + 40},{y0 + 30} L{x0 + 330},{y0 + 52} L{x0 + 330},{y0 + 60} L{x0 + 40},{y0 + 38} Z", '#cbd5e1', '#64748b', 1)
+    for i in range(4):
+        b += LN(x0 + 60, y0 + 34 + i * 2, x0 + 300, y0 + 52 + i * 2, '#ffffff', 1.4)
+    # paper tray with stack
+    tx, ty = x0 + 40, y0 + 330
+    b += R(tx, ty, 470, 64, '#e2e8f0', '#64748b', 1.5, 4)
+    for i in range(10):
+        b += LN(tx + 10, ty + 14 + i * 4, tx + 440, ty + 14 + i * 4, '#ffffff' if i % 2 else '#e5e7eb', 3)
+    b += R(tx + 440, ty + 8, 10, 50, '#94a3b8', '#475569', 1, 2)
+    # pickup roller (D-shaped) + separation pad
+    b += PATH(f"M{x0 + 455},{y0 + 304} a22,22 0 1,1 30,20 z", '#1f2937', '#020617', 1.2) + CIR(x0 + 470, y0 + 312, 6, '#9ca3af', '#475569', 0.8)
+    b += R(x0 + 492, y0 + 300, 14, 26, '#7c2d12', '#431407', 1, 2)
+    # paper path (dashed): tray -> up the front -> registration -> drum -> fuser -> exit top
+    path = f"M{x0 + 470},{y0 + 336} C{x0 + 530},{y0 + 330} {x0 + 530},{y0 + 250} {x0 + 470},{y0 + 246} L{x0 + 150},{y0 + 246} C{x0 + 110},{y0 + 246} {x0 + 101},{y0 + 236} {x0 + 101},{y0 + 210} L{x0 + 101},{y0 + 100} C{x0 + 101},{y0 + 84} {x0 + 112},{y0 + 74} {x0 + 136},{y0 + 72} L{x0 + 160},{y0 + 58}"
+    b += PATH(path, 'none', '#ffffff', 7) + PATH(path, 'none', '#2563eb', 2, "stroke-dasharray='9 6'")
+    for (ax, ay, bx2, by2) in [(x0 + 380, y0 + 246, x0 + 340, y0 + 246), (x0 + 200, y0 + 246, x0 + 170, y0 + 246)]:
+        b += f"<line x1='{ax}' y1='{ay}' x2='{bx2}' y2='{by2}' stroke='#2563eb' stroke-width='2' marker-end='url(#ar)'/>"
+    # registration rollers
+    b += roller(x0 + 470, y0 + 236, 9) + roller(x0 + 470, y0 + 256, 9, '#d1d5db', '#6b7280')
+    # laser scanner unit (top): box, hexagon polygon mirror, lens, fold mirror, beam
+    lx, ly = x0 + 250, y0 + 80
+    b += R(lx, ly, 230, 70, '#cbd5e1', '#475569', 1.5, 6) + R(lx + 6, ly + 6, 218, 58, '#e2e8f0', '#94a3b8', 1, 4)
+    b += PATH(f"M{lx + 40},{ly + 22} l14,0 l7,12 l-7,12 l-14,0 l-7,-12 z", 'url(#gAlu)', '#334155', 1.2)
+    b += R(lx + 12, ly + 30, 14, 8, '#7f1d1d', '#450a0a', 1, 1)
+    b += f"<ellipse cx='{lx + 130}' cy='{ly + 34}' rx='8' ry='22' fill='#bae6fd' stroke='#0369a1' stroke-width='1.2' opacity='0.85'/>"
+    b += LN(lx + 190, ly + 14, lx + 214, ly + 54, '#94a3b8', 4)
+    b += PATH(f"M{lx + 26},{ly + 34} L{lx + 40},{ly + 34} L{lx + 200},{ly + 34} L{lx + 160},{ly + 128}", 'none', '#ef4444', 1.6)
+    # toner cartridge with drum, developer, hopper
+    cx, cy = x0 + 290, y0 + 160
+    b += PATH(f"M{cx},{cy} H{cx + 180} Q{cx + 200},{cy} {cx + 200},{cy + 20} V{cy + 58} Q{cx + 200},{cy + 70} {cx + 186},{cy + 70} H{cx - 10} Q{cx - 26},{cy + 70} {cx - 26},{cy + 54} V{cy + 20} Q{cx - 26},{cy} {cx},{cy} Z", '#1f2937', '#020617', 1.5)
+    b += CIR(cx + 110, cy + 36, 24, '#111827', '#374151', 1) + silk(cx + 110, cy + 39, 'TONER', 6, 'middle', 0, '#9ca3af')
+    b += roller(cx + 40, cy + 64, 13, '#9ca3af', '#4b5563')
+    b += CIR(cx - 4, cy + 72, 18, '#15803d', '#052e16', 1.5) + CIR(cx - 4, cy + 72, 6, '#9ca3af', '#475569', 0.8)
+    b += roller(cx - 4, cy + 104, 9, '#9ca3af', '#111827')
+    # fuser assembly (heat roller and pressure roller side by side; the sheet passes up through the nip)
+    fx, fy = x0 + 101, y0 + 160
+    b += R(fx - 52, fy - 46, 104, 96, '#fee2e2', '#b91c1c', 1.5, 8)
+    b += CIR(fx - 21, fy, 20, '#fca5a5', '#7f1d1d', 1.5) + LN(fx - 21, fy - 12, fx - 21, fy + 12, '#facc15', 3) + CIR(fx + 21, fy, 20, '#cbd5e1', '#475569', 1.5)
+    b += silk(fx, fy + 62, '≈180–200 °C', 7, 'middle', 0, '#b91c1c')
+    # exit rollers
+    b += roller(x0 + 126, y0 + 68, 8) + roller(x0 + 146, y0 + 76, 8, '#d1d5db', '#6b7280')
+    # control board + power supply
+    b += R(x0 + 520, y0 + 80, 14, 220, 'url(#gPcbG)', '#052e16', 1, 2)
+    left = [(t('Fuser: a heated roller and a pressure roller melt the toner into the paper (HOT)', 'Fusor: rolo aquecido e rolo de pressão derretem o toner no papel (QUENTE)', 'Fusor: rodillo calentado y rodillo de presión funden el tóner en el papel (CALIENTE)'), fx - 21, fy),
+            (t('Exit rollers and output tray', 'Rolos de saída e bandeja de saída', 'Rodillos de salida y bandeja de salida'), x0 + 136, y0 + 70),
+            (t('Imaging drum (green): light-sensitive; keep out of bright light', 'Cilindro fotossensível (verde): proteja da luz forte', 'Tambor fotosensible (verde): protéjalo de la luz intensa'), cx - 4, cy + 72),
+            (t('Transfer roller: pulls toner from the drum onto the paper', 'Rolo de transferência: puxa o toner do cilindro para o papel', 'Rodillo de transferencia: pasa el tóner del tambor al papel'), cx - 4, cy + 104),
+            (t('Paper tray', 'Bandeja de papel', 'Bandeja de papel'), tx + 120, ty + 30)]
+    right = [(t('Laser scanner unit: laser diode, spinning polygon mirror, lens and mirror draw the page on the drum', 'Unidade laser: diodo, espelho poligonal giratório, lente e espelho desenham a página no cilindro', 'Unidad láser: diodo, espejo poligonal giratorio, lente y espejo dibujan la página en el tambor'), lx + 47, ly + 34),
+             (t('Toner cartridge: toner hopper and developer roller', 'Cartucho de toner: reservatório e rolo revelador', 'Cartucho de tóner: depósito y rodillo revelador'), cx + 110, cy + 36),
+             (t('Formatter and power boards', 'Placas lógica e de alimentação', 'Placas lógica y de alimentación'), x0 + 527, y0 + 190),
+             (t('Registration rollers: time the sheet to meet the image', 'Rolos de registro: sincronizam a folha com a imagem', 'Rodillos de registro: sincronizan la hoja con la imagen'), x0 + 470, y0 + 246),
+             (t('Pickup roller and separation pad: worn rubber causes jams and double feeds', 'Rolo de tração e almofada separadora: borracha gasta causa atolamentos', 'Rodillo de arrastre y almohadilla: la goma gastada causa atascos'), x0 + 470, y0 + 312)]
+    b = leader_list(b, left, 'left', 200, 90, 96, 1, 24)
+    b = leader_list(b, right, 'right', 800, 90, 96, 6, 24)
+    b += text(W / 2, 590, t('The seven steps: processing, charging, exposing, developing, transferring, fusing, cleaning. The blue dashed line is the paper path.', 'Os sete passos: processamento, carga, exposição, revelação, transferência, fusão e limpeza. A linha azul tracejada é o caminho do papel.', 'Los siete pasos: procesamiento, carga, exposición, revelado, transferencia, fusión y limpieza. La línea azul discontinua es el recorrido del papel.'), 12, 800, INK)
+    note = t('Turn the printer off and let the fuser cool before clearing jams; clean toner spills with a toner-rated vacuum only.', 'Desligue a impressora e espere o fusor esfriar antes de tirar atolamentos; limpe toner derramado só com aspirador próprio.', 'Apague la impresora y deje enfriar el fusor antes de quitar atascos; limpie el tóner solo con aspiradora apta.')
+    return hw_svg2(W, H, b, title, note)
+
+
+# ---------------------------------------------------------------- Inkjet printer (realistic front view, lid open)
+def hw_inkjet(L):
+    t = lab3(L)
+    title = t('Inside an inkjet printer (scanner lid raised)', 'Por dentro de uma jato de tinta (tampa do scanner levantada)', 'Dentro de una impresora de tinta (tapa del escáner levantada)')
+    W, H = 1000, 600
+    x0, y0 = 170, 80
+    b = R(x0, y0 + 40, 660, 260, 'url(#gCase)', '#0b0f17', 2, 18) + R(x0 + 24, y0 + 60, 612, 180, '#1f2937', '#0b0f17', 1.5, 10)
+    b += PATH(f"M{x0 + 10},{y0 + 40} L{x0 + 40},{y0 - 20} L{x0 + 620},{y0 - 20} L{x0 + 650},{y0 + 40} Z", '#4b5563', '#0b0f17', 1.5) + R(x0 + 70, y0 - 12, 520, 30, '#94a3b8', '#475569', 1, 3)
+    # stabilizer rod, encoder strip, belt
+    b += R(x0 + 40, y0 + 92, 580, 8, 'url(#gAlu)', '#475569', 0.8, 4)
+    b += R(x0 + 40, y0 + 108, 580, 4, '#e0f2fe', '#7dd3fc', 0.6, 1)
+    b += LN(x0 + 44, y0 + 124, x0 + 616, y0 + 124, '#0b0f17', 4) + CIR(x0 + 48, y0 + 124, 9, '#4b5563', '#0b0f17', 1) + CIR(x0 + 612, y0 + 124, 9, '#4b5563', '#0b0f17', 1)
+    b += R(x0 + 590, y0 + 140, 34, 34, '#374151', '#0b0f17', 1, 4) + CIR(x0 + 607, y0 + 157, 8, 'url(#gAlu)', '#475569', 0.8)
+    # carriage with four cartridges (chip contacts)
+    cx, cy = x0 + 220, y0 + 66
+    b += R(cx, cy, 170, 108, '#d1d5db', '#475569', 1.5, 8) + R(cx + 6, cy + 6, 158, 80, '#9ca3af', '#4b5563', 1, 6)
+    for i, (c, n) in enumerate([('#111827', 'BK'), ('#06b6d4', 'C'), ('#d946ef', 'M'), ('#facc15', 'Y')]):
+        x = cx + 12 + i * 38
+        b += R(x, cy + 10, 32, 70, c, '#0b0f17', 1, 4) + R(x + 4, cy + 14, 24, 14, '#f8fafc', '#475569', 0.6, 2) + silk(x + 16, cy + 24, n, 7, 'middle', 0, '#111827') + R(x + 8, cy + 64, 16, 10, 'url(#gGold)', '#78350f', 0.5, 1)
+    b += R(cx + 10, cy + 92, 150, 10, '#475569', '#1f2937', 1, 2)
+    # carriage flex cable
+    b += flex(f"M{cx + 170},{cy + 40} C{cx + 260},{cy + 40} {cx + 300},{cy + 120} {x0 + 560},{y0 + 200}", 12, '#e5e7eb')
+    # platen, paper and feed rollers
+    b += R(x0 + 60, y0 + 190, 460, 34, '#111827', '#0b0f17', 1, 3)
+    b += R(x0 + 100, y0 + 182, 360, 30, '#ffffff', '#cbd5e1', 1, 2)
+    for i in range(6):
+        b += roller(x0 + 120 + i * 64, y0 + 230, 7, '#9ca3af', '#374151')
+    # maintenance station (capping + wiper) at the right
+    b += R(x0 + 470, y0 + 140, 100, 44, '#9ca3af', '#374151', 1.5, 6) + R(x0 + 484, y0 + 148, 72, 14, '#111827', 'none', 0, 4) + R(x0 + 490, y0 + 168, 6, 12, '#ef4444', 'none', 0, 1)
+    # output tray and paper input slot
+    b += R(x0 + 120, y0 + 300, 420, 18, '#4b5563', '#0b0f17', 1, 3)
+    # ink tank variant (below, front view of the tanks)
+    for i, c in enumerate(['#111827', '#06b6d4', '#d946ef', '#facc15']):
+        b += R(x0 + 30 + i * 46, y0 + 340, 40, 56, '#f8fafc', '#94a3b8', 1, 4) + R(x0 + 34 + i * 46, y0 + 360, 32, 32, c, 'none', 0, 2)
+    b += silk(x0 + 30, y0 + 334, t('Ink tank model', 'Modelo com tanque', 'Modelo con tanque'), 7, 'start', 0, '#334155')
+    left = [(t('Stabilizer rod the carriage slides on', 'Barra estabilizadora onde o carro desliza', 'Barra estabilizadora por la que se desliza el carro'), x0 + 120, y0 + 96),
+            (t('Encoder (timing) strip: tells the printer where the carriage is; smudges cause banding', 'Fita do encoder: informa a posição do carro; sujeira causa faixas', 'Tira del codificador: indica la posición del carro; la suciedad causa bandas'), x0 + 140, y0 + 110),
+            (t('Belt that moves the carriage left and right', 'Correia que move o carro para os lados', 'Correa que mueve el carro de lado a lado'), x0 + 160, y0 + 124),
+            (t('Paper, platen and feed rollers: the sheet advances one band at a time', 'Papel, base e rolos de alimentação: a folha avança uma faixa por vez', 'Papel, base y rodillos: la hoja avanza una banda cada vez'), x0 + 200, y0 + 200)]
+    right = [(t('Ink cartridges (black, cyan, magenta, yellow) with chip contacts', 'Cartuchos (preto, ciano, magenta, amarelo) com contatos de chip', 'Cartuchos (negro, cian, magenta, amarillo) con contactos de chip'), cx + 85, cy + 40),
+             (t('Printhead underneath: thousands of tiny nozzles fire drops', 'Cabeça de impressão embaixo: milhares de bicos lançam gotas', 'Cabezal debajo: miles de boquillas lanzan gotas'), cx + 85, cy + 97),
+             (t('Flex cable carries signals to the moving carriage', 'Cabo flat leva os sinais ao carro em movimento', 'El cable plano lleva las señales al carro móvil'), x0 + 470, y0 + 160),
+             (t('Maintenance station: caps and wipes the nozzles so they do not dry out', 'Estação de manutenção: tampa e limpa os bicos para não secarem', 'Estación de mantenimiento: tapa y limpia las boquillas para que no se sequen'), x0 + 520, y0 + 155),
+             (t('Ink tank models: refillable tanks, much lower cost per page', 'Modelos com tanque: reservatórios recarregáveis, custo por página bem menor', 'Modelos con tanque: depósitos recargables, costo por página mucho menor'), x0 + 200, y0 + 370)]
+    b = leader_list(b, left, 'left', 150, 110, 100, 1, 22)
+    b = leader_list(b, right, 'right', 860, 100, 92, 5, 20)
+    note = t('Faded or streaky prints: run the nozzle check and head cleaning from the printer software before replacing anything.', 'Impressão falhada ou riscada: rode o teste de bicos e a limpeza da cabeça pelo software antes de trocar peças.', 'Impresión desvaída o con rayas: ejecute la comprobación de boquillas y la limpieza del cabezal antes de cambiar piezas.')
+    return hw_svg2(W, H, b, title, note)
+
+
+FIGS.update({'hw-laser': hw_laser, 'hw-inkjet': hw_inkjet})
+
+
+def dimm_bank(x, y, n, length, gap=7, horiz=False):
+    s = ''
+    for i in range(n):
+        if horiz:
+            s += R(x, y + i * gap, length, 5, '#111827', '#020617', 0.6, 1) + R(x, y + i * gap + 1, length, 3, '#1d4ed8', 'none', 0, 0)
+        else:
+            s += R(x + i * gap, y, 5, length, '#111827', '#020617', 0.6, 1) + R(x + i * gap + 1, y, 3, length, '#1d4ed8', 'none', 0, 0)
+    return s
+
+
+# ---------------------------------------------------------------- Rack server (realistic 1U, top view + front + back)
+def hw_server(L):
+    t = lab3(L)
+    title = t('A 1U rack server: front, inside (lid off) and back', 'Um servidor de rack 1U: frente, interior (sem tampa) e traseira', 'Un servidor de rack 1U: delante, dentro (sin tapa) y detrás')
+    W, H = 1000, 760
+    x0, w = 210, 580
+    # front panel strip
+    fy = 60
+    b = R(x0 - 18, fy, w + 36, 44, '#1f2937', '#020617', 1.5, 4) + R(x0 - 18, fy, 18, 44, '#9ca3af', '#475569', 1, 2) + R(x0 + w, fy, 18, 44, '#9ca3af', '#475569', 1, 2)
+    for i in range(10):
+        x = x0 + 8 + i * 46
+        b += R(x, fy + 6, 42, 32, '#374151', '#0b0f17', 1, 2) + R(x + 3, fy + 26, 36, 8, '#1f2937', 'none', 0, 1) + CIR(x + 6, fy + 11, 2, '#22c55e', 'none', 0) + CIR(x + 12, fy + 11, 2, '#f59e0b', 'none', 0)
+    b += CIR(x0 + 498, fy + 22, 8, '#0b0f17', '#9ca3af', 1.5) + CIR(x0 + 522, fy + 22, 6, '#1d4ed8', '#93c5fd', 1) + R(x0 + 538, fy + 14, 14, 16, '#0b0f17', '#9ca3af', 1, 1) + R(x0 + 558, fy + 14, 18, 16, '#1d4ed8', '#93c5fd', 1, 1)
+    b += silk(x0 + w / 2, fy + 58, t('FRONT', 'FRENTE', 'FRENTE'), 9, 'middle', 0, '#64748b')
+    # chassis top view (front at the bottom of this view is confusing; front at top, matching the strip)
+    cy, ch = 140, 420
+    b += R(x0, cy, w, ch, '#d1d5db', '#4b5563', 2, 4, "filter='url(#fSh)'") + R(x0 + 6, cy + 6, w - 12, ch - 12, '#9ca3af', '#6b7280', 1, 2)
+    # drive cage + backplane
+    b += R(x0 + 8, cy + 8, w - 16, 52, '#4b5563', '#1f2937', 1, 2)
+    for i in range(10):
+        b += R(x0 + 12 + i * 56.4, cy + 12, 50, 44, '#6b7280', '#1f2937', 0.8, 2)
+    b += R(x0 + 8, cy + 62, w - 16, 10, 'url(#gPcbG)', '#052e16', 1, 1)
+    # fan wall
+    for i in range(8):
+        x = x0 + 14 + i * 70
+        b += R(x, cy + 80, 62, 40, '#111827', '#020617', 1, 3) + CIR(x + 16, cy + 100, 14, 'url(#gFan)', '#374151', 1) + CIR(x + 46, cy + 100, 14, 'url(#gFan)', '#374151', 1)
+    # motherboard area
+    mx, my = x0 + 10, cy + 128
+    b += R(mx, my, w - 20, ch - 136, 'url(#gPcbG)', '#052e16', 1.2, 2) + R(mx, my, w - 20, ch - 136, 'url(#pTraceG)', 'none', 0, 2)
+    for k, sx in enumerate([x0 + 150, x0 + 380]):
+        b += dimm_bank(sx - 76, my + 8, 8, 140, 8) + dimm_bank(sx + 68, my + 8, 8, 140, 8)
+        b += R(sx - 6, my + 30, 64, 96, 'url(#pFinsH)', '#475569', 1, 3) + screw(sx - 2, my + 34, 3) + screw(sx + 54, my + 34, 3) + screw(sx - 2, my + 122, 3) + screw(sx + 54, my + 122, 3)
+    # PSUs at rear right
+    for i in range(2):
+        b += R(x0 + w - 110, my + 170 + i * 58, 100, 52, '#4b5563', '#1f2937', 1.2, 3) + R(x0 + w - 24, my + 176 + i * 58, 12, 40, '#facc15', '#854d0e', 0.8, 2)
+    # riser with PCIe cards rear left, RAID card, OCP NIC, BMC chip
+    b += R(mx + 8, my + 170, 150, 50, '#1f2937', '#020617', 1, 2) + R(mx + 14, my + 176, 138, 16, 'url(#gPcbG)', '#052e16', 0.8, 1) + R(mx + 14, my + 198, 138, 16, 'url(#gPcbG)', '#052e16', 0.8, 1)
+    b += R(mx + 180, my + 176, 96, 40, 'url(#gPcbG)', '#052e16', 0.8, 2) + R(mx + 196, my + 184, 34, 24, '#111827', 'none', 0, 1) + silk(mx + 240, my + 200, 'RAID', 6, 'start')
+    b += R(mx + 290, my + 230, 120, 40, '#1e3a8a', '#0b0f17', 1, 2) + silk(mx + 300, my + 254, 'OCP 3.0 NIC', 6, 'start', 0, '#e5e7eb')
+    b += R(mx + 300, my + 176, 22, 22, '#111827', '#64748b', 0.8, 1) + silk(mx + 326, my + 191, 'BMC', 6, 'start')
+    b += silk(x0 + w / 2, cy + ch + 16, t('INSIDE (front at the top, air flows top to bottom)', 'INTERIOR (frente em cima, o ar flui de cima para baixo)', 'INTERIOR (frente arriba, el aire fluye de arriba abajo)'), 9, 'middle', 0, '#64748b')
+    # back panel strip
+    by = cy + ch + 30
+    b += R(x0 - 18, by, w + 36, 44, '#1f2937', '#020617', 1.5, 4)
+    b += R(x0 + 6, by + 6, 140, 32, '#374151', '#0b0f17', 1, 2) + R(x0 + 152, by + 6, 30, 32, '#374151', '#0b0f17', 1, 2)
+    b += port_rj45(x0 + 200, by + 14, 22, 18, False) + R(x0 + 230, by + 12, 22, 22, '#16a34a', '#14532d', 1, 2)
+    for i in range(2):
+        b += port_rj45(x0 + 270 + i * 28, by + 14, 22, 18, True)
+    for i in range(2):
+        b += R(x0 + 340 + i * 30, by + 12, 24, 18, '#9ca3af', '#4b5563', 1, 1)
+    b += R(x0 + 410, by + 14, 14, 10, '#0b0f17', '#9ca3af', 1, 1) + R(x0 + 430, by + 14, 20, 12, '#1d4ed8', '#93c5fd', 1, 1)
+    for i in range(2):
+        b += R(x0 + w - 110, by + 4 + i * 0, 100, 36, '#4b5563', '#0b0f17', 1, 2) if i == 0 else ''
+    b += R(x0 + w - 110, by + 4, 48, 36, '#4b5563', '#0b0f17', 1, 2) + R(x0 + w - 58, by + 4, 48, 36, '#4b5563', '#0b0f17', 1, 2)
+    b += R(x0 + w - 100, by + 12, 18, 16, '#0b0f17', '#9ca3af', 1, 2) + R(x0 + w - 48, by + 12, 18, 16, '#0b0f17', '#9ca3af', 1, 2)
+    b += silk(x0 + w / 2, by + 58, t('BACK', 'TRASEIRA', 'PARTE TRASERA'), 9, 'middle', 0, '#64748b')
+    left = [(t('Hot-swap drive bays (2.5"): swap a failed disk while the server runs', 'Baias hot-swap (2,5"): troque um disco com defeito com o servidor ligado', 'Bahías hot-swap (2,5"): cambie un disco averiado con el servidor encendido'), x0 + 40, fy + 22),
+            (t('Drive backplane', 'Backplane dos discos', 'Backplane de discos'), x0 + 60, cy + 67),
+            (t('Fan wall: redundant, hot-swap fans', 'Parede de ventoinhas: redundantes e hot-swap', 'Pared de ventiladores: redundantes y hot-swap'), x0 + 45, cy + 100),
+            (t('Two CPUs under passive heatsinks (the fans do the cooling)', 'Duas CPUs sob dissipadores passivos (as ventoinhas resfriam)', 'Dos CPU bajo disipadores pasivos (los ventiladores refrigeran)'), x0 + 176, my + 78),
+            (t('Riser with PCIe cards', 'Riser com placas PCIe', 'Riser con tarjetas PCIe'), mx + 80, my + 195),
+            (t('Management port (BMC): remote console even when the server is off', 'Porta de gerenciamento (BMC): console remoto mesmo com o servidor desligado', 'Puerto de gestión (BMC): consola remota incluso con el servidor apagado'), x0 + 241, by + 22)]
+    right = [(t('Power button, ID light, USB and video for the crash cart', 'Botão liga, luz de identificação, USB e vídeo', 'Botón, luz de identificación, USB y vídeo'), x0 + 510, fy + 22),
+             (t('DIMM slots: 16 per CPU, for ECC memory; fill them in the order the manual shows', 'Slots DIMM: 16 por CPU, para memória ECC; preencha na ordem do manual', 'Ranuras DIMM: 16 por CPU, para memoria ECC; llénelas en el orden del manual'), x0 + 430, my + 60),
+             (t('RAID controller and BMC chip', 'Controladora RAID e chip do BMC', 'Controladora RAID y chip del BMC'), mx + 230, my + 196),
+             (t('OCP network card', 'Placa de rede OCP', 'Tarjeta de red OCP'), mx + 350, my + 250),
+             (t('Redundant hot-swap power supplies: connect them to two different power feeds', 'Fontes redundantes hot-swap: ligue-as a duas alimentações diferentes', 'Fuentes redundantes hot-swap: conéctelas a dos alimentaciones distintas'), x0 + w - 60, my + 220),
+             (t('Network ports and SFP+ cages', 'Portas de rede e gaiolas SFP+', 'Puertos de red y jaulas SFP+'), x0 + 352, by + 22)]
+    b = leader_list(b, left, 'left', 190, 90, 110, 1, 22)
+    b = leader_list(b, right, 'right', 812, 90, 110, 7, 22)
+    return hw_svg2(W, H, b, title)
+
+
+# ---------------------------------------------------------------- UPS (realistic tower, Brazilian NBR 14136 outlets)
+def nbr_outlet(x, y, s=46):
+    o = R(x, y, s, s, '#e5e7eb', '#475569', 1.2, 6)
+    hexd = f"M{x + s * 0.5},{y + 5} L{x + s - 7},{y + s * 0.3} L{x + s - 7},{y + s * 0.72} L{x + s * 0.5},{y + s - 5} L{x + 7},{y + s * 0.72} L{x + 7},{y + s * 0.3} Z"
+    o += PATH(hexd, '#cbd5e1', '#64748b', 1)
+    o += CIR(x + s * 0.3, y + s * 0.6, 3.6, '#111827', 'none', 0) + CIR(x + s * 0.7, y + s * 0.6, 3.6, '#111827', 'none', 0) + CIR(x + s * 0.5, y + s * 0.34, 3.6, '#111827', 'none', 0)
+    return o
+
+
+def hw_ups(L):
+    t = lab3(L)
+    title = t('An uninterruptible power supply (UPS)', 'Um nobreak (UPS)', 'Un sistema de alimentación ininterrumpida (SAI)')
+    W, H = 1000, 700
+    # front
+    fx, fy = 110, 70
+    b = R(fx, fy, 170, 330, 'url(#gCase)', '#0b0f17', 2, 16, "filter='url(#fSh)'") + R(fx + 14, fy + 14, 142, 302, '#2b313c', '#11151c', 1, 12)
+    b += R(fx + 30, fy + 40, 110, 64, '#0b1220', '#334155', 1.5, 4)
+    b += f"<text x='{fx + 85}' y='{fy + 66}' font-size='15' font-weight='700' fill='#4ade80' text-anchor='middle' font-family='DejaVu Sans Mono, monospace'>IN 127V</text>"
+    b += f"<text x='{fx + 85}' y='{fy + 90}' font-size='12' font-weight='700' fill='#4ade80' text-anchor='middle' font-family='DejaVu Sans Mono, monospace'>LOAD 58%</text>"
+    b += CIR(fx + 85, fy + 150, 18, '#374151', '#9ca3af', 2) + PATH(f"M{fx + 85},{fy + 140} v10 M{fx + 78},{fy + 144} a10,10 0 1,0 14,0", 'none', '#e5e7eb', 2)
+    for i, c in enumerate(['#22c55e', '#f59e0b', '#ef4444']):
+        b += CIR(fx + 55 + i * 30, fy + 200, 5, c, '#0b0f17', 1)
+    for i in range(6):
+        b += R(fx + 40, fy + 240 + i * 10, 90, 4, '#1f2937', 'none', 0, 2)
+    b += silk(fx + 85, fy + 350, t('FRONT', 'FRENTE', 'FRENTE'), 9, 'middle', 0, '#64748b')
+    # back
+    bx, by = 340, 70
+    b += R(bx, by, 340, 330, 'url(#gCase)', '#0b0f17', 2, 16, "filter='url(#fSh)'") + R(bx + 14, by + 14, 312, 302, '#2b313c', '#11151c', 1, 12)
+    b += R(bx + 28, by + 28, 140, 160, '#14532d', '#22c55e', 1.5, 8) + silk(bx + 98, by + 46, t('BATTERY + SURGE', 'BATERIA + SURTO', 'BATERÍA + SOBRETENSIÓN'), 7, 'middle', 0, '#bbf7d0')
+    b += R(bx + 176, by + 28, 136, 160, '#1e3a8a', '#60a5fa', 1.5, 8) + silk(bx + 244, by + 46, t('SURGE ONLY', 'SÓ SURTO', 'SOLO SOBRETENSIÓN'), 7, 'middle', 0, '#bfdbfe')
+    for i in range(4):
+        b += nbr_outlet(bx + 40 + (i % 2) * 64, by + 58 + (i // 2) * 62)
+        b += nbr_outlet(bx + 186 + (i % 2) * 64, by + 58 + (i // 2) * 62)
+    b += R(bx + 30, by + 206, 70, 40, '#cbd5e1', '#475569', 1.2, 6) + PATH(f"M{bx + 65},{by + 246} C{bx + 65},{by + 300} {bx + 10},{by + 290} {bx - 30},{by + 320}", 'none', '#111827', 7)
+    b += R(bx + 118, by + 214, 22, 16, '#0b0f17', '#9ca3af', 1, 2) + silk(bx + 129, by + 242, 'USB', 6, 'middle')
+    b += CIR(bx + 168, by + 222, 10, '#0b0f17', '#9ca3af', 1.5) + silk(bx + 168, by + 242, t('RESET', 'REARME', 'REARME'), 6, 'middle')
+    b += R(bx + 200, by + 204, 110, 56, '#4b5563', '#9ca3af', 1.2, 4) + port_rj45(bx + 242, by + 222, 26, 20, False) + silk(bx + 255, by + 258, 'NMC', 6, 'middle')
+    b += screw(bx + 26, by + 300, 4) + screw(bx + 314, by + 300, 4)
+    b += silk(bx + 170, by + 350, t('BACK', 'TRASEIRA', 'PARTE TRASERA'), 9, 'middle', 0, '#64748b')
+    # inside: battery blocks
+    ix, iy = 720, 110
+    b += R(ix, iy, 190, 250, '#d1d5db', '#4b5563', 1.5, 8)
+    for i in range(2):
+        b += R(ix + 16, iy + 20 + i * 110, 158, 96, '#1f2937', '#0b0f17', 1.2, 4) + R(ix + 30, iy + 28 + i * 110, 14, 10, '#dc2626', '#7f1d1d', 0.8, 1) + R(ix + 146, iy + 28 + i * 110, 14, 10, '#111827', '#9ca3af', 0.8, 1)
+        b += silk(ix + 95, iy + 72 + i * 110, '12 V  9 Ah  VRLA', 8, 'middle', 0, '#e5e7eb')
+    b += silk(ix + 95, iy + 270, t('INSIDE: sealed lead-acid batteries', 'INTERIOR: baterias seladas de chumbo-ácido', 'INTERIOR: baterías selladas de plomo-ácido'), 8, 'middle', 0, '#64748b')
+    pts = [(fx + 132, fy + 30), (fx + 85, fy + 150), (fx + 85, fy + 200), (bx + 98, by + 120), (bx + 244, by + 120), (bx + 65, by + 226), (bx + 129, by + 222), (bx + 168, by + 222), (bx + 255, by + 232), (ix + 95, iy + 68)]
+    b = nums(b, [(x + 16, y - 16) for x, y in pts])
+    b += legend([t('Display: input voltage, load and battery', 'Visor: tensão de entrada, carga e bateria', 'Pantalla: tensión de entrada, carga y batería'),
+                 t('Power button', 'Botão liga/desliga', 'Botón de encendido'),
+                 t('Status lights: on line, on battery, fault', 'Luzes: rede, bateria, falha', 'Luces: red, batería, fallo'),
+                 t('Battery-backed outlets: servers, switches, modem', 'Tomadas com bateria: servidores, switches, modem', 'Tomas con batería: servidores, switches, módem'),
+                 t('Surge-only outlets: printers, non-critical devices', 'Tomadas só com proteção: impressoras, itens não críticos', 'Tomas solo con protección: impresoras, equipos no críticos'),
+                 t('Input power cord', 'Cabo de entrada', 'Cable de entrada'),
+                 t('USB port: tells the server to shut down safely', 'Porta USB: avisa o servidor para desligar com segurança', 'Puerto USB: avisa al servidor para apagarse con seguridad'),
+                 t('Circuit breaker reset', 'Rearme do disjuntor', 'Rearme del disyuntor'),
+                 t('Network management card (NMC): alerts and remote monitoring', 'Placa de gerenciamento (NMC): alertas e monitoramento remoto', 'Tarjeta de gestión (NMC): alertas y monitorización remota'),
+                 t('Batteries: replace every 3 to 5 years; test them regularly', 'Baterias: troque a cada 3 a 5 anos; teste regularmente', 'Baterías: cámbielas cada 3 a 5 años; pruébelas con regularidad')], 60, 452, colw=470, rows=5, size=11.5, wrapn=64)
+    b += text(W / 2, 624, t('Types: standby (switches to battery on failure), line-interactive (also corrects voltage), online double-conversion (always runs from the inverter).', 'Tipos: standby (passa para a bateria na falha), interativo (também corrige a tensão), online de dupla conversão (sempre pelo inversor).', 'Tipos: standby (pasa a batería al fallar), interactivo (también corrige la tensión), online de doble conversión (siempre por el inversor).'), 11.5, 800, INK, wrapn=130)
+    note = t('Outlets shown are the Brazilian NBR 14136 type. Never plug a laser printer into the battery side: its fuser draws far more than the UPS supplies.', 'As tomadas mostradas são do padrão brasileiro NBR 14136. Nunca ligue uma impressora a laser no lado da bateria: o fusor consome muito mais do que o nobreak fornece.', 'Las tomas mostradas son del tipo brasileño NBR 14136. Nunca conecte una impresora láser al lado de batería: el fusor consume mucho más de lo que da el SAI.')
+    return hw_svg2(W, H, b, title, note)
+
+
+# ---------------------------------------------------------------- Smartphone (realistic, back cover removed)
+def hw_phone(L):
+    t = lab3(L)
+    title = t('Inside a smartphone (back glass removed)', 'Por dentro de um smartphone (sem o vidro traseiro)', 'Dentro de un smartphone (sin el cristal trasero)')
+    W, H = 1000, 680
+    k = 3.2
+    ox, oy = 380, 60
+    X = lambda mm: ox + mm * k
+    Y = lambda mm: oy + mm * k
+    pw, ph = 74, 160
+    b = f"<rect x='{X(-2)}' y='{Y(-2)}' width='{(pw + 4) * k}' height='{(ph + 4) * k}' rx='{12 * k}' fill='url(#gAluDark)' stroke='#0b0f17' stroke-width='2' filter='url(#fSh)'/>"
+    b += f"<rect x='{X(1.5)}' y='{Y(1.5)}' width='{(pw - 3) * k}' height='{(ph - 3) * k}' rx='{10 * k}' fill='#1b1f27' stroke='#0b0f17' stroke-width='1'/>"
+    # antenna bands
+    for yy in (Y(18), Y(ph - 18)):
+        b += R(X(-2), yy, 2 * k, 3, '#cbd5e1', 'none', 0, 0) + R(X(pw), yy, 2 * k, 3, '#cbd5e1', 'none', 0, 0)
+    # buttons and SIM tray
+    b += R(X(pw + 1.2), Y(40), 3, 18 * k, '#9ca3af', '#475569', 0.6, 1) + R(X(-2.8), Y(32), 3, 10 * k, '#9ca3af', '#475569', 0.6, 1) + R(X(-2.8), Y(46), 3, 10 * k, '#9ca3af', '#475569', 0.6, 1)
+    b += R(X(pw + 0.5), Y(70), 4, 16 * k, '#d1d5db', '#475569', 0.6, 1)
+    # logic board (L-shaped, top)
+    lb = f"M{X(4)},{Y(5)} H{X(70)} V{Y(52)} H{X(48)} V{Y(36)} H{X(4)} Z"
+    b += PATH(lb, 'url(#gPcb)', '#0b0f17', 1.2) + PATH(lb, 'url(#pTrace)', 'none', 0)
+    # camera module
+    b += R(X(6), Y(6), 30 * k, 28 * k, '#0b0f17', '#4b5563', 1.2, 6)
+    for cxm, cym, r in [(14, 14, 6.5), (28, 14, 6.5), (14, 27, 6.5)]:
+        b += CIR(X(cxm), Y(cym), r * k, '#111827', '#6b7280', 2) + CIR(X(cxm), Y(cym), r * k * 0.55, '#1e3a8a', '#0b0f17', 1) + CIR(X(cxm) - 3, Y(cym) - 3, r * k * 0.15, '#93c5fd', 'none', 0)
+    b += CIR(X(28), Y(27), 2.4 * k, '#fde68a', '#a16207', 1) + CIR(X(28), Y(31.5), 1.4 * k, '#111827', '#4b5563', 0.6)
+    # shields over SoC / memory
+    b += R(X(40), Y(8), 26 * k, 24 * k, 'url(#gAlu)', '#475569', 1, 2) + silk(X(53), Y(21), 'SoC + RAM', 6, 'middle', 0, '#334155')
+    b += R(X(50), Y(34), 18 * k, 16 * k, 'url(#gAlu)', '#475569', 1, 2) + silk(X(59), Y(43), 'NAND', 5.5, 'middle', 0, '#334155')
+    for sx, sy in [(5.5, 35), (68.5, 6.5), (68.5, 50), (37, 34)]:
+        b += screw(X(sx), Y(sy), 2.6)
+    # battery
+    bx, by, bw, bh = X(6), Y(54), 62 * k, 78 * k
+    b += R(bx, by, bw, bh, 'url(#gPouch)', '#0b0f17', 1.2, 4) + R(bx + 12, by + 14, bw - 24, 60, '#e5e7eb', '#9ca3af', 0.8, 2)
+    b += silk(bx + bw / 2, by + 34, 'Li-ion Polymer  3.87 V', 7, 'middle', 0, '#111827') + silk(bx + bw / 2, by + 48, '4500 mAh  17.4 Wh', 7, 'middle', 0, '#111827') + silk(bx + bw / 2, by + 62, t('Do not puncture', 'Não perfurar', 'No perforar'), 6, 'middle', 0, '#b91c1c')
+    for i in range(3):
+        b += R(bx + 30 + i * 60, by + bh - 10, 30, 6, '#f1f5f9', '#94a3b8', 0.6, 2)
+    # wireless charging coil (shown over the battery, normally attached to the back glass)
+    ccx, ccy = bx + bw / 2, by + bh * 0.62
+    for r in (52, 44, 36, 28):
+        b += f"<circle cx='{ccx}' cy='{ccy}' r='{r}' fill='none' stroke='#b45309' stroke-width='3.4' opacity='0.85'/>"
+    # battery flex connector
+    b += flex(f"M{X(60)},{by} L{X(60)},{Y(50)}", 10, '#d97706') + R(X(57), Y(47.5), 6 * k, 3 * k, '#111827', '#4b5563', 0.8, 1)
+    # display flex
+    b += flex(f"M{X(46)},{Y(48)} L{X(46)},{Y(53)}", 14, '#d97706')
+    # bottom board: speaker, taptic, USB-C, microphone
+    b += R(X(4), Y(134), 66 * k, 22 * k, 'url(#gPcb)', '#0b0f17', 1.2, 4)
+    b += R(X(6), Y(136), 24 * k, 16 * k, 'url(#pGrille)', '#0b0f17', 1, 4)
+    b += R(X(44), Y(137), 22 * k, 12 * k, '#4b5563', '#0b0f17', 1, 3) + silk(X(55), Y(144), t('vibration', 'vibração', 'vibración'), 5.5, 'middle', 0, '#e5e7eb')
+    b += R(X(31), Y(158), 12 * k, 3.5 * k, '#0b0f17', '#9ca3af', 1, 5)
+    b += CIR(X(26), Y(159.5), 2.5, '#0b0f17', 'none', 0) + CIR(X(48), Y(159.5), 2.5, '#0b0f17', 'none', 0)
+    b += flex(f"M{X(12)},{Y(134)} L{X(12)},{Y(52)}", 8, '#d97706')
+    left = [(t('Camera module: main, ultra-wide and telephoto lenses', 'Módulo de câmera: lentes principal, ultra-angular e teleobjetiva', 'Módulo de cámara: lentes principal, gran angular y teleobjetivo'), X(14), Y(14)),
+            (t('Flash and microphone', 'Flash e microfone', 'Flash y micrófono'), X(28), Y(27)),
+            (t('Volume buttons', 'Botões de volume', 'Botones de volumen'), X(-2), Y(40)),
+            (t('Flex cable linking the bottom board', 'Cabo flat que liga a placa inferior', 'Cable plano que une la placa inferior'), X(12), Y(100)),
+            (t('Loudspeaker', 'Alto-falante', 'Altavoz'), X(17), Y(144)),
+            (t('USB-C port: charging and data; clean lint gently with a plastic pick', 'Porta USB-C: carga e dados; limpe o pó com palito plástico', 'Puerto USB-C: carga y datos; limpie la pelusa con una púa de plástico'), X(37), Y(160))]
+    right = [(t('System-on-chip and RAM under a metal shield', 'System-on-chip e RAM sob blindagem metálica', 'System-on-chip y RAM bajo blindaje metálico'), X(53), Y(20)),
+             (t('Storage (NAND flash), soldered: not upgradeable', 'Armazenamento (flash NAND) soldado: sem upgrade', 'Almacenamiento (flash NAND) soldado: no ampliable'), X(59), Y(42)),
+             (t('Battery connector: disconnect first', 'Conector da bateria: desligue primeiro', 'Conector de batería: desconéctelo primero'), X(60), Y(49)),
+             (t('SIM tray (or eSIM on the board) and side button', 'Gaveta do SIM (ou eSIM na placa) e botão lateral', 'Bandeja SIM (o eSIM en la placa) y botón lateral'), X(pw + 2), Y(78)),
+             (t('Battery (lithium polymer), glued with pull tabs; swollen = stop using', 'Bateria (polímero de lítio), colada com abas de remoção; inchada = pare de usar', 'Batería (polímero de litio), pegada con pestañas; hinchada = deje de usarla'), bx + bw - 30, by + 30),
+             (t('Wireless charging coil (on the back glass)', 'Bobina de carregamento sem fio (no vidro traseiro)', 'Bobina de carga inalámbrica (en el cristal trasero)'), ccx + 44, ccy),
+             (t('Vibration motor', 'Motor de vibração', 'Motor de vibración'), X(55), Y(143))]
+    b = leader_list(b, left, 'left', 340, 90, 92, 1, 26)
+    b = leader_list(b, right, 'right', 690, 80, 80, 7, 26)
+    note = t('Tablets use the same parts, larger. Phones are sealed with adhesive: repairs need heat, plastic picks and new seals, and the water resistance may be lost.', 'Tablets usam as mesmas peças, maiores. Celulares são vedados com adesivo: reparos exigem calor, palhetas plásticas e vedação nova, e a resistência à água pode se perder.', 'Las tabletas usan las mismas piezas, más grandes. Los móviles van sellados con adhesivo: las reparaciones requieren calor, púas de plástico y juntas nuevas, y puede perderse la resistencia al agua.')
+    return hw_svg2(W, H, b, title, note)
+
+
+FIGS.update({'hw-server': hw_server, 'hw-ups': hw_ups, 'hw-phone': hw_phone})

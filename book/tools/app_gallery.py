@@ -9,6 +9,7 @@ ns = runpy.run_path(os.path.join(ROOT, 'tools', 'figures.py'), run_name='figures
 FIGS, HW = ns['FIGS'], ns['HW']
 CATS = {'pc': ('Computers and parts', 'Computadores e peças', 'Ordenadores y piezas'),
         'net': ('Network equipment', 'Equipamentos de rede', 'Equipos de red'),
+        'print': ('Printers', 'Impressoras', 'Impresoras'),
         'cable': ('Cables and connectors', 'Cabos e conectores', 'Cables y conectores'),
         'tools': ('Tools', 'Ferramentas', 'Herramientas')}
 where = {}
