@@ -1958,3 +1958,132 @@ def v7_ch17_integration(L):
 
 
 FIGS.update({'v7-ch17-zerotrust': v7_ch17_zerotrust, 'v7-ch17-identity': v7_ch17_identity, 'v7-ch17-data': v7_ch17_data, 'v7-ch17-gov': v7_ch17_gov, 'v7-ch17-integration': v7_ch17_integration})
+
+
+# ---------------------------------------------------------------- Chapter 18: IT governance, compliance and portfolio
+def v7_ch18_govmgmt(L):
+    title = T('Governance and management of IT', 'Governança e gestão de TI', 'Gobierno y gestión de TI')[L]
+    W, H = 920, 440; b = text(W / 2, 30, title, 19, 700)
+    b += text(110, 70, T('Stakeholder needs', 'Necessidades das partes interessadas', 'Necesidades de los interesados')[L], 11.5, 800, INK, wrapn=18)
+    b += f"<rect x='30' y='88' width='160' height='120' rx='10' fill='{C['slate'][0]}' stroke='{C['slate'][1]}'/>"
+    for i, t in enumerate([T('value delivery', 'entrega de valor', 'entrega de valor'), T('risk optimization', 'otimização de riscos', 'optimización de riesgos'), T('resource optimization', 'otimização de recursos', 'optimización de recursos')]):
+        b += text(110, 118 + i * 34, t[L], 11, 700, INK)
+    b += arrow(190, 148, 226, 148)
+    b += box(226, 56, 664, 140, 'violet', 14) + text(558, 82, T('Governance: the board and executive committees', 'Governança: o conselho e os comitês executivos', 'Gobierno: el consejo y los comités ejecutivos')[L], 13.5, 800, C['violet'][1])
+    for i, (k, d) in enumerate([(T('Evaluate', 'Avaliar', 'Evaluar'), T('options, needs, current and future situation', 'opções, necessidades, situação atual e futura', 'opciones, necesidades, situación actual y futura')), (T('Direct', 'Direcionar', 'Dirigir'), T('set priorities, decide, assign responsibility', 'definir prioridades, decidir, atribuir responsabilidades', 'fijar prioridades, decidir, asignar responsabilidades')), (T('Monitor', 'Monitorar', 'Supervisar'), T('performance and compliance against direction', 'desempenho e conformidade em relação à direção', 'rendimiento y cumplimiento frente a la dirección'))]):
+        x = 246 + i * 214
+        b += f"<rect x='{x}' y='98' width='200' height='80' rx='10' fill='#ffffff' stroke='{C['violet'][1]}'/>" + text(x + 100, 124, k[L], 13, 800, C['violet'][1]) + text(x + 100, 152, d[L], 10.5, 700, INK, wrapn=28)
+    b += f"<line x1='500' y1='196' x2='500' y2='226' stroke='{INK}' stroke-width='2' marker-end='url(#ar)'/>" + text(510, 214, T('direction', 'direção', 'dirección')[L], 10.5, 800, INK, anchor='start')
+    b += f"<line x1='620' y1='226' x2='620' y2='196' stroke='{INK}' stroke-width='2' marker-end='url(#ar)'/>" + text(630, 214, T('reports, metrics', 'relatórios, métricas', 'informes, métricas')[L], 10.5, 800, INK, anchor='start')
+    b += box(226, 226, 664, 150, 'blue', 14) + text(558, 252, T('Management: the CIO and IT leaders', 'Gestão: o CIO e os líderes de TI', 'Gestión: el CIO y los líderes de TI')[L], 13.5, 800, C['blue'][1])
+    for i, (k, d) in enumerate([(T('Plan', 'Planejar', 'Planificar'), T('strategy, portfolio, budget, architecture, risk', 'estratégia, portfólio, orçamento, arquitetura, risco', 'estrategia, portafolio, presupuesto, arquitectura, riesgo')), (T('Build', 'Construir', 'Construir'), T('projects, solutions, changes', 'projetos, soluções, mudanças', 'proyectos, soluciones, cambios')),
+                              (T('Run', 'Operar', 'Operar'), T('services, operations, security, continuity', 'serviços, operação, segurança, continuidade', 'servicios, operaciones, seguridad, continuidad')), (T('Monitor', 'Monitorar', 'Supervisar'), T('performance, controls, compliance', 'desempenho, controles, conformidade', 'rendimiento, controles, cumplimiento'))]):
+        x = 246 + i * 160
+        b += f"<rect x='{x}' y='268' width='148' height='100' rx='10' fill='#ffffff' stroke='{C['blue'][1]}'/>" + text(x + 74, 292, k[L], 13, 800, C['blue'][1]) + text(x + 74, 318, d[L], 10.2, 700, INK, wrapn=24)
+    b += text(W / 2, 404, T('Governance decides what and why, and checks results; management decides how and does the work.', 'A governança decide o quê e por quê, e confere os resultados; a gestão decide como e faz o trabalho.', 'El gobierno decide qué y por qué, y comprueba los resultados; la gestión decide cómo y hace el trabajo.')[L], 11.5, 800, INK)
+    b += text(W / 2, 426, T('COBIT organizes its objectives this way: one governance domain and four management domains.', 'O COBIT organiza os seus objetivos assim: um domínio de governança e quatro de gestão.', 'COBIT organiza sus objetivos así: un dominio de gobierno y cuatro de gestión.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v7_ch18_portfolio(L):
+    title = T('Project portfolio management', 'Gestão do portfólio de projetos', 'Gestión del portafolio de proyectos')[L]
+    W, H = 920, 430; b = text(W / 2, 30, title, 19, 700)
+    st = [('slate', T('Ideas and requests', 'Ideias e pedidos', 'Ideas y peticiones'), T('70 requests', '70 pedidos', '70 peticiones')), ('blue', T('Business case', 'Caso de negócio', 'Caso de negocio'), T('costs, benefits, risks', 'custos, benefícios, riscos', 'costos, beneficios, riesgos')),
+          ('violet', T('Score and rank', 'Pontuar e ordenar', 'Puntuar y ordenar'), T('strategy fit, value, risk', 'aderência à estratégia, valor, risco', 'encaje estratégico, valor, riesgo')), ('teal', T('Select and balance', 'Selecionar e equilibrar', 'Seleccionar y equilibrar'), T('budget, capacity, mix', 'orçamento, capacidade, mix', 'presupuesto, capacidad, mezcla')),
+          ('amber', T('Execute with gates', 'Executar com portões', 'Ejecutar con puertas'), T('continue, change or stop', 'continuar, mudar ou parar', 'continuar, cambiar o parar')), ('green', T('Realize benefits', 'Realizar benefícios', 'Realizar beneficios'), T('measure after delivery', 'medir depois da entrega', 'medir tras la entrega'))]
+    for i, (col, n, d) in enumerate(st):
+        x = 22 + i * 148; hgt = 116; y = 62
+        b += box(x, y, 134, hgt, col, 12) + text(x + 67, y + 34, n[L], 12, 800, C[col][1] if col != 'slate' else INK, wrapn=16) + text(x + 67, y + hgt - 26, d[L], 10.2, 700, INK, wrapn=18)
+        if i < 5:
+            b += arrow(x + 134, 120, x + 148, 120)
+    b += f"<path d='M{22 + 4 * 148 + 67},176 C{22 + 4 * 148 + 67},214 {22 + 2 * 148 + 67},214 {22 + 2 * 148 + 67},174' fill='none' stroke='{C['rose'][1]}' stroke-width='2' stroke-dasharray='5 4' marker-end='url(#ar)'/>" + text(22 + 3 * 148 + 67, 228, T('re-prioritize; stop projects that no longer pay off', 'repriorizar; parar projetos que não compensam mais', 'repriorizar; parar los proyectos que ya no compensan')[L], 10.5, 800, C['rose'][1])
+    b += text(W / 2, 262, T('Balance the portfolio', 'Equilibre o portfólio', 'Equilibre el portafolio')[L], 13.5, 800, INK)
+    mix = [('slate', T('Run the business', 'Manter o negócio', 'Mantener el negocio'), T('keep services working, comply, replace obsolete systems', 'manter os serviços, cumprir as normas, substituir o obsoleto', 'mantener los servicios, cumplir, sustituir lo obsoleto'), 0.55),
+           ('blue', T('Grow the business', 'Crescer o negócio', 'Hacer crecer el negocio'), T('improve and expand what works', 'melhorar e ampliar o que funciona', 'mejorar y ampliar lo que funciona'), 0.3),
+           ('violet', T('Transform the business', 'Transformar o negócio', 'Transformar el negocio'), T('new models and bets, higher risk', 'novos modelos e apostas, mais risco', 'nuevos modelos y apuestas, más riesgo'), 0.15)]
+    x = 60
+    for col, n, d, share in mix:
+        w = 800 * share
+        b += f"<rect x='{x}' y='278' width='{w}' height='44' fill='{C[col][0]}' stroke='{C[col][1]}' stroke-width='1.5'/>" + text(x + w / 2, 305 if share > 0.2 else 297, f'{n[L]} {share:.0%}', 11.5 if share > 0.2 else 10, 800, C[col][1] if col != 'slate' else INK, wrapn=60 if share > 0.2 else 18)
+        b += text(x + w / 2, 342, d[L], 10, 700, INK, wrapn=int(w / 6.2))
+        x += w
+    b += text(W / 2, 386, T('An illustrative mix: each organization sets its own targets according to strategy and risk appetite.', 'Uma distribuição ilustrativa: cada organização define as suas metas conforme a estratégia e o apetite a risco.', 'Una distribución ilustrativa: cada organización fija sus metas según su estrategia y su apetito de riesgo.')[L], 11, 700, MUTED)
+    b += text(W / 2, 410, T('Mandatory work (law, regulation, contracts) is funded first; the rest competes on value.', 'O trabalho obrigatório (leis, normas, contratos) é financiado primeiro; o resto compete pelo valor.', 'El trabajo obligatorio (leyes, normas, contratos) se financia primero; el resto compite por su valor.')[L], 11.5, 800, INK)
+    return svg(W, H, b, title)
+
+
+def v7_ch18_finance(L):
+    title = T('Investment measures: NPV, IRR, ROI and payback', 'Medidas de investimento: VPL, TIR, ROI e payback', 'Medidas de inversión: VAN, TIR, ROI y payback')[L]
+    W, H = 920, 440; b = text(W / 2, 30, title, 19, 700)
+    flows = [-2400, 500, 900, 900, 900, 900]
+    x0, y0, w, h = 80, 70, 420, 260
+    zero = y0 + h * 1800 / 4300
+    sc = h / 4300
+    b += f"<line x1='{x0}' y1='{zero}' x2='{x0 + w}' y2='{zero}' stroke='{INK}' stroke-width='1.4'/>"
+    cum = 0
+    pts = []
+    for t, f in enumerate(flows):
+        x = x0 + 20 + t * 68
+        col = 'rose' if f < 0 else 'green'
+        y = zero - f * sc if f > 0 else zero
+        b += f"<rect x='{x}' y='{y:.1f}' width='34' height='{abs(f) * sc:.1f}' fill='{C[col][0]}' stroke='{C[col][1]}'/>" + text(x + 17, (y - 6) if f > 0 else (zero + abs(f) * sc + 14), f'{f:+,}'.replace(',', '.' if L != 'en' else ','), 10, 800, C[col][1])
+        b += text(x + 17, zero - 6 if f < 0 else zero + 16, T(f'year {t}', f'ano {t}', f'año {t}')[L], 9.5, 700, MUTED)
+        cum += f
+        pts.append((x + 17, zero - cum * sc))
+    b += f"<path d='M{' L'.join(f'{px:.1f},{py:.1f}' for px, py in pts)}' fill='none' stroke='{C['blue'][1]}' stroke-width='2.4'/>" + ''.join(f"<circle cx='{px:.1f}' cy='{py:.1f}' r='4' fill='{C['blue'][1]}'/>" for px, py in pts)
+    b += text(x0 + w - 10, pts[-1][1] - 10, T('cumulative', 'acumulado', 'acumulado')[L], 10.5, 800, C['blue'][1], anchor='end')
+    b += text(x0 + w / 2, y0 + h + 30, T('Self-checkout in 40 stores, R$ thousands', 'Self-checkout em 40 lojas, R$ mil', 'Autoservicio de caja en 40 tiendas, miles de R$')[L], 11.5, 800, INK)
+    defs = [('green', T('NPV (net present value)', 'VPL (valor presente líquido)', 'VAN (valor actual neto)'), T('sum of future cash flows discounted at the cost of capital, minus the investment. Positive = creates value. Here: R$ 487k at 12%.', 'soma dos fluxos de caixa futuros descontados ao custo de capital, menos o investimento. Positivo = gera valor. Aqui: R$ 487 mil a 12%.', 'suma de los flujos de caja futuros descontados al costo de capital, menos la inversión. Positivo = crea valor. Aquí: R$ 487.000 al 12%.')),
+            ('blue', T('IRR (internal rate of return)', 'TIR (taxa interna de retorno)', 'TIR (tasa interna de retorno)'), T('the discount rate at which NPV = 0. Compare with the cost of capital. Here: 19.3%.', 'a taxa de desconto em que o VPL = 0. Compare com o custo de capital. Aqui: 19,3%.', 'la tasa de descuento con la que la VAN = 0. Compárela con el costo de capital. Aquí: 19,3%.')),
+            ('violet', 'ROI', T('(total gains − investment) ÷ investment; simple, but ignores the timing of money. Here: 71%.', '(ganhos totais − investimento) ÷ investimento; simples, mas ignora o momento do dinheiro. Aqui: 71%.', '(ganancias totales − inversión) ÷ inversión; sencillo, pero ignora el momento del dinero. Aquí: 71%.')),
+            ('amber', T('Payback period', 'Payback', 'Plazo de recuperación'), T('when the cumulative line crosses zero; ignores what comes after. Here: year 4.', 'quando a linha acumulada cruza o zero; ignora o que vem depois. Aqui: ano 4.', 'cuando la línea acumulada cruza el cero; ignora lo que viene después. Aquí: año 4.'))]
+    for i, (col, n, d) in enumerate(defs):
+        y = 60 + i * 86
+        b += f"<rect x='530' y='{y}' width='370' height='76' rx='10' fill='{C[col][0]}' stroke='{C[col][1]}'/>" + text(546, y + 22, n[L] if not isinstance(n, str) else n, 12.5, 800, C[col][1], anchor='start') + text(546, y + 42, d[L], 10.2, 700, INK, anchor='start', wrapn=60)
+    b += text(W / 2, 420, T('Use them together, with non-financial value and risk. Benefits must have an owner and be measured after delivery.', 'Use-as juntas, com o valor não financeiro e o risco. Os benefícios precisam de um dono e ser medidos depois da entrega.', 'Úselas juntas, con el valor no financiero y el riesgo. Los beneficios necesitan un responsable y medirse tras la entrega.')[L], 11, 800, INK)
+    return svg(W, H, b, title)
+
+
+def v7_ch18_threelines(L):
+    title = T('The three lines model', 'O modelo das três linhas', 'El modelo de las tres líneas')[L]
+    W, H = 920, 430; b = text(W / 2, 30, title, 19, 700)
+    b += box(30, 52, 860, 64, 'violet', 12) + text(W / 2, 78, T('Governing body (board, audit committee)', 'Órgão de governança (conselho, comitê de auditoria)', 'Órgano de gobierno (consejo, comité de auditoría)')[L], 13.5, 800, C['violet'][1]) + text(W / 2, 100, T('accountable to stakeholders; sets risk appetite; oversees', 'responde às partes interessadas; define o apetite a risco; supervisiona', 'rinde cuentas a los interesados; fija el apetito de riesgo; supervisa')[L], 11, 700, INK)
+    b += f"<rect x='30' y='134' width='560' height='190' rx='12' fill='{C['blue'][0]}' stroke='{C['blue'][1]}' stroke-width='1.6'/>" + text(310, 156, T('Management', 'Gestão', 'Gestión')[L], 13.5, 800, C['blue'][1])
+    b += f"<rect x='46' y='168' width='256' height='140' rx='10' fill='#ffffff' stroke='{C['blue'][1]}'/>" + text(174, 192, T('First line', 'Primeira linha', 'Primera línea')[L], 13, 800, C['blue'][1]) + text(174, 236, T('operations, IT, product teams: own and manage risks, run the controls every day', 'operação, TI, times de produto: donos dos riscos, executam os controles todo dia', 'operaciones, TI, equipos de producto: dueños de los riesgos, ejecutan los controles a diario')[L], 10.8, 700, INK, wrapn=34)
+    b += f"<rect x='318' y='168' width='256' height='140' rx='10' fill='#ffffff' stroke='{C['blue'][1]}'/>" + text(446, 192, T('Second line', 'Segunda linha', 'Segunda línea')[L], 13, 800, C['blue'][1]) + text(446, 236, T('risk management, compliance, information security: expertise, policies, monitoring and challenge', 'gestão de riscos, conformidade, segurança da informação: conhecimento, políticas, monitoramento e questionamento', 'gestión de riesgos, cumplimiento, seguridad de la información: conocimiento, políticas, seguimiento y cuestionamiento')[L], 10.8, 700, INK, wrapn=34)
+    b += f"<rect x='610' y='134' width='280' height='190' rx='12' fill='{C['amber'][0]}' stroke='{C['amber'][1]}' stroke-width='1.6'/>" + text(750, 160, T('Third line: internal audit', 'Terceira linha: auditoria interna', 'Tercera línea: auditoría interna')[L], 13, 800, C['amber'][1]) + text(750, 230, T('independent and objective assurance and advice on governance, risk management and controls; reports to the governing body', 'avaliação e consultoria independentes e objetivas sobre governança, riscos e controles; reporta ao órgão de governança', 'aseguramiento y asesoría independientes y objetivos sobre gobierno, riesgos y controles; informa al órgano de gobierno')[L], 10.8, 700, INK, wrapn=40)
+    b += f"<line x1='310' y1='134' x2='310' y2='118' stroke='{INK}' stroke-width='1.6' marker-end='url(#ar)'/><line x1='750' y1='134' x2='750' y2='118' stroke='{INK}' stroke-width='1.6' marker-end='url(#ar)'/>"
+    b += box(30, 340, 860, 70, 'slate', 12) + text(W / 2, 366, T('External assurance providers', 'Provedores externos de avaliação', 'Proveedores externos de aseguramiento')[L], 13, 800, INK) + text(W / 2, 390, T('external auditors, certification bodies (ISO 27001, PCI DSS assessors), regulators', 'auditores externos, organismos certificadores (ISO 27001, avaliadores PCI DSS), reguladores', 'auditores externos, organismos de certificación (ISO 27001, evaluadores PCI DSS), reguladores')[L], 11, 700, INK)
+    return svg(W, H, b, title)
+
+
+def v7_ch18_compliance(L):
+    title = T('Compliance: from obligation to evidence', 'Conformidade: da obrigação à evidência', 'Cumplimiento: de la obligación a la evidencia')[L]
+    W, H = 920, 440; b = text(W / 2, 30, title, 19, 700)
+    src = [('rose', T('Laws and regulations', 'Leis e regulamentações', 'Leyes y normativas'), T('LGPD, sector regulators, tax and accounting rules', 'LGPD, reguladores setoriais, regras fiscais e contábeis', 'LGPD, reguladores sectoriales, normas fiscales y contables')),
+           ('amber', T('Contracts and industry standards', 'Contratos e padrões do setor', 'Contratos y estándares del sector'), T('PCI DSS for card payments, customer contracts', 'PCI DSS para pagamentos com cartão, contratos com clientes', 'PCI DSS para pagos con tarjeta, contratos con clientes')),
+           ('blue', T('Voluntary frameworks', 'Frameworks voluntários', 'Marcos voluntarios'), T('ISO/IEC 27001 certification, COBIT, NIST CSF', 'certificação ISO/IEC 27001, COBIT, NIST CSF', 'certificación ISO/IEC 27001, COBIT, NIST CSF')),
+           ('violet', T('Internal policies', 'Políticas internas', 'Políticas internas'), T('approved by leadership, based on risk appetite', 'aprovadas pela liderança, com base no apetite a risco', 'aprobadas por la dirección, según el apetito de riesgo'))]
+    for i, (col, n, d) in enumerate(src):
+        y = 54 + i * 62
+        b += f"<rect x='30' y='{y}' width='300' height='54' rx='10' fill='{C[col][0]}' stroke='{C[col][1]}'/>" + text(44, y + 22, n[L], 12, 800, C[col][1], anchor='start') + text(44, y + 42, d[L], 10, 700, INK, anchor='start')
+        b += arrow(330, y + 27, 370, 176)
+    cyc = [T('Obligations', 'Obrigações', 'Obligaciones'), T('Risks', 'Riscos', 'Riesgos'), T('Controls', 'Controles', 'Controles'), T('Test and evidence', 'Teste e evidência', 'Prueba y evidencia'), T('Deficiencies and remediation', 'Deficiências e correção', 'Deficiencias y corrección'), T('Report', 'Relatar', 'Informar')]
+    import math
+    cx, cy, R = 560, 186, 120
+    b += f"<circle cx='{cx}' cy='{cy}' r='{R}' fill='none' stroke='{LINE}' stroke-width='8'/>"
+    for i, c in enumerate(cyc):
+        a = -math.pi / 2 + i * 2 * math.pi / 6
+        x, y = cx + R * math.cos(a), cy + R * math.sin(a)
+        b += f"<rect x='{x - 62}' y='{y - 20}' width='124' height='40' rx='10' fill='{C['teal'][0]}' stroke='{C['teal'][1]}'/>" + text(x, y + 4, c[L], 10.5, 800, C['teal'][1], wrapn=18)
+    b += text(cx, cy + 4, T('continuous', 'contínuo', 'continuo')[L], 12, 800, MUTED)
+    kp = [('green', 'KPI', T('how well we perform: uptime, delivery on time, user satisfaction', 'quão bem desempenhamos: disponibilidade, entregas no prazo, satisfação', 'qué tal rendimos: disponibilidad, entregas a tiempo, satisfacción')),
+          ('rose', 'KRI', T('early warning of rising risk: overdue patches, failed backups, overdue access reviews', 'alerta precoce de risco crescente: patches atrasados, backups com falha, revisões de acesso atrasadas', 'alerta temprana de un riesgo creciente: parches atrasados, copias fallidas, revisiones de acceso atrasadas'))]
+    for i, (col, k, d) in enumerate(kp):
+        y = 330 + i * 52
+        b += f"<rect x='30' y='{y}' width='860' height='44' rx='10' fill='{C[col][0]}' stroke='{C[col][1]}'/>" + text(64, y + 28, k, 14, 800, C[col][1]) + text(104, y + 27, d[L], 11, 700, INK, anchor='start')
+    b += text(820, 180, T('One control can satisfy', 'Um controle pode atender', 'Un control puede cubrir')[L], 11, 800, INK) + text(820, 198, T('several obligations:', 'várias obrigações:', 'varias obligaciones:')[L], 11, 800, INK) + text(820, 220, T('"test once, comply many"', '"testar uma vez, cumprir várias"', '"probar una vez, cumplir muchas"')[L], 11, 800, C['teal'][1], wrapn=20)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v7-ch18-govmgmt': v7_ch18_govmgmt, 'v7-ch18-portfolio': v7_ch18_portfolio, 'v7-ch18-finance': v7_ch18_finance, 'v7-ch18-threelines': v7_ch18_threelines, 'v7-ch18-compliance': v7_ch18_compliance})
