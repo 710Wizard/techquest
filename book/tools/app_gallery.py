@@ -11,7 +11,8 @@ CATS = {'pc': ('Computers and parts', 'Computadores e peças', 'Ordenadores y pi
         'net': ('Network equipment', 'Equipamentos de rede', 'Equipos de red'),
         'print': ('Printers', 'Impressoras', 'Impresoras'),
         'cable': ('Cables and connectors', 'Cabos e conectores', 'Cables y conectores'),
-        'tools': ('Tools', 'Ferramentas', 'Herramientas')}
+        'tools': ('Tools', 'Ferramentas', 'Herramientas'),
+        'sec': ('Physical security', 'Segurança física', 'Seguridad física')}
 where = {}
 for p in sorted(glob.glob(os.path.join(ROOT, 'vol*', 'en', 'ch*.md'))):
     vol = p.split(os.sep)[-3]

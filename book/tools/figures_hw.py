@@ -2860,3 +2860,75 @@ def hw_ap(L):
 
 
 FIGS.update({'hw-ap': hw_ap})
+
+
+def hw_physsec(L):
+    t = lab3(L)
+    title = t('Physical security devices', 'Dispositivos de segurança física', 'Dispositivos de seguridad física')
+    W, H = 1000, 770
+    b = ''
+    # 1 badge reader with keypad, mounted beside a door
+    x, y = 60, 90
+    b += R(x - 20, y - 20, 210, 250, '#e7e5e4', '#a8a29e', 1, 4) + R(x + 120, y - 20, 70, 250, '#a16207', '#713f12', 1.4, 2) + CIR(x + 134, y + 150, 6, 'url(#gAlu)', '#475569', 1)
+    b += R(x + 10, y + 40, 86, 150, 'url(#gCase)', '#020617', 1.6, 12, "filter='url(#fSh)'")
+    for r in (8, 15, 22):
+        b += PATH(f"M{x + 53 - r},{y + 82} a{r},{r} 0 0,1 {2 * r},0", 'none', '#38bdf8', 2)
+    b += CIR(x + 53, y + 82, 3, '#38bdf8', 'none', 0)
+    for i in range(12):
+        b += R(x + 22 + (i % 3) * 22, y + 104 + (i // 3) * 18, 18, 14, '#374151', '#0b0f17', 0.6, 3) + silk(x + 31 + (i % 3) * 22, y + 114 + (i // 3) * 18, '123456789*0#'[i], 7, 'middle', 0, '#e5e7eb')
+    b += CIR(x + 53, y + 56, 3.5, '#22c55e', 'none', 0)
+    b += R(x + 132, y + 140, 12, 26, '#9ca3af', '#475569', 1, 2)
+    # 2 dome camera (ceiling)
+    x2, y2 = 380, 70
+    b += R(x2 - 40, y2 - 16, 200, 16, '#e5e7eb', '#cbd5e1', 1, 0)
+    b += R(x2 + 6, y2, 108, 16, '#f8fafc', '#94a3b8', 1.2, 4)
+    b += PATH(f"M{x2 + 10},{y2 + 16} A50,50 0 0,0 {x2 + 110},{y2 + 16} Z", '#1f2937', '#020617', 1.4, "fill-opacity='0.85' filter='url(#fSh)'")
+    b += CIR(x2 + 60, y2 + 40, 13, '#0b0f17', '#64748b', 2) + CIR(x2 + 60, y2 + 40, 5, '#1e3a8a', 'none', 0) + CIR(x2 + 56, y2 + 36, 2, '#93c5fd', 'none', 0)
+    for k in range(4):
+        b += CIR(x2 + 36 + k * 16, y2 + 58, 2, '#7f1d1d', 'none', 0)
+    # 3 bullet camera (wall)
+    x3, y3 = 650, 70
+    b += R(x3 + 200, y3 - 20, 16, 110, '#e7e5e4', '#a8a29e', 1, 0) + R(x3 + 180, y3 + 18, 22, 34, 'url(#gAlu)', '#475569', 1, 3) + R(x3 + 150, y3 + 28, 34, 12, 'url(#gAlu)', '#475569', 1, 2)
+    b += PATH(f"M{x3 + 20},{y3 + 6} L{x3 + 150},{y3 + 6} Q{x3 + 160},{y3 + 6} {x3 + 160},{y3 + 16} L{x3 + 160},{y3 + 46} Q{x3 + 160},{y3 + 56} {x3 + 150},{y3 + 56} L{x3 + 20},{y3 + 56} Z", '#f8fafc', '#94a3b8', 1.4, "filter='url(#fSh)'")
+    b += R(x3 + 6, y3, 40, 6, '#f8fafc', '#94a3b8', 1, 2) + R(x3 + 14, y3 + 12, 10, 38, '#0b0f17', '#475569', 1, 3) + CIR(x3 + 19, y3 + 31, 7, '#1e3a8a', '#0b0f17', 1)
+    for k in range(3):
+        b += CIR(x3 + 34, y3 + 18 + k * 13, 2, '#7f1d1d', 'none', 0)
+    # 4 laptop cable lock
+    x4, y4 = 70, 470
+    b += PATH(f"M{x4},{y4 + 50} L{x4 + 220},{y4 + 50} L{x4 + 230},{y4 + 62} L{x4 - 10},{y4 + 62} Z", 'url(#gAlu)', '#475569', 1.4) + R(x4, y4 + 30, 220, 20, 'url(#gAluDark)', '#334155', 1.2, 3)
+    b += R(x4 + 216, y4 + 36, 6, 8, '#0b0f17', 'none', 0, 1)
+    b += R(x4 + 222, y4 + 30, 44, 22, 'url(#gAlu)', '#334155', 1.4, 6) + CIR(x4 + 250, y4 + 41, 6, '#475569', '#1f2937', 1) + R(x4 + 248, y4 + 37, 4, 8, '#0b0f17', 'none', 0, 0)
+    b += PATH(f"M{x4 + 266},{y4 + 41} C{x4 + 330},{y4 + 41} {x4 + 330},{y4 + 140} {x4 + 260},{y4 + 140} C{x4 + 190},{y4 + 140} {x4 + 150},{y4 + 110} {x4 + 120},{y4 + 120}", 'none', '#334155', 6)
+    b += PATH(f"M{x4 + 266},{y4 + 41} C{x4 + 330},{y4 + 41} {x4 + 330},{y4 + 140} {x4 + 260},{y4 + 140} C{x4 + 190},{y4 + 140} {x4 + 150},{y4 + 110} {x4 + 120},{y4 + 120}", 'none', '#94a3b8', 2, "stroke-dasharray='3 3'")
+    b += CIR(x4 + 112, y4 + 122, 12, 'none', '#334155', 5) + R(x4 + 40, y4 + 116, 70, 14, '#a16207', '#713f12', 1, 2)
+    # 5 rack door lock and tamper-evident seal
+    x5, y5 = 440, 440
+    b += R(x5, y5, 170, 220, '#1f2937', '#020617', 2, 6, "filter='url(#fSh)'")
+    for i in range(10):
+        for j in range(6):
+            b += CIR(x5 + 22 + j * 25, y5 + 20 + i * 19, 4, '#0b0f17', 'none', 0)
+    b += R(x5 + 140, y5 + 90, 22, 60, 'url(#gAlu)', '#334155', 1.2, 4) + CIR(x5 + 151, y5 + 104, 6, '#475569', '#1f2937', 1) + R(x5 + 149, y5 + 100, 4, 9, '#0b0f17', 'none', 0, 0)
+    b += R(x5 + 132, y5 + 160, 40, 16, '#dc2626', '#7f1d1d', 1, 2) + silk(x5 + 152, y5 + 171, 'Nº 004127', 5.5, 'middle', 0, '#ffffff')
+    # 6 USB port blocker
+    x6, y6 = 700, 480
+    b += R(x6, y6, 220, 70, 'url(#gAluDark)', '#334155', 1.4, 6)
+    for i in range(3):
+        b += usb_a(x6 + 20 + i * 66, y6 + 28)
+    b += R(x6 + 18, y6 + 24, 30, 15, '#facc15', '#a16207', 1, 2) + R(x6 + 84, y6 + 24, 30, 15, '#facc15', '#a16207', 1, 2)
+    b += R(x6 + 40, y6 + 100, 60, 26, '#facc15', '#a16207', 1.2, 4) + R(x6 + 100, y6 + 108, 26, 10, 'url(#gAlu)', '#475569', 1, 1)
+    pts = [(x + 53, y + 30), (x2 + 60, y2 + 76), (x3 + 90, y3 + 74), (x4 + 250, y4 + 20), (x5 + 160, y5 + 70), (x6 + 110, y6 - 10)]
+    b = nums(b, pts)
+    names = [(t('Badge reader with PIN keypad', 'Leitor de crachá com teclado de PIN', 'Lector de tarjetas con teclado PIN'), t('Tap a card or phone, then type a PIN for two factors. Each entry is logged; the door has an electric strike.', 'Aproxime o crachá ou o celular e digite um PIN: dois fatores. Cada entrada fica registrada; a porta tem fechadura elétrica.', 'Acerque la tarjeta o el móvil y teclee un PIN: dos factores. Cada entrada queda registrada; la puerta tiene cerradura eléctrica.')),
+             (t('Dome camera', 'Câmera dome', 'Cámara domo'), t('Ceiling mounted; hard to see where it points. Infrared LEDs see in the dark.', 'Fica no teto; difícil saber para onde aponta. LEDs infravermelhos enxergam no escuro.', 'Va en el techo; es difícil saber adónde apunta. Los LED infrarrojos ven a oscuras.')),
+             (t('Bullet camera', 'Câmera bullet', 'Cámara bullet'), t('Wall mounted and visible: a deterrent as well as a recorder. Usually PoE powered.', 'Fica na parede e é visível: dissuade e grava. Em geral alimentada por PoE.', 'Va en la pared y es visible: disuade y graba. Suele alimentarse por PoE.')),
+             (t('Laptop cable lock', 'Trava de cabo para notebook', 'Candado de cable para portátil'), t('Locks into the security slot and loops round a desk leg. Stops quick theft, not a determined thief.', 'Encaixa no slot de segurança e dá a volta no pé da mesa. Impede o furto rápido, não o ladrão decidido.', 'Encaja en la ranura de seguridad y rodea la pata de la mesa. Evita el robo rápido, no al ladrón decidido.')),
+             (t('Locked rack door and tamper seal', 'Porta de rack trancada e lacre', 'Puerta de rack cerrada y precinto'), t('A numbered seal shows if someone opened the door; record the number at each check.', 'Um lacre numerado mostra se alguém abriu a porta; anote o número a cada verificação.', 'Un precinto numerado muestra si alguien abrió la puerta; anote el número en cada revisión.')),
+             (t('USB port blockers', 'Bloqueadores de porta USB', 'Bloqueadores de puerto USB'), t('Plug unused ports so nobody can connect a stick; they need a key to remove.', 'Tampam portas sem uso para ninguém conectar um pendrive; só saem com uma chave.', 'Tapan los puertos sin uso para que nadie conecte un USB; solo salen con una llave.'))]
+    for k, (n, d) in enumerate(names):
+        cx = 60 + (k % 3) * 310; cy = 352 if k < 3 else 682
+        b += text(cx, cy, f'{k + 1}. ' + n, 12.5, 800, INK, anchor='start') + text(cx, cy + 18, d, 10.5, 600, MUTED, anchor='start', wrapn=48)
+    return hw_svg2(W, H, b, title)
+
+
+HW.update({'hw-physsec': ('sec', T('Physical security devices', 'Dispositivos de segurança física', 'Dispositivos de seguridad física'))})
+FIGS.update({'hw-physsec': hw_physsec})
