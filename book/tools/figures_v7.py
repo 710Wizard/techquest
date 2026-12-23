@@ -694,3 +694,109 @@ def v7_ch07_pareto(L):
 
 
 FIGS.update({'v7-ch07-pimatrix': v7_ch07_pimatrix, 'v7-ch07-responses': v7_ch07_responses, 'v7-ch07-riskissue': v7_ch07_riskissue, 'v7-ch07-coq': v7_ch07_coq, 'v7-ch07-pareto': v7_ch07_pareto})
+
+
+# ---------------------------------------------------------------- Chapter 8: communication and change control
+def v7_ch08_channels(L):
+    import math
+    title = T('Communication channels grow fast: n × (n − 1) ÷ 2', 'Os canais de comunicação crescem rápido: n × (n − 1) ÷ 2', 'Los canales de comunicación crecen rápido: n × (n − 1) ÷ 2')[L]
+    W, H = 920, 400; b = text(W / 2, 30, title, 19, 700)
+    for k, (n, cx) in enumerate([(4, 170), (8, 460), (12, 750)]):
+        r = 105; pts = [(cx + r * math.cos(2 * math.pi * i / n - math.pi / 2), 200 + r * math.sin(2 * math.pi * i / n - math.pi / 2)) for i in range(n)]
+        for i in range(n):
+            for j in range(i + 1, n):
+                b += f"<line x1='{pts[i][0]:.1f}' y1='{pts[i][1]:.1f}' x2='{pts[j][0]:.1f}' y2='{pts[j][1]:.1f}' stroke='{C['blue'][1]}' stroke-width='1' opacity='0.45'/>"
+        for x, y in pts:
+            b += f"<circle cx='{x:.1f}' cy='{y:.1f}' r='11' fill='{C['amber'][0]}' stroke='{C['amber'][1]}' stroke-width='1.6'/>"
+        b += text(cx, 340, T(f'{n} people', f'{n} pessoas', f'{n} personas')[L], 13, 800, INK) + text(cx, 364, T(f'{n * (n - 1) // 2} channels', f'{n * (n - 1) // 2} canais', f'{n * (n - 1) // 2} canales')[L], 15, 800, C['blue'][1])
+    b += text(W / 2, 392, T('Doubling the team from 4 to 8 people multiplies the channels by almost five. Plan who talks to whom.', 'Dobrar a equipe de 4 para 8 pessoas multiplica os canais por quase cinco. Planeje quem fala com quem.', 'Duplicar el equipo de 4 a 8 personas multiplica los canales casi por cinco. Planifique quién habla con quién.')[L], 11.5, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v7_ch08_commplan(L):
+    title = T('A communication management plan (extract)', 'Um plano de gerenciamento das comunicações (trecho)', 'Un plan de gestión de las comunicaciones (extracto)')[L]
+    W, H = 920, 450; b = text(W / 2, 30, title, 19, 700)
+    hdr = [T('Audience', 'Público', 'Público'), T('What', 'O quê', 'Qué'), T('How', 'Como', 'Cómo'), T('When', 'Quando', 'Cuándo'), T('Owner', 'Responsável', 'Responsable')]
+    rows = [
+        (T('Sponsor and steering committee', 'Patrocinador e comitê diretor', 'Patrocinador y comité de dirección'), T('One-page RAG status, decisions needed', 'Status RAG de uma página, decisões', 'Estado RAG de una página, decisiones'), T('Meeting + PDF', 'Reunião + PDF', 'Reunión + PDF'), T('Every 2 weeks', 'A cada 2 semanas', 'Cada 2 semanas'), 'Ana'),
+        (T('Project team', 'Equipe do projeto', 'Equipo del proyecto'), T('Progress, blockers, next steps', 'Progresso, bloqueios, próximos passos', 'Avance, bloqueos, próximos pasos'), T('15-min daily call', 'Chamada diária de 15 min', 'Llamada diaria de 15 min'), T('Daily, 9:00 Manaus', 'Diária, 9h Manaus', 'Diaria, 9:00 Manaos'), 'Ana'),
+        (T('Vendor team in Seoul', 'Fornecedor em Seul', 'Proveedor en Seúl'), T('Defects, test results, questions', 'Defeitos, resultados de teste, dúvidas', 'Defectos, resultados de pruebas, dudas'), T('Shared tracker + weekly video call', 'Ferramenta compartilhada + vídeo semanal', 'Herramienta compartida + vídeo semanal'), T('Weekly, 20:00 Manaus', 'Semanal, 20h Manaus', 'Semanal, 20:00 Manaos'), 'Carlos'),
+        (T('Factory supervisors', 'Supervisores da fábrica', 'Supervisores de fábrica'), T('What changes on the shop floor and when', 'O que muda no chão de fábrica e quando', 'Qué cambia en planta y cuándo'), T('Shift briefing + poster', 'Reunião de turno + cartaz', 'Charla de turno + cartel'), T('Before each phase', 'Antes de cada fase', 'Antes de cada fase'), 'Marcos'),
+        (T('All staff', 'Todos os funcionários', 'Todo el personal'), T('Go-live date, training, where to get help', 'Data de entrada, treinamento, onde pedir ajuda', 'Fecha de arranque, formación, dónde pedir ayuda'), T('Intranet page (pull)', 'Página na intranet (pull)', 'Página de intranet (pull)'), T('Updated weekly', 'Atualizada semanalmente', 'Actualizada cada semana'), 'Paula')]
+    ws = [180, 200, 180, 140, 120]; x0 = 30; y = 56
+    x = x0
+    for w, h in zip(ws, hdr):
+        b += f"<rect x='{x}' y='{y}' width='{w - 4}' height='34' rx='6' fill='{C['blue'][0]}' stroke='{C['blue'][1]}'/>" + text(x + 10, y + 22, h[L], 12.5, 800, C['blue'][1], anchor='start'); x += w
+    for i, r in enumerate(rows):
+        y = 96 + i * 64; x = x0
+        for k, (w, c) in enumerate(zip(ws, r)):
+            s = c if isinstance(c, str) else c[L]
+            b += f"<rect x='{x}' y='{y}' width='{w - 4}' height='58' rx='6' fill='{'#f8fafc' if i % 2 else '#ffffff'}' stroke='{LINE}'/>" + text(x + 10, y + 22, s, 11, 800 if k == 0 else 600, INK, anchor='start', wrapn=26 if w > 150 else 18)
+            x += w
+    b += text(W / 2, 436, T('For each audience: what they need, in which format, how often, and who sends it.', 'Para cada público: o que precisa, em que formato, com que frequência e quem envia.', 'Para cada público: qué necesita, en qué formato, con qué frecuencia y quién lo envía.')[L], 11.5, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v7_ch08_methods(L):
+    title = T('Communication methods', 'Métodos de comunicação', 'Métodos de comunicación')[L]
+    W, H = 920, 400; b = text(W / 2, 30, title, 19, 700)
+    cols = [('violet', T('Interactive', 'Interativa', 'Interactiva'), T('two or more people exchange information in real time', 'duas ou mais pessoas trocam informações em tempo real', 'dos o más personas intercambian información en tiempo real'), T('meetings, video calls, workshops, phone calls, chat', 'reuniões, videochamadas, oficinas, telefonemas, chat', 'reuniones, videollamadas, talleres, llamadas, chat'), T('Best for: decisions, conflicts, bad news, complex topics', 'Melhor para: decisões, conflitos, más notícias, temas complexos', 'Mejor para: decisiones, conflictos, malas noticias, temas complejos')),
+            ('blue', T('Push', 'Push (enviar)', 'Push (enviar)'), T('sent to specific people; no guarantee they read it', 'enviada a pessoas específicas; sem garantia de leitura', 'enviada a personas concretas; sin garantía de lectura'), T('email, status reports, memos, notifications', 'e-mail, relatórios de status, memorandos, notificações', 'correo, informes de estado, memorandos, notificaciones'), T('Best for: records, updates people must receive', 'Melhor para: registros, avisos que as pessoas precisam receber', 'Mejor para: registros, avisos que deben recibir')),
+            ('teal', T('Pull', 'Pull (buscar)', 'Pull (consultar)'), T('stored for people to look up when they need it', 'guardada para as pessoas consultarem quando precisarem', 'guardada para que la consulten cuando la necesiten'), T('intranet, wiki, dashboards, shared drives, knowledge base', 'intranet, wiki, painéis, pastas compartilhadas, base de conhecimento', 'intranet, wiki, paneles, carpetas compartidas, base de conocimiento'), T('Best for: large audiences, reference material', 'Melhor para: públicos grandes, material de consulta', 'Mejor para: públicos grandes, material de consulta'))]
+    for i, (col, n, d, ex, best) in enumerate(cols):
+        x = 30 + i * 296
+        b += box(x, 56, 268, 250, col, 14) + text(x + 134, 88, n[L], 16, 800, C[col][1]) + text(x + 134, 120, d[L], 11.5, 700, INK, wrapn=36) + text(x + 134, 186, ex[L], 11, 600, MUTED, wrapn=38) + text(x + 134, 262, best[L], 11, 800, C[col][1], wrapn=36)
+    b += text(W / 2, 340, T('Synchronous (same time: meetings, calls) or asynchronous (any time: email, chat, recorded video).', 'Síncrona (ao mesmo tempo: reuniões, chamadas) ou assíncrona (a qualquer hora: e-mail, chat, vídeo gravado).', 'Síncrona (a la vez: reuniones, llamadas) o asíncrona (en cualquier momento: correo, chat, vídeo grabado).')[L], 12, 800, INK)
+    b += text(W / 2, 370, T('Across time zones, prefer asynchronous updates and keep live meetings short and rare.', 'Com fusos horários diferentes, prefira atualizações assíncronas e reuniões ao vivo curtas e raras.', 'Con husos horarios distintos, prefiera actualizaciones asíncronas y reuniones en directo cortas y escasas.')[L], 11.5, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v7_ch08_change(L):
+    title = T('The change control process', 'O processo de controle de mudanças', 'El proceso de control de cambios')[L]
+    W, H = 920, 430; b = text(W / 2, 30, title, 19, 700)
+    steps = [('slate', T('Request', 'Pedido', 'Solicitud'), T('anyone submits a change request form', 'qualquer pessoa envia um formulário de mudança', 'cualquiera envía un formulario de cambio')),
+             ('blue', T('Log', 'Registro', 'Registro'), T('ID, date, requester, description in the change log', 'ID, data, solicitante, descrição no registro de mudanças', 'ID, fecha, solicitante, descripción en el registro de cambios')),
+             ('violet', T('Impact analysis', 'Análise de impacto', 'Análisis de impacto'), T('scope, schedule, cost, quality, risk, resources', 'escopo, prazo, custo, qualidade, risco, recursos', 'alcance, plazo, costo, calidad, riesgo, recursos')),
+             ('amber', T('Decide', 'Decidir', 'Decidir'), T('PM within limits; above them the change control board', 'GP dentro dos limites; acima deles o comitê de controle de mudanças', 'GP dentro de los límites; por encima, el comité de control de cambios'))]
+    for i, (col, n, d) in enumerate(steps):
+        x = 30 + i * 222
+        b += box(x, 56, 200, 110, col, 12) + text(x + 100, 86, n[L], 14, 800, C[col][1]) + text(x + 100, 116, d[L], 11, 700, INK, wrapn=26)
+        if i < 3:
+            b += arrow(x + 200, 111, x + 222, 111)
+    dec = [('green', T('Approve', 'Aprovar', 'Aprobar'), T('update the baselines and plans, communicate, implement, verify', 'atualizar linhas de base e planos, comunicar, implementar, verificar', 'actualizar líneas base y planes, comunicar, implementar, verificar')),
+           ('rose', T('Reject', 'Rejeitar', 'Rechazar'), T('record the reason and tell the requester', 'registrar o motivo e avisar o solicitante', 'registrar el motivo y avisar al solicitante')),
+           ('slate', T('Defer', 'Adiar', 'Aplazar'), T('keep it for a later phase or release', 'guardar para uma fase ou versão posterior', 'guardarlo para una fase o versión posterior'))]
+    for i, (col, n, d) in enumerate(dec):
+        x = 250 + i * 222
+        b += box(x, 210, 200, 96, col, 12) + text(x + 100, 238, n[L], 14, 800, C[col][1]) + text(x + 100, 266, d[L], 11, 700, INK, wrapn=26)
+        b += f"<path d='M{796},{166} C{796},{190} {x + 100},{186} {x + 100},{206}' fill='none' stroke='{INK}' stroke-width='1.8' marker-end='url(#ar)'/>"
+    b += box(30, 210, 200, 96, 'teal', 12) + text(130, 238, T('Emergency change', 'Mudança emergencial', 'Cambio de emergencia')[L], 13, 800, C['teal'][1]) + text(130, 268, T('fast approval by a smaller group, documented afterwards', 'aprovação rápida por um grupo menor, documentada depois', 'aprobación rápida por un grupo reducido, documentada después')[L], 10.5, 700, INK, wrapn=26)
+    b += text(W / 2, 346, T('Every change is assessed against the whole plan: a "small" scope change can move the schedule, the budget and the risks.', 'Toda mudança é avaliada contra o plano inteiro: uma mudança "pequena" de escopo pode mexer no prazo, no orçamento e nos riscos.', 'Todo cambio se evalúa frente al plan completo: un cambio "pequeño" de alcance puede mover el plazo, el presupuesto y los riesgos.')[L], 12, 800, INK, wrapn=110)
+    b += text(W / 2, 396, T('Uncontrolled changes = scope creep. Changes nobody asked for = gold plating.', 'Mudanças sem controle = scope creep (aumento descontrolado do escopo). Mudanças que ninguém pediu = gold plating.', 'Cambios sin control = scope creep (crecimiento descontrolado del alcance). Cambios que nadie pidió = gold plating.')[L], 11.5, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v7_ch08_status(L):
+    title = T('A one-page status report', 'Um relatório de status de uma página', 'Un informe de estado de una página')[L]
+    W, H = 920, 470; b = text(W / 2, 30, title, 19, 700)
+    b += f"<rect x='120' y='52' width='680' height='398' rx='12' fill='#ffffff' stroke='{LINE}' stroke-width='1.5'/>"
+    b += text(140, 84, T('ERP upgrade · status at 14 June', 'Atualização do ERP · status em 14 de junho', 'Actualización del ERP · estado al 14 de junio')[L], 15, 800, INK, anchor='start')
+    b += f"<rect x='640' y='66' width='140' height='30' rx='15' fill='{C['amber'][0]}' stroke='{C['amber'][1]}' stroke-width='1.6'/>" + text(710, 86, T('OVERALL: AMBER', 'GERAL: AMARELO', 'GENERAL: ÁMBAR')[L], 11.5, 800, C['amber'][1])
+    rows = [('amber', T('Schedule', 'Prazo', 'Plazo'), T('52% done vs 60% planned: scanner integration late', '52% feito vs 60% planejado: integração dos leitores atrasada', '52% hecho vs 60% previsto: integración de lectores retrasada')),
+            ('amber', T('Cost', 'Custo', 'Costo'), T('R$ 1,150k spent vs R$ 1,080k planned (+6.5%)', 'R$ 1.150 mil gastos vs R$ 1.080 mil planejados (+6,5%)', 'R$ 1.150 mil gastados vs R$ 1.080 mil previstos (+6,5%)')),
+            ('green', T('Scope', 'Escopo', 'Alcance'), T('3 changes approved, 1 rejected, 1 deferred', '3 mudanças aprovadas, 1 rejeitada, 1 adiada', '3 cambios aprobados, 1 rechazado, 1 aplazado')),
+            ('amber', T('Risks', 'Riscos', 'Riesgos'), T('2 high: vendor key-user availability; data migration', '2 altos: disponibilidade do usuário-chave do fornecedor; migração de dados', '2 altos: disponibilidad del usuario clave del proveedor; migración de datos'))]
+    for i, (col, n, d) in enumerate(rows):
+        y = 112 + i * 44
+        b += f"<circle cx='152' cy='{y + 14}' r='10' fill='{C[col][1]}'/>" + text(172, y + 19, n[L], 12.5, 800, INK, anchor='start') + text(270, y + 19, d[L], 11.5, 600, INK, anchor='start')
+    b += f"<line x1='140' y1='{300}' x2='780' y2='{300}' stroke='{LINE}'/>"
+    secs = [(T('Done since last report', 'Feito desde o último relatório', 'Hecho desde el último informe'), T('User acceptance testing started in two production lines', 'Teste de aceitação começou em duas linhas de produção', 'Pruebas de aceptación iniciadas en dos líneas')),
+            (T('Next two weeks', 'Próximas duas semanas', 'Próximas dos semanas'), T('Finish scanner integration; data migration rehearsal', 'Concluir a integração dos leitores; ensaio da migração de dados', 'Terminar la integración de lectores; ensayo de la migración')),
+            (T('Decision needed from the sponsor', 'Decisão necessária do patrocinador', 'Decisión necesaria del patrocinador'), T('Approve CR-06 (R$ 15k) or keep the 1 August go-live date', 'Aprovar a CR-06 (R$ 15 mil) ou manter a entrada em 1º de agosto', 'Aprobar la CR-06 (R$ 15 mil) o mantener el arranque del 1 de agosto'))]
+    for i, (h, d) in enumerate(secs):
+        y = 324 + i * 40
+        b += text(140, y, h[L], 11.5, 800, C['blue'][1] if i < 2 else C['rose'][1], anchor='start') + text(140, y + 18, d[L], 11.5, 600, INK, anchor='start')
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v7-ch08-channels': v7_ch08_channels, 'v7-ch08-commplan': v7_ch08_commplan, 'v7-ch08-methods': v7_ch08_methods, 'v7-ch08-change': v7_ch08_change, 'v7-ch08-status': v7_ch08_status})
