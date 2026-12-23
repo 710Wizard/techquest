@@ -23,7 +23,15 @@ Rough AI cost estimates (Dec 2026 list prices): Claude Haiku 5.5 is US$0.10 per 
 
 Declined: downloadable EPUB/PDF files of the volumes or the Complete Edition (piracy risk). The Complete Edition stays inside the app only.
 
-## Content protection (raised 23 Dec 2026, waiting for the owner)
+## Content protection (raised 23 Dec 2026): revisit with the owner on Friday 25 Dec 2026
+
+Proposed steps, in order:
+1. Make the GitHub repository private (owner: Settings → General → Change visibility), then confirm Cloudflare Workers Builds still deploys.
+2. Split the licence: MIT for the app code only; books (book/, web/book/) and recorded audio "All rights reserved". Ask a lawyer about copies already published under MIT.
+3. Harden the site: Cloudflare rate limiting and bot rules on /book/*, copyright notice in every chapter, a takedown process.
+4. Later, with accounts (item 5): per-reader watermark.
+
+Details:
 
 - The GitHub repository is public and its LICENSE is MIT, which lets anyone copy and reuse everything in it, including the book manuscripts (book/) and the recorded audio. Options: make the repository private (Cloudflare Workers Builds can deploy from private repos), and/or license the books and audio separately as "All rights reserved" (keeping MIT for code only). Owner to decide; get legal advice on copies already published under MIT.
 - Site hardening ideas: Cloudflare rate limiting and bot rules on /book/*, no bulk endpoints, per-user watermark once accounts exist (backlog 5), copyright notice in every chapter, takedown process for copies found online.
