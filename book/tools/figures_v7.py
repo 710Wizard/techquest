@@ -925,3 +925,103 @@ def v7_ch09_closure(L):
 
 
 FIGS.update({'v7-ch09-evm': v7_ch09_evm, 'v7-ch09-formulas': v7_ch09_formulas, 'v7-ch09-cycle': v7_ch09_cycle, 'v7-ch09-transition': v7_ch09_transition, 'v7-ch09-closure': v7_ch09_closure})
+
+
+# ---------------------------------------------------------------- Chapter 10: Scrum, the framework
+def v7_ch10_framework(L):
+    title = T('The Scrum framework in one picture', 'O framework Scrum numa imagem', 'El marco Scrum en una imagen')[L]
+    W, H = 920, 440; b = text(W / 2, 30, title, 19, 700)
+    def stack(x, y, n, col, w=110):
+        s = ''
+        for i in range(n):
+            s += f"<rect x='{x}' y='{y + i * 18}' width='{w}' height='14' rx='3' fill='{C[col][0]}' stroke='{C[col][1]}' stroke-width='1.2'/>"
+        return s
+    b += stack(40, 120, 8, 'blue') + text(95, 100, T('Product Backlog', 'Product Backlog', 'Product Backlog')[L], 13, 800, C['blue'][1]) + text(95, 285, T('commitment: Product Goal', 'compromisso: Meta do Produto', 'compromiso: Objetivo del Producto')[L], 10.5, 700, MUTED, wrapn=22)
+    b += arrow(156, 170, 200, 170)
+    b += box(200, 130, 130, 80, 'violet', 12) + text(265, 162, T('Sprint Planning', 'Planejamento da Sprint', 'Planificación del Sprint')[L], 12.5, 800, C['violet'][1], wrapn=16) + text(265, 192, T('why, what, how', 'por quê, o quê, como', 'por qué, qué, cómo')[L], 10.5, 700, INK)
+    b += arrow(330, 170, 370, 170)
+    b += stack(370, 130, 4, 'amber', 100) + text(420, 112, T('Sprint Backlog', 'Sprint Backlog', 'Sprint Backlog')[L], 12.5, 800, C['amber'][1]) + text(420, 222, T('commitment: Sprint Goal', 'compromisso: Meta da Sprint', 'compromiso: Objetivo del Sprint')[L], 10.5, 700, MUTED, wrapn=20)
+    b += f"<circle cx='580' cy='170' r='86' fill='none' stroke='{C['teal'][1]}' stroke-width='3' stroke-dasharray='10 6'/>"
+    b += f"<circle cx='580' cy='98' r='26' fill='{C['teal'][0]}' stroke='{C['teal'][1]}' stroke-width='1.6'/>" + text(580, 96, T('Daily', 'Daily', 'Daily')[L], 10, 800, C['teal'][1]) + text(580, 109, 'Scrum', 10, 800, C['teal'][1])
+    b += text(580, 168, T('Sprint', 'Sprint', 'Sprint')[L], 16, 800, C['teal'][1]) + text(580, 190, T('1 month or less', '1 mês ou menos', '1 mes o menos')[L], 11, 700, INK)
+    b += arrow(470, 170, 494, 170) + arrow(666, 170, 700, 170)
+    b += f"<rect x='700' y='132' width='92' height='76' rx='10' fill='{C['green'][0]}' stroke='{C['green'][1]}' stroke-width='2'/>" + text(746, 166, T('Increment', 'Incremento', 'Incremento')[L], 12.5, 800, C['green'][1]) + text(856, 160, T('commitment: Definition of Done', 'compromisso: Definição de Pronto', 'compromiso: Definición de Terminado')[L], 10.5, 700, MUTED, wrapn=14)
+    b += box(560, 300, 160, 64, 'rose', 12) + text(640, 328, T('Sprint Review', 'Revisão da Sprint', 'Revisión del Sprint')[L], 12.5, 800, C['rose'][1]) + text(640, 348, T('inspect the outcome', 'inspecionar o resultado', 'inspeccionar el resultado')[L], 10.5, 700, INK)
+    b += box(340, 300, 180, 64, 'slate', 12) + text(430, 328, T('Sprint Retrospective', 'Retrospectiva da Sprint', 'Retrospectiva del Sprint')[L], 12.5, 800, INK) + text(430, 348, T('inspect how we work', 'inspecionar como trabalhamos', 'inspeccionar cómo trabajamos')[L], 10.5, 700, INK)
+    b += f"<path d='M746,212 C746,260 700,270 680,296' fill='none' stroke='{MUTED}' stroke-width='2.2' marker-end='url(#ar)'/>" + arrow(560, 332, 522, 332)
+    b += f"<path d='M340,332 C220,332 170,300 152,262' fill='none' stroke='{MUTED}' stroke-width='2.2' stroke-dasharray='6 5' marker-end='url(#ar)'/>"
+    b += text(220, 352, T('next Sprint starts right away', 'a próxima Sprint começa em seguida', 'el siguiente Sprint empieza enseguida')[L], 10.5, 700, MUTED)
+    b += text(W / 2, 410, T('Scrum Team: one Product Owner, one Scrum Master and the Developers, usually 10 people or fewer.', 'Time Scrum: um Product Owner, um Scrum Master e os Developers, em geral 10 pessoas ou menos.', 'Equipo Scrum: un Product Owner, un Scrum Master y los Developers, normalmente 10 personas o menos.')[L], 12, 800, INK)
+    return svg(W, H, b, title)
+
+
+def v7_ch10_team(L):
+    title = T('The Scrum Team: three accountabilities', 'O Time Scrum: três responsabilidades', 'El Equipo Scrum: tres responsabilidades')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    cols = [('blue', 'Product Owner', T('one person, not a committee', 'uma pessoa, não um comitê', 'una persona, no un comité'),
+             [T('maximizes the value of the product', 'maximiza o valor do produto', 'maximiza el valor del producto'), T('develops and communicates the Product Goal', 'define e comunica a Meta do Produto', 'define y comunica el Objetivo del Producto'), T('creates, orders and explains Product Backlog items', 'cria, ordena e explica os itens do Product Backlog', 'crea, ordena y explica los elementos del Product Backlog'), T('may cancel a Sprint if its goal becomes obsolete', 'pode cancelar uma Sprint se a meta ficar obsoleta', 'puede cancelar un Sprint si su objetivo queda obsoleto')]),
+            ('violet', 'Scrum Master', T('a true leader who serves', 'um líder que serve', 'un líder que sirve'),
+             [T('accountable for the team\'s effectiveness', 'responde pela eficácia do time', 'responde de la eficacia del equipo'), T('coaches self-management and cross-functionality', 'orienta a autogestão e a multifuncionalidade', 'orienta la autogestión y la multifuncionalidad'), T('removes impediments', 'remove impedimentos', 'elimina impedimentos'), T('helps the organization understand Scrum', 'ajuda a organização a entender o Scrum', 'ayuda a la organización a entender Scrum')]),
+            ('green', 'Developers', T('everyone who builds the Increment', 'todos os que constroem o Incremento', 'todos los que construyen el Incremento'),
+             [T('create the plan for the Sprint (Sprint Backlog)', 'criam o plano da Sprint (Sprint Backlog)', 'crean el plan del Sprint (Sprint Backlog)'), T('build a usable Increment each Sprint', 'constroem um Incremento utilizável a cada Sprint', 'construyen un Incremento utilizable cada Sprint'), T('meet the Definition of Done', 'cumprem a Definição de Pronto', 'cumplen la Definición de Terminado'), T('adapt their plan daily toward the Sprint Goal', 'adaptam o plano todo dia rumo à Meta da Sprint', 'adaptan su plan cada día hacia el Objetivo del Sprint')])]
+    for i, (col, n, sub, its) in enumerate(cols):
+        x = 30 + i * 296
+        b += box(x, 56, 268, 290, col, 14) + text(x + 134, 88, n, 16, 800, C[col][1]) + text(x + 134, 110, sub[L], 11, 700, MUTED)
+        for k, it in enumerate(its):
+            b += text(x + 20, 146 + k * 50, '• ' + it[L], 11.5, 700, INK, anchor='start', wrapn=36)
+    b += text(W / 2, 378, T('No sub-teams and no hierarchy inside the Scrum Team. It is cross-functional and self-managing: it decides who does what, when and how.', 'Sem subtimes e sem hierarquia dentro do Time Scrum. Ele é multifuncional e autogerenciado: decide quem faz o quê, quando e como.', 'Sin subequipos ni jerarquía dentro del Equipo Scrum. Es multifuncional y autogestionado: decide quién hace qué, cuándo y cómo.')[L], 11.5, 800, INK, wrapn=120)
+    return svg(W, H, b, title)
+
+
+def v7_ch10_events(L):
+    title = T('Scrum events and their timeboxes', 'Eventos do Scrum e seus timeboxes', 'Eventos de Scrum y sus timeboxes')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    rows = [('teal', T('Sprint', 'Sprint', 'Sprint')[L], T('1 month or less', '1 mês ou menos', '1 mes o menos')[L], T('container for all the other events; fixed length; a new one starts right after the previous ends', 'contém todos os outros eventos; duração fixa; a próxima começa logo após o fim da anterior', 'contiene todos los demás eventos; duración fija; el siguiente empieza justo al terminar el anterior')[L]),
+            ('violet', T('Sprint Planning', 'Planejamento da Sprint', 'Planificación del Sprint')[L], T('max 8 h', 'máx. 8 h', 'máx. 8 h')[L], T('why this Sprint is valuable (Sprint Goal), what can be done, how it will be done', 'por que a Sprint é valiosa (Meta da Sprint), o que pode ser feito e como', 'por qué el Sprint es valioso (Objetivo del Sprint), qué puede hacerse y cómo')[L]),
+            ('blue', 'Daily Scrum', T('15 min', '15 min', '15 min')[L], T('Developers inspect progress toward the Sprint Goal and adapt the plan; same time and place each day', 'os Developers inspecionam o progresso rumo à Meta da Sprint e adaptam o plano; mesmo horário e local', 'los Developers inspeccionan el avance hacia el Objetivo del Sprint y adaptan el plan; misma hora y lugar')[L]),
+            ('rose', T('Sprint Review', 'Revisão da Sprint', 'Revisión del Sprint')[L], T('max 4 h', 'máx. 4 h', 'máx. 4 h')[L], T('the team and stakeholders inspect the outcome and decide what to do next; a working session, not a presentation', 'time e partes interessadas inspecionam o resultado e decidem os próximos passos; sessão de trabalho, não apresentação', 'equipo e interesados inspeccionan el resultado y deciden los siguientes pasos; sesión de trabajo, no presentación')[L]),
+            ('slate', T('Sprint Retrospective', 'Retrospectiva da Sprint', 'Retrospectiva del Sprint')[L], T('max 3 h', 'máx. 3 h', 'máx. 3 h')[L], T('the team inspects how it worked (people, interactions, processes, tools, Definition of Done) and plans improvements', 'o time inspeciona como trabalhou (pessoas, interações, processos, ferramentas, Definição de Pronto) e planeja melhorias', 'el equipo inspecciona cómo trabajó (personas, interacciones, procesos, herramientas, Definición de Terminado) y planifica mejoras')[L])]
+    for i, (col, n, tb, d) in enumerate(rows):
+        y = 52 + i * 64
+        b += f"<rect x='30' y='{y}' width='860' height='56' rx='10' fill='{C[col][0]}' stroke='{C[col][1]}' stroke-width='1.3'/>" + text(46, y + 34, n, 13.5, 800, C[col][1] if col != 'slate' else INK, anchor='start')
+        b += f"<rect x='250' y='{y + 14}' width='110' height='28' rx='14' fill='#ffffff' stroke='{C[col][1]}'/>" + text(305, y + 33, tb, 12, 800, INK)
+        b += text(378, y + 24, d, 11, 600, INK, anchor='start', wrapn=80)
+    b += text(W / 2, 384, T('Timeboxes are for a one-month Sprint; for shorter Sprints the events are usually shorter. The Daily Scrum is always 15 minutes.', 'Os timeboxes valem para uma Sprint de um mês; em Sprints mais curtas os eventos costumam ser mais curtos. A Daily Scrum é sempre de 15 minutos.', 'Los timeboxes son para un Sprint de un mes; en Sprints más cortos los eventos suelen ser más cortos. La Daily Scrum siempre dura 15 minutos.')[L], 11.5, 800, INK, wrapn=120)
+    return svg(W, H, b, title)
+
+
+def v7_ch10_artifacts(L):
+    title = T('Artifacts and their commitments', 'Artefatos e seus compromissos', 'Artefactos y sus compromisos')[L]
+    W, H = 920, 400; b = text(W / 2, 30, title, 19, 700)
+    cols = [('blue', 'Product Backlog', T('Product Goal', 'Meta do Produto', 'Objetivo del Producto'), T('an ordered, emerging list of what is needed to improve the product; the single source of work', 'lista ordenada e em evolução do que é preciso para melhorar o produto; fonte única de trabalho', 'lista ordenada y emergente de lo necesario para mejorar el producto; fuente única de trabajo'), T('the long-term objective the team plans against', 'o objetivo de longo prazo que orienta o planejamento', 'el objetivo a largo plazo que guía la planificación')),
+            ('amber', 'Sprint Backlog', T('Sprint Goal', 'Meta da Sprint', 'Objetivo del Sprint'), T('the Sprint Goal, the items selected and the plan to deliver them; owned by the Developers', 'a Meta da Sprint, os itens escolhidos e o plano para entregá-los; dos Developers', 'el Objetivo del Sprint, los elementos elegidos y el plan para entregarlos; de los Developers'), T('the single objective for the Sprint; gives flexibility on the exact work', 'o único objetivo da Sprint; dá flexibilidade quanto ao trabalho exato', 'el único objetivo del Sprint; da flexibilidad sobre el trabajo exacto')),
+            ('green', 'Increment', T('Definition of Done', 'Definição de Pronto', 'Definición de Terminado'), T('a usable step toward the Product Goal; several can be created and released in one Sprint', 'um passo utilizável rumo à Meta do Produto; vários podem ser criados e liberados numa Sprint', 'un paso utilizable hacia el Objetivo del Producto; pueden crearse y liberarse varios en un Sprint'), T('the quality standard work must meet to be part of an Increment', 'o padrão de qualidade que o trabalho precisa cumprir para fazer parte de um Incremento', 'el estándar de calidad que el trabajo debe cumplir para formar parte de un Incremento'))]
+    for i, (col, n, c, d, cd) in enumerate(cols):
+        x = 30 + i * 296
+        b += box(x, 56, 268, 150, col, 14) + text(x + 134, 86, n if L == 'en' or n != 'Increment' else T('Increment', 'Incremento', 'Incremento')[L], 15, 800, C[col][1]) + text(x + 134, 116, d[L], 11, 700, INK, wrapn=38)
+        b += arrow(x + 134, 206, x + 134, 232)
+        b += f"<rect x='{x}' y='236' width='268' height='110' rx='14' fill='#ffffff' stroke='{C[col][1]}' stroke-width='2' stroke-dasharray='6 4'/>" + text(x + 134, 262, T('commitment', 'compromisso', 'compromiso')[L], 10.5, 700, MUTED) + text(x + 134, 284, c[L], 14, 800, C[col][1]) + text(x + 134, 310, cd[L], 10.5, 700, INK, wrapn=38)
+    b += text(W / 2, 384, T('Each artifact has a commitment that gives it focus and lets everyone measure progress.', 'Cada artefato tem um compromisso que lhe dá foco e permite medir o progresso.', 'Cada artefacto tiene un compromiso que le da foco y permite medir el avance.')[L], 11.5, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v7_ch10_pillars(L):
+    title = T('Empiricism, lean thinking and the Scrum values', 'Empirismo, pensamento lean e os valores do Scrum', 'Empirismo, pensamiento lean y los valores de Scrum')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    b += f"<path d='M160,130 L460,58 L760,130 Z' fill='{C['violet'][0]}' stroke='{C['violet'][1]}' stroke-width='2'/>" + text(460, 104, T('Empiricism: knowledge comes from experience', 'Empirismo: o conhecimento vem da experiência', 'Empirismo: el conocimiento viene de la experiencia')[L], 13, 800, C['violet'][1]) + text(460, 122, T('+ lean thinking: cut waste, focus on essentials', '+ pensamento lean: cortar desperdício, focar no essencial', '+ pensamiento lean: reducir desperdicio, centrarse en lo esencial')[L], 10.5, 700, INK)
+    pillars = [(T('Transparency', 'Transparência', 'Transparencia'), T('the process and the work are visible to those who do it and those who receive it', 'o processo e o trabalho são visíveis para quem faz e para quem recebe', 'el proceso y el trabajo son visibles para quien lo hace y quien lo recibe')),
+               (T('Inspection', 'Inspeção', 'Inspección'), T('artifacts and progress are checked often to detect problems', 'artefatos e progresso são verificados com frequência para detectar problemas', 'los artefactos y el avance se revisan a menudo para detectar problemas')),
+               (T('Adaptation', 'Adaptação', 'Adaptación'), T('when something drifts outside acceptable limits, adjust as soon as possible', 'quando algo sai dos limites aceitáveis, ajuste o quanto antes', 'cuando algo se desvía de los límites aceptables, ajuste cuanto antes'))]
+    for i, (n, d) in enumerate(pillars):
+        x = 190 + i * 190
+        b += f"<rect x='{x}' y='138' width='160' height='160' rx='6' fill='#ffffff' stroke='{C['violet'][1]}' stroke-width='1.8'/>" + text(x + 80, 168, n[L], 13, 800, C['violet'][1]) + text(x + 80, 196, d[L], 10.5, 700, INK, wrapn=24)
+    b += f"<rect x='150' y='300' width='620' height='16' rx='4' fill='{C['violet'][0]}' stroke='{C['violet'][1]}'/>"
+    vals = [T('Commitment', 'Compromisso', 'Compromiso'), T('Focus', 'Foco', 'Foco'), T('Openness', 'Abertura', 'Apertura'), T('Respect', 'Respeito', 'Respeto'), T('Courage', 'Coragem', 'Coraje')]
+    for i, v in enumerate(vals):
+        x = 130 + i * 136
+        b += f"<rect x='{x}' y='326' width='124' height='40' rx='20' fill='{C['amber'][0]}' stroke='{C['amber'][1]}' stroke-width='1.4'/>" + text(x + 62, 351, v[L], 12, 800, C['amber'][1])
+    b += text(W / 2, 396, T('The five values are the foundation: when the team lives them, the pillars come to life and trust grows.', 'Os cinco valores são a base: quando o time os vive, os pilares ganham vida e a confiança cresce.', 'Los cinco valores son la base: cuando el equipo los vive, los pilares cobran vida y la confianza crece.')[L], 11.5, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v7-ch10-framework': v7_ch10_framework, 'v7-ch10-team': v7_ch10_team, 'v7-ch10-events': v7_ch10_events, 'v7-ch10-artifacts': v7_ch10_artifacts, 'v7-ch10-pillars': v7_ch10_pillars})
