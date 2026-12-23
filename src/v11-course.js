@@ -441,7 +441,7 @@
       <div class="cr-hero"><div class="cr-hero-t">${volSel(A)}<span class="cr-kicker">${t(T.course)}</span><h1>${t(T.title)}</h1><p class="cr-sub">${t(T.sub)}</p><p>${t(T.intro)}</p>
         <div class="cr-stats"><span><b>${UNITS.length}</b> ${t(T.units)}</span><span><b>${Math.round(mins / 60)}</b> ${t(T.hours)}</span><span><b>${labs.length}</b> ${t(T.labs)}</span><span><b>2</b> ${t(T.exams)}</span></div></div>
         <div class="cr-prog"><h3>${t(T.yourProg)}</h3><div class="cr-big">${ring(Math.round(done / UNITS.length * 100), 92)}<div><b>${done}/${UNITS.length}</b><small>${t(T.unitsDone)}</small></div></div>
-          <p>${t(T.grade)}: <b>${g.total}%</b></p><button class="btn cr-cont" data-go="${PFX()}${nextN}">${done || Object.keys(st(A)).length ? t(T.contNext) + ': ' + t(T.unit) + ' ' + nextN : t(T.start)} →</button></div></div>
+          <p>${t(T.grade)}: <b>${g.total}%</b></p><button class="btn cr-cont" data-go="${PFX()}${nextN}">${done || Object.keys(st(A)).length ? t(T.contNext) + ': ' + t(T.unit) + ' ' + nextN : t(T.start)} →</button><button class="btn ghost cr-book" data-go="read-${VOL}">${UIC('book', 16)} ${t(TL('Read as a book · Audiobook|Ler como livro · Audiolivro|Leer como libro · Audiolibro'))}</button></div></div>
       ${offline ? `<div class="fb bad">${t(T.offline)}</div>` : ''}
       <h2>${t(T.unitsH)}</h2>
       <div class="cr-units">${UNITS.map((u, i) => { const n = i + 1; const c = chap(lang, n) || chap('en', n); const s = unitState(A, n); return ready[i]
@@ -481,7 +481,7 @@
         <p>${t(TL(`Every chapter opens here to read or listen to, with its figures, review questions with model answers, a practice quiz and matching labs.|Cada capítulo abre aqui para ler ou ouvir, com figuras, questões de revisão com respostas modelo, um quiz de prática e laboratórios relacionados.|Cada capítulo se abre aquí para leer o escuchar, con sus figuras, preguntas de repaso con respuestas modelo, un cuestionario de práctica y laboratorios relacionados.`))}</p>
         <div class="cr-stats"><span><b>${nReady}</b> ${t(TL('chapters|capítulos|capítulos'))}</span><span><b>${Math.round(mins / 60)}</b> ${t(T.hours)}</span><span><b>${qn}</b> ${t(T.tabRev).toLowerCase()}</span></div></div>
         <div class="cr-prog"><h3>${t(T.yourProg)}</h3><div class="cr-big">${ring(Math.round(done / UNITS.length * 100), 92)}<div><b>${done}/${UNITS.length}</b><small>${t(T.unitsDone)}</small></div></div>
-          <button class="btn cr-cont" data-go="${PFX()}${nextN}">${done || Object.keys(st(A)).length ? t(T.contNext) + ': ' + t(T.unit) + ' ' + nextN : t(T.start)} →</button></div></div>
+          <button class="btn cr-cont" data-go="${PFX()}${nextN}">${done || Object.keys(st(A)).length ? t(T.contNext) + ': ' + t(T.unit) + ' ' + nextN : t(T.start)} →</button><button class="btn ghost cr-book" data-go="read-${VOL}">${UIC('book', 16)} ${t(TL('Read as a book · Audiobook|Ler como livro · Audiolivro|Leer como libro · Audiolibro'))}</button></div></div>
       ${!ix ? `<div class="fb bad">${t(T.offline)}</div>` : ''}
       <h2>${t(TL('Chapters|Capítulos|Capítulos'))}</h2>
       <div class="cr-units">${UNITS.map((u, i) => { const n = i + 1; const c = chap(lang, n) || chap('en', n); const s = unitState(A, n); return ready[i]
