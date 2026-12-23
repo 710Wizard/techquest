@@ -1423,3 +1423,135 @@ def v7_ch13_elicit(L):
 
 
 FIGS.update({'v7-ch13-vision': v7_ch13_vision, 'v7-ch13-discovery': v7_ch13_discovery, 'v7-ch13-kano': v7_ch13_kano, 'v7-ch13-reqtypes': v7_ch13_reqtypes, 'v7-ch13-elicit': v7_ch13_elicit})
+
+
+# ---------------------------------------------------------------- Chapter 14: Architecture fundamentals
+def v7_ch14_qa(L):
+    title = T('Quality attributes: scenarios and trade-offs', 'Atributos de qualidade: cenários e trade-offs', 'Atributos de calidad: escenarios y compromisos')[L]
+    W, H = 920, 440; b = text(W / 2, 30, title, 19, 700)
+    parts = [('slate', T('Source', 'Origem', 'Origen'), T('20,000 tourists', '20.000 turistas', '20.000 turistas')),
+             ('blue', T('Stimulus', 'Estímulo', 'Estímulo'), T('search for hotels on New Year\'s Eve', 'buscam hotéis no réveillon', 'buscan hoteles en Nochevieja')),
+             ('violet', T('Artifact', 'Artefato', 'Artefacto'), T('search service', 'serviço de busca', 'servicio de búsqueda')),
+             ('amber', T('Environment', 'Ambiente', 'Entorno'), T('peak season, normal operation', 'alta temporada, operação normal', 'temporada alta, funcionamiento normal')),
+             ('teal', T('Response', 'Resposta', 'Respuesta'), T('results are returned', 'os resultados são devolvidos', 'se devuelven los resultados')),
+             ('green', T('Measure', 'Medida', 'Medida'), T('95% in under 1.5 s', '95% em menos de 1,5 s', '95% en menos de 1,5 s'))]
+    for i, (col, n, d) in enumerate(parts):
+        x = 22 + i * 148
+        b += box(x, 56, 134, 100, col, 12) + text(x + 67, 84, n[L], 13, 800, C[col][1] if col != 'slate' else INK) + text(x + 67, 112, d[L], 10.8, 700, INK, wrapn=18)
+        if i < 5:
+            b += arrow(x + 134, 106, x + 148, 106)
+    b += text(W / 2, 182, T('A quality attribute scenario turns "it must be fast" into something you can design and test.', 'Um cenário de atributo de qualidade transforma "precisa ser rápido" em algo que se pode projetar e testar.', 'Un escenario de atributo de calidad convierte "debe ser rápido" en algo que se puede diseñar y probar.')[L], 11.5, 800, INK)
+    qa = [T('Performance', 'Desempenho', 'Rendimiento'), T('Availability', 'Disponibilidade', 'Disponibilidad'), T('Scalability', 'Escalabilidade', 'Escalabilidad'), T('Security', 'Segurança', 'Seguridad'),
+          T('Maintainability', 'Manutenibilidade', 'Mantenibilidad'), T('Usability', 'Usabilidade', 'Usabilidad'), T('Portability', 'Portabilidade', 'Portabilidad'), T('Interoperability', 'Interoperabilidade', 'Interoperabilidad'),
+          T('Testability', 'Testabilidade', 'Capacidad de prueba'), T('Deployability', 'Implantabilidade', 'Desplegabilidad'), T('Observability', 'Observabilidade', 'Observabilidad'), T('Cost', 'Custo', 'Costo')]
+    for i, q in enumerate(qa):
+        x = 40 + (i % 6) * 142; y = 204 + (i // 6) * 44
+        b += f"<rect x='{x}' y='{y}' width='130' height='34' rx='17' fill='{C['blue'][0]}' stroke='{C['blue'][1]}'/>" + text(x + 65, y + 22, q[L], 11, 800, C['blue'][1])
+    tr = [(T('more security', 'mais segurança', 'más seguridad'), T('less usability, more latency', 'menos usabilidade, mais latência', 'menos usabilidad, más latencia')),
+          (T('more availability (replicas)', 'mais disponibilidade (réplicas)', 'más disponibilidad (réplicas)'), T('more cost, harder consistency', 'mais custo, consistência mais difícil', 'más costo, coherencia más difícil')),
+          (T('more scalability (microservices)', 'mais escalabilidade (microsserviços)', 'más escalabilidad (microservicios)'), T('more operational complexity', 'mais complexidade operacional', 'más complejidad operativa'))]
+    b += text(W / 2, 322, T('Every architecture decision is a trade-off', 'Toda decisão de arquitetura é um trade-off', 'Toda decisión de arquitectura es un compromiso')[L], 13.5, 800, INK)
+    for i, (a, c) in enumerate(tr):
+        x = 30 + i * 296
+        b += f"<rect x='{x}' y='338' width='280' height='70' rx='10' fill='{C['amber'][0]}' stroke='{C['amber'][1]}'/>" + text(x + 140, 362, '↑ ' + a[L], 11.5, 800, C['green'][1]) + text(x + 140, 390, '↓ ' + c[L], 11.5, 800, C['rose'][1])
+    return svg(W, H, b, title)
+
+
+def v7_ch14_styles(L):
+    title = T('Common architecture styles', 'Estilos de arquitetura comuns', 'Estilos de arquitectura habituales')[L]
+    W, H = 920, 480; b = text(W / 2, 30, title, 19, 700)
+    def cell(x, y, w, h, col, n, d):
+        return box(x, y, w, h, col, 12) + text(x + w / 2, y + 22, n, 13, 800, C[col][1]) + text(x + w / 2, y + h - 54, d, 10.5, 700, INK, wrapn=40)
+    b += cell(20, 50, 280, 200, 'blue', T('Layered monolith', 'Monolito em camadas', 'Monolito en capas')[L], T('one deployable unit; simple to start; scales and changes as a whole', 'uma única unidade implantável; simples de começar; escala e muda como um todo', 'una sola unidad desplegable; sencillo al empezar; escala y cambia como un todo')[L])
+    for i, l in enumerate([T('presentation', 'apresentação', 'presentación'), T('business logic', 'lógica de negócio', 'lógica de negocio'), T('data access', 'acesso a dados', 'acceso a datos')]):
+        b += f"<rect x='70' y='{82 + i * 32}' width='180' height='26' rx='4' fill='#ffffff' stroke='{C['blue'][1]}'/>" + text(160, 100 + i * 32, l[L], 10.5, 700, INK)
+    b += cell(320, 50, 280, 200, 'teal', T('Modular monolith', 'Monolito modular', 'Monolito modular')[L], T('one deployment, but strong internal module boundaries; a good default', 'uma implantação, mas com fronteiras fortes entre módulos; um bom padrão', 'un despliegue, pero con límites fuertes entre módulos; una buena opción por defecto')[L])
+    b += f"<rect x='350' y='80' width='220' height='94' rx='6' fill='#ffffff' stroke='{C['teal'][1]}'/>"
+    for i, m in enumerate([T('search', 'busca', 'búsqueda'), T('booking', 'reservas', 'reservas'), T('payments', 'pagamentos', 'pagos'), T('accounts', 'contas', 'cuentas')]):
+        x = 360 + (i % 2) * 106; y = 86 + (i // 2) * 42
+        b += f"<rect x='{x}' y='{y}' width='96' height='36' rx='6' fill='{C['teal'][0]}' stroke='{C['teal'][1]}'/>" + text(x + 48, y + 23, m[L], 10.5, 800, C['teal'][1])
+    b += cell(620, 50, 280, 200, 'violet', T('Microservices', 'Microsserviços', 'Microservicios')[L], T('small services deployed independently, each with its own data; flexible but complex to operate', 'serviços pequenos implantados de forma independente, cada um com seus dados; flexível, mas complexo de operar', 'servicios pequeños desplegados por separado, cada uno con sus datos; flexible pero complejo de operar')[L])
+    for i in range(4):
+        x = 650 + (i % 2) * 116; y = 82 + (i // 2) * 46
+        b += f"<rect x='{x}' y='{y}' width='70' height='34' rx='6' fill='#ffffff' stroke='{C['violet'][1]}'/>" + f"<ellipse cx='{x + 88}' cy='{y + 17}' rx='12' ry='14' fill='{C['violet'][0]}' stroke='{C['violet'][1]}'/>"
+        b += text(x + 35, y + 22, ['API', 'svc', 'svc', 'svc'][i], 10.5, 800, C['violet'][1])
+    b += cell(20, 266, 430, 180, 'amber', T('Event-driven', 'Orientada a eventos', 'Orientada a eventos')[L], T('producers publish events; consumers react independently; loose coupling, eventual consistency', 'produtores publicam eventos; consumidores reagem de forma independente; baixo acoplamento, consistência eventual', 'los productores publican eventos; los consumidores reaccionan por separado; bajo acoplamiento, coherencia eventual')[L])
+    b += f"<rect x='40' y='300' width='100' height='40' rx='6' fill='#ffffff' stroke='{C['amber'][1]}'/>" + text(90, 325, T('booking', 'reservas', 'reservas')[L], 10.5, 800, INK)
+    b += f"<rect x='170' y='304' width='120' height='32' rx='16' fill='{C['amber'][0]}' stroke='{C['amber'][1]}'/>" + text(230, 324, T('event broker', 'broker de eventos', 'bróker de eventos')[L], 10.5, 800, C['amber'][1]) + arrow(140, 320, 170, 320)
+    for i, c in enumerate([T('e-mail', 'e-mail', 'correo'), T('loyalty', 'fidelidade', 'fidelización'), T('analytics', 'análises', 'analítica')]):
+        b += arrow(290, 320, 320, 290 + i * 26) + f"<rect x='320' y='{278 + i * 26}' width='110' height='22' rx='5' fill='#ffffff' stroke='{C['amber'][1]}'/>" + text(375, 293 + i * 26, c[L], 10, 700, INK)
+    b += cell(470, 266, 430, 180, 'green', T('Serverless', 'Serverless', 'Serverless')[L], T('functions run on demand; the provider manages servers and scaling; pay per use; watch cold starts and lock-in', 'funções rodam sob demanda; o provedor gerencia servidores e escala; paga-se pelo uso; atenção a cold starts e dependência', 'las funciones se ejecutan bajo demanda; el proveedor gestiona servidores y escala; pago por uso; cuidado con los arranques en frío y la dependencia')[L])
+    b += f"<rect x='500' y='300' width='110' height='38' rx='6' fill='#ffffff' stroke='{C['green'][1]}'/>" + text(555, 324, T('photo upload', 'envio de foto', 'subida de foto')[L], 10.5, 700, INK) + arrow(610, 319, 650, 319)
+    b += f"<path d='M650,300 L700,300 L715,319 L700,338 L650,338 Z' fill='{C['green'][0]}' stroke='{C['green'][1]}'/>" + text(680, 323, 'λ', 15, 800, C['green'][1]) + arrow(715, 319, 750, 319) + f"<rect x='750' y='300' width='120' height='38' rx='6' fill='#ffffff' stroke='{C['green'][1]}'/>" + text(810, 324, T('thumbnails', 'miniaturas', 'miniaturas')[L], 10.5, 700, INK)
+    return svg(W, H, b, title)
+
+
+def v7_ch14_c4(L):
+    title = T('The C4 model: zooming into an architecture', 'O modelo C4: aproximando a arquitetura', 'El modelo C4: acercarse a una arquitectura')[L]
+    W, H = 920, 440; b = text(W / 2, 30, title, 19, 700)
+    lv = [('slate', '1 · ' + T('System context', 'Contexto do sistema', 'Contexto del sistema')[L], T('the system as one box, its users and the other systems it talks to', 'o sistema como uma caixa, seus usuários e os outros sistemas com que conversa', 'el sistema como una caja, sus usuarios y los demás sistemas con los que habla')[L], T('for everyone', 'para todos', 'para todos')[L]),
+          ('blue', '2 · ' + T('Containers', 'Contêineres', 'Contenedores')[L], T('the deployable parts: web app, mobile app, API, database, queue', 'as partes implantáveis: app web, app móvel, API, banco de dados, fila', 'las partes desplegables: app web, app móvil, API, base de datos, cola')[L], T('architects, developers, ops', 'arquitetos, desenvolvedores, operação', 'arquitectos, desarrolladores, operaciones')[L]),
+          ('violet', '3 · ' + T('Components', 'Componentes', 'Componentes')[L], T('the main building blocks inside one container and their responsibilities', 'os principais blocos dentro de um contêiner e suas responsabilidades', 'los bloques principales dentro de un contenedor y sus responsabilidades')[L], T('developers', 'desenvolvedores', 'desarrolladores')[L]),
+          ('green', '4 · ' + T('Code', 'Código', 'Código')[L], T('classes and functions; usually generated by tools, rarely drawn by hand', 'classes e funções; em geral geradas por ferramentas, raramente desenhadas à mão', 'clases y funciones; normalmente generadas por herramientas, rara vez dibujadas a mano')[L], T('developers', 'desenvolvedores', 'desarrolladores')[L])]
+    for i, (col, n, d, aud) in enumerate(lv):
+        x = 30 + i * 30; y = 56 + i * 30; w = 520 - i * 60; h = 330 - i * 60
+        b += f"<rect x='{x}' y='{y}' width='{w}' height='{h}' rx='12' fill='{C[col][0]}' stroke='{C[col][1]}' stroke-width='1.8'/>" + text(x + 14, y + 22, n, 12.5, 800, C[col][1] if col != 'slate' else INK, anchor='start')
+        b += text(600, 80 + i * 86, n, 13, 800, C[col][1] if col != 'slate' else INK, anchor='start') + text(600, 102 + i * 86, d, 10.8, 700, INK, anchor='start', wrapn=46) + text(600, 136 + i * 86, '👁 ' + aud, 10, 700, MUTED, anchor='start')
+    b += f"<circle cx='300' cy='290' r='18' fill='#ffffff' stroke='{C['green'][1]}' stroke-width='2'/><line x1='313' y1='303' x2='332' y2='322' stroke='{C['green'][1]}' stroke-width='4'/>"
+    b += text(W / 2, 420, T('Like a map app: zoom in only as far as your audience needs. Add a key to every diagram.', 'Como um app de mapas: aproxime só o quanto o público precisa. Ponha uma legenda em todo diagrama.', 'Como una app de mapas: acérquese solo lo que necesite su público. Ponga una leyenda en cada diagrama.')[L], 11.5, 800, INK)
+    return svg(W, H, b, title)
+
+
+def v7_ch14_coupling(L):
+    title = T('Coupling and cohesion', 'Acoplamento e coesão', 'Acoplamiento y cohesión')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    def grp(x, n, col, pts):
+        o = f"<rect x='{x}' y='70' width='180' height='220' rx='14' fill='{C[col][0]}' stroke='{C[col][1]}' stroke-width='1.5'/>" + text(x + 90, 92, n, 12, 800, C[col][1])
+        for (px, py, s) in pts:
+            o += f"<rect x='{x + px - 22}' y='{py - 12}' width='44' height='24' rx='5' fill='#ffffff' stroke='{C[col][1]}'/>" + text(x + px, py + 4, s, 10, 800, INK)
+        return o
+    b += text(220, 58, T('Tightly coupled, low cohesion', 'Alto acoplamento, baixa coesão', 'Alto acoplamiento, baja cohesión')[L], 13.5, 800, C['rose'][1])
+    A = [(50, 130, 'pay'), (130, 130, 'mail'), (50, 200, 'room'), (130, 200, 'user'), (90, 260, 'tour')]
+    B = [(50, 130, 'tour'), (130, 130, 'pay'), (50, 200, 'user'), (130, 200, 'room'), (90, 260, 'mail')]
+    b += grp(30, 'A', 'rose', A) + grp(230, 'B', 'rose', B)
+    for (p1, p2) in [((30 + 130, 130), (230 + 50, 130)), ((30 + 50, 200), (230 + 130, 200)), ((30 + 130, 200), (230 + 50, 200)), ((30 + 90, 260), (230 + 50, 130)), ((30 + 50, 130), (230 + 130, 130)), ((30 + 130, 130), (230 + 90, 260))]:
+        b += f"<line x1='{p1[0]}' y1='{p1[1]}' x2='{p2[0]}' y2='{p2[1]}' stroke='{C['rose'][1]}' stroke-width='1.6'/>"
+    b += text(700, 58, T('Loosely coupled, high cohesion', 'Baixo acoplamento, alta coesão', 'Bajo acoplamiento, alta cohesión')[L], 13.5, 800, C['green'][1])
+    b += grp(500, T('payments', 'pagamentos', 'pagos')[L], 'green', [(50, 130, 'pay'), (130, 130, 'pay'), (90, 200, 'pay')])
+    b += grp(710, T('booking', 'reservas', 'reservas')[L], 'green', [(50, 130, 'room'), (130, 130, 'tour'), (90, 200, 'room')])
+    b += f"<line x1='680' y1='180' x2='710' y2='180' stroke='{C['green'][1]}' stroke-width='2.4' marker-end='url(#ar)'/>" + text(695, 172, 'API', 10, 800, C['green'][1])
+    notes = [T('Coupling: how much a module depends on others. Low coupling lets you change one part without breaking the rest.', 'Acoplamento: quanto um módulo depende dos outros. Baixo acoplamento permite mudar uma parte sem quebrar o resto.', 'Acoplamiento: cuánto depende un módulo de otros. Un bajo acoplamiento permite cambiar una parte sin romper el resto.'),
+             T('Cohesion: how closely the parts of a module belong together. High cohesion: one clear responsibility.', 'Coesão: quanto as partes de um módulo pertencem juntas. Alta coesão: uma responsabilidade clara.', 'Cohesión: cuánto pertenecen juntas las partes de un módulo. Alta cohesión: una responsabilidad clara.'),
+             T('Aim for high cohesion inside modules and few, well-defined interfaces between them. Avoid dependency cycles.', 'Busque alta coesão dentro dos módulos e poucas interfaces bem definidas entre eles. Evite ciclos de dependência.', 'Busque alta cohesión dentro de los módulos y pocas interfaces bien definidas entre ellos. Evite los ciclos de dependencia.')]
+    for i, t in enumerate(notes):
+        b += text(W / 2, 320 + i * 30, t[L], 11.5, 700 if i < 2 else 800, INK)
+    return svg(W, H, b, title)
+
+
+def v7_ch14_adr(L):
+    title = T('Architecture decision records and technical debt', 'Registros de decisão de arquitetura e dívida técnica', 'Registros de decisiones de arquitectura y deuda técnica')[L]
+    W, H = 920, 440; b = text(W / 2, 30, title, 19, 700)
+    b += f"<rect x='30' y='54' width='420' height='360' rx='8' fill='#ffffff' stroke='{INK}' stroke-width='1.5'/>" + f"<rect x='30' y='54' width='420' height='34' rx='8' fill='{C['slate'][0]}' stroke='{INK}' stroke-width='1.5'/>"
+    b += text(46, 77, 'ADR-007 · ' + T('Keep a modular monolith; extract search', 'Manter monolito modular; extrair a busca', 'Mantener el monolito modular; extraer la búsqueda')[L], 12.5, 800, INK, anchor='start')
+    rows = [(T('Status', 'Status', 'Estado'), T('Accepted · 2026-03-10', 'Aceito · 2026-03-10', 'Aceptado · 2026-03-10')),
+            (T('Context', 'Contexto', 'Contexto'), T('Search is 80% of peak traffic; team of 9; little experience running distributed systems.', 'A busca é 80% do tráfego de pico; time de 9; pouca experiência com sistemas distribuídos.', 'La búsqueda es el 80% del tráfico punta; equipo de 9; poca experiencia con sistemas distribuidos.')),
+            (T('Decision', 'Decisão', 'Decisión'), T('Split the monolith into modules; move only search to a separate, scalable service with a read replica.', 'Dividir o monolito em módulos; levar só a busca para um serviço separado e escalável, com réplica de leitura.', 'Dividir el monolito en módulos; llevar solo la búsqueda a un servicio separado y escalable, con réplica de lectura.')),
+            (T('Alternatives', 'Alternativas', 'Alternativas'), T('full microservices (rejected: too complex now); bigger servers (rejected: does not solve peaks).', 'microsserviços completos (rejeitado: complexo demais agora); servidores maiores (rejeitado: não resolve os picos).', 'microservicios completos (rechazado: demasiado complejo ahora); servidores más grandes (rechazado: no resuelve los picos).')),
+            (T('Consequences', 'Consequências', 'Consecuencias'), T('+ search scales alone; − two deployments; − search data is eventually consistent (seconds).', '+ a busca escala sozinha; − duas implantações; − dados da busca com consistência eventual (segundos).', '+ la búsqueda escala sola; − dos despliegues; − datos de búsqueda con coherencia eventual (segundos).'))]
+    y = 112
+    for k, v in rows:
+        b += text(46, y, k[L], 11.5, 800, C['blue'][1], anchor='start') + text(150, y, v[L], 10.8, 700, INK, anchor='start', wrapn=44)
+        y += 60 if len(v[L]) > 44 else 34
+    b += text(675, 70, T('Technical debt quadrant (after Martin Fowler)', 'Quadrante da dívida técnica (segundo Martin Fowler)', 'Cuadrante de la deuda técnica (según Martin Fowler)')[L], 12.5, 800, INK)
+    q = [('rose', T('Reckless + deliberate', 'Imprudente + deliberada', 'Imprudente + deliberada'), T('"No time for design."', '"Não dá tempo de projetar."', '"No hay tiempo para diseñar."')),
+         ('amber', T('Prudent + deliberate', 'Prudente + deliberada', 'Prudente + deliberada'), T('"Ship now, fix it next quarter, and track it."', '"Lançar agora, corrigir no próximo trimestre e registrar."', '"Publicar ahora, corregir el próximo trimestre y registrarlo."')),
+         ('rose', T('Reckless + inadvertent', 'Imprudente + inadvertida', 'Imprudente + inadvertida'), T('"What\'s a module boundary?"', '"O que é fronteira de módulo?"', '"¿Qué es un límite de módulo?"')),
+         ('green', T('Prudent + inadvertent', 'Prudente + inadvertida', 'Prudente + inadvertida'), T('"Now we know how we should have done it."', '"Agora sabemos como deveríamos ter feito."', '"Ahora sabemos cómo deberíamos haberlo hecho."'))]
+    for i, (col, n, d) in enumerate(q):
+        x = 480 + (i % 2) * 200; y = 90 + (i // 2) * 134
+        b += box(x, y, 190, 124, col, 10) + text(x + 95, y + 28, n[L], 11.5, 800, C[col][1], wrapn=24) + text(x + 95, y + 74, d[L], 11, 700, INK, wrapn=24)
+    b += text(675, 380, T('Record debt in a register, with its cost ("interest") and a plan to repay it.', 'Registre a dívida, com o seu custo ("juros") e um plano para pagá-la.', 'Registre la deuda, con su costo ("intereses") y un plan para pagarla.')[L], 11, 700, MUTED, wrapn=56)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v7-ch14-qa': v7_ch14_qa, 'v7-ch14-styles': v7_ch14_styles, 'v7-ch14-c4': v7_ch14_c4, 'v7-ch14-coupling': v7_ch14_coupling, 'v7-ch14-adr': v7_ch14_adr})
