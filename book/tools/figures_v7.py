@@ -555,3 +555,142 @@ def v7_ch06_contracts(L):
 
 
 FIGS.update({'v7-ch06-raci': v7_ch06_raci, 'v7-ch06-budget': v7_ch06_budget, 'v7-ch06-scurve': v7_ch06_scurve, 'v7-ch06-procure': v7_ch06_procure, 'v7-ch06-contracts': v7_ch06_contracts})
+
+
+# ---------------------------------------------------------------- Chapter 7: risk, issues and quality
+def v7_ch07_pimatrix(L):
+    title = T('Probability and impact matrix', 'Matriz de probabilidade e impacto', 'Matriz de probabilidad e impacto')[L]
+    W, H = 920, 470; b = text(W / 2, 30, title, 19, 700)
+    x0, y0, c = 150, 60, 66
+    for i in range(5):          # impact columns 1..5
+        for j in range(5):      # probability rows 5..1 top to bottom
+            p, imp = 5 - j, i + 1; sc = p * imp
+            col = 'rose' if sc >= 12 else 'amber' if sc >= 6 or imp == 5 else 'green'
+            b += f"<rect x='{x0 + i * c}' y='{y0 + j * c}' width='{c - 4}' height='{c - 4}' rx='6' fill='{C[col][0]}' stroke='{C[col][1]}' stroke-width='1.2'/>" + text(x0 + i * c + c / 2 - 2, y0 + j * c + 20, str(sc), 11, 700, C[col][1])
+    for k in range(5):
+        b += text(x0 - 14, y0 + k * c + c / 2 + 2, str(5 - k), 12, 800, INK, anchor='end') + text(x0 + k * c + c / 2 - 2, y0 + 5 * c + 16, str(k + 1), 12, 800, INK)
+    b += text(x0 + 2.5 * c, y0 + 5 * c + 40, T('Impact →', 'Impacto →', 'Impacto →')[L], 12.5, 800, INK)
+    b += f"<text x='{x0 - 50}' y='{y0 + 2.5 * c}' font-size='12.5' font-weight='800' fill='{INK}' text-anchor='middle' {FONT} transform='rotate(-90 {x0 - 50} {y0 + 2.5 * c})'>{esc(T('Probability →', 'Probabilidade →', 'Probabilidad →')[L])}</text>"
+    pts = [('R1', 4, 3), ('R2', 3, 5), ('R3', 2, 4), ('R4', 3, 2), ('R5', 2, 3), ('R6', 3, 4)]
+    off = {'R6': -14, 'R2': 0, 'R4': 0}
+    for rid, p, imp in pts:
+        cx = x0 + (imp - 1) * c + c / 2 - 2 + (12 if rid == 'R6' else 0); cy = y0 + (5 - p) * c + c / 2 + 8
+        if rid == 'R5':
+            cx -= 12
+        b += f"<circle cx='{cx}' cy='{cy}' r='13' fill='#ffffff' stroke='{INK}' stroke-width='1.6'/>" + text(cx, cy + 4, rid, 10, 800, INK)
+    items = [('R1', T('Weak Wi-Fi in older stores', 'Wi-Fi fraco nas lojas antigas', 'Wifi débil en tiendas antiguas')),
+             ('R2', T('Payment certification delayed', 'Certificação de pagamento atrasa', 'Certificación de pagos retrasada')),
+             ('R3', T('Lead developer leaves', 'Desenvolvedor líder sai', 'El desarrollador principal se va')),
+             ('R4', T('Staff resist new screens', 'Equipe resiste às novas telas', 'El personal rechaza las pantallas')),
+             ('R5', T('Card terminals arrive late', 'Maquininhas chegam atrasadas', 'Terminales de tarjeta llegan tarde')),
+             ('R6', T('Loyalty points calculated wrong', 'Pontos de fidelidade errados', 'Puntos de fidelidad mal calculados'))]
+    for k, (rid, s) in enumerate(items):
+        y = 76 + k * 34
+        b += f"<circle cx='{530}' cy='{y}' r='12' fill='#ffffff' stroke='{INK}' stroke-width='1.4'/>" + text(530, y + 4, rid, 9.5, 800, INK) + text(552, y + 5, s[L], 12, 700, INK, anchor='start')
+    leg = [('rose', T('High (12+): respond now, owner reports weekly', 'Alto (12+): responder já, dono reporta toda semana', 'Alto (12+): responder ya, el dueño informa cada semana')),
+           ('amber', T('Medium (6–11, or impact 5): plan a response', 'Médio (6–11, ou impacto 5): planejar resposta', 'Medio (6–11, o impacto 5): planificar respuesta')),
+           ('green', T('Low: accept and watch list', 'Baixo: aceitar e lista de observação', 'Bajo: aceptar y lista de vigilancia'))]
+    for k, (col, s) in enumerate(leg):
+        y = 300 + k * 34
+        b += f"<rect x='520' y='{y - 12}' width='22' height='18' rx='4' fill='{C[col][0]}' stroke='{C[col][1]}'/>" + text(552, y + 2, s[L], 11.5, 700, INK, anchor='start')
+    b += text(W / 2, 452, T('Score = probability × impact. A catastrophic impact deserves attention even when the score is low.', 'Pontuação = probabilidade × impacto. Um impacto catastrófico merece atenção mesmo com pontuação baixa.', 'Puntuación = probabilidad × impacto. Un impacto catastrófico merece atención aunque la puntuación sea baja.')[L], 11.5, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v7_ch07_responses(L):
+    title = T('Risk response strategies', 'Estratégias de resposta a riscos', 'Estrategias de respuesta a riesgos')[L]
+    W, H = 920, 450; b = text(W / 2, 30, title, 19, 700)
+    thr = [('Avoid', 'Evitar', 'Evitar', 'Change the plan so the risk can\'t happen', 'Mudar o plano para o risco não acontecer', 'Cambiar el plan para que no pueda ocurrir'),
+           ('Mitigate', 'Mitigar', 'Mitigar', 'Lower the probability or the impact', 'Reduzir a probabilidade ou o impacto', 'Reducir la probabilidad o el impacto'),
+           ('Transfer', 'Transferir', 'Transferir', 'Pass the impact to a third party: insurance, contract', 'Passar o impacto a terceiros: seguro, contrato', 'Pasar el impacto a un tercero: seguro, contrato'),
+           ('Accept', 'Aceitar', 'Aceptar', 'Do nothing now; maybe a contingency plan', 'Nada agora; talvez um plano de contingência', 'Nada ahora; quizá un plan de contingencia')]
+    opp = [('Exploit', 'Explorar', 'Explotar', 'Make sure the opportunity happens', 'Garantir que a oportunidade aconteça', 'Asegurar que la oportunidad ocurra'),
+           ('Enhance', 'Melhorar', 'Mejorar', 'Raise its probability or benefit', 'Aumentar a probabilidade ou o benefício', 'Aumentar su probabilidad o beneficio'),
+           ('Share', 'Compartilhar', 'Compartir', 'Partner with someone better placed to capture it', 'Unir-se a quem tem mais condições de aproveitá-la', 'Asociarse con quien pueda aprovecharla mejor'),
+           ('Accept', 'Aceitar', 'Aceptar', 'Take it if it comes, without effort', 'Aproveitar se vier, sem esforço', 'Aprovecharla si llega, sin esfuerzo')]
+    LI = {'en': 0, 'pt': 1, 'es': 2}[L]
+    for col_i, (hdr, rows, col) in enumerate([(T('Threats (negative risks)', 'Ameaças (riscos negativos)', 'Amenazas (riesgos negativos)'), thr, 'rose'), (T('Opportunities (positive risks)', 'Oportunidades (riscos positivos)', 'Oportunidades (riesgos positivos)'), opp, 'green')]):
+        x = 30 + col_i * 450
+        b += text(x + 205, 70, hdr[L], 14, 800, C[col][1])
+        for k, r in enumerate(rows):
+            y = 86 + k * 70
+            b += box(x, y, 410, 60, col, 10) + text(x + 16, y + 26, r[LI], 14, 800, C[col][1], anchor='start') + text(x + 16, y + 46, r[3 + LI], 11, 700, INK, anchor='start', wrapn=58)
+    b += box(30, 378, 860, 54, 'violet', 10) + text(460, 400, T('Escalate: when the risk is outside the project\'s authority, hand it to the program, portfolio or sponsor, and record who owns it now.', 'Escalar: quando o risco está fora da autoridade do projeto, passe-o ao programa, ao portfólio ou ao patrocinador e registre quem é o dono agora.', 'Escalar: cuando el riesgo está fuera de la autoridad del proyecto, páselo al programa, al portafolio o al patrocinador y registre quién es ahora el dueño.')[L], 11.5, 700, INK, wrapn=120)
+    return svg(W, H, b, title)
+
+
+def v7_ch07_riskissue(L):
+    title = T('From risk to issue', 'Do risco ao problema', 'Del riesgo al incidente')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    steps = [('blue', T('Identify', 'Identificar', 'Identificar'), T('brainstorming, checklists, SWOT, assumptions, lessons learned', 'brainstorming, listas, SWOT, premissas, lições aprendidas', 'lluvia de ideas, listas, DAFO, supuestos, lecciones aprendidas')),
+             ('violet', T('Analyze', 'Analisar', 'Analizar'), T('probability, impact, score; EMV for the money', 'probabilidade, impacto, pontuação; VME para o dinheiro', 'probabilidad, impacto, puntuación; VME para el dinero')),
+             ('amber', T('Plan responses', 'Planejar respostas', 'Planificar respuestas'), T('strategy, owner, trigger, contingency plan', 'estratégia, dono, gatilho, plano de contingência', 'estrategia, dueño, disparador, plan de contingencia')),
+             ('teal', T('Monitor', 'Monitorar', 'Monitorear'), T('review the register, watch triggers, find new risks', 'revisar o registro, observar gatilhos, achar novos riscos', 'revisar el registro, vigilar disparadores, hallar nuevos riesgos'))]
+    for i, (col, n, d) in enumerate(steps):
+        x = 30 + i * 220
+        b += box(x, 60, 200, 110, col, 12) + text(x + 100, 92, n[L], 14, 800, C[col][1]) + text(x + 100, 122, d[L], 11, 700, INK, wrapn=26)
+        if i < 3:
+            b += arrow(x + 200, 115, x + 220, 115)
+    b += arrow(800, 170, 800, 214)
+    b += box(560, 216, 330, 100, 'rose', 12) + text(725, 244, T('Trigger fires: the risk happens', 'O gatilho dispara: o risco acontece', 'Se activa el disparador: el riesgo ocurre')[L], 13, 800, C['rose'][1], wrapn=40) + text(725, 280, T('It is now an issue: log it, assign an owner, act on the contingency plan', 'Agora é um problema: registre, dê um dono, acione o plano de contingência', 'Ahora es un incidente: regístrelo, asigne dueño, active el plan de contingencia')[L], 11, 700, INK, wrapn=48)
+    b += box(30, 216, 500, 100, 'slate', 12) + text(280, 244, T('Risk register vs issue log', 'Registro de riscos vs registro de problemas', 'Registro de riesgos vs registro de incidentes')[L], 13, 800, INK) + text(280, 282, T('A risk might happen (future, uncertain). An issue has happened (now, certain). Issues no one foresaw need a workaround.', 'Um risco pode acontecer (futuro, incerto). Um problema já aconteceu (agora, certo). Problemas que ninguém previu exigem uma solução de contorno.', 'Un riesgo puede ocurrir (futuro, incierto). Un incidente ya ocurrió (ahora, seguro). Los incidentes que nadie previó requieren una solución alternativa.')[L], 11, 700, INK, wrapn=72)
+    b += text(W / 2, 352, T('Residual risk: what remains after the response. Secondary risk: a new risk created by the response.', 'Risco residual: o que sobra depois da resposta. Risco secundário: um novo risco criado pela resposta.', 'Riesgo residual: lo que queda tras la respuesta. Riesgo secundario: un riesgo nuevo creado por la respuesta.')[L], 12, 800, INK)
+    b += text(W / 2, 384, T('Risk appetite: how much risk the organization is willing to take. Tolerance and thresholds turn it into numbers.', 'Apetite a risco: quanto risco a organização aceita correr. Tolerância e limites o transformam em números.', 'Apetito de riesgo: cuánto riesgo está dispuesta a asumir la organización. La tolerancia y los umbrales lo convierten en números.')[L], 11.5, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v7_ch07_coq(L):
+    title = T('Cost of quality', 'Custo da qualidade', 'Costo de la calidad')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    cols = [('green', T('Cost of conformance', 'Custo da conformidade', 'Costo de conformidad'), T('money spent to avoid failures', 'dinheiro gasto para evitar falhas', 'dinero gastado para evitar fallos'),
+             [(T('Prevention', 'Prevenção', 'Prevención'), T('training, standards, design reviews, good tools', 'treinamento, padrões, revisões de projeto, boas ferramentas', 'formación, estándares, revisiones de diseño, buenas herramientas')),
+              (T('Appraisal', 'Avaliação', 'Evaluación'), T('testing, inspections, audits', 'testes, inspeções, auditorias', 'pruebas, inspecciones, auditorías'))]),
+            ('rose', T('Cost of nonconformance', 'Custo da não conformidade', 'Costo de no conformidad'), T('money lost because of failures', 'dinheiro perdido por causa das falhas', 'dinero perdido por los fallos'),
+             [(T('Internal failure', 'Falha interna', 'Fallo interno'), T('found before the customer: rework, scrap, retesting', 'achada antes do cliente: retrabalho, descarte, novo teste', 'hallado antes del cliente: retrabajo, desecho, nuevas pruebas')),
+              (T('External failure', 'Falha externa', 'Fallo externo'), T('found by the customer: support calls, refunds, lost reputation', 'achada pelo cliente: chamados, reembolsos, reputação perdida', 'hallado por el cliente: llamadas, reembolsos, reputación perdida'))])]
+    for i, (col, h, sub, items) in enumerate(cols):
+        x = 30 + i * 450
+        b += box(x, 56, 410, 250, col, 14) + text(x + 205, 86, h[L], 15, 800, C[col][1]) + text(x + 205, 108, sub[L], 11.5, 700, MUTED)
+        for k, (n, d) in enumerate(items):
+            y = 126 + k * 86
+            b += f"<rect x='{x + 16}' y='{y}' width='378' height='74' rx='10' fill='#ffffff' stroke='{C[col][1]}' stroke-width='1.2'/>" + text(x + 205, y + 26, n[L], 13, 800, C[col][1]) + text(x + 205, y + 52, d[L], 11, 700, INK, wrapn=56)
+    labels = [T('design', 'projeto', 'diseño'), T('build', 'construção', 'construcción'), T('test', 'teste', 'pruebas'), T('customer', 'cliente', 'cliente')]
+    vals = [1, 5, 10, 100]; ws = [96, 140, 140, 210]; x = 60
+    for k, (lb, v) in enumerate(zip(labels, vals)):
+        hh = 26 + k * 8; y = 382 - hh / 2
+        b += f"<rect x='{x}' y='{y:.0f}' width='{ws[k]}' height='{hh}' rx='8' fill='{C['amber'][0]}' stroke='{C['amber'][1]}' stroke-width='{1.2 + k * 0.5}'/>" + text(x + ws[k] / 2, 380, f'{lb[L]} ×{v}', 11.5 + k, 800, C['amber'][1])
+        if k < 3:
+            b += arrow(x + ws[k] + 4, 382, x + ws[k] + 34, 382)
+        x += ws[k] + 40
+    b += text(W / 2, 330, T('The later a defect is found, the more it costs to fix (illustrative):', 'Quanto mais tarde um defeito é achado, mais caro é corrigi-lo (ilustrativo):', 'Cuanto más tarde se halla un defecto, más cuesta corregirlo (ilustrativo):')[L], 12, 800, INK)
+    return svg(W, H, b, title)
+
+
+def v7_ch07_pareto(L):
+    title = T('Pareto chart of checkout defects', 'Gráfico de Pareto dos defeitos no caixa', 'Diagrama de Pareto de los defectos en caja')[L]
+    W, H = 920, 440; b = text(W / 2, 30, title, 19, 700)
+    cats = [(46, T('Card declined by mistake', 'Cartão recusado por engano', 'Tarjeta rechazada por error')), (31, T('Loyalty points wrong', 'Pontos errados', 'Puntos erróneos')), (14, T('Tablet loses Wi-Fi', 'Tablet perde Wi-Fi', 'Tableta pierde wifi')), (9, T('Printer jam', 'Impressora trava', 'Impresora atascada')),
+            (8, T('Slow after login', 'Lenta após login', 'Lenta tras iniciar')), (5, T('Wrong price', 'Preço errado', 'Precio erróneo')), (4, T('App closes', 'App fecha', 'App se cierra')), (3, T('Typo', 'Erro de digitação', 'Errata'))]
+    x0, y0, w, h = 90, 60, 720, 280
+    total = sum(c for c, _ in cats); bw = w / len(cats)
+    for v in range(0, 50, 10):
+        y = y0 + h - v / 50 * h
+        b += f"<line x1='{x0}' y1='{y:.1f}' x2='{x0 + w}' y2='{y:.1f}' stroke='{LINE}'/>" + text(x0 - 8, y + 4, str(v), 10.5, 600, MUTED, anchor='end')
+    for p in (0, 50, 80, 100):
+        y = y0 + h - p / 100 * h
+        b += text(x0 + w + 8, y + 4, f'{p}%', 10.5, 600, C['rose'][1], anchor='start')
+    y80 = y0 + h - 0.8 * h
+    b += f"<line x1='{x0}' y1='{y80:.1f}' x2='{x0 + w}' y2='{y80:.1f}' stroke='{C['rose'][1]}' stroke-dasharray='6 4' stroke-width='1.4'/>"
+    run = 0; pts = []
+    for i, (c, n) in enumerate(cats):
+        x = x0 + i * bw + 8; bh = c / 50 * h
+        col = 'blue' if i < 4 else 'slate'
+        b += f"<rect x='{x:.1f}' y='{y0 + h - bh:.1f}' width='{bw - 16:.1f}' height='{bh:.1f}' rx='3' fill='{C[col][0]}' stroke='{C[col][1]}' stroke-width='1.4'/>" + text(x + (bw - 16) / 2, y0 + h - bh + (16 if bh > 60 else -6), str(c), 11, 800, C[col][1])
+        b += text(x + (bw - 16) / 2, y0 + h + 18, n[L], 10, 700, INK, wrapn=13)
+        run += c; pts.append((x + (bw - 16) / 2, y0 + h - run / total * h))
+    b += f"<path d='M{' L'.join(f'{px:.1f},{py:.1f}' for px, py in pts)}' fill='none' stroke='{C['rose'][1]}' stroke-width='2.5'/>" + ''.join(f"<circle cx='{px:.1f}' cy='{py:.1f}' r='3.5' fill='{C['rose'][1]}'/>" for px, py in pts)
+    b += text(W / 2, 426, T('Four of eight causes produce 83% of the defects: fix those first (the "vital few").', 'Quatro das oito causas geram 83% dos defeitos: corrija essas primeiro (os "poucos vitais").', 'Cuatro de ocho causas generan el 83% de los defectos: corrija esas primero (los "pocos vitales").')[L], 12, 800, INK)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v7-ch07-pimatrix': v7_ch07_pimatrix, 'v7-ch07-responses': v7_ch07_responses, 'v7-ch07-riskissue': v7_ch07_riskissue, 'v7-ch07-coq': v7_ch07_coq, 'v7-ch07-pareto': v7_ch07_pareto})

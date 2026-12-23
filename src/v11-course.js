@@ -349,7 +349,7 @@
     `Starting a Project: Business Case, Charter and Stakeholders|Iniciando um projeto: caso de negócio, termo de abertura e partes interessadas|Iniciar un proyecto: caso de negocio, acta de constitución e interesados`,
     `Planning Scope and Schedule|Planejamento do escopo e do cronograma|Planificación del alcance y del cronograma`,
     `Resources, Budget and Procurement|Recursos, orçamento e aquisições|Recursos, presupuesto y adquisiciones`,
-    `Risk, Issues and Quality|Riscos, questões e qualidade|Riesgos, incidencias y calidad`,
+    `Risk, Issues and Quality|Riscos, problemas e qualidade|Riesgos, incidentes y calidad`,
     `Communication and Change Control|Comunicação e controle de mudanças|Comunicación y control de cambios`,
     `Executing, Monitoring and Closing Projects|Execução, monitoramento e encerramento de projetos|Ejecución, seguimiento y cierre de proyectos`,
     `Scrum: The Framework|Scrum: o framework|Scrum: el marco de trabajo`,
