@@ -1691,3 +1691,127 @@ def v7_ch15_governance(L):
 
 
 FIGS.update({'v7-ch15-domains': v7_ch15_domains, 'v7-ch15-adm': v7_ch15_adm, 'v7-ch15-capmap': v7_ch15_capmap, 'v7-ch15-time': v7_ch15_time, 'v7-ch15-governance': v7_ch15_governance})
+
+
+# ---------------------------------------------------------------- Chapter 16: Solution and cloud architecture
+def v7_ch16_process(L):
+    title = T('The solution architecture process', 'O processo de arquitetura de soluções', 'El proceso de arquitectura de soluciones')[L]
+    W, H = 920, 430; b = text(W / 2, 30, title, 19, 700)
+    st = [('slate', T('Understand', 'Entender', 'Entender'), T('business goal, requirements, quality scenarios, constraints', 'meta de negócio, requisitos, cenários de qualidade, restrições', 'meta de negocio, requisitos, escenarios de calidad, restricciones')),
+          ('blue', T('Options', 'Opções', 'Opciones'), T('reuse, buy, SaaS or build; 2–3 realistic alternatives', 'reusar, comprar, SaaS ou construir; 2–3 alternativas realistas', 'reutilizar, comprar, SaaS o construir; 2–3 alternativas realistas')),
+          ('violet', T('Evaluate', 'Avaliar', 'Evaluar'), T('against qualities, cost, risk, time and skills', 'por qualidades, custo, risco, prazo e habilidades', 'según calidades, costo, riesgo, plazo y habilidades')),
+          ('teal', T('Design', 'Projetar', 'Diseñar'), T('solution architecture document, diagrams, ADRs', 'documento de arquitetura da solução, diagramas, ADRs', 'documento de arquitectura de la solución, diagramas, ADR')),
+          ('amber', T('Review', 'Revisar', 'Revisar'), T('security, operations, architecture board', 'segurança, operação, comitê de arquitetura', 'seguridad, operaciones, comité de arquitectura')),
+          ('green', T('Guide delivery', 'Guiar a entrega', 'Guiar la entrega'), T('support the teams, handle changes, hand over to operations', 'apoiar os times, tratar mudanças, entregar à operação', 'apoyar a los equipos, gestionar cambios, traspasar a operaciones'))]
+    for i, (col, n, d) in enumerate(st):
+        x = 22 + i * 148
+        b += box(x, 56, 134, 128, col, 12) + text(x + 67, 84, n[L], 13, 800, C[col][1] if col != 'slate' else INK) + text(x + 67, 114, d[L], 10.5, 700, INK, wrapn=18)
+        if i < 5:
+            b += arrow(x + 134, 120, x + 148, 120)
+    b += text(W / 2, 214, T('What a solution architecture document (SAD) usually contains', 'O que um documento de arquitetura da solução (SAD) costuma conter', 'Qué suele contener un documento de arquitectura de la solución (SAD)')[L], 14, 800, INK)
+    sad = [T('context and scope', 'contexto e escopo', 'contexto y alcance'), T('requirements and quality scenarios', 'requisitos e cenários de qualidade', 'requisitos y escenarios de calidad'), T('options considered and decision', 'opções consideradas e decisão', 'opciones consideradas y decisión'), T('context and container diagrams', 'diagramas de contexto e contêineres', 'diagramas de contexto y contenedores'),
+           T('data, integration and security', 'dados, integração e segurança', 'datos, integración y seguridad'), T('deployment, HA and DR', 'implantação, alta disponibilidade e DR', 'despliegue, alta disponibilidad y DR'), T('cost estimate', 'estimativa de custo', 'estimación de costos'), T('risks, assumptions, open issues', 'riscos, premissas, pendências', 'riesgos, supuestos, temas abiertos')]
+    for i, s in enumerate(sad):
+        x = 40 + (i % 4) * 214; y = 232 + (i // 4) * 58
+        b += f"<rect x='{x}' y='{y}' width='202' height='48' rx='8' fill='#ffffff' stroke='{C['teal'][1]}'/>" + text(x + 101, y + 29, s[L], 11, 700, INK, wrapn=28)
+    b += text(W / 2, 384, T('Keep it short and current: a SAD that is read and updated beats a long one nobody opens.', 'Mantenha-o curto e atualizado: um SAD lido e atualizado vale mais que um longo que ninguém abre.', 'Manténgalo breve y al día: un SAD que se lee y se actualiza vale más que uno largo que nadie abre.')[L], 11.5, 800, INK)
+    b += text(W / 2, 408, T('Build vs buy: build only what differentiates the business; buy or subscribe for commodity needs.', 'Construir ou comprar: construa só o que diferencia o negócio; compre ou assine o que é comum.', 'Construir o comprar: construya solo lo que diferencia al negocio; compre o suscríbase a lo que es común.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v7_ch16_pillars(L):
+    title = T('Well-architected design: six pillars', 'Design bem arquitetado: seis pilares', 'Diseño bien arquitecturado: seis pilares')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    p = [('slate', T('Operational excellence', 'Excelência operacional', 'Excelencia operativa'), T('automate operations, monitor, learn from failures, small reversible changes', 'automatizar a operação, monitorar, aprender com falhas, mudanças pequenas e reversíveis', 'automatizar operaciones, monitorizar, aprender de los fallos, cambios pequeños y reversibles')),
+         ('rose', T('Security', 'Segurança', 'Seguridad'), T('identity first, least privilege, encryption, traceability, defence in depth', 'identidade primeiro, menor privilégio, criptografia, rastreabilidade, defesa em profundidade', 'identidad primero, mínimo privilegio, cifrado, trazabilidad, defensa en profundidad')),
+         ('blue', T('Reliability', 'Confiabilidade', 'Fiabilidad'), T('redundancy across zones, automatic recovery, tested backups and DR', 'redundância entre zonas, recuperação automática, backups e DR testados', 'redundancia entre zonas, recuperación automática, copias y DR probadas')),
+         ('violet', T('Performance efficiency', 'Eficiência de desempenho', 'Eficiencia del rendimiento'), T('right resource types, scale horizontally, caching, measure and adjust', 'tipos certos de recurso, escalar horizontalmente, cache, medir e ajustar', 'tipos de recurso adecuados, escalar horizontalmente, caché, medir y ajustar')),
+         ('green', T('Cost optimization', 'Otimização de custos', 'Optimización de costos'), T('pay for what you use, right-size, commit for steady load, tag and review', 'pagar pelo que usa, dimensionar certo, compromisso para carga estável, etiquetar e revisar', 'pagar por lo que se usa, dimensionar bien, compromiso para carga estable, etiquetar y revisar')),
+         ('teal', T('Sustainability', 'Sustentabilidade', 'Sostenibilidad'), T('use only what you need, efficient regions and services, less idle capacity', 'usar só o necessário, regiões e serviços eficientes, menos capacidade ociosa', 'usar solo lo necesario, regiones y servicios eficientes, menos capacidad ociosa'))]
+    for i, (col, n, d) in enumerate(p):
+        x = 30 + (i % 3) * 292; y = 56 + (i // 3) * 140
+        b += box(x, y, 276, 124, col, 12) + text(x + 138, y + 30, n[L], 13.5, 800, C[col][1] if col != 'slate' else INK) + text(x + 138, y + 66, d[L], 11, 700, INK, wrapn=38)
+    b += text(W / 2, 358, T('The major cloud providers publish well-architected frameworks with these pillars and review questions.', 'Os grandes provedores de nuvem publicam frameworks "bem arquitetados" com estes pilares e perguntas de revisão.', 'Los grandes proveedores de nube publican marcos de "buena arquitectura" con estos pilares y preguntas de revisión.')[L], 11.5, 800, INK)
+    b += text(W / 2, 384, T('Pillars trade off against each other: for example, more reliability usually costs more.', 'Os pilares têm trade-offs entre si: por exemplo, mais confiabilidade em geral custa mais.', 'Los pilares implican compromisos entre sí: por ejemplo, más fiabilidad suele costar más.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v7_ch16_dr(L):
+    title = T('Disaster recovery: RPO, RTO and strategies', 'Recuperação de desastres: RPO, RTO e estratégias', 'Recuperación ante desastres: RPO, RTO y estrategias')[L]
+    W, H = 920, 450; b = text(W / 2, 30, title, 19, 700)
+    y = 110
+    b += f"<line x1='60' y1='{y}' x2='860' y2='{y}' stroke='{INK}' stroke-width='2.4' marker-end='url(#ar)'/>"
+    b += f"<circle cx='200' cy='{y}' r='7' fill='{C['blue'][1]}'/>" + text(200, y - 18, T('last good backup', 'último backup bom', 'última copia buena')[L], 11, 800, C['blue'][1])
+    b += f"<path d='M440,{y - 30} L452,{y - 6} L444,{y - 6} L456,{y + 22} L436,{y - 2} L446,{y - 2} Z' fill='{C['rose'][1]}'/>" + text(446, y - 38, T('disaster', 'desastre', 'desastre')[L], 12, 800, C['rose'][1])
+    b += f"<circle cx='700' cy='{y}' r='7' fill='{C['green'][1]}'/>" + text(700, y - 18, T('service restored', 'serviço restaurado', 'servicio restaurado')[L], 11, 800, C['green'][1])
+    b += f"<rect x='200' y='{y + 16}' width='246' height='30' rx='6' fill='{C['amber'][0]}' stroke='{C['amber'][1]}'/>" + text(323, y + 36, T('RPO: data you can afford to lose', 'RPO: dados que se pode perder', 'RPO: datos que se pueden perder')[L], 11, 800, C['amber'][1])
+    b += f"<rect x='446' y='{y + 16}' width='254' height='30' rx='6' fill='{C['violet'][0]}' stroke='{C['violet'][1]}'/>" + text(573, y + 36, T('RTO: time to get back online', 'RTO: tempo para voltar ao ar', 'RTO: tiempo para volver a funcionar')[L], 11, 800, C['violet'][1])
+    st = [('slate', T('Backup and restore', 'Backup e restauração', 'Copia y restauración'), T('RPO/RTO: hours to a day', 'RPO/RTO: horas a um dia', 'RPO/RTO: horas a un día'), T('restore from backups into a new environment', 'restaurar os backups num novo ambiente', 'restaurar las copias en un entorno nuevo'), '$'),
+          ('blue', T('Pilot light', 'Pilot light', 'Piloto encendido'), T('RPO minutes · RTO hours', 'RPO minutos · RTO horas', 'RPO minutos · RTO horas'), T('data replicated; core services off, started on demand', 'dados replicados; serviços principais desligados, ligados quando preciso', 'datos replicados; servicios principales apagados, se encienden al necesitarlos'), '$$'),
+          ('violet', T('Warm standby', 'Warm standby', 'Standby templado'), T('RPO seconds · RTO minutes', 'RPO segundos · RTO minutos', 'RPO segundos · RTO minutos'), T('a smaller copy always running, scaled up on failover', 'uma cópia menor sempre ativa, ampliada no failover', 'una copia más pequeña siempre activa, ampliada al conmutar'), '$$$'),
+          ('green', T('Active-active', 'Ativo-ativo', 'Activo-activo'), T('RPO/RTO near zero', 'RPO/RTO perto de zero', 'RPO/RTO casi cero'), T('two or more full sites serving traffic at the same time', 'dois ou mais sites completos atendendo ao mesmo tempo', 'dos o más sitios completos atendiendo a la vez'), '$$$$')]
+    for i, (col, n, r, d, c) in enumerate(st):
+        x = 30 + i * 218
+        b += box(x, 190, 206, 170, col, 12) + text(x + 103, 218, n[L], 13, 800, C[col][1] if col != 'slate' else INK) + text(x + 103, 242, r[L], 11, 800, INK) + text(x + 103, 280, d[L], 10.8, 700, INK, wrapn=28) + text(x + 103, 344, c, 16, 800, C['green'][1])
+    b += f"<line x1='40' y1='382' x2='880' y2='382' stroke='{MUTED}' stroke-width='2' marker-end='url(#ar)'/>" + text(W / 2, 402, T('faster recovery, less data loss, higher cost and complexity', 'recuperação mais rápida, menos perda de dados, mais custo e complexidade', 'recuperación más rápida, menos pérdida de datos, más costo y complejidad')[L], 11.5, 800, MUTED)
+    b += text(W / 2, 432, T('Choose per workload, from the business impact. A DR plan that has never been tested is only a hope.', 'Escolha por carga de trabalho, a partir do impacto no negócio. Um plano de DR nunca testado é só uma esperança.', 'Elija por carga de trabajo, según el impacto en el negocio. Un plan de DR que nunca se ha probado es solo una esperanza.')[L], 11.5, 800, INK)
+    return svg(W, H, b, title)
+
+
+def v7_ch16_ref(L):
+    title = T('A scalable, highly available web architecture', 'Uma arquitetura web escalável e de alta disponibilidade', 'Una arquitectura web escalable y de alta disponibilidad')[L]
+    W, H = 920, 470; b = text(W / 2, 30, title, 19, 700)
+    def node(x, y, w, h, col, n, s=''):
+        o = f"<rect x='{x}' y='{y}' width='{w}' height='{h}' rx='8' fill='{C[col][0]}' stroke='{C[col][1]}' stroke-width='1.5'/>" + text(x + w / 2, y + (h / 2 if not s else h / 2 - 4), n, 11.5, 800, C[col][1] if col != 'slate' else INK)
+        if s:
+            o += text(x + w / 2, y + h / 2 + 12, s, 9.5, 700, INK)
+        return o
+    b += node(30, 60, 120, 50, 'slate', T('Users', 'Usuários', 'Usuarios')[L], T('web and mobile', 'web e móvel', 'web y móvil')[L])
+    b += node(30, 150, 120, 50, 'teal', 'CDN', T('static files, cache', 'arquivos estáticos, cache', 'archivos estáticos, caché')[L])
+    b += arrow(90, 110, 90, 150) + arrow(150, 175, 196, 175)
+    b += f"<rect x='196' y='54' width='540' height='380' rx='14' fill='none' stroke='{C['amber'][1]}' stroke-width='1.6' stroke-dasharray='7 5'/>" + text(206, 74, T('Region', 'Região', 'Región')[L], 12, 800, C['amber'][1], anchor='start')
+    b += node(216, 150, 120, 50, 'blue', T('Load balancer', 'Balanceador', 'Balanceador')[L], T('health checks', 'verificações de saúde', 'comprobaciones de salud')[L])
+    for z in range(2):
+        zy = 86 + z * 176
+        b += f"<rect x='356' y='{zy}' width='366' height='160' rx='10' fill='#fbfbfd' stroke='{LINE}'/>" + text(366, zy + 18, T(f'Availability zone {z + 1}', f'Zona de disponibilidade {z + 1}', f'Zona de disponibilidad {z + 1}')[L], 10.5, 800, MUTED, anchor='start')
+        for k in range(2):
+            b += node(370 + k * 76, zy + 30, 66, 44, 'blue', 'app')
+        b += node(530, zy + 30, 80, 44, 'violet', 'cache')
+        b += node(626, zy + 30, 86, 44, 'green', T('database', 'banco', 'base')[L], T('primary', 'primário', 'primaria')[L] if z == 0 else T('standby', 'standby', 'standby')[L])
+        b += node(370, zy + 92, 142, 44, 'amber', T('queue workers', 'workers da fila', 'workers de cola')[L])
+        b += arrow(336, 175, 370, zy + 52)
+    b += f"<line x1='669' y1='160' x2='669' y2='292' stroke='{C['green'][1]}' stroke-width='2' stroke-dasharray='4 3'/>" + text(676, 230, T('sync', 'sincronização', 'sincronización')[L], 9.5, 800, C['green'][1], anchor='start')
+    b += text(450, 418, T('autoscaling group across both zones', 'grupo de autoscaling nas duas zonas', 'grupo de autoescalado en ambas zonas')[L], 10.5, 800, C['blue'][1])
+    b += node(746, 110, 162, 56, 'amber', T('Message queue', 'Fila de mensagens', 'Cola de mensajes')[L], T('absorbs peaks', 'absorve picos', 'absorbe picos')[L])
+    b += node(746, 190, 162, 56, 'slate', T('Object storage', 'Armazenamento de objetos', 'Almacenamiento de objetos')[L], T('files, backups', 'arquivos, backups', 'archivos, copias')[L])
+    b += node(746, 270, 162, 56, 'rose', T('Monitoring', 'Monitoramento', 'Monitorización')[L], T('metrics, logs, alerts', 'métricas, logs, alertas', 'métricas, logs, alertas')[L])
+    b += node(746, 350, 162, 56, 'teal', T('Backups in', 'Backups em', 'Copias en')[L], T('another region', 'outra região', 'otra región')[L])
+    b += text(W / 2, 456, T('Scale out stateless app servers; keep state in managed data services; spread everything across zones.', 'Escale horizontalmente servidores sem estado; guarde o estado em serviços de dados gerenciados; distribua tudo entre zonas.', 'Escale horizontalmente servidores sin estado; guarde el estado en servicios de datos gestionados; reparta todo entre zonas.')[L], 11, 800, INK)
+    return svg(W, H, b, title)
+
+
+def v7_ch16_migrate(L):
+    title = T('Cloud migration strategies and the landing zone', 'Estratégias de migração para a nuvem e a landing zone', 'Estrategias de migración a la nube y la landing zone')[L]
+    W, H = 920, 450; b = text(W / 2, 30, title, 19, 700)
+    rs = [('rose', T('Retire', 'Aposentar', 'Retirar'), T('switch off what nobody needs', 'desligar o que ninguém usa', 'apagar lo que nadie usa')),
+          ('slate', T('Retain', 'Manter', 'Conservar'), T('keep on premises for now', 'manter local por enquanto', 'mantener en local por ahora')),
+          ('teal', T('Relocate', 'Realocar', 'Reubicar'), T('move a whole virtualized platform as is', 'mover uma plataforma virtualizada inteira como está', 'mover una plataforma virtualizada entera tal cual')),
+          ('blue', T('Rehost', 'Rehospedar', 'Realojar'), T('"lift and shift" to cloud virtual machines', '"lift and shift" para máquinas virtuais na nuvem', '"lift and shift" a máquinas virtuales en la nube')),
+          ('violet', T('Replatform', 'Replataformar', 'Replataformar'), T('small changes to use managed services', 'pequenas mudanças para usar serviços gerenciados', 'pequeños cambios para usar servicios gestionados')),
+          ('amber', T('Repurchase', 'Recomprar', 'Recomprar'), T('replace with a SaaS product', 'substituir por um produto SaaS', 'sustituir por un producto SaaS')),
+          ('green', T('Refactor', 'Refatorar', 'Refactorizar'), T('redesign as cloud-native for new needs', 'redesenhar como nativo de nuvem para novas necessidades', 'rediseñar como nativo de nube para nuevas necesidades'))]
+    for i, (col, n, d) in enumerate(rs):
+        y = 54 + i * 46
+        b += f"<rect x='30' y='{y}' width='440' height='38' rx='8' fill='{C[col][0]}' stroke='{C[col][1]}'/>" + text(46, y + 24, n[L], 12.5, 800, C[col][1] if col != 'slate' else INK, anchor='start') + text(176, y + 24, d[L], 10.8, 700, INK, anchor='start')
+    b += f"<line x1='482' y1='60' x2='482' y2='372' stroke='{MUTED}' stroke-width='2' marker-end='url(#ar)'/>" + f"<text x='498' y='216' {FONT} font-size='10.5' font-weight='800' fill='{MUTED}' text-anchor='middle' transform='rotate(90 498 216)'>{T('more effort, more cloud benefit', 'mais esforço, mais benefício da nuvem', 'más esfuerzo, más beneficio de la nube')[L]}</text>"
+    b += f"<rect x='530' y='54' width='360' height='322' rx='14' fill='{C['blue'][0]}' stroke='{C['blue'][1]}' stroke-width='1.6'/>" + text(710, 80, T('Landing zone: ready before the first workload', 'Landing zone: pronta antes da primeira carga', 'Landing zone: lista antes de la primera carga')[L], 12.5, 800, C['blue'][1])
+    lz = [T('accounts or subscriptions per environment and team', 'contas ou assinaturas por ambiente e time', 'cuentas o suscripciones por entorno y equipo'), T('identity: single sign-on, roles, MFA', 'identidade: login único, papéis, MFA', 'identidad: inicio de sesión único, roles, MFA'), T('network: hub, private links, VPN to the factory', 'rede: hub, links privados, VPN para a fábrica', 'red: hub, enlaces privados, VPN a la fábrica'), T('central logging and monitoring', 'logs e monitoramento centrais', 'registros y monitorización centrales'),
+          T('guardrails: policies that block unsafe settings', 'guardrails: políticas que bloqueiam configurações inseguras', 'guardarraíles: políticas que bloquean configuraciones inseguras'), T('cost tags and budgets', 'etiquetas de custo e orçamentos', 'etiquetas de costo y presupuestos')]
+    for i, t in enumerate(lz):
+        b += f"<rect x='546' y='{96 + i * 46}' width='328' height='38' rx='8' fill='#ffffff' stroke='{C['blue'][1]}'/>" + text(710, 120 + i * 46, t[L], 10.8, 700, INK)
+    b += text(W / 2, 404, T('Assess each workload, choose its strategy, migrate in waves, and optimize after moving.', 'Avalie cada carga, escolha a estratégia, migre em ondas e otimize depois de mover.', 'Evalúe cada carga, elija su estrategia, migre en oleadas y optimice después de mover.')[L], 11.5, 800, INK)
+    b += text(W / 2, 428, T('Names and the number of "Rs" vary between providers; the ideas are the same.', 'Os nomes e o número de "Rs" variam entre provedores; as ideias são as mesmas.', 'Los nombres y el número de "R" varían entre proveedores; las ideas son las mismas.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v7-ch16-process': v7_ch16_process, 'v7-ch16-pillars': v7_ch16_pillars, 'v7-ch16-dr': v7_ch16_dr, 'v7-ch16-ref': v7_ch16_ref, 'v7-ch16-migrate': v7_ch16_migrate})
