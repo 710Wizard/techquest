@@ -1555,3 +1555,139 @@ def v7_ch14_adr(L):
 
 
 FIGS.update({'v7-ch14-qa': v7_ch14_qa, 'v7-ch14-styles': v7_ch14_styles, 'v7-ch14-c4': v7_ch14_c4, 'v7-ch14-coupling': v7_ch14_coupling, 'v7-ch14-adr': v7_ch14_adr})
+
+
+# ---------------------------------------------------------------- Chapter 15: Enterprise architecture and TOGAF
+def v7_ch15_domains(L):
+    title = T('Architecture domains: from baseline to target', 'Domínios de arquitetura: da linha de base ao alvo', 'Dominios de arquitectura: de la línea base al objetivo')[L]
+    W, H = 920, 440; b = text(W / 2, 30, title, 19, 700)
+    doms = [('violet', T('Business', 'Negócio', 'Negocio'), T('strategy, capabilities, processes, organization', 'estratégia, capacidades, processos, organização', 'estrategia, capacidades, procesos, organización')),
+            ('blue', T('Data', 'Dados', 'Datos'), T('information, data entities, ownership, flows', 'informações, entidades de dados, responsáveis, fluxos', 'información, entidades de datos, responsables, flujos')),
+            ('teal', T('Application', 'Aplicações', 'Aplicaciones'), T('applications, their functions and integrations', 'aplicações, suas funções e integrações', 'aplicaciones, sus funciones e integraciones')),
+            ('amber', T('Technology', 'Tecnologia', 'Tecnología'), T('platforms, networks, cloud, infrastructure', 'plataformas, redes, nuvem, infraestrutura', 'plataformas, redes, nube, infraestructura'))]
+    for i, (col, n, d) in enumerate(doms):
+        y = 56 + i * 62
+        b += f"<rect x='30' y='{y}' width='300' height='54' rx='10' fill='{C[col][0]}' stroke='{C[col][1]}' stroke-width='1.6'/>" + text(46, y + 22, n[L], 13.5, 800, C[col][1], anchor='start') + text(46, y + 42, d[L], 10.5, 700, INK, anchor='start')
+    b += text(180, 318, T('Data + Application = information systems', 'Dados + Aplicações = sistemas de informação', 'Datos + Aplicaciones = sistemas de información')[L], 11, 800, MUTED)
+    b += f"<rect x='370' y='56' width='150' height='240' rx='12' fill='{C['rose'][0]}' stroke='{C['rose'][1]}' stroke-width='1.6'/>" + text(445, 84, T('Baseline', 'Linha de base', 'Línea base')[L], 13.5, 800, C['rose'][1]) + text(445, 106, T('as is', 'como é', 'situación actual')[L], 11, 700, MUTED)
+    for k, t in enumerate([T('140 applications', '140 aplicações', '140 aplicaciones'), T('2 claims systems', '2 sistemas de sinistros', '2 sistemas de siniestros'), T('3 CRMs', '3 CRMs', '3 CRM'), T('fax to providers', 'fax para prestadores', 'fax a prestadores')]):
+        b += text(445, 140 + k * 36, t[L], 11, 700, INK)
+    for k in range(2):
+        x = 545 + k * 110
+        b += f"<rect x='{x}' y='86' width='96' height='180' rx='10' fill='#ffffff' stroke='{C['slate'][1]}' stroke-dasharray='5 4'/>" + text(x + 48, 112, T('Transition', 'Transição', 'Transición')[L], 11, 800, INK) + text(x + 48, 130, f'{k + 1}', 14, 800, MUTED)
+        b += text(x + 48, 176, [T('one claims system', 'um sistema de sinistros', 'un sistema de siniestros'), T('one CRM; provider API', 'um CRM; API de prestadores', 'un CRM; API de prestadores')][k][L], 10.5, 700, INK, wrapn=14)
+    b += f"<rect x='770' y='56' width='130' height='240' rx='12' fill='{C['green'][0]}' stroke='{C['green'][1]}' stroke-width='1.6'/>" + text(835, 84, T('Target', 'Alvo', 'Objetivo')[L], 13.5, 800, C['green'][1]) + text(835, 106, T('to be', 'como será', 'situación futura')[L], 11, 700, MUTED)
+    for k, t in enumerate([T('85 applications', '85 aplicações', '85 aplicaciones'), T('one member record', 'um cadastro único', 'un registro único'), T('shared identity', 'identidade única', 'identidad única'), T('digital providers', 'prestadores digitais', 'prestadores digitales')]):
+        b += text(835, 140 + k * 36, t[L], 11, 700, INK, wrapn=16)
+    for x1, x2 in ((520, 545), (641, 655), (751, 770)):
+        b += arrow(x1, 176, x2, 176)
+    b += text(635, 318, T('gap analysis → roadmap of work packages and transition architectures', 'análise de lacunas → roadmap de pacotes de trabalho e arquiteturas de transição', 'análisis de brechas → hoja de ruta de paquetes de trabajo y arquitecturas de transición')[L], 11, 800, INK, wrapn=60)
+    b += box(30, 350, 870, 70, 'slate', 12) + text(W / 2, 378, T('Enterprise architecture links strategy to change: it shows where we are, where we want to be,', 'A arquitetura corporativa liga a estratégia à mudança: mostra onde estamos, aonde queremos chegar', 'La arquitectura empresarial une la estrategia con el cambio: muestra dónde estamos, adónde queremos llegar')[L], 11.5, 800, INK) + text(W / 2, 400, T('and a realistic path between them, in steps that each deliver value.', 'e um caminho realista entre os dois, em etapas que entregam valor.', 'y un camino realista entre ambos, en pasos que aportan valor.')[L], 11.5, 800, INK)
+    return svg(W, H, b, title)
+
+
+def v7_ch15_adm(L):
+    import math
+    title = T('The TOGAF Architecture Development Method (ADM)', 'O Método de Desenvolvimento de Arquitetura (ADM) do TOGAF', 'El Método de Desarrollo de Arquitectura (ADM) de TOGAF')[L]
+    W, H = 920, 540; b = text(W / 2, 30, title, 19, 700)
+    cx, cy, R = 330, 270, 165
+    b += f"<circle cx='{cx}' cy='{cy}' r='{R}' fill='none' stroke='{LINE}' stroke-width='10'/>"
+    ph = [('A', T('Architecture Vision', 'Visão da Arquitetura', 'Visión de la Arquitectura'), 'violet'), ('B', T('Business Architecture', 'Arquitetura de Negócio', 'Arquitectura de Negocio'), 'violet'),
+          ('C', T('Information Systems Architectures', 'Arquiteturas de Sistemas de Informação', 'Arquitecturas de Sistemas de Información'), 'blue'), ('D', T('Technology Architecture', 'Arquitetura de Tecnologia', 'Arquitectura de Tecnología'), 'blue'),
+          ('E', T('Opportunities and Solutions', 'Oportunidades e Soluções', 'Oportunidades y Soluciones'), 'teal'), ('F', T('Migration Planning', 'Planejamento da Migração', 'Planificación de la Migración'), 'teal'),
+          ('G', T('Implementation Governance', 'Governança da Implementação', 'Gobierno de la Implementación'), 'amber'), ('H', T('Architecture Change Management', 'Gestão de Mudanças da Arquitetura', 'Gestión de Cambios de la Arquitectura'), 'amber')]
+    for i, (k, n, col) in enumerate(ph):
+        ang = -math.pi / 2 + (i + 0.5) * 2 * math.pi / 8
+        x, y = cx + R * math.cos(ang), cy + R * math.sin(ang)
+        b += f"<circle cx='{x:.1f}' cy='{y:.1f}' r='36' fill='{C[col][0]}' stroke='{C[col][1]}' stroke-width='2'/>" + text(x, y + 8, k, 22, 800, C[col][1])
+        lx = cx + (R + 54) * math.cos(ang); ly = cy + (R + 54) * math.sin(ang)
+        anc = 'start' if math.cos(ang) > 0.2 else ('end' if math.cos(ang) < -0.2 else 'middle')
+        b += text(lx, ly + 4, n[L], 10.5, 800, INK, anchor=anc, wrapn=18)
+    b += f"<circle cx='{cx}' cy='{cy}' r='62' fill='{C['rose'][0]}' stroke='{C['rose'][1]}' stroke-width='2'/>" + text(cx, cy - 4, T('Requirements', 'Gestão de', 'Gestión de')[L], 11.5, 800, C['rose'][1]) + text(cx, cy + 12, T('Management', 'Requisitos', 'Requisitos')[L], 11.5, 800, C['rose'][1])
+    b += f"<rect x='{cx - 70}' y='52' width='140' height='34' rx='17' fill='{C['slate'][0]}' stroke='{C['slate'][1]}'/>" + text(cx, 74, T('Preliminary', 'Preliminar', 'Preliminar')[L], 12, 800, INK)
+    b += f"<line x1='{cx}' y1='86' x2='{cx}' y2='{cy - R - 4}' stroke='{INK}' stroke-width='2' marker-end='url(#ar)'/>"
+    notes = [('slate', T('Preliminary', 'Preliminar', 'Preliminar'), T('prepare the organization: principles, framework, governance', 'preparar a organização: princípios, framework, governança', 'preparar la organización: principios, marco, gobierno')),
+             ('violet', 'A–B', T('scope, stakeholders, vision; business baseline and target', 'escopo, partes interessadas, visão; negócio atual e alvo', 'alcance, interesados, visión; negocio actual y objetivo')),
+             ('blue', 'C–D', T('data, application and technology baseline, target and gaps', 'dados, aplicações e tecnologia: atual, alvo e lacunas', 'datos, aplicaciones y tecnología: actual, objetivo y brechas')),
+             ('teal', 'E–F', T('group work into projects; roadmap and transition architectures', 'agrupar o trabalho em projetos; roadmap e arquiteturas de transição', 'agrupar el trabajo en proyectos; hoja de ruta y arquitecturas de transición')),
+             ('amber', 'G–H', T('make sure projects follow the architecture; manage changes', 'garantir que os projetos sigam a arquitetura; gerenciar mudanças', 'asegurar que los proyectos siguen la arquitectura; gestionar cambios')),
+             ('rose', T('Centre', 'Centro', 'Centro'), T('requirements are managed throughout every phase', 'os requisitos são gerenciados em todas as fases', 'los requisitos se gestionan en todas las fases'))]
+    for i, (col, k, d) in enumerate(notes):
+        y = 72 + i * 70
+        kk = k if isinstance(k, str) else k[L]
+        b += f"<rect x='640' y='{y}' width='260' height='62' rx='10' fill='{C[col][0]}' stroke='{C[col][1]}'/>" + text(654, y + 22, kk, 12, 800, C[col][1] if col != 'slate' else INK, anchor='start') + text(654, y + 42, d[L], 10.2, 700, INK, anchor='start', wrapn=44)
+    b += text(W / 2, 528, T('The ADM is iterative and is adapted to each organization; phases can be revisited and run at different levels.', 'O ADM é iterativo e adaptado a cada organização; as fases podem ser revisitadas e executadas em níveis diferentes.', 'El ADM es iterativo y se adapta a cada organización; las fases pueden repetirse y aplicarse a distintos niveles.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v7_ch15_capmap(L):
+    title = T('A business capability map (heat map)', 'Um mapa de capacidades de negócio (mapa de calor)', 'Un mapa de capacidades de negocio (mapa de calor)')[L]
+    W, H = 920, 440; b = text(W / 2, 30, title, 19, 700)
+    groups = [(T('Customer', 'Cliente', 'Cliente'), [(T('Sales', 'Vendas', 'Ventas'), 3, 2), (T('Member registration', 'Cadastro de beneficiários', 'Registro de socios'), 3, 2), (T('Member service', 'Atendimento', 'Atención al socio'), 4, 1)]),
+              (T('Care', 'Assistência', 'Asistencia'), [(T('Claims processing', 'Processamento de sinistros', 'Tramitación de siniestros'), 2, 3), (T('Provider network', 'Rede de prestadores', 'Red de prestadores'), 2, 2), (T('Authorizations', 'Autorizações', 'Autorizaciones'), 3, 1)]),
+              (T('Management', 'Gestão', 'Gestión'), [(T('Analytics', 'Análises', 'Analítica'), 1, 1), (T('Finance', 'Finanças', 'Finanzas'), 4, 1), (T('Regulatory reporting', 'Relatórios regulatórios', 'Informes regulatorios'), 3, 1)]),
+              (T('Support', 'Apoio', 'Soporte'), [(T('HR', 'RH', 'RR. HH.'), 4, 1), (T('Internal communication', 'Comunicação interna', 'Comunicación interna'), 3, 1), (T('IT operations', 'Operações de TI', 'Operaciones de TI'), 3, 1)])]
+    heat = {1: 'rose', 2: 'amber', 3: 'teal', 4: 'green', 5: 'green'}
+    for gi, (g, caps) in enumerate(groups):
+        x = 30 + gi * 220
+        b += f"<rect x='{x}' y='52' width='208' height='300' rx='12' fill='{C['slate'][0]}' stroke='{C['slate'][1]}'/>" + text(x + 104, 76, g[L], 13.5, 800, INK)
+        for ci, (c, mat, apps) in enumerate(caps):
+            y = 92 + ci * 84
+            col = heat[mat]
+            b += f"<rect x='{x + 12}' y='{y}' width='184' height='72' rx='8' fill='{C[col][0]}' stroke='{C[col][1]}' stroke-width='1.6'/>" + text(x + 104, y + 26, c[L], 11.5, 800, INK, wrapn=24)
+            b += text(x + 22, y + 62, T(f'maturity {mat}', f'maturidade {mat}', f'madurez {mat}')[L], 10, 700, C[col][1], anchor='start') + text(x + 186, y + 62, T(f'{apps} app' + ('s' if apps > 1 else ''), f'{apps} app' + ('s' if apps > 1 else ''), f'{apps} app' + ('s' if apps > 1 else ''))[L], 10, 800, C['rose'][1] if apps > 1 else MUTED, anchor='end')
+    leg = [('rose', T('low maturity', 'maturidade baixa', 'madurez baja')), ('amber', T('developing', 'em desenvolvimento', 'en desarrollo')), ('teal', T('adequate', 'adequada', 'adecuada')), ('green', T('strong', 'forte', 'fuerte'))]
+    for i, (col, n) in enumerate(leg):
+        b += f"<rect x='{60 + i * 170}' y='370' width='18' height='18' rx='3' fill='{C[col][0]}' stroke='{C[col][1]}'/>" + text(84 + i * 170, 384, n[L], 11, 700, INK, anchor='start')
+    b += text(W / 2, 418, T('Capabilities describe WHAT the business does, independent of who does it or which system supports it. Red with several apps = consolidate and improve.', 'As capacidades descrevem O QUE o negócio faz, independentemente de quem faz ou de que sistema apoia. Vermelho com vários apps = consolidar e melhorar.', 'Las capacidades describen QUÉ hace el negocio, con independencia de quién lo hace o qué sistema lo apoya. Rojo con varias apps = consolidar y mejorar.')[L], 11, 700, MUTED, wrapn=130)
+    return svg(W, H, b, title)
+
+
+def v7_ch15_time(L):
+    title = T('Application portfolio rationalization: the TIME model', 'Racionalização do portfólio de aplicações: o modelo TIME', 'Racionalización del portafolio de aplicaciones: el modelo TIME')[L]
+    W, H = 920, 460; b = text(W / 2, 30, title, 19, 700)
+    x0, y0, s = 90, 60, 320
+    quads = [(0, 0, 'amber', 'MIGRATE', T('high value, poor quality: move to a better platform', 'alto valor, baixa qualidade: migrar para uma plataforma melhor', 'alto valor, baja calidad: migrar a una plataforma mejor')),
+             (1, 0, 'green', 'INVEST', T('high value, good quality: keep improving', 'alto valor, boa qualidade: continuar melhorando', 'alto valor, buena calidad: seguir mejorando')),
+             (0, 1, 'rose', 'ELIMINATE', T('low value, poor quality: retire', 'baixo valor, baixa qualidade: aposentar', 'bajo valor, baja calidad: retirar')),
+             (1, 1, 'blue', 'TOLERATE', T('low value, good quality: keep, minimal spending', 'baixo valor, boa qualidade: manter com gasto mínimo', 'bajo valor, buena calidad: mantener con gasto mínimo'))]
+    for qx, qy, col, n, d in quads:
+        x = x0 + qx * s / 2; y = y0 + qy * s / 2
+        b += f"<rect x='{x}' y='{y}' width='{s / 2}' height='{s / 2}' fill='{C[col][0]}' stroke='{C[col][1]}' stroke-width='1.5'/>" + text(x + 8, y + s / 2 - 10, n, 13, 800, C[col][1], anchor='start')
+    b += f"<line x1='{x0}' y1='{y0 + s}' x2='{x0 + s + 10}' y2='{y0 + s}' stroke='{INK}' stroke-width='1.6' marker-end='url(#ar)'/><line x1='{x0}' y1='{y0 + s}' x2='{x0}' y2='{y0 - 10}' stroke='{INK}' stroke-width='1.6' marker-end='url(#ar)'/>"
+    b += text(x0 + s / 2, y0 + s + 24, T('technical quality →', 'qualidade técnica →', 'calidad técnica →')[L], 11.5, 800, INK) + f"<text x='{x0 - 22}' y='{y0 + s / 2}' {FONT} font-size='11.5' font-weight='800' fill='{INK}' text-anchor='middle' transform='rotate(-90 {x0 - 22} {y0 + s / 2})'>{T('business value →', 'valor de negócio →', 'valor de negocio →')[L]}</text>"
+    apps = [('Claims Pro', 5, 4), ('ClaimNet', 4, 2), ('Member Portal', 4.4, 3.8), ('CadSoc', 3.3, 1), ('Old Intranet', 2, 2), ('BI v1', 2, 4), ('Payroll', 4, 5), ('Fax', 1, 1), ('CRM Vendas', 3, 2.2)]
+    for n, v, q in apps:
+        px = x0 + (q - 0.5) / 5 * s; py = y0 + s - (v - 0.5) / 5 * s
+        b += f"<circle cx='{px:.1f}' cy='{py:.1f}' r='5' fill='{INK}'/>" + text(px + 8, py + 4, n, 9.5, 700, INK, anchor='start')
+    desc = {n: d for _, _, _, n, d in quads}
+    rows = [('green', 'INVEST', 'R$ 1.870k'), ('blue', 'TOLERATE', 'R$ 150k'), ('amber', 'MIGRATE', 'R$ 870k'), ('rose', 'ELIMINATE', 'R$ 180k')]
+    b += text(690, 70, T('Annual cost by category', 'Custo anual por categoria', 'Costo anual por categoría')[L], 13, 800, INK)
+    for i, (col, n, v) in enumerate(rows):
+        y = 82 + i * 58
+        b += f"<rect x='480' y='{y}' width='420' height='50' rx='8' fill='{C[col][0]}' stroke='{C[col][1]}'/>" + text(494, y + 21, n, 12, 800, C[col][1], anchor='start') + text(886, y + 21, v if L != 'en' else v.replace('.', ','), 12, 800, INK, anchor='end') + text(494, y + 40, desc[n][L], 10, 700, INK, anchor='start')
+    b += text(690, 330, T('Duplicates found: claims (3 apps), member registration, provider network and sales (2 each).', 'Duplicações: sinistros (3 apps), cadastro, rede de prestadores e vendas (2 cada).', 'Duplicaciones: siniestros (3 apps), registro de socios, red de prestadores y ventas (2 cada una).')[L], 11, 700, INK, wrapn=48)
+    b += text(W / 2, 440, T('Scores come from business owners (value) and IT (quality). The model guides decisions; it does not replace them.', 'As notas vêm dos donos do negócio (valor) e da TI (qualidade). O modelo orienta as decisões, não as substitui.', 'Las puntuaciones las dan los responsables de negocio (valor) y TI (calidad). El modelo orienta las decisiones, no las sustituye.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v7_ch15_governance(L):
+    title = T('Architecture governance in practice', 'Governança de arquitetura na prática', 'Gobierno de la arquitectura en la práctica')[L]
+    W, H = 920, 430; b = text(W / 2, 30, title, 19, 700)
+    b += box(330, 52, 260, 80, 'violet', 14) + text(460, 82, T('Architecture board', 'Comitê de arquitetura', 'Comité de arquitectura')[L], 14, 800, C['violet'][1]) + text(460, 106, T('business and IT leaders; decides and arbitrates', 'líderes de negócio e de TI; decide e arbitra', 'líderes de negocio y TI; decide y arbitra')[L], 10.5, 700, INK)
+    items = [('blue', T('Principles and standards', 'Princípios e padrões', 'Principios y estándares'), T('e.g. "reuse before buy before build"; one identity service', 'ex.: "reusar antes de comprar antes de construir"; um serviço de identidade', 'p. ej. "reutilizar antes que comprar antes que construir"; un servicio de identidad')),
+             ('teal', T('Compliance reviews', 'Revisões de conformidade', 'Revisiones de cumplimiento'), T('projects are checked at key points against the target architecture', 'os projetos são verificados em pontos-chave em relação à arquitetura alvo', 'los proyectos se revisan en momentos clave frente a la arquitectura objetivo')),
+             ('amber', T('Dispensations', 'Dispensas', 'Dispensas'), T('approved, time-limited exceptions, with a plan to comply later', 'exceções aprovadas e com prazo, com plano para se adequar depois', 'excepciones aprobadas y con plazo, con un plan para cumplir más adelante')),
+             ('green', T('Architecture contracts', 'Contratos de arquitetura', 'Contratos de arquitectura'), T('agreements between architects and delivery teams on what will be built', 'acordos entre arquitetos e times de entrega sobre o que será construído', 'acuerdos entre arquitectos y equipos de entrega sobre lo que se construirá'))]
+    for i, (col, n, d) in enumerate(items):
+        x = 30 + i * 220
+        b += box(x, 168, 204, 120, col, 12) + text(x + 102, 196, n[L], 12.5, 800, C[col][1], wrapn=22) + text(x + 102, 236, d[L], 10.5, 700, INK, wrapn=28)
+        b += f"<line x1='460' y1='132' x2='{x + 102}' y2='166' stroke='{LINE}' stroke-width='1.6'/>"
+    b += f"<rect x='30' y='310' width='860' height='96' rx='12' fill='{C['slate'][0]}' stroke='{C['slate'][1]}'/>" + text(W / 2, 334, T('Architecture repository', 'Repositório de arquitetura', 'Repositorio de arquitectura')[L], 13.5, 800, INK)
+    rep = [T('baseline and target models', 'modelos atuais e alvo', 'modelos actuales y objetivo'), T('principles and standards', 'princípios e padrões', 'principios y estándares'), T('reference models and building blocks', 'modelos de referência e blocos de construção', 'modelos de referencia y bloques de construcción'), T('decisions, reviews and dispensations', 'decisões, revisões e dispensas', 'decisiones, revisiones y dispensas')]
+    for i, r in enumerate(rep):
+        b += f"<rect x='{48 + i * 212}' y='348' width='200' height='42' rx='8' fill='#ffffff' stroke='{C['slate'][1]}'/>" + text(148 + i * 212, 374, r[L], 10.5, 700, INK, wrapn=26)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v7-ch15-domains': v7_ch15_domains, 'v7-ch15-adm': v7_ch15_adm, 'v7-ch15-capmap': v7_ch15_capmap, 'v7-ch15-time': v7_ch15_time, 'v7-ch15-governance': v7_ch15_governance})
