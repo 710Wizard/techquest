@@ -13,3 +13,17 @@ Ideas agreed with the owner but on hold. Nothing here is scheduled yet.
 7. **Photos**: free-licensed Wikimedia Commons photos next to the drawings, with credits. Waiting for the owner to allow thumb.wikimedia.org.
 
 Rough AI cost estimates (Dec 2026 list prices): Claude Haiku 5.5 is US$0.10 per million input tokens and US$0.50 per million output tokens; about US$5 for 10,000 tutor questions, about US$8–10 for 1,000 role-play sessions. Workers AI includes 10,000 free Neurons a day.
+
+## Approved by the owner (23 Dec 2026), to build next
+
+8. **Offline books**: a "Download for offline" button per volume that saves the chapters and audio inside the app's own storage (Cache API / IndexedDB), never as loose files. Shows size first, can be removed, works with the book reader and the audiobook.
+9. **Volume 1 appendices in the reader**: appendices A–E after the last chapter, in the contents and the Complete Edition.
+10. **Search, highlights and notes in the book reader**: search the open book (or all 7), highlight a passage in colours, add a note, list them per book; stored on the device (and in backups).
+11. **"Quiz me on this chapter"** at the end of each chapter in the reader: opens that chapter's review questions and quiz, then returns to the same page.
+
+Declined: downloadable EPUB/PDF files of the volumes or the Complete Edition (piracy risk). The Complete Edition stays inside the app only.
+
+## Content protection (raised 23 Dec 2026, waiting for the owner)
+
+- The GitHub repository is public and its LICENSE is MIT, which lets anyone copy and reuse everything in it, including the book manuscripts (book/) and the recorded audio. Options: make the repository private (Cloudflare Workers Builds can deploy from private repos), and/or license the books and audio separately as "All rights reserved" (keeping MIT for code only). Owner to decide; get legal advice on copies already published under MIT.
+- Site hardening ideas: Cloudflare rate limiting and bot rules on /book/*, no bulk endpoints, per-user watermark once accounts exist (backlog 5), copyright notice in every chapter, takedown process for copies found online.
