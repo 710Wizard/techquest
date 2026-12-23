@@ -327,3 +327,102 @@ def v7_ch04_kickoff(L):
 
 
 FIGS.update({'v7-ch04-start': v7_ch04_start, 'v7-ch04-money': v7_ch04_money, 'v7-ch04-charter': v7_ch04_charter, 'v7-ch04-grid': v7_ch04_grid, 'v7-ch04-kickoff': v7_ch04_kickoff})
+
+
+# ---------------------------------------------------------------- Chapter 5: scope and schedule
+def v7_ch05_reqs(L):
+    title = T('Gathering requirements: kinds and techniques', 'Levantamento de requisitos: tipos e técnicas', 'Recogida de requisitos: tipos y técnicas')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    rows = [('rose', T('Business requirements', 'Requisitos de negócio', 'Requisitos de negocio'), T('why: the outcome the organization needs ("ship 30% more orders a day")', 'por quê: o resultado de que a organização precisa ("expedir 30% mais pedidos por dia")', 'por qué: el resultado que necesita la organización ("enviar un 30% más de pedidos al día")')),
+            ('blue', T('Functional requirements', 'Requisitos funcionais', 'Requisitos funcionales'), T('what the solution does ("pickers scan each item before packing")', 'o que a solução faz ("os separadores leem cada item antes de embalar")', 'qué hace la solución ("los preparadores escanean cada artículo antes de empaquetar")')),
+            ('violet', T('Non-functional requirements', 'Requisitos não funcionais', 'Requisitos no funcionales'), T('how well: performance, availability, security, usability ("scan answers in under 1 s")', 'quão bem: desempenho, disponibilidade, segurança, usabilidade ("leitura responde em menos de 1 s")', 'cuán bien: rendimiento, disponibilidad, seguridad, usabilidad ("el escaneo responde en menos de 1 s")')),
+            ('amber', T('Transition requirements', 'Requisitos de transição', 'Requisitos de transición'), T('what is needed to move from today to the new state: data migration, training, cutover', 'o que é preciso para passar de hoje ao novo estado: migração de dados, treinamento, virada', 'lo necesario para pasar de hoy al nuevo estado: migración de datos, formación, corte')),
+            ('green', T('Techniques', 'Técnicas', 'Técnicas'), T('interviews, workshops, observation (job shadowing), surveys, prototypes, document review, focus groups', 'entrevistas, oficinas, observação (acompanhar o trabalho), questionários, protótipos, análise de documentos, grupos focais', 'entrevistas, talleres, observación (acompañar el trabajo), encuestas, prototipos, revisión de documentos, grupos focales'))]
+    b = _rows6(b, rows, L, y0=52, step=66)
+    b += text(W / 2, 400, T('Good requirements are clear, testable, prioritized and traceable to a business need.', 'Bons requisitos são claros, testáveis, priorizados e rastreáveis até uma necessidade de negócio.', 'Los buenos requisitos son claros, comprobables, priorizados y trazables hasta una necesidad de negocio.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v7_ch05_wbs(L):
+    title = T('A work breakdown structure (WBS)', 'Uma estrutura analítica do projeto (EAP)', 'Una estructura de desglose del trabajo (EDT)')[L]
+    W, H = 920, 430; b = text(W / 2, 30, title, 19, 700)
+    b += box(330, 50, 260, 46, 'slate', 10) + text(460, 79, T('1 Distribution centre IT', '1 TI do centro de distribuição', '1 TI del centro de distribución')[L], 13, 800, C['slate'][1])
+    cols = [('blue', T('1.1 Network', '1.1 Rede', '1.1 Red'), [T('1.1.1 Design', '1.1.1 Desenho', '1.1.1 Diseño'), T('1.1.2 Cabling', '1.1.2 Cabeamento', '1.1.2 Cableado'), T('1.1.3 Wi-Fi', '1.1.3 Wi-Fi', '1.1.3 Wifi')]),
+            ('violet', T('1.2 Warehouse system', '1.2 Sistema de armazém', '1.2 Sistema de almacén'), [T('1.2.1 Configuration', '1.2.1 Configuração', '1.2.1 Configuración'), T('1.2.2 Data load', '1.2.2 Carga de dados', '1.2.2 Carga de datos'), T('1.2.3 Integration', '1.2.3 Integração', '1.2.3 Integración')]),
+            ('green', T('1.3 Devices', '1.3 Dispositivos', '1.3 Dispositivos'), [T('1.3.1 Scanners', '1.3.1 Leitores', '1.3.1 Escáneres'), T('1.3.2 Label printers', '1.3.2 Impressoras de etiqueta', '1.3.2 Impresoras de etiquetas'), T('1.3.3 Workstations', '1.3.3 Estações', '1.3.3 Puestos')]),
+            ('amber', T('1.4 People and go-live', '1.4 Pessoas e virada', '1.4 Personas y arranque'), [T('1.4.1 Training', '1.4.1 Treinamento', '1.4.1 Formación'), T('1.4.2 Go-live test', '1.4.2 Teste de virada', '1.4.2 Prueba de arranque'), T('1.4.3 Project management', '1.4.3 Gerência do projeto', '1.4.3 Gestión del proyecto')])]
+    for i, (col, n, kids) in enumerate(cols):
+        x = 30 + i * 225
+        b += f"<path d='M460,96 L460,116 L{x + 100},116 L{x + 100},130' fill='none' stroke='{MUTED}' stroke-width='2'/>"
+        b += box(x, 130, 200, 46, col, 10) + text(x + 100, 159, n[L], 12.5, 800, C[col][1])
+        for k, kid in enumerate(kids):
+            y = 200 + k * 56
+            b += f"<path d='M{x + 18},176 L{x + 18},{y + 21} L{x + 30},{y + 21}' fill='none' stroke='{MUTED}' stroke-width='1.6'/>"
+            b += f"<rect x='{x + 30}' y='{y}' width='170' height='42' rx='8' fill='#ffffff' stroke='{C[col][1]}' stroke-width='1.6'/>" + text(x + 115, y + 26, kid[L], 11.5, 700, INK)
+    b += text(W / 2, 395, T('Deliverables on top, work packages at the bottom. The WBS covers 100% of the scope, and nothing outside it.', 'Entregas em cima, pacotes de trabalho embaixo. A EAP cobre 100% do escopo, e nada fora dele.', 'Entregables arriba, paquetes de trabajo abajo. La EDT cubre el 100% del alcance, y nada fuera de él.')[L], 11.5, 800, INK)
+    b += text(W / 2, 416, T('Each work package has an owner, an estimate and a description in the WBS dictionary.', 'Cada pacote de trabalho tem um responsável, uma estimativa e uma descrição no dicionário da EAP.', 'Cada paquete de trabajo tiene un responsable, una estimación y una descripción en el diccionario de la EDT.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v7_ch05_deps(L):
+    title = T('Four kinds of dependency between tasks', 'Quatro tipos de dependência entre tarefas', 'Cuatro tipos de dependencia entre tareas')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    kinds = [('blue', T('Finish-to-start (FS): most common', 'Término-início (TI/FS): o mais comum', 'Fin-inicio (FC/FS): el más común'), T('install cabling, then install Wi-Fi access points', 'instalar o cabeamento, depois os pontos de acesso', 'instalar el cableado y después los puntos de acceso'), (60, 130), (200, 130)),
+             ('green', T('Start-to-start (SS)', 'Início-início (II/SS)', 'Inicio-inicio (CC/SS)'), T('start testing once building has started', 'começar os testes quando a construção começar', 'empezar las pruebas cuando empiece la construcción'), (60, 150), (100, 150)),
+             ('violet', T('Finish-to-finish (FF)', 'Término-término (TT/FF)', 'Fin-fin (FF)'), T('documentation finishes when development finishes', 'a documentação termina quando o desenvolvimento termina', 'la documentación termina cuando termina el desarrollo'), (60, 150), (110, 100)),
+             ('amber', T('Start-to-finish (SF): rare', 'Início-término (IT/SF): raro', 'Inicio-fin (CF/SF): raro'), T('the old system can stop only when the new one starts', 'o sistema antigo só pode parar quando o novo começar', 'el sistema antiguo solo puede parar cuando empiece el nuevo'), (160, 120), (40, 120))]
+    for i, (col, n, ex, (ax, aw), (bx, bw)) in enumerate(kinds):
+        y = 56 + i * 88
+        b += text(30, y + 14, n[L], 13, 800, C[col][1], anchor='start') + text(30, y + 34, ex[L], 11, 700, MUTED, anchor='start')
+        ox = 520
+        b += f"<rect x='{ox + ax}' y='{y}' width='{aw}' height='22' rx='4' fill='{C[col][0]}' stroke='{C[col][1]}' stroke-width='1.6'/>" + text(ox + ax + aw / 2, y + 15, 'A', 11, 800, C[col][1])
+        b += f"<rect x='{ox + bx}' y='{y + 36}' width='{bw}' height='22' rx='4' fill='#ffffff' stroke='{C[col][1]}' stroke-width='1.6'/>" + text(ox + bx + bw / 2, y + 51, 'B', 11, 800, C[col][1])
+        if i == 0:
+            b += f"<path d='M{ox + ax + aw},{y + 11} L{ox + ax + aw + 10},{y + 11} L{ox + ax + aw + 10},{y + 47} L{ox + bx},{y + 47}' fill='none' stroke='{INK}' stroke-width='1.6' marker-end='url(#ar)'/>"
+        elif i == 1:
+            b += f"<path d='M{ox + ax},{y + 11} L{ox + ax - 14},{y + 11} L{ox + ax - 14},{y + 47} L{ox + bx},{y + 47}' fill='none' stroke='{INK}' stroke-width='1.6' marker-end='url(#ar)'/>"
+        elif i == 2:
+            b += f"<path d='M{ox + ax + aw},{y + 11} L{ox + ax + aw + 14},{y + 11} L{ox + ax + aw + 14},{y + 47} L{ox + bx + bw},{y + 47}' fill='none' stroke='{INK}' stroke-width='1.6' marker-end='url(#ar)'/>"
+        else:
+            b += f"<path d='M{ox + ax},{y + 11} L{ox + ax - 14},{y + 11} L{ox + ax - 14},{y + 47} L{ox + bx + bw},{y + 47}' fill='none' stroke='{INK}' stroke-width='1.6' marker-end='url(#ar)'/>"
+    b += text(W / 2, 410, T('Leads overlap tasks (B starts before A finishes); lags add waiting time (concrete must cure for 2 days).', 'Antecipações sobrepõem tarefas (B começa antes de A terminar); esperas acrescentam tempo (o concreto precisa curar 2 dias).', 'Los adelantos solapan tareas (B empieza antes de que termine A); los retrasos añaden espera (el hormigón debe fraguar 2 días).')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v7_ch05_cpm(L):
+    title = T('Critical path: the longest chain of dependent tasks', 'Caminho crítico: a cadeia mais longa de tarefas dependentes', 'Camino crítico: la cadena más larga de tareas dependientes')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    nodes = {'A': (70, 200, T('A Survey', 'A Vistoria', 'A Visita'), 3), 'B': (200, 200, T('B Design', 'B Desenho', 'B Diseño'), 5), 'D': (200, 330, T('D Cabling', 'D Cabeamento', 'D Cableado'), 8),
+             'C': (340, 100, T('C Order', 'C Compra', 'C Pedido'), 10), 'F': (400, 200, T('F WMS config', 'F Config. WMS', 'F Config. WMS'), 15), 'E': (510, 100, T('E Install', 'E Instalação', 'E Instalación'), 4),
+             'H': (600, 300, T('H Training', 'H Treinamento', 'H Formación'), 4), 'G': (640, 200, T('G Scanners', 'G Leitores', 'G Escáneres'), 5), 'I': (820, 200, T('I Go-live test', 'I Teste final', 'I Prueba final'), 3)}
+    edges = [('A', 'B'), ('A', 'D'), ('B', 'C'), ('B', 'F'), ('C', 'E'), ('D', 'E'), ('E', 'G'), ('F', 'G'), ('F', 'H'), ('G', 'I'), ('H', 'I')]
+    crit = {('A', 'B'), ('B', 'F'), ('F', 'G'), ('G', 'I')}
+    for a, c in edges:
+        x1, y1 = nodes[a][0] + 50, nodes[a][1]
+        x2, y2 = nodes[c][0] - 52, nodes[c][1]
+        on = (a, c) in crit
+        b += f"<line x1='{x1}' y1='{y1}' x2='{x2}' y2='{y2}' stroke='{C['rose'][1] if on else MUTED}' stroke-width='{3.5 if on else 1.8}' marker-end='url(#ar)'/>"
+    critn = {'A', 'B', 'F', 'G', 'I'}
+    for k, (x, y, n, d) in nodes.items():
+        col = 'rose' if k in critn else 'slate'
+        b += f"<rect x='{x - 52}' y='{y - 26}' width='104' height='52' rx='10' fill='{C[col][0]}' stroke='{C[col][1]}' stroke-width='{2.5 if k in critn else 1.5}'/>"
+        b += text(x, y - 4, n[L], 11.5, 800, C[col][1]) + text(x, y + 14, T(f'{d} days', f'{d} dias', f'{d} días')[L], 10.5, 700, INK)
+    b += text(W / 2, 382, T('Critical path A-B-F-G-I = 3 + 5 + 15 + 5 + 3 = 31 days. Any delay on it delays the whole project.', 'Caminho crítico A-B-F-G-I = 3 + 5 + 15 + 5 + 3 = 31 dias. Qualquer atraso nele atrasa o projeto inteiro.', 'Camino crítico A-B-F-G-I = 3 + 5 + 15 + 5 + 3 = 31 días. Cualquier retraso en él retrasa todo el proyecto.')[L], 12, 800, INK)
+    b += text(W / 2, 404, T('Tasks off the path have float: cabling (D) could slip 8 days without moving the end date.', 'Tarefas fora do caminho têm folga: o cabeamento (D) pode atrasar 8 dias sem mudar a data final.', 'Las tareas fuera del camino tienen holgura: el cableado (D) puede retrasarse 8 días sin mover la fecha final.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v7_ch05_estimate(L):
+    title = T('Estimating techniques', 'Técnicas de estimativa', 'Técnicas de estimación')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    rows = [('slate', T('Analogous (top-down)', 'Análoga (de cima para baixo)', 'Análoga (de arriba abajo)'), T('based on a similar past project; quick, less accurate ("the last DC took 6 weeks")', 'com base num projeto parecido anterior; rápida, menos precisa ("o último CD levou 6 semanas")', 'basada en un proyecto anterior parecido; rápida, menos precisa ("el último CD tardó 6 semanas")')),
+            ('blue', T('Parametric', 'Paramétrica', 'Paramétrica'), T('a unit rate times quantity ("120 cable points × 1.5 hours each")', 'uma taxa por unidade vezes a quantidade ("120 pontos de rede × 1,5 hora cada")', 'una tasa por unidad por la cantidad ("120 puntos de red × 1,5 horas cada uno")')),
+            ('green', T('Bottom-up', 'De baixo para cima (bottom-up)', 'De abajo arriba (bottom-up)'), T('estimate each work package and add up; slower, most accurate', 'estimar cada pacote de trabalho e somar; mais lenta, mais precisa', 'estimar cada paquete de trabajo y sumar; más lenta, más precisa')),
+            ('violet', T('Three-point (PERT)', 'Três pontos (PERT)', 'Tres puntos (PERT)'), T('optimistic, most likely, pessimistic: expected = (O + 4M + P) ÷ 6', 'otimista, mais provável, pessimista: esperado = (O + 4M + P) ÷ 6', 'optimista, más probable, pesimista: esperado = (O + 4M + P) ÷ 6')),
+            ('amber', T('Expert judgment and relative sizing', 'Opinião especializada e estimativa relativa', 'Juicio experto y estimación relativa'), T('people who did it before; agile teams use story points and planning poker (chapter 11)', 'quem já fez antes; times ágeis usam pontos de história e planning poker (capítulo 11)', 'quienes ya lo hicieron; los equipos ágiles usan puntos de historia y planning poker (capítulo 11)'))]
+    b = _rows6(b, rows, L, y0=52, step=66)
+    b += text(W / 2, 400, T('Estimates are ranges, not promises: say how confident you are and update as you learn.', 'Estimativas são faixas, não promessas: diga o quanto você está confiante e atualize à medida que aprende.', 'Las estimaciones son rangos, no promesas: diga cuán seguro está y actualícelas al aprender.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v7-ch05-reqs': v7_ch05_reqs, 'v7-ch05-wbs': v7_ch05_wbs, 'v7-ch05-deps': v7_ch05_deps, 'v7-ch05-cpm': v7_ch05_cpm, 'v7-ch05-estimate': v7_ch05_estimate})
