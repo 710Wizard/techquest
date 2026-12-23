@@ -86,7 +86,7 @@
         const keep = new Set(all.slice(-40)); const top = {};
         all.forEach(e => { const k = e.c + (e.n >= 45 ? ':full' : ':short'); if (!top[k] || e.s > top[k].s) top[k] = e; });
         Object.values(top).forEach(e => keep.add(e)); S.exams = all.filter(e => keep.has(e)); } A.save(); V9.markToday(A);
-      if (pass) { A.play('win'); A.confetti && A.confetti(); A.addXP(qs.length >= 45 ? 60 : 30); } else A.play('bad');
+      if (pass) { A.play('win'); A.confetti && A.confetti(); A.addXP(qs.length >= 45 ? 60 : 30); if (window.V13) setTimeout(() => V13.offer('exam', CERTMAP[core].name, A.t(V13.X.score) + ': ' + sc), 1500); } else A.play('bad');
       const wrong = qs.map((o, k) => ({ o, k })).filter(x => ans[x.k] !== x.o.q.a);
       clock.textContent = '⏱️ ' + mmss(Math.max(0, end - Date.now()));
       body.innerHTML = `${timeUp ? `<div class="fb bad">${A.t(E.timeUp)}</div>` : ''}<div class="panel ex-res"><h2>📋 ${A.t(E.res)}</h2><div class="ex-score ${pass ? 'good' : 'bad'}"><b>${sc}</b><small>${A.t(E.scaled)} · ${A.t(E.passM)} ${passOf(core)}${CERTMAP[core].passNote ? ' (' + A.t(CERTMAP[core].passNote) + ')' : ''}</small></div><p><b>${r}/${qs.length}</b> ${A.t(E.raw)} (${Math.round(pct * 100)}%)</p><div class="fb ${pass ? 'good' : 'bad'}">${A.t(pass ? E.pass : E.fail)}</div><p class="muted"><small>${A.t(E.est)}</small></p>

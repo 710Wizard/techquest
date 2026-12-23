@@ -90,7 +90,7 @@
   }
   function settingsRows(A) {
     const S = A.S; const sw = (cls, on, label) => `<p><span class="sw ${cls} ${on ? 'on' : ''}" role="switch" aria-checked="${!!on}" tabindex="0"><i></i>${A.t(label)}</span></p>`;
-    return sw('st-modern', S.theme === 'modern', L.modern) + sw('st-dark', A.isDark ? A.isDark() : S.dark, L.dark) + sw('st-calm', S.calm, L.calm) + sw('st-lite', S.lite, L.lite) + sw('st-listen', S.listen, L.listen) + voiceRow(A) + `<p><button class="btn small ghost st-redo">${A.t(L.redo)}</button></p>`;
+    return sw('st-modern', S.theme === 'modern', L.modern) + sw('st-dark', A.isDark ? A.isDark() : S.dark, L.dark) + sw('st-calm', S.calm, L.calm) + sw('st-lite', S.lite, L.lite) + sw('st-listen', S.listen, L.listen) + voiceRow(A) + (window.V13 ? V13.settingsHtml(A) : '') + `<p><button class="btn small ghost st-redo">${A.t(L.redo)}</button></p>`;
   }
   function bindHome($app, A, H) {
     const S = A.S; const tog = (sel, key) => { const e = $app.querySelector(sel); if (!e) return; const fn = () => { S[key] = !S[key]; A.save(); H.applyPrefs(); H.rerender(); }; e.onclick = fn; e.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); fn(); } }; };
@@ -99,6 +99,7 @@
     const td = $app.querySelector('.st-dark'); if (td) { const fn = () => { S.dark = !(A.isDark ? A.isDark() : S.dark); S.darkSet = true; A.save(); H.applyPrefs(); H.rerender(); }; td.onclick = fn; td.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); fn(); } }; }
     tog('.st-calm', 'calm'); tog('.st-lite', 'lite'); tog('.st-listen', 'listen');
     const r = $app.querySelector('.st-redo'); if (r) r.onclick = () => onboard(A, H, true);
+    if (window.V13) V13.bindSettings($app);
   }
 
   // ---------- welcome questions
@@ -134,7 +135,7 @@
   }
   function qhook(A, q, ok) {
     try {
-      const S = A.S; const k = qmap(A).get(q); markToday(A); if (!k) return;
+      const S = A.S; const k = qmap(A).get(q); markToday(A); if (!k) return; if (window.V13) V13.mbHook(k, ok);
       S.qstat = S.qstat || {}; const grp = k.startsWith('bank:') ? 'bank:' + k.split(':').slice(1, 3).join(':') : k.split(':')[0];
       const g = S.qstat[grp] || (S.qstat[grp] = [0, 0]); g[1]++; if (ok) g[0]++;
       S.qmiss = S.qmiss || {}; const m = S.qmiss[k] || (S.qmiss[k] = [0, 0]); m[1]++; if (!ok) m[0]++;
@@ -207,5 +208,5 @@
       <h2>${A.t(L.progT)}</h2><div class="fb good" style="margin-bottom:12px">🚫💸 ${A.t(L.never)}</div>${D.PROGRAMS.map(p => `<div class="panel"><h3>${p.ic} ${A.esc(A.t(p.t))}</h3><p>${A.esc(A.t(p.d))}</p><a href="${p.url}" target="_blank" rel="noopener">🆓 ${p.url.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '')}</a></div>`).join('')}</div>`;
   }
 
-  window.V9 = Object.assign(window.V9 || {}, { L, isAdv, ADV, homeTop, settingsRows, bindHome, onboard, qhook, coverage, symptoms, careers, pathMods, nextOnPath, markToday, domainsOf, LABS: {} });
+  window.V9 = Object.assign(window.V9 || {}, { L, isAdv, ADV, homeTop, settingsRows, bindHome, onboard, qhook, qmap, coverage, symptoms, careers, pathMods, nextOnPath, markToday, domainsOf, LABS: {} });
 })();

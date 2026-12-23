@@ -168,7 +168,7 @@
     const h = location.hash.replace(/^#/, '');
     if (h.startsWith('s-') && findSec(h.slice(2))) view = { name: 'section', id: h.slice(2) };
     else if (h.startsWith('m-') && findMod(h.slice(2))) view = { name: 'module', id: h.slice(2), step: VIDEOS[h.slice(2)] ? 'watch' : 'learn', card: 0 };
-    else if (['glossary', 'final', 'certificate', 'battle', 'teachers', 'certs', 'history', 'arcade', 'trophies', 'lab', 'community', 'coverage', 'symptoms', 'careers', 'paths', 'review', 'verify', 'skills', 'book', 'toolkit', 'course', 'library', 'gallery'].includes(h)) view = { name: h === 'book' ? 'course' : h };
+    else if (['glossary', 'final', 'certificate', 'battle', 'teachers', 'certs', 'history', 'arcade', 'trophies', 'lab', 'community', 'coverage', 'symptoms', 'careers', 'paths', 'review', 'verify', 'skills', 'book', 'toolkit', 'course', 'library', 'gallery', 'mistakes'].includes(h)) view = { name: h === 'book' ? 'course' : h };
     else if (/^ch-\d+(-(rev|quiz|prac))?$/.test(h)) { const mm = h.split('-'); view = { name: 'unit', n: +mm[1], tab: mm[2] || 'read' }; }
     else if (h === 'vol2') view = { name: 'course', vol: 'vol2' };
     else if (/^v2ch-\d+(-(rev|quiz|prac))?$/.test(h)) { const mm = h.split('-'); view = { name: 'unit', vol: 'vol2', n: +mm[1], tab: mm[2] || 'read' }; }
@@ -245,7 +245,7 @@
   function render() {
     document.title = 'TechQuest: ' + u('tagline');
     const v = view.name;
-    if (v === 'home') home(); else if (v === 'section') section(); else if (v === 'module') moduleView(); else if (v === 'glossary') glossary(); else if (v === 'final') finalView(); else if (v === 'certificate') certView(); else if (v === 'verify') V9.verifyView($app, api); else if (v === 'skills') V9.skillsView($app, api); else if (v === 'battle') battleView(); else if (v === 'teachers') TEACHER($app, api); else if (v === 'certs') PAGES.certs($app, api); else if (v === 'history') PAGES.history($app, api); else if (v === 'arcade') GAME.arcade($app, api); else if (v === 'trophies') GAME.trophies($app, api); else if (v === 'play') GAME.playGame($app, api, view.id); else if (v === 'lab') V9.labHome($app, api); else if (v === 'labrun') V9.labRun($app, api, view.id); else if (v === 'community') V9.community($app, api); else if (v === 'coverage') V9.coverage($app, api); else if (v === 'review') V9.reviewView($app, api); else if (v === 'symptoms') V9.symptoms($app, api); else if (v === 'careers') V9.careers($app, api); else if (v === 'paths') V9.paths($app, api); else if (v === 'path') V9.pathView($app, api, view.id); else if (v === 'course') V11.home($app, api, view.vol); else if (v === 'library') V10.book($app, api); else if (v === 'unit') V11.unit($app, api, view.n, view.tab, view.vol); else if (v === 'toolkit') V10.toolkit($app, api, view.tab); else if (v === 'gallery') V12G.view($app, api, view.id);
+    if (v === 'home') home(); else if (v === 'section') section(); else if (v === 'module') moduleView(); else if (v === 'glossary') glossary(); else if (v === 'final') finalView(); else if (v === 'certificate') certView(); else if (v === 'verify') V9.verifyView($app, api); else if (v === 'skills') V9.skillsView($app, api); else if (v === 'battle') battleView(); else if (v === 'teachers') TEACHER($app, api); else if (v === 'certs') PAGES.certs($app, api); else if (v === 'history') PAGES.history($app, api); else if (v === 'arcade') GAME.arcade($app, api); else if (v === 'trophies') GAME.trophies($app, api); else if (v === 'play') GAME.playGame($app, api, view.id); else if (v === 'lab') V9.labHome($app, api); else if (v === 'labrun') V9.labRun($app, api, view.id); else if (v === 'community') V9.community($app, api); else if (v === 'coverage') V9.coverage($app, api); else if (v === 'review') V9.reviewView($app, api); else if (v === 'symptoms') V9.symptoms($app, api); else if (v === 'careers') V9.careers($app, api); else if (v === 'paths') V9.paths($app, api); else if (v === 'path') V9.pathView($app, api, view.id); else if (v === 'course') V11.home($app, api, view.vol); else if (v === 'library') V10.book($app, api); else if (v === 'unit') V11.unit($app, api, view.n, view.tab, view.vol); else if (v === 'toolkit') V10.toolkit($app, api, view.tab); else if (v === 'gallery') V12G.view($app, api, view.id); else if (v === 'mistakes') V13.mistakes($app);
     bindGo($app);
     GAME.bottomNav(api, v === 'play' ? 'play-' + view.id : v === 'labrun' ? 'lab' : v);
     $app.classList.remove('enter'); void $app.offsetWidth; $app.classList.add('enter');
@@ -279,6 +279,7 @@
         <h1>${S.name ? `${u('hi')}, ${esc(S.name)}` : t(['Welcome to TechQuest', 'Bem-vindo ao TechQuest', 'Bienvenido a TechQuest'])}</h1>
         ${resumeCard()}
         ${todayPlan()}
+        ${window.V13 ? V13.homeCards(api) : ''}
         ${V9.homeTop(api)}
         ${V9.revCard ? V9.revCard(api) : ''}
         ${done || S.onb ? '' : `<p class="lead"><b>${u('tagline')}</b></p><p>${u('intro')}</p>`}
@@ -681,6 +682,7 @@
 
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.prt'); if (b) { try { window.print(); } catch (er) {} } });
   const api = { S, MODS, SECS, t, u, esc, li, SITE, go, save, isDark, loadNote: () => loadNote, bindGo, stars, isDone, runQuiz, shuffle, addXP, play: FX.play, confetti: FX.confetti, renderAct, renderTop, toast, setLang, nextMod, findMod, streakNow, applyPrefs, speak: (txt) => FX.speak && FX.speak(txt, S.lang), check: () => GAME.check(api) };
+  if (window.V13) V13.init(api);
   // ---------- start
   document.documentElement.lang = S.lang === 'pt' ? 'pt-BR' : S.lang;
   S.langs = S.langs || {}; S.langs[S.lang] = 1;

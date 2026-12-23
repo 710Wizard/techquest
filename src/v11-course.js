@@ -540,7 +540,7 @@
 
   function markDoneMaybe(A, n) {
     const c = st(A); const was = c['done' + n];
-    if (!was && unitDone(A, n)) { c['done' + n] = 1; A.save(); A.addXP && A.addXP(50); A.play && A.play('win'); A.confetti && A.confetti(); A.toast && A.toast('🎓 ' + A.t(T.unitDone)); }
+    if (!was && unitDone(A, n)) { c['done' + n] = 1; A.save(); A.addXP && A.addXP(50); A.play && A.play('win'); A.confetti && A.confetti(); A.toast && A.toast('🎓 ' + A.t(T.unitDone)); const cc = chap(A.S.lang, n) || chap('en', n); if (window.V13 && cc) setTimeout(() => V13.offer('chapter', cc.title, VOL === 'vol1' ? A.t(T.title) : A.t(VC().l)), 1500); }
   }
 
   // ----- Read & listen -----
@@ -612,7 +612,7 @@
       el.playbackRate = rate;
       const seek = () => { try { el.currentTime = at; } catch (e) {} };
       if (el.readyState >= 1) seek(); else el.addEventListener('loadedmetadata', seek, { once: true });
-      el.ontimeupdate = () => { const cur = el.currentTime; const m = markAt(cur); if (m) hl(m[0]); stage._tick && stage._tick(cur); const p = Math.round(m ? (m[0] + 1) / blocks.length * 100 : 0); if (p > u.read) { u.read = p; bar.style.width = p + '%'; } };
+      el.ontimeupdate = () => { const cur = el.currentTime; if (window.V13 && Math.floor(cur) % 5 === 0) V13.audioPos(base, cur); const m = markAt(cur); if (m) hl(m[0]); stage._tick && stage._tick(cur); const p = Math.round(m ? (m[0] + 1) / blocks.length * 100 : 0); if (p > u.read) { u.read = p; bar.style.width = p + '%'; } };
       el.onended = () => { unhl(); setBtn(false); reading = null; u.read = 100; A.save(); markDoneMaybe(A, n); };
       el.onerror = () => { if (reading && reading.file) { reading = null; marks = null; setBtn(false); listen(firstVisible()); } };
       const pr = el.play(); if (pr && pr.catch) pr.catch(() => { setBtn(false); reading = null; });
@@ -623,7 +623,7 @@
 
     // --- Device voice (fallback when the chapter has no recording yet) ---
     function listen(from) {
-      if (marks) { const el = FX.audioEl(); const m = el.src && el.src.endsWith(base + '.mp3') && el.currentTime > 1 ? markAt(el.currentTime) : null; startFile(m && Math.abs(m[0] - from) < 8 ? el.currentTime : startOf(from)); return; }
+      if (marks) { const el = FX.audioEl(); const m = el.src && el.src.endsWith(base + '.mp3') && el.currentTime > 1 ? markAt(el.currentTime) : null; if (m && Math.abs(m[0] - from) < 8) { startFile(el.currentTime); return; } const sv = window.V13 ? V13.audioPos(base) : 0; const ms = sv > 1 ? markAt(sv) : null; startFile(ms && Math.abs(ms[0] - from) < 8 ? sv : startOf(from)); return; }
       const list = [], map = [];
       for (let i = from; i < blocks.length; i++) { const tag = blocks[i].tagName; let txt = clean(blocks[i].textContent); if (/^H[1-4]$/.test(tag) && !/[.!?:]$/.test(txt)) txt += '.'; FX.sentences(txt).forEach(sn => { list.push(sn); map.push(i); }); }
       if (!list.length) return;
@@ -636,6 +636,7 @@
     }
     blocks.forEach((el, i) => el.addEventListener('click', ev => { if (ev.target.closest('a,button')) return; startAt = i; if (reading) { if (reading.file && marks) FX.audioEl().currentTime = startOf(i); else { stopListen(); listen(i); } } }));
     btn.onclick = () => { if (reading) { stopListen(); return; } const nv = stage.querySelector('.cr-novoice'); if (nv) nv.remove(); listen(startAt >= 0 ? startAt : firstVisible()); startAt = -1; };
+    if (window.V13) try { V13.reader(stage, art, { vol: VOL, lang, n, min: (chap(lang, n) || {}).min }); } catch (e) { try { console.error(e); } catch (e2) {} }
   }
 
   // ----- Review questions -----
@@ -707,5 +708,5 @@
     return `<button class="cr-lesson-link" data-go="ch-${i + 1}">${UIC('book', 18)}<span><b>${t(T.fullCh)}</b><small>${t(T.unit)} ${i + 1}: ${t(TITLES1[i])}</small></span><span>→</span></button>`;
   }
 
-  window.V11 = { T, UNITS: UNITS1, VOLLIST, home, unit, lessonLink, grade, unitDone, _idx: () => IDX };
+  window.V11 = { T, UNITS: UNITS1, VOLLIST, home, unit, lessonLink, grade, unitDone, stopListen, _idx: () => IDX };
 })();
