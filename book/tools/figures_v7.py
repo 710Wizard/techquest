@@ -1310,3 +1310,116 @@ def v7_ch12_dora(L):
 
 
 FIGS.update({'v7-ch12-board': v7_ch12_board, 'v7-ch12-cfd': v7_ch12_cfd, 'v7-ch12-vsm': v7_ch12_vsm, 'v7-ch12-pipeline': v7_ch12_pipeline, 'v7-ch12-dora': v7_ch12_dora})
+
+
+# ---------------------------------------------------------------- Chapter 13: Product management and requirements
+def v7_ch13_vision(L):
+    title = T('From product vision to backlog', 'Da visão do produto ao backlog', 'De la visión del producto al backlog')[L]
+    W, H = 920, 440; b = text(W / 2, 30, title, 19, 700)
+    lv = [('violet', T('Vision', 'Visão', 'Visión'), T('why the product exists; years', 'por que o produto existe; anos', 'por qué existe el producto; años'), T('"Medicines at home, safely, for every family in Piauí"', '"Remédio em casa, com segurança, para toda família do Piauí"', '"Medicamentos en casa, con seguridad, para todas las familias de Piauí"')),
+          ('blue', T('Strategy', 'Estratégia', 'Estrategia'), T('how we will win; 1–2 years', 'como vamos vencer; 1–2 anos', 'cómo vamos a ganar; 1–2 años'), T('fast reorders for chronic patients; pharmacist trust', 'recompra rápida para pacientes crônicos; confiança no farmacêutico', 'recompra rápida para pacientes crónicos; confianza en el farmacéutico')),
+          ('teal', T('Goals (OKRs)', 'Metas (OKRs)', 'Metas (OKR)'), T('measurable outcomes; quarter', 'resultados mensuráveis; trimestre', 'resultados medibles; trimestre'), T('O: chronic patients reorder online · KR: 40% of reorders in the app', 'O: crônicos recompram on-line · KR: 40% das recompras no app', 'O: crónicos recompran en línea · KR: 40% de recompras en la app')),
+          ('amber', T('Roadmap', 'Roadmap', 'Hoja de ruta'), T('themes over time: now, next, later', 'temas no tempo: agora, depois, mais tarde', 'temas en el tiempo: ahora, después, más adelante'), T('now: repeat orders · next: prescriptions · later: delivery in 60 min', 'agora: recompra · depois: receitas · mais tarde: entrega em 60 min', 'ahora: recompra · después: recetas · más adelante: entrega en 60 min')),
+          ('green', 'Product Backlog', T('ordered items; weeks', 'itens ordenados; semanas', 'elementos ordenados; semanas'), T('stories, experiments, fixes', 'histórias, experimentos, correções', 'historias, experimentos, correcciones'))]
+    for i, (col, n, d, ex) in enumerate(lv):
+        w = 260 + i * 60
+        x = 300 - w / 2
+        y = 54 + i * 68
+        nm = n if isinstance(n, str) else n[L]
+        b += f"<rect x='{x}' y='{y}' width='{w}' height='58' rx='8' fill='{C[col][0]}' stroke='{C[col][1]}' stroke-width='1.6'/>"
+        b += text(300, y + 24, nm, 13.5, 800, C[col][1]) + text(300, y + 44, d[L], 10.5, 700, INK)
+        b += text(640, y + 34, ex[L], 10.8, 700, INK, anchor='start', wrapn=38)
+        b += f"<line x1='{x + w + 6}' y1='{y + 29}' x2='632' y2='{y + 29}' stroke='{LINE}' stroke-dasharray='3 3'/>"
+    b += text(W / 2, 410, T('Each level answers "why" for the level below it. Measure outcomes (behaviour, value), not just outputs (features shipped).', 'Cada nível responde ao "por quê" do nível abaixo. Meça resultados (comportamento, valor), não só entregas (funcionalidades lançadas).', 'Cada nivel responde al "por qué" del nivel inferior. Mida resultados (comportamiento, valor), no solo entregables (funcionalidades publicadas).')[L], 11.5, 800, INK, wrapn=120)
+    return svg(W, H, b, title)
+
+
+def v7_ch13_discovery(L):
+    title = T('Dual-track: discovery and delivery', 'Duas trilhas: descoberta e entrega', 'Doble vía: descubrimiento y entrega')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    b += box(30, 54, 860, 140, 'violet', 14) + text(60, 80, T('Discovery: are we building the right thing?', 'Descoberta: estamos construindo a coisa certa?', 'Descubrimiento: ¿estamos construyendo lo correcto?')[L], 14, 800, C['violet'][1], anchor='start')
+    disc = [T('problem interviews', 'entrevistas sobre o problema', 'entrevistas sobre el problema'), T('ideas and assumptions', 'ideias e hipóteses', 'ideas e hipótesis'), T('prototype or MVP', 'protótipo ou MVP', 'prototipo o MVP'), T('test with users / A/B', 'teste com usuários / A/B', 'prueba con usuarios / A/B'), T('validated idea', 'ideia validada', 'idea validada')]
+    for i, d in enumerate(disc):
+        x = 50 + i * 168
+        b += f"<rect x='{x}' y='100' width='148' height='64' rx='10' fill='#ffffff' stroke='{C['violet'][1]}'/>" + text(x + 74, 136, d[L], 11.5, 700, INK, wrapn=20)
+        if i < 4:
+            b += arrow(x + 148, 132, x + 168, 132)
+    b += f"<path d='M{50 + 4 * 168 + 74},166 C{50 + 4 * 168 + 74},205 195,196 195,232' fill='none' stroke='{C['violet'][1]}' stroke-width='2' marker-end='url(#ar)'/>"
+    b += text(870, 226, T('only validated ideas enter the Product Backlog', 'só ideias validadas entram no Product Backlog', 'solo las ideas validadas entran en el Product Backlog')[L], 11, 800, C['violet'][1], anchor='end')
+    b += box(30, 236, 860, 120, 'green', 14) + text(870, 262, T('Delivery: are we building the thing right?', 'Entrega: estamos construindo do jeito certo?', 'Entrega: ¿lo estamos construyendo bien?')[L], 14, 800, C['green'][1], anchor='end')
+    dl = [T('Product Backlog', 'Product Backlog', 'Product Backlog'), T('Sprint', 'Sprint', 'Sprint'), T('Increment in production', 'Incremento em produção', 'Incremento en producción'), T('measure the outcome', 'medir o resultado', 'medir el resultado')]
+    for i, d in enumerate(dl):
+        x = 110 + i * 200
+        b += f"<rect x='{x}' y='282' width='170' height='54' rx='10' fill='#ffffff' stroke='{C['green'][1]}'/>" + text(x + 85, 314, d[L], 11.5, 700, INK, wrapn=22)
+        if i < 3:
+            b += arrow(x + 170, 309, x + 200, 309)
+    b += f"<path d='M{110 + 3 * 200 + 170},309 C890,309 900,120 892,120' fill='none' stroke='{MUTED}' stroke-width='2' stroke-dasharray='5 4' marker-end='url(#ar)'/>"
+    b += text(W / 2, 384, T('Build → measure → learn: data from production feeds the next round of discovery.', 'Construir → medir → aprender: os dados da produção alimentam a próxima rodada de descoberta.', 'Construir → medir → aprender: los datos de producción alimentan la siguiente ronda de descubrimiento.')[L], 11.5, 800, INK)
+    b += text(W / 2, 406, T('The same team does both, continuously; discovery usually runs a little ahead of delivery.', 'O mesmo time faz as duas coisas, continuamente; a descoberta costuma ir um pouco à frente da entrega.', 'El mismo equipo hace ambas cosas, de forma continua; el descubrimiento suele ir un poco por delante de la entrega.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v7_ch13_kano(L):
+    title = T('The Kano model', 'O modelo Kano', 'El modelo Kano')[L]
+    W, H = 920, 440; b = text(W / 2, 30, title, 19, 700)
+    cx, cy, R = 300, 230, 170
+    b += f"<line x1='{cx - R}' y1='{cy}' x2='{cx + R}' y2='{cy}' stroke='{INK}' stroke-width='1.6' marker-end='url(#ar)'/><line x1='{cx}' y1='{cy + R}' x2='{cx}' y2='{cy - R}' stroke='{INK}' stroke-width='1.6' marker-end='url(#ar)'/>"
+    b += text(cx + R, cy + 22, T('feature fully present', 'funcionalidade completa', 'funcionalidad completa')[L], 10.5, 700, MUTED, anchor='end') + text(cx - R, cy + 22, T('absent', 'ausente', 'ausente')[L], 10.5, 700, MUTED, anchor='start')
+    b += text(cx + 8, cy - R + 4, T('satisfied', 'satisfeito', 'satisfecho')[L], 10.5, 700, MUTED, anchor='start') + text(cx + 8, cy + R, T('dissatisfied', 'insatisfeito', 'insatisfecho')[L], 10.5, 700, MUTED, anchor='start')
+    b += f"<path d='M{cx - R + 10},{cy + R - 10} C{cx - 40},{cy + 20} {cx + 60},{cy + 12} {cx + R - 10},{cy + 6}' fill='none' stroke='{C['rose'][1]}' stroke-width='3'/>"
+    b += f"<line x1='{cx - R + 10}' y1='{cy + R - 30}' x2='{cx + R - 10}' y2='{cy - R + 30}' stroke='{C['blue'][1]}' stroke-width='3'/>"
+    b += f"<path d='M{cx - R + 10},{cy - 6} C{cx - 40},{cy - 12} {cx + 40},{cy - 20} {cx + R - 10},{cy - R + 10}' fill='none' stroke='{C['green'][1]}' stroke-width='3'/>"
+    items = [('rose', T('Basic (must-be)', 'Básicas (obrigatórias)', 'Básicas (obligatorias)'), T('expected; their absence causes anger, their presence goes unnoticed', 'esperadas; a ausência irrita, a presença passa despercebida', 'esperadas; su ausencia enfada, su presencia pasa desapercibida'), T('e.g. correct medicine and price', 'ex.: remédio e preço corretos', 'p. ej. medicamento y precio correctos')),
+             ('blue', T('Performance', 'Desempenho', 'Desempeño'), T('more is better, in proportion', 'quanto mais, melhor, proporcionalmente', 'cuanto más, mejor, en proporción'), T('e.g. faster delivery', 'ex.: entrega mais rápida', 'p. ej. entrega más rápida')),
+             ('green', T('Delighters (attractive)', 'Encantadoras (atrativas)', 'Encantadoras (atractivas)'), T('unexpected; delight when present, not missed when absent', 'inesperadas; encantam quando existem, ninguém sente falta', 'inesperadas; encantan si están, nadie las echa de menos'), T('e.g. reminder when a prescription runs out', 'ex.: lembrete quando a receita vai acabar', 'p. ej. aviso cuando se acaba la receta'))]
+    for i, (col, n, d, ex) in enumerate(items):
+        y = 70 + i * 104
+        b += f"<rect x='520' y='{y}' width='370' height='92' rx='10' fill='{C[col][0]}' stroke='{C[col][1]}'/>" + text(536, y + 24, n[L], 13, 800, C[col][1], anchor='start') + text(536, y + 46, d[L], 10.8, 700, INK, anchor='start', wrapn=54) + text(536, y + 80, ex[L], 10.5, 700, MUTED, anchor='start')
+    b += text(W / 2, 424, T('Over time, delighters become performance features and then basic expectations.', 'Com o tempo, as encantadoras viram desempenho e depois expectativas básicas.', 'Con el tiempo, las encantadoras pasan a ser de desempeño y después expectativas básicas.')[L], 11.5, 800, INK)
+    return svg(W, H, b, title)
+
+
+def v7_ch13_reqtypes(L):
+    title = T('Types of requirements and traceability', 'Tipos de requisitos e rastreabilidade', 'Tipos de requisitos y trazabilidad')[L]
+    W, H = 920, 450; b = text(W / 2, 30, title, 19, 700)
+    rows = [('violet', T('Business', 'De negócio', 'De negocio'), T('the organization\'s goals: why', 'as metas da organização: por quê', 'las metas de la organización: por qué'), T('BR-1 online sales reach 15% of revenue in 12 months', 'BR-1 vendas on-line chegam a 15% da receita em 12 meses', 'BR-1 las ventas en línea llegan al 15% de los ingresos en 12 meses')),
+            ('blue', T('Stakeholder', 'Das partes interessadas', 'De los interesados'), T('what each group needs', 'do que cada grupo precisa', 'qué necesita cada grupo'), T('SR-1 customers repeat a previous order in two taps', 'SR-1 clientes repetem um pedido anterior em dois toques', 'SR-1 los clientes repiten un pedido anterior en dos toques'))]
+    for i, (col, n, d, ex) in enumerate(rows):
+        y = 52 + i * 78
+        b += f"<rect x='200' y='{y}' width='520' height='64' rx='10' fill='{C[col][0]}' stroke='{C[col][1]}' stroke-width='1.5'/>" + text(216, y + 24, n[L], 13, 800, C[col][1], anchor='start') + text(216, y + 46, d[L], 10.5, 700, INK, anchor='start') + text(704, y + 24, ex[L], 10.2, 700, INK, anchor='end', wrapn=40)
+        b += arrow(460, y + 64, 460, y + 78)
+    y = 208
+    b += f"<rect x='200' y='{y}' width='520' height='146' rx='10' fill='#ffffff' stroke='{C['teal'][1]}' stroke-width='1.5'/>" + text(460, y + 22, T('Solution requirements', 'Requisitos da solução', 'Requisitos de la solución')[L], 13, 800, C['teal'][1])
+    b += f"<rect x='214' y='{y + 34}' width='240' height='100' rx='8' fill='{C['teal'][0]}' stroke='{C['teal'][1]}'/>" + text(334, y + 56, T('Functional', 'Funcionais', 'Funcionales')[L], 12.5, 800, C['teal'][1]) + text(334, y + 76, T('what the system does', 'o que o sistema faz', 'qué hace el sistema')[L], 10.5, 700, INK) + text(334, y + 104, T('FR-1 list the last 10 orders', 'FR-1 listar os 10 últimos pedidos', 'FR-1 listar los 10 últimos pedidos')[L], 10.2, 700, INK, wrapn=34)
+    b += f"<rect x='466' y='{y + 34}' width='240' height='100' rx='8' fill='{C['amber'][0]}' stroke='{C['amber'][1]}'/>" + text(586, y + 56, T('Non-functional', 'Não funcionais', 'No funcionales')[L], 12.5, 800, C['amber'][1]) + text(586, y + 76, T('how well: quality attributes', 'quão bem: atributos de qualidade', 'qué tan bien: atributos de calidad')[L], 10.5, 700, INK) + text(586, y + 104, T('NFR-1 screens load in < 2 s on 4G', 'NFR-1 telas carregam em < 2 s no 4G', 'NFR-1 las pantallas cargan en < 2 s con 4G')[L], 10.2, 700, INK, wrapn=34)
+    b += arrow(460, 354, 460, 370)
+    b += f"<rect x='200' y='370' width='520' height='56' rx='10' fill='{C['rose'][0]}' stroke='{C['rose'][1]}' stroke-width='1.5'/>" + text(216, 392, T('Transition', 'De transição', 'De transición')[L], 13, 800, C['rose'][1], anchor='start') + text(216, 412, T('temporary: needed only to move to the new state', 'temporários: só para passar ao novo estado', 'temporales: solo para pasar al nuevo estado')[L], 10.5, 700, INK, anchor='start') + text(704, 404, T('TR-1 train store staff', 'TR-1 treinar a equipe das lojas', 'TR-1 formar al personal de tienda')[L], 10.2, 700, INK, anchor='end')
+    b += f"<rect x='748' y='52' width='150' height='374' rx='12' fill='{C['slate'][0]}' stroke='{C['slate'][1]}'/>" + text(823, 80, T('Traceability', 'Rastreabilidade', 'Trazabilidad')[L], 13, 800, INK)
+    tr = [T('backward: each requirement links to its source', 'para trás: cada requisito liga-se à sua origem', 'hacia atrás: cada requisito se vincula a su origen'), T('forward: to design, code and tests', 'para a frente: ao design, código e testes', 'hacia delante: al diseño, código y pruebas'), T('shows impact of changes', 'mostra o impacto das mudanças', 'muestra el impacto de los cambios'), T('finds gold plating: features with no requirement', 'encontra gold plating: funcionalidades sem requisito', 'detecta el gold plating: funcionalidades sin requisito')]
+    for i, t in enumerate(tr):
+        b += text(762, 116 + i * 74, '• ' + t[L], 10.8, 700, INK, anchor='start', wrapn=20)
+    b += text(100, 240, T('why', 'por quê', 'por qué')[L], 12, 800, MUTED) + f"<line x1='100' y1='400' x2='100' y2='254' stroke='{MUTED}' stroke-width='2' marker-end='url(#ar)'/>" + text(100, 418, T('how', 'como', 'cómo')[L], 12, 800, MUTED)
+    return svg(W, H, b, title)
+
+
+def v7_ch13_elicit(L):
+    title = T('Elicitation techniques', 'Técnicas de elicitação', 'Técnicas de educción')[L]
+    W, H = 920, 440; b = text(W / 2, 30, title, 19, 700)
+    tech = [('blue', T('Interviews', 'Entrevistas', 'Entrevistas'), T('depth from one person; open questions', 'profundidade com uma pessoa; perguntas abertas', 'profundidad con una persona; preguntas abiertas')),
+            ('violet', T('Workshops', 'Workshops', 'Talleres'), T('many stakeholders agree together; a facilitator', 'várias partes interessadas chegam a acordo; um facilitador', 'varios interesados acuerdan juntos; un facilitador')),
+            ('teal', T('Observation', 'Observação', 'Observación'), T('watch real work; finds what people forget to say', 'ver o trabalho real; revela o que as pessoas esquecem de dizer', 'ver el trabajo real; revela lo que la gente olvida decir')),
+            ('amber', T('Surveys', 'Questionários', 'Encuestas'), T('many people, quickly; closed questions', 'muitas pessoas, rápido; perguntas fechadas', 'muchas personas, rápido; preguntas cerradas')),
+            ('green', T('Document analysis', 'Análise de documentos', 'Análisis de documentos'), T('regulations, manuals, current system', 'normas, manuais, sistema atual', 'normativas, manuales, sistema actual')),
+            ('rose', T('Prototyping', 'Prototipagem', 'Prototipado'), T('users react to something they can see', 'usuários reagem a algo que podem ver', 'los usuarios reaccionan a algo que pueden ver')),
+            ('slate', T('Focus groups', 'Grupos focais', 'Grupos focales'), T('opinions and attitudes of a target group', 'opiniões e atitudes de um grupo-alvo', 'opiniones y actitudes de un grupo objetivo')),
+            ('blue', T('Brainstorming', 'Brainstorming', 'Lluvia de ideas'), T('many ideas fast, judged later', 'muitas ideias rápido, avaliadas depois', 'muchas ideas rápido, valoradas después')),
+            ('violet', T('Interface analysis', 'Análise de interfaces', 'Análisis de interfaces'), T('what other systems send and receive', 'o que os outros sistemas enviam e recebem', 'qué envían y reciben otros sistemas'))]
+    for i, (col, n, d) in enumerate(tech):
+        x = 30 + (i % 3) * 292; y = 54 + (i // 3) * 104
+        b += box(x, y, 276, 92, col, 12) + text(x + 138, y + 32, n[L], 13.5, 800, C[col][1] if col != 'slate' else INK) + text(x + 138, y + 58, d[L], 11, 700, INK, wrapn=40)
+    b += text(W / 2, 384, T('Combine techniques: people describe what they think they do; observation shows what they actually do.', 'Combine técnicas: as pessoas descrevem o que acham que fazem; a observação mostra o que de fato fazem.', 'Combine técnicas: la gente describe lo que cree que hace; la observación muestra lo que hace de verdad.')[L], 11.5, 800, INK, wrapn=120)
+    b += text(W / 2, 410, T('Then analyse, document, validate with stakeholders and manage changes.', 'Depois analise, documente, valide com as partes interessadas e gerencie as mudanças.', 'Después analice, documente, valide con los interesados y gestione los cambios.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v7-ch13-vision': v7_ch13_vision, 'v7-ch13-discovery': v7_ch13_discovery, 'v7-ch13-kano': v7_ch13_kano, 'v7-ch13-reqtypes': v7_ch13_reqtypes, 'v7-ch13-elicit': v7_ch13_elicit})
