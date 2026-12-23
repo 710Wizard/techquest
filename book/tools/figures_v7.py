@@ -2209,3 +2209,135 @@ def v7_ch19_curve(L):
 
 
 FIGS.update({'v7-ch19-situational': v7_ch19_situational, 'v7-ch19-tuckman': v7_ch19_tuckman, 'v7-ch19-conflict': v7_ch19_conflict, 'v7-ch19-change': v7_ch19_change, 'v7-ch19-curve': v7_ch19_curve})
+
+
+# ---------------------------------------------------------------- Chapter 20: exams and careers
+def v7_ch20_certmap(L):
+    title = T('Volume 7 certification map', 'Mapa de certificações do Volume 7', 'Mapa de certificaciones del Volumen 7')[L]
+    W, H = 920, 500; b = text(W / 2, 30, title, 19, 700)
+    RY = [90, 242, 354]; RH = [146, 106, 106]
+    cols = [('blue', T('Project management', 'Gerenciamento de projetos', 'Dirección de proyectos'), [['CompTIA Project+', 'CAPM (PMI)', 'PRINCE2 7 Foundation'], ['PRINCE2 7 Practitioner'], ['PMP (PMI)']]),
+            ('green', T('Agile', 'Ágil', 'Ágil'), [['PSM I / PSPO I', 'CSM / CSPO'], ['SAFe', 'PSM II'], ['PMI-ACP', T('agile coach paths', 'trilhas de agile coach', 'rutas de agile coach')]]),
+            ('amber', T('Service and governance', 'Serviços e governança', 'Servicios y gobierno'), [['ITIL Foundation', 'COBIT Foundation'], [T('ITIL advanced modules', 'módulos avançados do ITIL', 'módulos avanzados de ITIL')], ['CGEIT (ISACA)']]),
+            ('violet', T('Architecture', 'Arquitetura', 'Arquitectura'), [['TOGAF Foundation', T('cloud architect associate', 'arquiteto de nuvem associado', 'arquitecto de nube asociado')], ['TOGAF Practitioner', 'AZ-305 / Google PCA'], [T('AWS SA Professional', 'AWS SA Professional', 'AWS SA Professional')]])]
+    lv = [T('Entry', 'Inicial', 'Inicial'), T('Intermediate', 'Intermediário', 'Intermedio'), T('Advanced', 'Avançado', 'Avanzado')]
+    x0, cw = 130, 190
+    for j, n in enumerate(lv):
+        y = RY[j]
+        b += f"<rect x='20' y='{y}' width='880' height='{RH[j]}' rx='10' fill='{'#f8fafc' if j % 2 == 0 else '#ffffff'}' stroke='{LINE}'/>" + text(74, y + RH[j] / 2 + 4, n[L], 13, 800, MUTED)
+    for i, (col, n, lvls) in enumerate(cols):
+        x = x0 + i * cw
+        b += text(x + cw / 2 - 5, 74, n[L], 13, 800, C[col][1])
+        for j, items in enumerate(lvls):
+            y = RY[j]
+            for k, it in enumerate(items):
+                s = it if isinstance(it, str) else it[L]
+                yy = y + (RH[j] - len(items) * 46 + 8) / 2 + k * 46
+                b += box(x, yy, cw - 10, 38, col, 9) + text(x + cw / 2 - 5, yy + 24, s, 11.5, 800, C[col][1])
+    b += text(W / 2, 486, T('Entry certificates need no experience; advanced ones need years of experience and evidence', 'As certificações iniciais não exigem experiência; as avançadas exigem anos de experiência e comprovação', 'Las certificaciones iniciales no exigen experiencia; las avanzadas exigen años de experiencia y evidencias')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v7_ch20_paths(L):
+    title = T('Career paths into delivery and architecture', 'Caminhos de carreira para entrega e arquitetura', 'Caminos profesionales hacia entrega y arquitectura')[L]
+    W, H = 920, 470; b = text(W / 2, 30, title, 19, 700)
+    src = [T('Service desk / support', 'Central de serviços / suporte', 'Centro de servicio / soporte'), T('Developer / tester', 'Desenvolvedor / testador', 'Desarrollador / tester'),
+           T('Systems / cloud admin', 'Admin. de sistemas / nuvem', 'Admin. de sistemas / nube'), T('Business user / analyst', 'Usuário de negócio / analista', 'Usuario de negocio / analista')]
+    mid = [('blue', T('Project coordinator', 'Coordenador de projetos', 'Coordinador de proyectos')), ('green', T('Scrum Master', 'Scrum Master', 'Scrum Master')),
+           ('teal', T('Business analyst', 'Analista de negócios', 'Analista de negocio')), ('violet', T('Solution / cloud architect', 'Arquiteto de soluções / nuvem', 'Arquitecto de soluciones / nube'))]
+    top = [('blue', T('Project / program manager', 'Gerente de projetos / programas', 'Gerente de proyectos / programas')), ('green', T('Agile coach / delivery manager', 'Agile coach / gerente de entrega', 'Agile coach / gerente de entrega')),
+           ('amber', T('Product owner / product manager', 'Product owner / gerente de produto', 'Product owner / gerente de producto')), ('violet', T('Enterprise architect', 'Arquiteto corporativo', 'Arquitecto empresarial'))]
+    b += text(130, 66, T('Start', 'Início', 'Inicio')[L], 13, 800, MUTED) + text(460, 66, T('Next step', 'Próximo passo', 'Siguiente paso')[L], 13, 800, MUTED) + text(790, 66, T('Later', 'Mais tarde', 'Más adelante')[L], 13, 800, MUTED)
+    for i, s in enumerate(src):
+        y = 84 + i * 92
+        b += box(30, y, 200, 60, 'slate', 10) + text(130, y + 36, s[L], 12, 800, INK, wrapn=22)
+    for i, (col, s) in enumerate(mid):
+        y = 84 + i * 92
+        b += box(360, y, 200, 60, col, 10) + text(460, y + 36, s[L], 12, 800, C[col][1], wrapn=22)
+    for i, (col, s) in enumerate(top):
+        y = 84 + i * 92
+        b += box(690, y, 200, 60, col, 10) + text(790, y + 30, s[L], 12, 800, C[col][1], wrapn=20)
+    links = [(0, 0), (0, 2), (1, 1), (1, 3), (2, 3), (2, 0), (3, 2)]
+    for a, c in links:
+        b += arrow(230, 114 + a * 92, 358, 114 + c * 92)
+    links2 = [(0, 0), (1, 1), (2, 2), (3, 3), (1, 2)]
+    for a, c in links2:
+        b += arrow(560, 114 + a * 92, 688, 114 + c * 92)
+    b += text(W / 2, 458, T('Paths are not fixed: many people move sideways, and architects and managers often return to hands-on roles', 'Os caminhos não são fixos: muitos mudam de lado, e arquitetos e gestores muitas vezes voltam a papéis práticos', 'Los caminos no son fijos: muchos se mueven de lado, y arquitectos y gestores a menudo vuelven a roles prácticos')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v7_ch20_spacing(L):
+    title = T('Spaced repetition beats cramming', 'A repetição espaçada vence o estudo de última hora', 'La repetición espaciada gana al estudio de última hora')[L]
+    W, H = 920, 430; b = text(W / 2, 30, title, 19, 700)
+    x0, y0, w, h = 90, 60, 780, 280
+    import math
+    b += f"<line x1='{x0}' y1='{y0 + h}' x2='{x0 + w}' y2='{y0 + h}' stroke='{LINE}' stroke-width='1.5'/><line x1='{x0}' y1='{y0}' x2='{x0}' y2='{y0 + h}' stroke='{LINE}' stroke-width='1.5'/>"
+    for p in (25, 50, 75, 100):
+        y = y0 + h - p / 100 * h
+        b += f"<line x1='{x0}' y1='{y}' x2='{x0 + w}' y2='{y}' stroke='{LINE}' stroke-dasharray='3 5'/>" + text(x0 - 8, y + 4, f'{p}%', 10.5, 700, MUTED, anchor='end')
+    days = 30
+    X = lambda d: x0 + d / days * w
+    Y = lambda r: y0 + h - r * h
+    pts = ' '.join(f'{X(d / 4):.1f},{Y(math.exp(-(d / 4) / 4)):.1f}' for d in range(0, days * 4 + 1))
+    b += f"<polyline points='{pts}' fill='none' stroke='{C['rose'][1]}' stroke-width='3' stroke-dasharray='7 5'/>"
+    rev = [0, 1, 3, 7, 14, 30]
+    stab = [1.5, 3, 6, 12, 25]
+    pts = []
+    for i in range(len(rev) - 1):
+        a, c = rev[i], rev[i + 1]
+        for k in range(0, 41):
+            d = a + (c - a) * k / 40
+            pts.append(f'{X(d):.1f},{Y(math.exp(-(d - a) / stab[i])):.1f}')
+    b += f"<polyline points='{' '.join(pts)}' fill='none' stroke='{C['green'][1]}' stroke-width='3'/>"
+    for d in rev[1:-1]:
+        b += f"<line x1='{X(d)}' y1='{y0 + h}' x2='{X(d)}' y2='{y0}' stroke='{C['green'][1]}' stroke-opacity='0.35'/>" + text(X(d), y0 + h + 18, T(f'day {d}', f'dia {d}', f'día {d}')[L], 10.5, 800, C['green'][1])
+    b += text(X(30), y0 + h + 18, T('day 30', 'dia 30', 'día 30')[L], 10.5, 700, MUTED)
+    b += text(x0 + w / 2, y0 + h + 40, T('days after first study', 'dias depois do primeiro estudo', 'días después del primer estudio')[L], 12, 700, MUTED)
+    b += f"<text x='40' y='{y0 + h / 2}' font-size='12' font-weight='700' fill='{MUTED}' text-anchor='middle' transform='rotate(-90 40 {y0 + h / 2})' {FONT}>{T('how much you remember', 'quanto você lembra', 'cuánto recuerda')[L]}</text>"
+    b += f"<line x1='560' y1='402' x2='600' y2='402' stroke='{C['green'][1]}' stroke-width='3'/>" + text(608, 406, T('review at growing intervals', 'revisões em intervalos crescentes', 'repaso a intervalos crecientes')[L], 11.5, 800, C['green'][1], anchor='start')
+    b += f"<line x1='200' y1='402' x2='240' y2='402' stroke='{C['rose'][1]}' stroke-width='3' stroke-dasharray='7 5'/>" + text(248, 406, T('study once, no review', 'estudar uma vez, sem revisão', 'estudiar una vez, sin repaso')[L], 11.5, 800, C['rose'][1], anchor='start')
+    return svg(W, H, b, title)
+
+
+def v7_ch20_scenario(L):
+    title = T('Answering scenario questions', 'Respondendo a perguntas de cenário', 'Responder preguntas de escenario')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    st = [('blue', T('1. Read the last line', '1. Leia a última linha', '1. Lea la última línea'), T('What exactly is asked: FIRST, NEXT, BEST, MOST likely?', 'O que exatamente se pede: PRIMEIRO, PRÓXIMO, MELHOR, MAIS provável?', '¿Qué se pide exactamente: PRIMERO, SIGUIENTE, MEJOR, MÁS probable?')),
+          ('teal', T('2. Find the context', '2. Encontre o contexto', '2. Encuentre el contexto'), T('your role, the phase, the approach (predictive or agile), the constraint', 'o seu papel, a fase, a abordagem (preditiva ou ágil), a restrição', 'su rol, la fase, el enfoque (predictivo o ágil), la restricción')),
+          ('amber', T('3. Eliminate', '3. Elimine', '3. Descarte'), T('remove answers that break the rules, skip steps or are out of your role', 'tire respostas que violam regras, pulam etapas ou fogem do seu papel', 'quite respuestas que rompen reglas, saltan pasos o no son de su rol')),
+          ('green', T('4. Choose the best', '4. Escolha a melhor', '4. Elija la mejor'), T('often: analyse before acting, talk to people, follow the process', 'muitas vezes: analise antes de agir, converse com as pessoas, siga o processo', 'a menudo: analice antes de actuar, hable con las personas, siga el proceso')),
+          ('violet', T('5. Flag and move on', '5. Marque e siga', '5. Marque y siga'), T('do not lose minutes; come back at the end', 'não perca minutos; volte no fim', 'no pierda minutos; vuelva al final'))]
+    for i, (col, n, d) in enumerate(st):
+        x = 30 + i * 176
+        b += box(x, 70, 160, 200, col, 12) + text(x + 80, 100, n[L], 12.5, 800, C[col][1], wrapn=18) + text(x + 80, 150, d[L], 11, 700, INK, wrapn=22)
+        if i < 4:
+            b += arrow(x + 160, 170, x + 176, 170)
+    b += box(30, 290, 860, 110, 'slate', 12) + text(W / 2, 316, T('Watch for traps', 'Cuidado com as armadilhas', 'Cuidado con las trampas')[L], 13, 800, INK)
+    tr = T('"escalate to the sponsor" before trying to solve it  ·  "fire the person"  ·  "add more people" to a late project  ·  answers that are true but do not answer the question  ·  absolute words: always, never',
+           '"escalar ao patrocinador" antes de tentar resolver  ·  "demitir a pessoa"  ·  "colocar mais gente" num projeto atrasado  ·  respostas verdadeiras que não respondem à pergunta  ·  palavras absolutas: sempre, nunca',
+           '"escalar al patrocinador" antes de intentar resolverlo  ·  "despedir a la persona"  ·  "añadir más gente" a un proyecto retrasado  ·  respuestas ciertas que no responden a la pregunta  ·  palabras absolutas: siempre, nunca')
+    b += text(W / 2, 346, tr[L], 11.5, 700, INK, wrapn=110)
+    return svg(W, H, b, title)
+
+
+def v7_ch20_tshape(L):
+    title = T('T-shaped professional: broad base, deep specialty', 'Profissional em T: base ampla, especialidade profunda', 'Profesional en T: base amplia, especialidad profunda')[L]
+    W, H = 920, 450; b = text(W / 2, 30, title, 19, 700)
+    br = [T('Communication', 'Comunicação', 'Comunicación'), T('Business and finance', 'Negócio e finanças', 'Negocio y finanzas'), T('Security', 'Segurança', 'Seguridad'),
+          T('Cloud and infrastructure', 'Nuvem e infraestrutura', 'Nube e infraestructura'), T('Data', 'Dados', 'Datos'), T('Agile and delivery', 'Ágil e entrega', 'Ágil y entrega'), T('Leading people', 'Liderar pessoas', 'Liderar personas')]
+    bw = 860 / len(br)
+    for i, s in enumerate(br):
+        x = 30 + i * bw
+        b += box(x + 3, 60, bw - 6, 70, 'blue', 8) + text(x + bw / 2, 100, s[L], 11.5, 800, C['blue'][1], wrapn=14)
+    b += box(370, 140, 180, 220, 'violet', 10)
+    dp = [T('Solution architecture', 'Arquitetura de soluções', 'Arquitectura de soluciones'), T('trade-offs and ADRs', 'trade-offs e ADRs', 'compromisos y ADR'), T('cloud design patterns', 'padrões de nuvem', 'patrones de nube'), T('cost and resilience', 'custo e resiliência', 'costo y resiliencia'), T('certification + projects', 'certificação + projetos', 'certificación + proyectos')]
+    for i, s in enumerate(dp):
+        b += text(460, 172 + i * 38, s[L], 12.5 if i == 0 else 11.5, 800 if i == 0 else 700, C['violet'][1] if i == 0 else INK)
+    b += text(160, 200, T('Breadth: enough to talk', 'Amplitude: o suficiente para', 'Amplitud: lo suficiente para')[L], 12, 800, C['blue'][1]) + text(160, 220, T('with every specialist', 'conversar com todo especialista', 'hablar con cada especialista')[L], 12, 800, C['blue'][1])
+    b += text(760, 200, T('Depth: where you are', 'Profundidade: onde você', 'Profundidad: donde usted')[L], 12, 800, C['violet'][1]) + text(760, 220, T('the person people call', 'é a pessoa que chamam', 'es a quien llaman')[L], 12, 800, C['violet'][1])
+    b += box(30, 380, 860, 54, 'green', 10) + text(W / 2, 404, T('Evidence portfolio: decision records, diagrams, a business case, a postmortem, a demo, certifications', 'Portfólio de evidências: registros de decisão, diagramas, um caso de negócio, um post-mortem, uma demo, certificações', 'Portafolio de evidencias: registros de decisión, diagramas, un caso de negocio, un post mortem, una demo, certificaciones')[L], 12, 800, C['green'][1]) + text(W / 2, 424, T('with confidential data removed', 'sem dados confidenciais', 'sin datos confidenciales')[L], 11, 700, INK)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v7-ch20-certmap': v7_ch20_certmap, 'v7-ch20-paths': v7_ch20_paths, 'v7-ch20-spacing': v7_ch20_spacing, 'v7-ch20-scenario': v7_ch20_scenario, 'v7-ch20-tshape': v7_ch20_tshape})
