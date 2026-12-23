@@ -426,3 +426,132 @@ def v7_ch05_estimate(L):
 
 
 FIGS.update({'v7-ch05-reqs': v7_ch05_reqs, 'v7-ch05-wbs': v7_ch05_wbs, 'v7-ch05-deps': v7_ch05_deps, 'v7-ch05-cpm': v7_ch05_cpm, 'v7-ch05-estimate': v7_ch05_estimate})
+
+
+# ---------------------------------------------------------------- Chapter 6: resources, budget and procurement
+def v7_ch06_raci(L):
+    title = T('A RACI matrix: who does what', 'Uma matriz RACI: quem faz o quê', 'Una matriz RACI: quién hace qué')[L]
+    W, H = 920, 430; b = text(W / 2, 30, title, 19, 700)
+    people = [T('Camila (PM)', 'Camila (GP)', 'Camila (GP)'), T('Diego (infra)', 'Diego (infra)', 'Diego (infra)'), T('Larissa (systems)', 'Larissa (sistemas)', 'Larissa (sistemas)'), T('Vendor', 'Fornecedor', 'Proveedor'), T('Clinic ops', 'Operação', 'Operaciones')]
+    tasks = [(T('Approve room layout', 'Aprovar o leiaute das salas', 'Aprobar la distribución de las salas'), 'A C R I C'),
+             (T('Install video equipment', 'Instalar os equipamentos de vídeo', 'Instalar los equipos de vídeo'), 'I A C R I'),
+             (T('Integrate with patient records', 'Integrar com o prontuário', 'Integrar con la historia clínica'), 'A C R R -'),
+             (T('Configure network', 'Configurar a rede', 'Configurar la red'), 'A R - C -'),
+             (T('Train clinic staff', 'Treinar as equipes', 'Formar al personal'), 'A I C R R')]
+    colors = {'R': 'blue', 'A': 'rose', 'C': 'amber', 'I': 'slate'}
+    x0, y0, cw, rh = 300, 60, 118, 46
+    for j, p in enumerate(people):
+        b += text(x0 + j * cw + cw / 2, y0 + 26, p[L], 11.5, 800, INK)
+    for i, (tk, roles) in enumerate(tasks):
+        y = y0 + 40 + i * rh
+        b += f"<rect x='30' y='{y}' width='{x0 - 40 + len(people) * cw}' height='{rh - 6}' rx='6' fill='{'#f8fafc' if i % 2 else '#ffffff'}' stroke='{LINE}' stroke-width='1'/>"
+        b += text(44, y + 25, tk[L], 12, 700, INK, anchor='start')
+        for j, r in enumerate(roles.split()):
+            if r == '-':
+                continue
+            cx = x0 + j * cw + cw / 2
+            b += f"<rect x='{cx - 18}' y='{y + 6}' width='36' height='28' rx='6' fill='{C[colors[r]][0]}' stroke='{C[colors[r]][1]}' stroke-width='1.6'/>" + text(cx, y + 26, r, 14, 800, C[colors[r]][1])
+    leg = [('blue', T('R = Responsible: does the work', 'R = Responsável: executa o trabalho', 'R = Responsable: hace el trabajo')),
+           ('rose', T('A = Accountable: approves; exactly one per task', 'A = Aprovador: responde pelo resultado; só um por tarefa', 'A = Aprobador: responde del resultado; solo uno por tarea')),
+           ('amber', T('C = Consulted: asked before (two-way)', 'C = Consultado: ouvido antes (mão dupla)', 'C = Consultado: se le pregunta antes (doble vía)')),
+           ('slate', T('I = Informed: told after (one-way)', 'I = Informado: avisado depois (mão única)', 'I = Informado: se le avisa después (una vía)'))]
+    for k, (col, s) in enumerate(leg):
+        x = 30 + (k % 2) * 440; y = 350 + (k // 2) * 34
+        b += f"<rect x='{x}' y='{y}' width='26' height='22' rx='5' fill='{C[col][0]}' stroke='{C[col][1]}' stroke-width='1.6'/>" + text(x + 36, y + 16, s[L], 12, 700, INK, anchor='start')
+    return svg(W, H, b, title)
+
+
+def v7_ch06_budget(L):
+    title = T('How a project budget is built', 'Como se monta o orçamento do projeto', 'Cómo se construye el presupuesto del proyecto')[L]
+    W, H = 920, 430; b = text(W / 2, 30, title, 19, 700)
+    layers = [('blue', T('Work package estimates (bottom-up)', 'Estimativas dos pacotes de trabalho (bottom-up)', 'Estimaciones de los paquetes de trabajo (bottom-up)'), 1920, 0),
+              ('amber', T('+ Contingency reserve: for identified risks ("known unknowns")', '+ Reserva de contingência: para riscos identificados ("incógnitas conhecidas")', '+ Reserva de contingencia: para riesgos identificados ("incógnitas conocidas")'), 160, 1920),
+              ('violet', T('+ Management reserve: for unforeseen work ("unknown unknowns")', '+ Reserva gerencial: para o imprevisto ("incógnitas desconhecidas")', '+ Reserva de gestión: para lo imprevisto ("incógnitas desconocidas")'), 104, 2080)]
+    sc = 0.13
+    base_y = 390
+    for i, (col, n, v, start) in enumerate(layers):
+        x = 80 + i * 120
+        y = base_y - (start + v) * sc
+        b += f"<rect x='{x}' y='{y:.1f}' width='96' height='{v * sc:.1f}' rx='4' fill='{C[col][0]}' stroke='{C[col][1]}' stroke-width='1.8'/>"
+        b += text(x + 48, y - 8, f'{v:,}'.replace(',', '.' if L != 'en' else ','), 12, 800, C[col][1])
+        if i:
+            b += f"<line x1='{x - 24}' y1='{base_y - start * sc:.1f}' x2='{x}' y2='{base_y - start * sc:.1f}' stroke='{MUTED}' stroke-width='1.2' stroke-dasharray='4 3'/>"
+    b += f"<line x1='60' y1='{base_y}' x2='440' y2='{base_y}' stroke='{INK}' stroke-width='1.5'/>"
+    for i, (col, n, v, start) in enumerate(layers):
+        y = 70 + i * 66
+        b += box(470, y, 420, 56, col, 8) + text(486, y + 24, n[L], 11.5, 800, C[col][1], anchor='start', wrapn=58)
+    b += text(470, 290, T('Work packages + contingency = cost baseline (2,080)', 'Pacotes + contingência = linha de base de custos (2.080)', 'Paquetes + contingencia = línea base de costos (2.080)')[L], 12.5, 800, INK, anchor='start')
+    b += text(470, 314, T('Cost baseline + management reserve = project budget (2,184)', 'Linha de base + reserva gerencial = orçamento do projeto (2.184)', 'Línea base + reserva de gestión = presupuesto del proyecto (2.184)')[L], 12.5, 800, INK, anchor='start')
+    b += text(470, 346, T('The PM manages the contingency reserve; using the management reserve needs sponsor approval and a change to the baseline.', 'O GP administra a reserva de contingência; usar a reserva gerencial exige aprovação do patrocinador e mudança da linha de base.', 'El gerente de proyecto administra la reserva de contingencia; usar la reserva de gestión exige aprobación del patrocinador y cambiar la línea base.')[L], 11, 700, MUTED, anchor='start', wrapn=70)
+    b += text(250, 418, T('R$ thousands, telemedicine project', 'R$ mil, projeto de telemedicina', 'R$ miles, proyecto de telemedicina')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v7_ch06_scurve(L):
+    title = T('Time-phased cost baseline (S-curve) and funding limits', 'Linha de base de custos no tempo (curva S) e limites de recursos', 'Línea base de costos en el tiempo (curva S) y límites de financiación')[L]
+    W, H = 920, 430; b = text(W / 2, 30, title, 19, 700)
+    cum = [0, 336, 1370, 1625, 1836, 2048, 2080]
+    staged = [0, 336, 980, 1430, 1836, 2047, 2080]
+    x0, y0, w, h = 110, 350, 560, 270
+    sx = lambda m: x0 + m * w / 6
+    sy = lambda v: y0 - v * h / 2300
+    for v in range(0, 2400, 500):
+        b += f"<line x1='{x0}' y1='{sy(v):.1f}' x2='{x0 + w}' y2='{sy(v):.1f}' stroke='{LINE}' stroke-width='1'/>" + text(x0 - 10, sy(v) + 4, f'{v:,}'.replace(',', '.' if L != 'en' else ','), 10.5, 600, MUTED, anchor='end')
+    for m in range(7):
+        b += text(sx(m), y0 + 20, str(m), 11, 700, MUTED)
+    b += text(x0 + w / 2, y0 + 38, T('month', 'mês', 'mes')[L], 11, 700, MUTED)
+    fund = f"M{sx(0)},{sy(1450)} H{sx(3)} V{sy(2200)} H{sx(6)}"
+    b += f"<path d='{fund}' fill='none' stroke='{C['rose'][1]}' stroke-width='2.5' stroke-dasharray='8 5'/>"
+    for series, col, wd in ((cum, 'slate', 2.2), (staged, 'blue', 3.2)):
+        d = 'M' + ' L'.join(f'{sx(m):.1f},{sy(v):.1f}' for m, v in enumerate(series))
+        b += f"<path d='{d}' fill='none' stroke='{C[col][1]}' stroke-width='{wd}'/>"
+        b += ''.join(f"<circle cx='{sx(m):.1f}' cy='{sy(v):.1f}' r='3.5' fill='{C[col][1]}'/>" for m, v in enumerate(series))
+    b += f"<circle cx='{sx(3):.1f}' cy='{sy(1625):.1f}' r='9' fill='none' stroke='{C['rose'][1]}' stroke-width='2'/>"
+    notes = [('rose', T('Funding limit: money released in two tranches (1,450 by month 3; 2,200 by month 6)', 'Limite de recursos: dinheiro liberado em duas parcelas (1.450 até o mês 3; 2.200 até o mês 6)', 'Límite de financiación: dinero liberado en dos tramos (1.450 hasta el mes 3; 2.200 hasta el mes 6)')),
+             ('slate', T('First plan: paying all equipment in month 2 goes over the limit in month 3', 'Primeiro plano: pagar todo o equipamento no mês 2 estoura o limite no mês 3', 'Primer plan: pagar todo el equipo en el mes 2 supera el límite en el mes 3')),
+             ('blue', T('Revised plan: staged payments keep the cumulative spend under the limit', 'Plano revisto: pagamentos parcelados mantêm o gasto acumulado abaixo do limite', 'Plan revisado: los pagos escalonados mantienen el gasto acumulado bajo el límite'))]
+    for i, (col, s) in enumerate(notes):
+        y = 90 + i * 86
+        b += box(700, y, 196, 74, col, 8) + text(798, y + 22, s[L], 10.5, 700, INK, wrapn=30)
+    b += text(W / 2, 420, T('Burn rate = spend per period. The steep middle of the S is when equipment and contractors are paid.', 'Taxa de consumo (burn rate) = gasto por período. O meio inclinado do S é quando se pagam equipamentos e terceiros.', 'Tasa de consumo (burn rate) = gasto por período. La parte empinada de la S es cuando se pagan equipos y terceros.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v7_ch06_procure(L):
+    title = T('The procurement process', 'O processo de aquisição', 'El proceso de adquisición')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    steps = [('slate', T('Make or buy?', 'Fazer ou comprar?', '¿Hacer o comprar?'), T('build in-house, buy, rent or subscribe', 'fazer internamente, comprar, alugar ou assinar', 'hacer internamente, comprar, alquilar o suscribir')),
+             ('blue', T('Define the need', 'Definir a necessidade', 'Definir la necesidad'), T('statement of work (SOW), criteria, budget', 'declaração de trabalho (SOW), critérios, orçamento', 'enunciado del trabajo (SOW), criterios, presupuesto')),
+             ('violet', T('Ask the market', 'Consultar o mercado', 'Consultar al mercado'), T('RFI to learn, RFQ for a price, RFP for a solution', 'RFI para conhecer, RFQ para preço, RFP para solução', 'RFI para conocer, RFQ para precio, RFP para solución')),
+             ('amber', T('Select', 'Selecionar', 'Seleccionar'), T('mandatory criteria, weighted scoring, total cost, references', 'critérios obrigatórios, pontuação ponderada, custo total, referências', 'criterios obligatorios, puntuación ponderada, costo total, referencias')),
+             ('green', T('Contract', 'Contratar', 'Contratar'), T('negotiate; sign NDA, MSA, SOW, SLA; issue the PO', 'negociar; assinar NDA, MSA, SOW, SLA; emitir o pedido de compra', 'negociar; firmar NDA, MSA, SOW, SLA; emitir la orden de compra')),
+             ('teal', T('Manage and close', 'Gerir e encerrar', 'Gestionar y cerrar'), T('check deliverables, approve invoices, change orders, final acceptance', 'conferir entregas, aprovar faturas, aditivos, aceite final', 'revisar entregables, aprobar facturas, cambios, aceptación final'))]
+    n = len(steps); w = (860 - 12 * (n - 1)) / n
+    for i, (col, nm, d) in enumerate(steps):
+        x = 30 + i * (w + 12)
+        b += box(x, 70, w, 230, col, 12) + text(x + w / 2, 100, str(i + 1), 22, 800, C[col][1]) + text(x + w / 2, 132, nm[L], 13, 800, C[col][1], wrapn=14) + text(x + w / 2, 186, d[L], 10.5, 700, INK, wrapn=18)
+        if i < n - 1:
+            b += arrow(x + w, 185, x + w + 12, 185)
+    b += text(W / 2, 340, T('Agree the evaluation criteria and weights before the proposals arrive, and compare the total cost of ownership, not the headline price.', 'Defina os critérios e pesos antes de receber as propostas e compare o custo total de propriedade, não o preço de capa.', 'Defina los criterios y pesos antes de recibir las propuestas y compare el costo total de propiedad, no el precio de portada.')[L], 12, 800, INK, wrapn=110)
+    b += text(W / 2, 392, T('In Brazilian public bodies the same steps follow Law 14.133/2021: DFD, ETP, terms of reference and, for common goods and services, the pregão.', 'Em órgãos públicos brasileiros os mesmos passos seguem a Lei 14.133/2021: DFD, ETP, termo de referência e, para bens e serviços comuns, o pregão.', 'En los organismos públicos de Brasil los mismos pasos siguen la Ley 14.133/2021: DFD, ETP, término de referencia y, para bienes y servicios comunes, el pregão.')[L], 11, 700, MUTED, wrapn=120)
+    return svg(W, H, b, title)
+
+
+def v7_ch06_contracts(L):
+    title = T('Contract types: who carries the cost risk', 'Tipos de contrato: quem assume o risco de custo', 'Tipos de contrato: quién asume el riesgo de costo')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    b += f"<defs><linearGradient id='rk' x1='0' x2='1'><stop offset='0' stop-color='{C['rose'][0]}'/><stop offset='1' stop-color='{C['blue'][0]}'/></linearGradient></defs>"
+    b += f"<rect x='30' y='60' width='860' height='34' rx='8' fill='url(#rk)' stroke='{LINE}'/>"
+    b += text(44, 82, T('← more risk for the seller', '← mais risco para o fornecedor', '← más riesgo para el proveedor')[L], 12, 800, C['rose'][1], anchor='start')
+    b += text(876, 82, T('more risk for the buyer →', 'mais risco para o comprador →', 'más riesgo para el comprador →')[L], 12, 800, C['blue'][1], anchor='end')
+    cols = [('rose', T('Fixed price', 'Preço fixo', 'Precio fijo'), T('One agreed price for a clearly defined scope. Variants add an incentive fee or an adjustment for inflation.', 'Um preço acordado para um escopo bem definido. Variantes incluem incentivo ou reajuste pela inflação.', 'Un precio acordado para un alcance bien definido. Hay variantes con incentivo o ajuste por inflación.'), T('Best when the work is well understood: installing 12 rooms to a standard design.', 'Melhor quando o trabalho é bem conhecido: montar 12 salas num padrão definido.', 'Mejor cuando el trabajo se conoce bien: montar 12 salas con un diseño estándar.')),
+            ('amber', T('Time and materials (T&M)', 'Tempo e material (T&M)', 'Tiempo y materiales (T&M)'), T('Pay an hourly or daily rate plus materials. Add a not-to-exceed cap to limit the total.', 'Paga-se uma taxa por hora ou dia mais materiais. Inclua um teto máximo para limitar o total.', 'Se paga una tarifa por hora o día más materiales. Añada un tope máximo para limitar el total.'), T('Good for uncertain or small work: integration with the patient records system.', 'Bom para trabalho incerto ou pequeno: integração com o prontuário.', 'Bueno para trabajo incierto o pequeño: integración con la historia clínica.')),
+            ('blue', T('Cost-reimbursable', 'Custo reembolsável', 'Costo reembolsable'), T('The buyer pays the actual costs plus a fee: fixed fee, incentive fee or award fee.', 'O comprador paga os custos reais mais uma remuneração: fixa, de incentivo ou por desempenho.', 'El comprador paga los costos reales más una remuneración: fija, de incentivo o por desempeño.'), T('Used for research or work whose scope can\'t be defined at the start; needs close cost auditing.', 'Usado em pesquisa ou trabalho cujo escopo não se define no início; exige auditoria de custos.', 'Se usa en investigación o trabajo cuyo alcance no se define al inicio; exige auditoría de costos.'))]
+    for i, (col, n, d, e) in enumerate(cols):
+        x = 30 + i * 296
+        b += box(x, 112, 268, 250, col, 12) + text(x + 134, 144, n[L], 14, 800, C[col][1]) + text(x + 134, 180, d[L], 11, 700, INK, wrapn=36) + text(x + 134, 290, e[L], 10.5, 700, MUTED, wrapn=38)
+    b += text(W / 2, 396, T('Whatever the type, the statement of work (SOW) says what will be delivered and how it will be accepted.', 'Seja qual for o tipo, a declaração de trabalho (SOW) diz o que será entregue e como será aceito.', 'Sea cual sea el tipo, el enunciado del trabajo (SOW) dice qué se entrega y cómo se acepta.')[L], 11.5, 800, INK)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v7-ch06-raci': v7_ch06_raci, 'v7-ch06-budget': v7_ch06_budget, 'v7-ch06-scurve': v7_ch06_scurve, 'v7-ch06-procure': v7_ch06_procure, 'v7-ch06-contracts': v7_ch06_contracts})
