@@ -1025,3 +1025,147 @@ def v7_ch10_pillars(L):
 
 
 FIGS.update({'v7-ch10-framework': v7_ch10_framework, 'v7-ch10-team': v7_ch10_team, 'v7-ch10-events': v7_ch10_events, 'v7-ch10-artifacts': v7_ch10_artifacts, 'v7-ch10-pillars': v7_ch10_pillars})
+
+
+# ---------------------------------------------------------------- Chapter 11: Scrum in practice
+def v7_ch11_story(L):
+    title = T('Anatomy of a user story', 'Anatomia de uma história de usuário', 'Anatomía de una historia de usuario')[L]
+    W, H = 920, 440; b = text(W / 2, 30, title, 19, 700)
+    b += f"<rect x='30' y='56' width='420' height='200' rx='6' fill='#fffdf3' stroke='{C['amber'][1]}' stroke-width='2'/>"
+    b += text(46, 82, 'S2', 12, 800, MUTED, anchor='start') + f"<circle cx='420' cy='78' r='16' fill='{C['amber'][0]}' stroke='{C['amber'][1]}'/>" + text(420, 83, '8', 13, 800, C['amber'][1])
+    parts = [(T('As a', 'Como', 'Como')[L], T('cooperative member,', 'associado da cooperativa,', 'socio de la cooperativa,')[L], T('who', 'quem', 'quién')[L]),
+             (T('I want', 'quero', 'quiero')[L], T('to pay a bill by scanning its barcode', 'pagar uma conta lendo o código de barras', 'pagar una factura escaneando su código de barras')[L], T('what', 'o quê', 'qué')[L]),
+             (T('so that', 'para', 'para')[L], T("I don't need to go to a branch.", 'não precisar ir a uma agência.', 'no tener que ir a una sucursal.')[L], T('why', 'por quê', 'por qué')[L])]
+    for i, (k, v, tag) in enumerate(parts):
+        y = 120 + i * 44
+        b += text(46, y, k, 14, 800, C['amber'][1], anchor='start') + text(124, y, v, 13, 600, INK, anchor='start', wrapn=40)
+        b += f"<rect x='462' y='{y - 16}' width='56' height='22' rx='11' fill='{C['amber'][0]}' stroke='{C['amber'][1]}'/>" + text(490, y, tag, 10.5, 800, C['amber'][1])
+    b += text(240, 246, T('the card is a promise of a conversation', 'o cartão é a promessa de uma conversa', 'la tarjeta es la promesa de una conversación')[L], 10.5, 700, MUTED)
+    b += f"<rect x='540' y='56' width='350' height='200' rx='10' fill='{C['green'][0]}' stroke='{C['green'][1]}' stroke-width='1.6'/>" + text(715, 80, T('Acceptance criteria', 'Critérios de aceitação', 'Criterios de aceptación')[L], 14, 800, C['green'][1])
+    ac = [T('Given a valid barcode, when I scan it, then the amount and due date appear.', 'Dado um código válido, quando eu o leio, então aparecem o valor e o vencimento.', 'Dado un código válido, cuando lo escaneo, entonces aparecen el importe y el vencimiento.'),
+          T('Given a balance too low, when I confirm, then I see a clear error.', 'Dado saldo insuficiente, quando confirmo, então vejo um erro claro.', 'Dado un saldo insuficiente, cuando confirmo, entonces veo un error claro.'),
+          T('A receipt is saved in my history.', 'Um comprovante fica salvo no histórico.', 'Se guarda un comprobante en mi historial.'),
+          T('Works without a camera by typing the number.', 'Funciona sem câmera, digitando o número.', 'Funciona sin cámara, tecleando el número.')]
+    for i, a in enumerate(ac):
+        b += text(556, 108 + i * 38, '✓ ' + a[L], 10.8, 600, INK, anchor='start', wrapn=52)
+    inv = [('I', T('Independent', 'Independente', 'Independiente')), ('N', T('Negotiable', 'Negociável', 'Negociable')), ('V', T('Valuable', 'Valiosa', 'Valiosa')),
+           ('E', T('Estimable', 'Estimável', 'Estimable')), ('S', T('Small', 'Pequena', 'Pequeña')), ('T', T('Testable', 'Testável', 'Comprobable'))]
+    b += text(W / 2, 290, T('A good story is INVEST', 'Uma boa história é INVEST', 'Una buena historia es INVEST')[L], 14, 800, INK)
+    for i, (k, n) in enumerate(inv):
+        x = 40 + i * 142
+        b += box(x, 306, 130, 70, 'violet', 10) + text(x + 65, 336, k, 22, 800, C['violet'][1]) + text(x + 65, 360, n[L], 11.5, 700, INK)
+    b += text(W / 2, 410, T('Not every Product Backlog item must be a user story, but every item needs a clear purpose and a way to check it is done.', 'Nem todo item do Product Backlog precisa ser uma história de usuário, mas todo item precisa de um propósito claro e de uma forma de verificar que está pronto.', 'No todo elemento del Product Backlog debe ser una historia de usuario, pero todo elemento necesita un propósito claro y una forma de comprobar que está terminado.')[L], 11, 700, MUTED, wrapn=130)
+    return svg(W, H, b, title)
+
+
+def v7_ch11_backlog(L):
+    title = T('A healthy Product Backlog', 'Um Product Backlog saudável', 'Un Product Backlog saludable')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    levels = [(T('small, detailed, estimated: ready for the next 1–2 Sprints', 'pequenos, detalhados e estimados: prontos para as próximas 1–2 Sprints', 'pequeños, detallados y estimados: listos para los próximos 1–2 Sprints'), 'green', 6, 18),
+              (T('features: roughly sized, being refined', 'funcionalidades: tamanho aproximado, em refinamento', 'funcionalidades: tamaño aproximado, en refinamiento'), 'amber', 4, 28),
+              (T('epics and ideas: large, vague, may never be built', 'épicos e ideias: grandes, vagos, talvez nunca sejam feitos', 'épicas e ideas: grandes, vagas, quizá nunca se construyan'), 'rose', 2, 44)]
+    y = 60
+    for i, (lab, col, n, hgt) in enumerate(levels):
+        for k in range(n):
+            w = 180 + i * 70
+            x = 250 - w / 2
+            b += f"<rect x='{x}' y='{y}' width='{w}' height='{hgt - 4}' rx='4' fill='{C[col][0]}' stroke='{C[col][1]}'/>"
+            y += hgt
+        b += text(250 + (180 + i * 70) / 2 + 14, y - n * hgt / 2 - 4, lab[L], 11, 700, C[col][1], anchor='start', wrapn=26)
+        y += 6
+    b += f"<line x1='40' y1='64' x2='40' y2='{y - 10}' stroke='{INK}' stroke-width='2' marker-end='url(#ar)'/>" + text(30, 60, T('higher order', 'mais alto', 'más arriba')[L], 10.5, 800, INK, anchor='start')
+    b += text(54, y - 2, T('lower', 'mais baixo', 'más abajo')[L], 10.5, 800, MUTED, anchor='start')
+    b += box(600, 60, 290, 230, 'blue', 12) + text(745, 86, T('DEEP', 'DEEP', 'DEEP')[L], 16, 800, C['blue'][1])
+    deep = [('D', T('Detailed appropriately: more detail near the top', 'Detalhado na medida certa: mais detalhe no topo', 'Detallado adecuadamente: más detalle arriba')),
+            ('E', T('Estimated: sized by the Developers', 'Estimado: dimensionado pelos Developers', 'Estimado: dimensionado por los Developers')),
+            ('E', T('Emergent: changes as the team learns', 'Emergente: muda conforme o time aprende', 'Emergente: cambia a medida que el equipo aprende')),
+            ('P', T('Prioritized: ordered by the Product Owner', 'Priorizado: ordenado pelo Product Owner', 'Priorizado: ordenado por el Product Owner'))]
+    for i, (k, d) in enumerate(deep):
+        b += text(622, 126 + i * 42, k, 18, 800, C['blue'][1], anchor='start') + text(648, 120 + i * 42, d[L], 11, 700, INK, anchor='start', wrapn=32)
+    b += box(600, 306, 290, 96, 'slate', 12) + text(745, 330, T('Refinement', 'Refinamento', 'Refinamiento')[L], 13.5, 800, INK) + text(745, 352, T('ongoing; usually up to about 10% of the Developers\' time; splits, clarifies and sizes items', 'contínuo; em geral até cerca de 10% do tempo dos Developers; divide, esclarece e dimensiona itens', 'continuo; suele ocupar hasta un 10% del tiempo de los Developers; divide, aclara y dimensiona elementos')[L], 10.5, 700, INK, wrapn=40)
+    return svg(W, H, b, title)
+
+
+def v7_ch11_poker(L):
+    title = T('Planning poker with story points', 'Planning poker com story points', 'Planning poker con story points')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    cards = ['0', '1', '2', '3', '5', '8', '13', '20', '40', '100', '?']
+    for i, c in enumerate(cards):
+        x = 46 + i * 78
+        hl = c in ('5', '8', '13')
+        b += f"<rect x='{x}' y='56' width='60' height='86' rx='8' fill='{C['blue'][0] if hl else '#ffffff'}' stroke='{C['blue'][1]}' stroke-width='{2 if hl else 1.3}'/>" + text(x + 30, 108, c, 20 if len(c) < 3 else 17, 800, C['blue'][1])
+    b += text(W / 2, 164, T('a modified Fibonacci scale: the bigger the item, the less precise the estimate can be', 'uma escala de Fibonacci modificada: quanto maior o item, menos precisa pode ser a estimativa', 'una escala de Fibonacci modificada: cuanto mayor es el elemento, menos precisa puede ser la estimación')[L], 11.5, 700, MUTED)
+    steps = [T('The Product Owner explains the item and answers questions', 'O Product Owner explica o item e responde às dúvidas', 'El Product Owner explica el elemento y responde dudas'),
+             T('Each Developer picks a card in secret', 'Cada Developer escolhe uma carta em segredo', 'Cada Developer elige una carta en secreto'),
+             T('All cards are shown at the same time', 'Todos mostram as cartas ao mesmo tempo', 'Todos muestran las cartas a la vez'),
+             T('Highest and lowest explain their reasons', 'O maior e o menor explicam suas razões', 'El más alto y el más bajo explican sus razones'),
+             T('Vote again until the estimates converge', 'Votam de novo até as estimativas convergirem', 'Se vota de nuevo hasta que las estimaciones converjan')]
+    for i, s in enumerate(steps):
+        x = 30 + i * 176
+        b += box(x, 190, 160, 110, 'violet', 12) + f"<circle cx='{x + 24}' cy='214' r='14' fill='{C['violet'][1]}'/>" + text(x + 24, 219, str(i + 1), 12.5, 800, '#ffffff') + text(x + 80, 248, s[L], 11, 700, INK, wrapn=22)
+        if i < 4:
+            b += arrow(x + 160, 245, x + 176, 245)
+    b += box(30, 322, 860, 74, 'amber', 12)
+    b += text(W / 2, 348, T('Story points are relative: an 8 is roughly four times a 2. They measure size, effort, complexity and uncertainty together, not hours.', 'Story points são relativos: um 8 é cerca de quatro vezes um 2. Medem tamanho, esforço, complexidade e incerteza juntos, não horas.', 'Los story points son relativos: un 8 es más o menos cuatro veces un 2. Miden a la vez tamaño, esfuerzo, complejidad e incertidumbre, no horas.')[L], 11.5, 700, INK, wrapn=120)
+    b += text(W / 2, 384, T('Only the people who will do the work estimate it. Points are not comparable between teams.', 'Só quem fará o trabalho o estima. Pontos não são comparáveis entre times.', 'Solo quienes harán el trabajo lo estiman. Los puntos no son comparables entre equipos.')[L], 11.5, 800, C['amber'][1])
+    return svg(W, H, b, title)
+
+
+def v7_ch11_burn(L):
+    title = T('Burndown and burnup charts', 'Gráficos burndown e burnup', 'Gráficos burndown y burnup')[L]
+    W, H = 920, 440; b = text(W / 2, 30, title, 19, 700)
+    def axes(x0, y0, w, h, xs, ymax, step, xl, yl):
+        o = ''
+        for v in range(0, ymax + 1, step):
+            yy = y0 + h - v / ymax * h
+            o += f"<line x1='{x0}' y1='{yy:.1f}' x2='{x0 + w}' y2='{yy:.1f}' stroke='{LINE}'/>" + text(x0 - 6, yy + 4, str(v), 10, 600, MUTED, anchor='end')
+        for i in range(xs + 1):
+            o += text(x0 + i * w / xs, y0 + h + 16, str(i), 10, 600, MUTED)
+        o += text(x0 + w / 2, y0 + h + 34, xl, 10.5, 700, MUTED) + text(x0 - 34, y0 - 10, yl, 10.5, 700, MUTED, anchor='start')
+        return o
+    def path(pts, x0, y0, w, h, xs, ymax, col, wd=3, dash=''):
+        d = 'M' + ' L'.join(f'{x0 + i * w / xs:.1f},{y0 + h - v / ymax * h:.1f}' for i, v in pts)
+        da = f"stroke-dasharray='{dash}'" if dash else ''
+        return f"<path d='{d}' fill='none' stroke='{col}' stroke-width='{wd}' {da}/>"
+    x0, y0, w, h = 80, 80, 320, 240
+    b += text(240, 62, T('Sprint burndown: work left in the Sprint', 'Burndown da Sprint: trabalho restante', 'Burndown del Sprint: trabajo restante')[L], 13, 800, INK)
+    b += axes(x0, y0, w, h, 10, 40, 10, T('day of the Sprint', 'dia da Sprint', 'día del Sprint')[L], T('points', 'pontos', 'puntos')[L])
+    b += path([(0, 40), (10, 0)], x0, y0, w, h, 10, 40, MUTED, 2, '6 5')
+    act = [40, 40, 37, 35, 35, 29, 24, 21, 13, 8, 3]
+    b += path(list(enumerate(act)), x0, y0, w, h, 10, 40, C['rose'][1])
+    b += text(x0 + 6 * w / 10 + 6, y0 + h - 42 / 40 * h * 0.4, T('ideal', 'ideal', 'ideal')[L], 10.5, 700, MUTED, anchor='start')
+    b += text(x0 + 3 * w / 10, y0 + h - 37 / 40 * h - 8, T('actual', 'real', 'real')[L], 10.5, 800, C['rose'][1])
+    X0 = 520
+    b += text(700, 62, T('Release burnup: work done vs total scope', 'Burnup da release: feito x escopo total', 'Burnup de la release: hecho frente a alcance total')[L], 13, 800, INK)
+    b += axes(X0, y0, w, h, 10, 200, 50, 'Sprint', T('points', 'pontos', 'puntos')[L])
+    done = [0, 20, 38, 62, 82, 99, 121]
+    scope = [150, 150, 150, 160, 165, 170, 175]
+    b += path(list(enumerate(scope)), X0, y0, w, h, 10, 200, C['blue'][1], 3)
+    b += path(list(enumerate(done)), X0, y0, w, h, 10, 200, C['green'][1], 3)
+    b += path([(6, 175), (9.6, 193)], X0, y0, w, h, 10, 200, C['blue'][1], 2, '6 5') + path([(6, 121), (9.6, 193)], X0, y0, w, h, 10, 200, C['green'][1], 2, '6 5')
+    b += f"<circle cx='{X0 + 9.6 * w / 10:.1f}' cy='{y0 + h - 193 / 200 * h:.1f}' r='6' fill='#ffffff' stroke='{INK}' stroke-width='2'/>"
+    b += text(X0 + 2.2 * w / 10, y0 + h - 166 / 200 * h, T('scope', 'escopo', 'alcance')[L], 11, 800, C['blue'][1]) + text(X0 + 3.4 * w / 10, y0 + h - 40 / 200 * h, T('done', 'feito', 'hecho')[L], 11, 800, C['green'][1])
+    b += text(X0 + 9.6 * w / 10, y0 + h - 193 / 200 * h - 14, T('forecast', 'previsão', 'previsión')[L], 10.5, 800, INK, anchor='end')
+    b += text(W / 2, 398, T('A burnup shows scope changes that a burndown hides. Both are useful practices, but neither is required by Scrum.', 'O burnup mostra as mudanças de escopo que o burndown esconde. Ambos são práticas úteis, mas nenhum é exigido pelo Scrum.', 'El burnup muestra los cambios de alcance que el burndown oculta. Ambos son prácticas útiles, pero Scrum no exige ninguno.')[L], 11.5, 700, MUTED, wrapn=120)
+    return svg(W, H, b, title)
+
+
+def v7_ch11_scaling(L):
+    title = T('Scaling Scrum: one product, many teams', 'Escalando o Scrum: um produto, vários times', 'Escalar Scrum: un producto, muchos equipos')[L]
+    W, H = 920, 390; b = text(W / 2, 30, title, 19, 700)
+    fws = [('blue', 'Nexus', 'Scrum.org', T('3–9 Scrum Teams; a Nexus Integration Team makes sure one integrated Increment is produced each Sprint; Nexus Sprint Planning, Daily Scrum and Review', '3–9 Times Scrum; um Nexus Integration Team garante um Incremento integrado a cada Sprint; eventos Nexus de planejamento, daily e revisão', '3–9 Equipos Scrum; un Nexus Integration Team asegura un Incremento integrado cada Sprint; eventos Nexus de planificación, daily y revisión')),
+           ('green', 'LeSS', 'Large-Scale Scrum', T('one Product Owner and one Product Backlog for up to about 8 teams (LeSS Huge for more); keeps Scrum as simple as possible', 'um Product Owner e um Product Backlog para até cerca de 8 times (LeSS Huge para mais); mantém o Scrum o mais simples possível', 'un Product Owner y un Product Backlog para hasta unos 8 equipos (LeSS Huge para más); mantiene Scrum lo más simple posible')),
+           ('amber', 'SAFe', 'Scaled Agile Framework', T('Agile Release Trains of about 50–125 people plan together every 8–12 weeks (PI Planning); adds portfolio and governance layers', 'Agile Release Trains de cerca de 50–125 pessoas planejam juntos a cada 8–12 semanas (PI Planning); acrescenta camadas de portfólio e governança', 'Agile Release Trains de unas 50–125 personas planifican juntas cada 8–12 semanas (PI Planning); añade capas de portafolio y gobierno')),
+           ('violet', 'Scrum@Scale', 'Scrum Inc.', T('teams of teams linked by a Scrum of Scrums and an Executive Action Team; scales in a fractal way', 'times de times ligados por um Scrum of Scrums e um Executive Action Team; escala de forma fractal', 'equipos de equipos unidos por un Scrum of Scrums y un Executive Action Team; escala de forma fractal'))]
+    for i, (col, n, org, d) in enumerate(fws):
+        x = 30 + i * 218
+        b += box(x, 56, 204, 196, col, 12) + text(x + 102, 84, n, 16, 800, C[col][1]) + text(x + 102, 104, org, 10.5, 700, MUTED) + text(x + 102, 132, d[L], 10.8, 600, INK, wrapn=30)
+    b += box(30, 268, 860, 96, 'slate', 12) + text(W / 2, 294, T('What they have in common', 'O que têm em comum', 'Qué tienen en común')[L], 13.5, 800, INK)
+    common = T('one product · one Product Backlog · one Product Goal · one integrated Increment each Sprint · shared Definition of Done · manage dependencies between teams · scale only when one team truly isn\'t enough',
+               'um produto · um Product Backlog · uma Meta do Produto · um Incremento integrado a cada Sprint · Definição de Pronto compartilhada · gerenciar dependências entre times · escalar só quando um time realmente não basta',
+               'un producto · un Product Backlog · un Objetivo del Producto · un Incremento integrado cada Sprint · Definición de Terminado compartida · gestionar dependencias entre equipos · escalar solo cuando un equipo de verdad no basta')
+    b += text(W / 2, 322, common[L], 11.5, 700, INK, wrapn=110)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v7-ch11-story': v7_ch11_story, 'v7-ch11-backlog': v7_ch11_backlog, 'v7-ch11-poker': v7_ch11_poker, 'v7-ch11-burn': v7_ch11_burn, 'v7-ch11-scaling': v7_ch11_scaling})
