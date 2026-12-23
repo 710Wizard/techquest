@@ -1815,3 +1815,146 @@ def v7_ch16_migrate(L):
 
 
 FIGS.update({'v7-ch16-process': v7_ch16_process, 'v7-ch16-pillars': v7_ch16_pillars, 'v7-ch16-dr': v7_ch16_dr, 'v7-ch16-ref': v7_ch16_ref, 'v7-ch16-migrate': v7_ch16_migrate})
+
+
+# ---------------------------------------------------------------- Chapter 17: Security, data and integration architecture
+def v7_ch17_zerotrust(L):
+    title = T('Zero trust and defence in depth', 'Zero trust e defesa em profundidade', 'Confianza cero y defensa en profundidad')[L]
+    W, H = 920, 440; b = text(W / 2, 30, title, 19, 700)
+    layers = [('slate', T('Policies, training, governance', 'Políticas, treinamento, governança', 'Políticas, formación, gobierno')), ('amber', T('Identity and access', 'Identidade e acesso', 'Identidad y acceso')), ('blue', T('Network segmentation', 'Segmentação da rede', 'Segmentación de la red')),
+              ('teal', T('Endpoints and workloads', 'Endpoints e cargas', 'Endpoints y cargas')), ('violet', T('Application', 'Aplicação', 'Aplicación')), ('rose', T('Data', 'Dados', 'Datos'))]
+    for i, (col, n) in enumerate(layers):
+        r = 170 - i * 26
+        b += f"<rect x='{220 - r}' y='{230 - r}' width='{2 * r}' height='{2 * r - 20}' rx='{14}' fill='{C[col][0]}' stroke='{C[col][1]}' stroke-width='1.6'/>" + text(220, 230 - r + 18, n[L], 11, 800, C[col][1] if col != 'slate' else INK)
+    b += text(220, 418, T('Defence in depth: if one layer fails, the next still protects', 'Defesa em profundidade: se uma camada falhar, a próxima ainda protege', 'Defensa en profundidad: si falla una capa, la siguiente sigue protegiendo')[L], 11, 800, INK, wrapn=48)
+    b += text(680, 66, T('Zero trust: never trust, always verify', 'Zero trust: nunca confie, sempre verifique', 'Confianza cero: nunca confíe, verifique siempre')[L], 14, 800, INK)
+    pr = [('amber', T('Verify explicitly', 'Verificar explicitamente', 'Verificar explícitamente'), T('every request: user, device health, location, risk', 'cada requisição: usuário, saúde do dispositivo, local, risco', 'cada petición: usuario, estado del dispositivo, ubicación, riesgo')),
+          ('blue', T('Least privilege', 'Menor privilégio', 'Mínimo privilegio'), T('just enough access, just in time', 'acesso só o necessário, só quando preciso', 'acceso justo y necesario, solo cuando hace falta')),
+          ('rose', T('Assume breach', 'Presumir violação', 'Asumir la brecha'), T('segment, encrypt, monitor, limit the blast radius', 'segmentar, criptografar, monitorar, limitar o alcance', 'segmentar, cifrar, monitorizar, limitar el alcance'))]
+    for i, (col, n, d) in enumerate(pr):
+        y = 84 + i * 62
+        b += f"<rect x='470' y='{y}' width='420' height='52' rx='10' fill='{C[col][0]}' stroke='{C[col][1]}'/>" + text(486, y + 22, n[L], 12.5, 800, C[col][1], anchor='start') + text(486, y + 41, d[L], 10.5, 700, INK, anchor='start')
+    y = 286
+    b += f"<rect x='470' y='{y}' width='88' height='56' rx='8' fill='#ffffff' stroke='{INK}'/>" + text(514, y + 24, T('user +', 'usuário +', 'usuario +')[L], 10.5, 800, INK) + text(514, y + 40, T('device', 'dispositivo', 'dispositivo')[L], 10.5, 800, INK)
+    b += arrow(558, y + 28, 590, y + 28) + f"<rect x='590' y='{y}' width='150' height='56' rx='8' fill='{C['violet'][0]}' stroke='{C['violet'][1]}'/>" + text(665, y + 24, T('policy engine', 'motor de políticas', 'motor de políticas')[L], 10.5, 800, C['violet'][1]) + text(665, y + 40, T('allow? deny? MFA?', 'permitir? negar? MFA?', '¿permitir? ¿denegar? ¿MFA?')[L], 10, 700, INK)
+    b += arrow(740, y + 28, 772, y + 28) + f"<rect x='772' y='{y}' width='118' height='56' rx='8' fill='{C['green'][0]}' stroke='{C['green'][1]}'/>" + text(831, y + 32, T('resource', 'recurso', 'recurso')[L], 11, 800, C['green'][1])
+    b += text(680, 372, T('Location on the corporate network grants no trust by itself.', 'Estar na rede corporativa não dá confiança por si só.', 'Estar en la red corporativa no otorga confianza por sí solo.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v7_ch17_identity(L):
+    title = T('Single sign-on with OpenID Connect and OAuth 2.0', 'Login único com OpenID Connect e OAuth 2.0', 'Inicio de sesión único con OpenID Connect y OAuth 2.0')[L]
+    W, H = 920, 440; b = text(W / 2, 30, title, 19, 700)
+    nodes = [(40, 'slate', T('User and browser', 'Usuário e navegador', 'Usuario y navegador')), (270, 'blue', T('Application (client)', 'Aplicação (cliente)', 'Aplicación (cliente)')),
+             (500, 'violet', T('Identity provider', 'Provedor de identidade', 'Proveedor de identidad')), (730, 'green', T('API (resource server)', 'API (servidor de recursos)', 'API (servidor de recursos)'))]
+    for x, col, n in nodes:
+        b += f"<rect x='{x}' y='56' width='160' height='46' rx='10' fill='{C[col][0]}' stroke='{C[col][1]}' stroke-width='1.6'/>" + text(x + 80, 84, n[L], 11.5, 800, C[col][1] if col != 'slate' else INK, wrapn=22)
+        b += f"<line x1='{x + 80}' y1='102' x2='{x + 80}' y2='360' stroke='{LINE}' stroke-dasharray='4 4'/>"
+    steps = [(120, 350, T('1 open the app', '1 abre o app', '1 abre la app')), (350, 580, T('2 redirect to sign in', '2 redireciona para o login', '2 redirige al inicio de sesión')),
+             (120, 580, T('3 user signs in once (password + MFA)', '3 usuário faz login uma vez (senha + MFA)', '3 el usuario inicia sesión una vez (contraseña + MFA)')), (580, 350, T('4 authorization code', '4 código de autorização', '4 código de autorización')),
+             (350, 580, T('5 exchange code for tokens', '5 troca o código por tokens', '5 cambia el código por tokens')), (580, 350, T('6 ID token (who) + access token (what)', '6 ID token (quem) + access token (o quê)', '6 token de ID (quién) + token de acceso (qué)')),
+             (350, 810, T('7 call API with access token', '7 chama a API com o access token', '7 llama a la API con el token de acceso'))]
+    for i, (x1, x2, lab) in enumerate(steps):
+        y = 128 + i * 32
+        b += f"<line x1='{x1}' y1='{y}' x2='{x2}' y2='{y}' stroke='{INK}' stroke-width='1.6' marker-end='url(#ar)'/>" + text((x1 + x2) / 2, y - 5, lab[L], 10, 700, INK)
+    b += box(30, 372, 860, 56, 'amber', 12)
+    b += text(W / 2, 394, T('OAuth 2.0 delegates access (authorization); OpenID Connect adds a standard ID token (authentication).', 'O OAuth 2.0 delega acesso (autorização); o OpenID Connect acrescenta um ID token padrão (autenticação).', 'OAuth 2.0 delega el acceso (autorización); OpenID Connect añade un token de ID estándar (autenticación).')[L], 11.5, 800, INK)
+    b += text(W / 2, 414, T('The application never sees the password. SAML is an older XML-based standard for the same SSO goal.', 'A aplicação nunca vê a senha. O SAML é um padrão mais antigo, baseado em XML, para o mesmo objetivo de SSO.', 'La aplicación nunca ve la contraseña. SAML es un estándar más antiguo, basado en XML, para el mismo objetivo de SSO.')[L], 10.8, 700, INK)
+    return svg(W, H, b, title)
+
+
+def v7_ch17_data(L):
+    title = T('A modern data platform', 'Uma plataforma de dados moderna', 'Una plataforma de datos moderna')[L]
+    W, H = 920, 440; b = text(W / 2, 30, title, 19, 700)
+    src = [T('enrolment (OLTP)', 'matrícula (OLTP)', 'matrícula (OLTP)'), T('learning platform', 'plataforma de ensino', 'plataforma de aprendizaje'), T('finance', 'financeiro', 'finanzas'), T('files and logs', 'arquivos e logs', 'archivos y registros')]
+    b += text(100, 62, T('Sources', 'Fontes', 'Fuentes')[L], 12.5, 800, INK)
+    for i, s in enumerate(src):
+        b += f"<rect x='30' y='{74 + i * 50}' width='140' height='40' rx='8' fill='{C['slate'][0]}' stroke='{C['slate'][1]}'/>" + text(100, 98 + i * 50, s[L], 10.5, 700, INK)
+        b += arrow(170, 94 + i * 50, 206, 160)
+    b += box(206, 120, 130, 80, 'amber', 10) + text(271, 148, T('Ingestion', 'Ingestão', 'Ingesta')[L], 12, 800, C['amber'][1]) + text(271, 170, 'ETL / ELT', 10.5, 700, INK) + text(271, 186, T('streaming', 'streaming', 'streaming')[L], 10.5, 700, INK)
+    b += arrow(336, 160, 366, 160)
+    zones = [('blue', T('Raw', 'Bruto', 'Bruto'), T('as received', 'como chegou', 'tal como llega')), ('teal', T('Cleaned', 'Limpo', 'Limpio'), T('validated, standardized', 'validado, padronizado', 'validado, normalizado')), ('green', T('Curated', 'Curado', 'Curado'), T('business-ready models', 'modelos prontos para o negócio', 'modelos listos para el negocio'))]
+    b += f"<rect x='366' y='66' width='330' height='190' rx='12' fill='#fbfbfd' stroke='{C['blue'][1]}' stroke-width='1.6'/>" + text(531, 86, T('Lake / lakehouse / warehouse', 'Lake / lakehouse / warehouse', 'Lake / lakehouse / warehouse')[L], 12, 800, C['blue'][1])
+    for i, (col, n, d) in enumerate(zones):
+        x = 380 + i * 106
+        b += f"<rect x='{x}' y='104' width='96' height='130' rx='8' fill='{C[col][0]}' stroke='{C[col][1]}'/>" + text(x + 48, 134, n[L], 12, 800, C[col][1]) + text(x + 48, 170, d[L], 10, 700, INK, wrapn=14)
+        if i < 2:
+            b += arrow(x + 96, 168, x + 106, 168)
+    b += arrow(696, 160, 726, 160)
+    use = [T('dashboards and BI', 'painéis e BI', 'paneles y BI'), T('reports to regulators', 'relatórios a reguladores', 'informes a reguladores'), T('data science and AI', 'ciência de dados e IA', 'ciencia de datos e IA'), T('data products and APIs', 'produtos de dados e APIs', 'productos de datos y API')]
+    b += text(810, 62, T('Consumers', 'Consumidores', 'Consumidores')[L], 12.5, 800, INK)
+    for i, u in enumerate(use):
+        b += f"<rect x='726' y='{74 + i * 50}' width='164' height='40' rx='8' fill='{C['violet'][0]}' stroke='{C['violet'][1]}'/>" + text(808, 98 + i * 50, u[L], 10.5, 700, INK)
+    b += f"<rect x='30' y='290' width='860' height='64' rx='12' fill='{C['rose'][0]}' stroke='{C['rose'][1]}' stroke-width='1.6'/>" + text(W / 2, 312, T('Governance across everything', 'Governança em tudo', 'Gobierno en todo')[L], 12.5, 800, C['rose'][1])
+    b += text(W / 2, 336, T('catalog · lineage · quality rules · master data · access control · masking of personal data · retention', 'catálogo · linhagem · regras de qualidade · dados mestres · controle de acesso · mascaramento de dados pessoais · retenção', 'catálogo · linaje · reglas de calidad · datos maestros · control de acceso · enmascaramiento de datos personales · retención')[L], 11, 700, INK)
+    b += text(W / 2, 384, T('OLTP systems run the business (many small transactions); analytical platforms (OLAP) answer questions over large volumes of history.', 'Os sistemas OLTP rodam o negócio (muitas transações pequenas); as plataformas analíticas (OLAP) respondem perguntas sobre grandes volumes de histórico.', 'Los sistemas OLTP hacen funcionar el negocio (muchas transacciones pequeñas); las plataformas analíticas (OLAP) responden preguntas sobre grandes volúmenes de historial.')[L], 11, 700, INK, wrapn=130)
+    b += text(W / 2, 418, T('Data mesh: each business domain owns and publishes its data as a product, on a shared self-service platform.', 'Data mesh: cada domínio de negócio é dono dos seus dados e os publica como produto, numa plataforma self-service compartilhada.', 'Data mesh: cada dominio de negocio es dueño de sus datos y los publica como producto, en una plataforma de autoservicio compartida.')[L], 11, 700, MUTED, wrapn=130)
+    return svg(W, H, b, title)
+
+
+def v7_ch17_gov(L):
+    title = T('Data governance: roles, quality and lifecycle', 'Governança de dados: papéis, qualidade e ciclo de vida', 'Gobierno de datos: roles, calidad y ciclo de vida')[L]
+    W, H = 920, 450; b = text(W / 2, 30, title, 19, 700)
+    roles = [('violet', T('Data owner', 'Dono dos dados', 'Propietario de los datos'), T('business leader accountable for a data domain: who may use it, quality targets', 'líder de negócio responsável por um domínio: quem pode usar, metas de qualidade', 'líder de negocio responsable de un dominio: quién puede usarlo, metas de calidad')),
+             ('blue', T('Data steward', 'Curador dos dados', 'Administrador de datos'), T('defines meanings and rules, monitors and fixes quality day to day', 'define significados e regras, acompanha e corrige a qualidade no dia a dia', 'define significados y reglas, vigila y corrige la calidad a diario')),
+             ('teal', T('Data custodian', 'Custodiante dos dados', 'Custodio de los datos'), T('IT: stores, protects, backs up and gives access as approved', 'TI: armazena, protege, faz backup e dá acesso conforme aprovado', 'TI: almacena, protege, hace copias y da acceso según lo aprobado')),
+             ('slate', T('Data consumer', 'Consumidor dos dados', 'Consumidor de datos'), T('uses data according to the rules and reports problems', 'usa os dados conforme as regras e relata problemas', 'usa los datos según las reglas e informa de problemas'))]
+    for i, (col, n, d) in enumerate(roles):
+        x = 30 + i * 218
+        b += box(x, 52, 206, 112, col, 12) + text(x + 103, 78, n[L], 13, 800, C[col][1] if col != 'slate' else INK) + text(x + 103, 112, d[L], 10.5, 700, INK, wrapn=30)
+    b += text(W / 2, 194, T('Data quality dimensions', 'Dimensões da qualidade de dados', 'Dimensiones de la calidad de datos')[L], 13.5, 800, INK)
+    dims = [(T('Accuracy', 'Exatidão', 'Exactitud'), T('matches reality', 'corresponde à realidade', 'corresponde a la realidad')), (T('Completeness', 'Completude', 'Completitud'), T('nothing required is missing', 'nada obrigatório falta', 'no falta nada obligatorio')),
+            (T('Consistency', 'Consistência', 'Coherencia'), T('same value everywhere', 'mesmo valor em todo lugar', 'mismo valor en todas partes')), (T('Timeliness', 'Atualidade', 'Actualidad'), T('up to date when needed', 'atualizado quando preciso', 'al día cuando se necesita')),
+            (T('Validity', 'Validade', 'Validez'), T('follows format and rules', 'segue formato e regras', 'sigue formato y reglas')), (T('Uniqueness', 'Unicidade', 'Unicidad'), T('no duplicates', 'sem duplicatas', 'sin duplicados'))]
+    for i, (n, d) in enumerate(dims):
+        x = 30 + i * 145
+        b += f"<rect x='{x}' y='208' width='136' height='62' rx='10' fill='{C['green'][0]}' stroke='{C['green'][1]}'/>" + text(x + 68, 232, n[L], 11.5, 800, C['green'][1]) + text(x + 68, 254, d[L], 9.8, 700, INK, wrapn=22)
+    b += text(W / 2, 302, T('Data lifecycle', 'Ciclo de vida dos dados', 'Ciclo de vida de los datos')[L], 13.5, 800, INK)
+    lc = [T('Create / collect', 'Criar / coletar', 'Crear / recoger'), T('Store', 'Armazenar', 'Almacenar'), T('Use', 'Usar', 'Usar'), T('Share', 'Compartilhar', 'Compartir'), T('Archive', 'Arquivar', 'Archivar'), T('Destroy', 'Eliminar', 'Destruir')]
+    for i, s in enumerate(lc):
+        x = 40 + i * 145
+        b += f"<rect x='{x}' y='316' width='120' height='40' rx='20' fill='{C['amber'][0]}' stroke='{C['amber'][1]}'/>" + text(x + 60, 341, s[L], 11, 800, C['amber'][1])
+        if i < 5:
+            b += arrow(x + 120, 336, x + 145, 336)
+    b += text(W / 2, 390, T('Privacy by design (LGPD): collect only what is needed, for a stated purpose, with a legal basis;', 'Privacidade desde a concepção (LGPD): coletar só o necessário, com finalidade declarada e base legal;', 'Privacidad desde el diseño (LGPD): recoger solo lo necesario, con una finalidad declarada y una base legal;')[L], 11, 800, INK)
+    b += text(W / 2, 410, T('protect it at every stage, honour data subjects\' rights, and delete it when the purpose ends.', 'proteger em cada etapa, respeitar os direitos dos titulares e eliminar quando a finalidade acabar.', 'protegerlos en cada etapa, respetar los derechos de los titulares y eliminarlos cuando acabe la finalidad.')[L], 11, 800, INK)
+    return svg(W, H, b, title)
+
+
+def v7_ch17_integration(L):
+    title = T('Integration styles', 'Estilos de integração', 'Estilos de integración')[L]
+    W, H = 920, 450; b = text(W / 2, 30, title, 19, 700)
+    def sysbox(x, y, n, col='slate'):
+        return f"<rect x='{x - 34}' y='{y - 14}' width='68' height='28' rx='6' fill='{C[col][0]}' stroke='{C[col][1]}'/>" + text(x, y + 4, n, 9.5, 800, INK)
+    b += box(20, 50, 280, 290, 'rose', 12) + text(160, 74, T('Point-to-point', 'Ponto a ponto', 'Punto a punto')[L], 13.5, 800, C['rose'][1])
+    pts = [(70, 120), (250, 120), (70, 200), (250, 200), (70, 280), (250, 280), (160, 160), (160, 240)]
+    names = ['LMS', 'ERP', 'CRM', T('library', 'biblioteca', 'biblioteca')[L], T('finance', 'finanças', 'finanzas')[L], 'app', 'BI', 'e-mail']
+    for i in range(len(pts)):
+        for j in range(i + 1, len(pts)):
+            if (i + j) % 3 != 0:
+                b += f"<line x1='{pts[i][0]}' y1='{pts[i][1]}' x2='{pts[j][0]}' y2='{pts[j][1]}' stroke='{C['rose'][1]}' stroke-width='1' opacity='0.6'/>"
+    for (x, y), n in zip(pts, names):
+        b += sysbox(x, y, n)
+    b += text(160, 320, T('n systems → up to n(n−1)/2 links', 'n sistemas → até n(n−1)/2 ligações', 'n sistemas → hasta n(n−1)/2 enlaces')[L], 10.5, 800, INK)
+    b += box(320, 50, 280, 290, 'amber', 12) + text(460, 74, T('Hub / ESB', 'Hub / ESB', 'Hub / ESB')[L], 13.5, 800, C['amber'][1])
+    for i, n in enumerate(names):
+        import math
+        a = i * 2 * math.pi / 8
+        x, y = 460 + 105 * math.cos(a), 200 + 95 * math.sin(a)
+        b += f"<line x1='460' y1='200' x2='{x:.0f}' y2='{y:.0f}' stroke='{C['amber'][1]}' stroke-width='1.4'/>" + sysbox(x, y, n)
+    b += f"<circle cx='460' cy='200' r='40' fill='#ffffff' stroke='{C['amber'][1]}' stroke-width='2'/>" + text(460, 196, T('integration', 'integração', 'integración')[L], 10, 800, C['amber'][1]) + text(460, 210, 'hub', 10, 800, C['amber'][1])
+    b += text(460, 320, T('central, but can become a bottleneck', 'central, mas pode virar gargalo', 'central, pero puede ser un cuello de botella')[L], 10.5, 800, INK)
+    b += box(620, 50, 280, 290, 'green', 12) + text(760, 74, T('API-led and events', 'APIs e eventos', 'API y eventos')[L], 13.5, 800, C['green'][1])
+    lay = [(T('experience APIs', 'APIs de experiência', 'API de experiencia'), 'app · portal'), (T('process APIs', 'APIs de processo', 'API de proceso'), T('enrol student', 'matricular aluno', 'matricular alumno')[L]), (T('system APIs', 'APIs de sistema', 'API de sistema'), 'ERP · LMS · CRM')]
+    for i, (n, d) in enumerate(lay):
+        y = 92 + i * 56
+        b += f"<rect x='640' y='{y}' width='240' height='46' rx='8' fill='#ffffff' stroke='{C['green'][1]}'/>" + text(760, y + 20, n[L], 11, 800, C['green'][1]) + text(760, y + 36, d, 10, 700, INK)
+    b += f"<rect x='640' y='264' width='240' height='40' rx='20' fill='{C['violet'][0]}' stroke='{C['violet'][1]}'/>" + text(760, 289, T('event stream: "student enrolled"', 'stream de eventos: "aluno matriculado"', 'flujo de eventos: "alumno matriculado"')[L], 10.5, 800, C['violet'][1])
+    b += text(760, 322, T('reusable, governed, loosely coupled', 'reutilizável, governado, pouco acoplado', 'reutilizable, gobernado, poco acoplado')[L], 10.5, 800, INK)
+    b += box(20, 356, 880, 76, 'slate', 12)
+    b += text(W / 2, 380, T('Synchronous APIs (request/response) when the caller needs an answer now; asynchronous messages and events when it does not.', 'APIs síncronas (requisição/resposta) quando quem chama precisa da resposta agora; mensagens e eventos assíncronos quando não precisa.', 'API síncronas (petición/respuesta) cuando quien llama necesita la respuesta ya; mensajes y eventos asíncronos cuando no.')[L], 11, 800, INK, wrapn=130)
+    b += text(W / 2, 416, T('An API gateway handles authentication, rate limits, routing and monitoring for all APIs.', 'Um API gateway cuida da autenticação, dos limites de taxa, do roteamento e do monitoramento de todas as APIs.', 'Un API gateway se encarga de la autenticación, los límites de tasa, el enrutamiento y la monitorización de todas las API.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v7-ch17-zerotrust': v7_ch17_zerotrust, 'v7-ch17-identity': v7_ch17_identity, 'v7-ch17-data': v7_ch17_data, 'v7-ch17-gov': v7_ch17_gov, 'v7-ch17-integration': v7_ch17_integration})
