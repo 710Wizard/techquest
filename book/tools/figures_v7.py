@@ -800,3 +800,128 @@ def v7_ch08_status(L):
 
 
 FIGS.update({'v7-ch08-channels': v7_ch08_channels, 'v7-ch08-commplan': v7_ch08_commplan, 'v7-ch08-methods': v7_ch08_methods, 'v7-ch08-change': v7_ch08_change, 'v7-ch08-status': v7_ch08_status})
+
+
+# ---------------------------------------------------------------- Chapter 9: executing, monitoring and closing
+def v7_ch09_evm(L):
+    title = T('Earned value at month 5', 'Valor agregado no mês 5', 'Valor ganado en el mes 5')[L]
+    W, H = 920, 460; b = text(W / 2, 30, title, 19, 700)
+    x0, y0, w, h = 90, 60, 520, 320
+    sx = lambda m: x0 + m * w / 10
+    sy = lambda v: y0 + h - v / 2500 * h
+    for v in range(0, 2600, 500):
+        b += f"<line x1='{x0}' y1='{sy(v):.1f}' x2='{x0 + w}' y2='{sy(v):.1f}' stroke='{LINE}'/>" + text(x0 - 8, sy(v) + 4, f'{v:,}'.replace(',', '.' if L != 'en' else ','), 10.5, 600, MUTED, anchor='end')
+    for m in range(0, 11):
+        b += text(sx(m), y0 + h + 18, str(m), 10.5, 600, MUTED)
+    b += text(x0 + w / 2, y0 + h + 38, T('month', 'mês', 'mes')[L], 11, 700, MUTED)
+    pv = [0, 90, 220, 420, 700, 1000, 1300, 1580, 1800, 1930, 2000]
+    ev = [0, 80, 200, 370, 620, 900]
+    ac = [0, 95, 240, 440, 730, 1060]
+    eac = [1060, 1356, 1652, 1948, 2152, 2356]
+    def line(vals, col, wd, dash='', start=0):
+        d = 'M' + ' L'.join(f'{sx(m + start):.1f},{sy(v):.1f}' for m, v in enumerate(vals))
+        return f"<path d='{d}' fill='none' stroke='{C[col][1]}' stroke-width='{wd}' {('stroke-dasharray=' + chr(39) + dash + chr(39)) if dash else ''}/>"
+    b += line(pv, 'blue', 2.6) + line(ev, 'green', 3) + line(ac, 'rose', 3) + line(eac, 'rose', 2, '6 5', 5)
+    b += f"<line x1='{sx(5)}' y1='{y0}' x2='{sx(5)}' y2='{y0 + h}' stroke='{INK}' stroke-dasharray='3 3'/>" + text(sx(5), y0 - 6, T('today', 'hoje', 'hoy')[L], 11, 800, INK)
+    b += f"<line x1='{sx(10)}' y1='{sy(2000):.1f}' x2='{sx(10) + 8}' y2='{sy(2000):.1f}' stroke='{C['blue'][1]}' stroke-width='2'/>" + text(sx(10) + 12, sy(2000) + 4, 'BAC 2.000' if L != 'en' else 'BAC 2,000', 11, 800, C['blue'][1], anchor='start')
+    b += text(sx(10) + 12, sy(2356) + 4, 'EAC 2.356' if L != 'en' else 'EAC 2,356', 11, 800, C['rose'][1], anchor='start')
+    for v, col in ((1000, 'blue'), (900, 'green'), (1060, 'rose')):
+        b += f"<circle cx='{sx(5):.1f}' cy='{sy(v):.1f}' r='5' fill='{C[col][1]}'/>"
+    leg = [('blue', 'PV', T('planned value: work scheduled', 'valor planejado: trabalho programado', 'valor planificado: trabajo programado'), '1.000' if L != 'en' else '1,000'),
+           ('green', 'EV', T('earned value: work actually done', 'valor agregado: trabalho feito', 'valor ganado: trabajo realizado'), '900'),
+           ('rose', 'AC', T('actual cost: money spent', 'custo real: dinheiro gasto', 'costo real: dinero gastado'), '1.060' if L != 'en' else '1,060')]
+    for i, (col, k, d, v) in enumerate(leg):
+        y = 90 + i * 56
+        b += f"<rect x='700' y='{y - 16}' width='206' height='50' rx='8' fill='{C[col][0]}' stroke='{C[col][1]}'/>" + text(712, y + 2, f'{k} = {v}', 13, 800, C[col][1], anchor='start') + text(712, y + 20, d[L], 10, 700, INK, anchor='start', wrapn=40)
+    res = [('SV = EV − PV = −100', T('behind schedule', 'atrasado', 'retrasado')), ('CV = EV − AC = −160', T('over budget', 'acima do orçamento', 'por encima del presupuesto')), ('SPI = 0.90 · CPI = 0.85', T('both below 1: bad', 'ambos abaixo de 1: ruim', 'ambos por debajo de 1: mal'))]
+    for i, (f, d) in enumerate(res):
+        y = 270 + i * 40
+        b += text(700, y, f.replace('0.', '0,') if L != 'en' else f, 12, 800, INK, anchor='start') + text(700, y + 16, d[L], 10.5, 700, C['rose'][1], anchor='start')
+    b += text(W / 2, 448, T('R$ thousands. The dashed line forecasts the final cost if spending efficiency stays at CPI 0.85.', 'R$ mil. A linha tracejada projeta o custo final se a eficiência dos gastos continuar em CPI 0,85.', 'R$ miles. La línea discontinua proyecta el costo final si la eficiencia del gasto sigue en CPI 0,85.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v7_ch09_formulas(L):
+    title = T('Earned value formulas', 'Fórmulas do valor agregado', 'Fórmulas del valor ganado')[L]
+    W, H = 920, 470; b = text(W / 2, 30, title, 19, 700)
+    rows = [('blue', 'SV = EV − PV', T('Schedule variance', 'Variação de prazo', 'Variación del cronograma'), T('negative = behind schedule', 'negativa = atrasado', 'negativa = retrasado')),
+            ('blue', 'SPI = EV ÷ PV', T('Schedule performance index', 'Índice de desempenho de prazo', 'Índice de desempeño del cronograma'), T('below 1 = behind schedule', 'abaixo de 1 = atrasado', 'menor que 1 = retrasado')),
+            ('rose', 'CV = EV − AC', T('Cost variance', 'Variação de custo', 'Variación del costo'), T('negative = over budget', 'negativa = acima do orçamento', 'negativa = sobre el presupuesto')),
+            ('rose', 'CPI = EV ÷ AC', T('Cost performance index', 'Índice de desempenho de custo', 'Índice de desempeño del costo'), T('below 1 = over budget', 'abaixo de 1 = acima do orçamento', 'menor que 1 = sobre el presupuesto')),
+            ('violet', 'EAC = BAC ÷ CPI', T('Estimate at completion', 'Estimativa no término', 'Estimación a la conclusión'), T('forecast of the final cost if efficiency continues', 'previsão do custo final se a eficiência continuar', 'previsión del costo final si la eficiencia continúa')),
+            ('violet', 'ETC = EAC − AC', T('Estimate to complete', 'Estimativa para terminar', 'Estimación hasta la conclusión'), T('money still needed', 'dinheiro que ainda falta', 'dinero que aún falta')),
+            ('violet', 'VAC = BAC − EAC', T('Variance at completion', 'Variação no término', 'Variación a la conclusión'), T('negative = expected overrun', 'negativa = estouro previsto', 'negativa = sobrecosto previsto')),
+            ('amber', 'TCPI = (BAC − EV) ÷ (BAC − AC)', T('To-complete performance index', 'Índice de desempenho para terminar', 'Índice de desempeño hasta concluir'), T('efficiency needed to finish on budget; above 1 = harder', 'eficiência necessária para terminar no orçamento; acima de 1 = mais difícil', 'eficiencia necesaria para terminar en presupuesto; mayor que 1 = más difícil'))]
+    for i, (col, f, n, d) in enumerate(rows):
+        y = 52 + i * 48
+        b += f"<rect x='30' y='{y}' width='860' height='42' rx='8' fill='{C[col][0]}' stroke='{C[col][1]}' stroke-width='1.2'/>" + text(46, y + 26, f, 14, 800, C[col][1], anchor='start', mono=True) + text(400, y + 18, n[L], 12, 800, INK, anchor='start') + text(400, y + 34, d[L], 10.5, 600, MUTED, anchor='start')
+    b += text(W / 2, 452, T('Memory aid: variances subtract (negative is bad), indexes divide (below 1 is bad). EV always comes first.', 'Para lembrar: variações subtraem (negativo é ruim), índices dividem (abaixo de 1 é ruim). O EV sempre vem primeiro.', 'Para recordar: las variaciones restan (negativo es malo), los índices dividen (menor que 1 es malo). EV siempre va primero.')[L], 11.5, 800, INK)
+    return svg(W, H, b, title)
+
+
+def v7_ch09_cycle(L):
+    import math
+    title = T('Monitoring and controlling', 'Monitoramento e controle', 'Seguimiento y control')[L]
+    W, H = 920, 440; b = text(W / 2, 30, title, 19, 700)
+    steps = [('blue', T('Measure', 'Medir', 'Medir'), T('progress, cost, quality, risks', 'progresso, custo, qualidade, riscos', 'avance, costo, calidad, riesgos')),
+             ('violet', T('Compare', 'Comparar', 'Comparar'), T('with the baselines and KPIs', 'com as linhas de base e os KPIs', 'con las líneas base y los KPI')),
+             ('amber', T('Analyze', 'Analisar', 'Analizar'), T('variance, trend, root cause, forecast', 'variação, tendência, causa raiz, previsão', 'variación, tendencia, causa raíz, previsión')),
+             ('green', T('Act', 'Agir', 'Actuar'), T('corrective or preventive action, change request', 'ação corretiva ou preventiva, pedido de mudança', 'acción correctiva o preventiva, solicitud de cambio'))]
+    cx, cy, r = 300, 222, 128
+    for i, (col, n, d) in enumerate(steps):
+        a = -math.pi / 2 + i * math.pi / 2
+        x, y = cx + r * math.cos(a), cy + r * math.sin(a)
+        b += box(x - 95, y - 38, 190, 76, col, 12) + text(x, y - 10, n[L], 14, 800, C[col][1]) + text(x, y + 14, d[L], 10.5, 700, INK, wrapn=26)
+        a2 = a + math.pi / 4
+        ax, ay = cx + (r - 30) * math.cos(a2), cy + (r - 30) * math.sin(a2)
+        b += f"<path d='M{ax + 14 * math.sin(a2):.1f},{ay - 14 * math.cos(a2):.1f} L{ax - 14 * math.sin(a2):.1f},{ay + 14 * math.cos(a2):.1f}' stroke='{MUTED}' stroke-width='2.2' marker-end='url(#ar)'/>"
+    items = [(T('Corrective action', 'Ação corretiva', 'Acción correctiva'), T('brings future performance back in line with the plan', 'traz o desempenho futuro de volta ao plano', 'devuelve el desempeño futuro al plan')),
+             (T('Preventive action', 'Ação preventiva', 'Acción preventiva'), T('reduces the chance of a future problem', 'reduz a chance de um problema futuro', 'reduce la probabilidad de un problema futuro')),
+             (T('Defect repair', 'Reparo de defeito', 'Reparación de defectos'), T('fixes a product that doesn\'t meet requirements', 'corrige um produto fora dos requisitos', 'corrige un producto que no cumple los requisitos')),
+             (T('Change request', 'Pedido de mudança', 'Solicitud de cambio'), T('when the baseline itself must change', 'quando a própria linha de base precisa mudar', 'cuando la propia línea base debe cambiar'))]
+    for i, (n, d) in enumerate(items):
+        y = 80 + i * 74
+        b += box(560, y, 330, 62, 'slate', 10) + text(576, y + 24, n[L], 12.5, 800, INK, anchor='start') + text(576, y + 44, d[L], 10.5, 600, MUTED, anchor='start', wrapn=52)
+    b += text(W / 2, 426, T('Monitoring runs through the whole project, from the first week to the closure report.', 'O monitoramento acompanha todo o projeto, da primeira semana ao relatório de encerramento.', 'El seguimiento acompaña todo el proyecto, desde la primera semana hasta el informe de cierre.')[L], 11.5, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v7_ch09_transition(L):
+    title = T('Transition to operations', 'Transição para a operação', 'Transición a operaciones')[L]
+    W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
+    phases = [('blue', T('Before go-live', 'Antes da entrada', 'Antes del arranque'), [T('support model agreed', 'modelo de suporte combinado', 'modelo de soporte acordado'), T('runbooks and known errors', 'runbooks e erros conhecidos', 'runbooks y errores conocidos'), T('service desk trained', 'central de serviços treinada', 'centro de servicio formado'), T('monitoring and backups set up', 'monitoramento e backups prontos', 'monitorización y copias listas'), T('go/no-go decision', 'decisão de seguir ou não (go/no-go)', 'decisión go/no-go')]),
+              ('amber', T('Go-live and hypercare', 'Entrada e hypercare', 'Arranque e hypercare'), [T('cutover plan with a rollback', 'plano de virada com retorno', 'plan de corte con marcha atrás'), T('project team on call', 'equipe do projeto de plantão', 'equipo del proyecto de guardia'), T('daily review of incidents', 'revisão diária de incidentes', 'revisión diaria de incidentes'), T('2 to 6 weeks of extra support', '2 a 6 semanas de suporte extra', '2 a 6 semanas de soporte extra')]),
+              ('green', T('Handover', 'Entrega', 'Traspaso'), [T('exit criteria met', 'critérios de saída cumpridos', 'criterios de salida cumplidos'), T('operations accepts the service', 'a operação aceita o serviço', 'operaciones acepta el servicio'), T('open defects transferred', 'defeitos abertos transferidos', 'defectos abiertos transferidos'), T('benefits owner named', 'dono dos benefícios nomeado', 'dueño de los beneficios nombrado')])]
+    for i, (col, n, its) in enumerate(phases):
+        x = 30 + i * 296
+        b += box(x, 56, 268, 280, col, 14) + text(x + 134, 88, n[L], 15, 800, C[col][1])
+        for k, it in enumerate(its):
+            b += text(x + 24, 128 + k * 40, '✓ ' + it[L], 11.5, 700, INK, anchor='start', wrapn=34)
+        if i < 2:
+            b += arrow(x + 268, 196, x + 296, 196)
+    b += text(W / 2, 370, T('The project ends; the service goes on. Plan the handover from the start, not in the last week.', 'O projeto termina; o serviço continua. Planeje a entrega desde o início, não na última semana.', 'El proyecto termina; el servicio continúa. Planifique el traspaso desde el inicio, no en la última semana.')[L], 12, 800, INK)
+    b += text(W / 2, 398, T('In ITIL terms (Volume 6), this is release and deployment plus service transition.', 'Nos termos do ITIL (Volume 6), isso é liberação e implantação mais transição de serviço.', 'En términos de ITIL (Volumen 6), esto es liberación y despliegue más transición del servicio.')[L], 11, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+def v7_ch09_closure(L):
+    title = T('Closing a project', 'Encerrando um projeto', 'Cerrar un proyecto')[L]
+    W, H = 920, 400; b = text(W / 2, 30, title, 19, 700)
+    steps = [('green', T('Final acceptance', 'Aceite final', 'Aceptación final'), T('sponsor signs off the deliverables', 'patrocinador aceita as entregas', 'el patrocinador acepta los entregables')),
+             ('blue', T('Close contracts', 'Encerrar contratos', 'Cerrar contratos'), T('final invoices, claims, data returned', 'faturas finais, pendências, dados devolvidos', 'facturas finales, reclamaciones, datos devueltos')),
+             ('violet', T('Lessons learned', 'Lições aprendidas', 'Lecciones aprendidas'), T('what to repeat, what to change', 'o que repetir, o que mudar', 'qué repetir, qué cambiar')),
+             ('amber', T('Final report', 'Relatório final', 'Informe final'), T('scope, time, cost, quality vs baseline', 'escopo, prazo, custo, qualidade vs linha de base', 'alcance, plazo, costo, calidad vs línea base')),
+             ('teal', T('Archive', 'Arquivar', 'Archivar'), T('documents stored per the retention policy', 'documentos guardados conforme a política de retenção', 'documentos guardados según la política de retención')),
+             ('rose', T('Release and celebrate', 'Liberar e comemorar', 'Liberar y celebrar'), T('people back to their teams, thanks, recognition', 'pessoas de volta às equipes, agradecimentos, reconhecimento', 'personas de vuelta a sus equipos, agradecimiento, reconocimiento'))]
+    n = len(steps); w = (860 - 10 * (n - 1)) / n
+    for i, (col, nm, d) in enumerate(steps):
+        x = 30 + i * (w + 10)
+        b += box(x, 64, w, 200, col, 12) + text(x + w / 2, 94, str(i + 1), 20, 800, C[col][1]) + text(x + w / 2, 124, nm[L], 12.5, 800, C[col][1], wrapn=14) + text(x + w / 2, 182, d[L], 10.5, 700, INK, wrapn=18)
+        if i < n - 1:
+            b += arrow(x + w, 164, x + w + 10, 164)
+    b += text(W / 2, 300, T('Projects that are cancelled early still need closure: record why, what was delivered and what was learned.', 'Projetos cancelados antes do fim também precisam de encerramento: registre por quê, o que foi entregue e o que se aprendeu.', 'Los proyectos cancelados antes de tiempo también necesitan cierre: registre por qué, qué se entregó y qué se aprendió.')[L], 12, 800, INK, wrapn=110)
+    b += text(W / 2, 360, T('Benefits are usually measured after closure, by the business owner named in the business case.', 'Os benefícios costumam ser medidos depois do encerramento, pelo dono do negócio indicado no caso de negócio.', 'Los beneficios suelen medirse después del cierre, por el dueño del negocio indicado en el caso de negocio.')[L], 11.5, 700, MUTED)
+    return svg(W, H, b, title)
+
+
+FIGS.update({'v7-ch09-evm': v7_ch09_evm, 'v7-ch09-formulas': v7_ch09_formulas, 'v7-ch09-cycle': v7_ch09_cycle, 'v7-ch09-transition': v7_ch09_transition, 'v7-ch09-closure': v7_ch09_closure})
