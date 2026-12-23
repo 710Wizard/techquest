@@ -2,8 +2,8 @@
 (function () {
   const G = {
     start: ["Get started", "Começar", "Empezar"], cont: ["Continue", "Continuar", "Continuar"], welcome: ["Welcome back", "Bem-vindo de volta", "Bienvenido de nuevo"],
-    tagline: ["Hands-on IT training: hardware, networks, security, cloud and code. Free, offline and ready for your first tech job.", "Treinamento prático de TI: hardware, redes, segurança, nuvem e código. Grátis, offline e pronto para o seu primeiro emprego em tecnologia.", "Formación práctica en TI: hardware, redes, seguridad, nube y código. Gratis, sin conexión y lista para tu primer trabajo en tecnología."], learner: ["Learner", "Estudante", "Estudiante"], colour: ["Colour", "Cor", "Color"],
-    pick: ["Profile colour", "Cor do perfil", "Color del perfil"], yourName: ["Your name", "Seu nome", "Tu nombre"], sfx: ["Sound effects", "Efeitos sonoros", "Efectos de sonido"], music: ["Music", "Música", "Música"],
+    tagline: ["Hands-on IT training: hardware, networks, security, cloud and code. Free, offline and ready for your first tech job.", "Treinamento prático de TI: hardware, redes, segurança, nuvem e código. Grátis, offline e pronto para o seu primeiro emprego em tecnologia.", "Formación práctica en TI: hardware, redes, seguridad, nube y código. Gratis, sin conexión y lista para tu primer trabajo en tecnología."], learner: ["Learner", "Estudante", "Estudiante"], colour: ["Color", "Cor", "Color"],
+    pick: ["Profile color", "Cor do perfil", "Color del perfil"], yourName: ["Your name", "Seu nome", "Tu nombre"], sfx: ["Sound effects", "Efeitos sonoros", "Efectos de sonido"], music: ["Music", "Música", "Música"],
     level: ["Level", "Nível", "Nivel"], lvShort: ["Lv", "Nv", "Nv"], toNext: ["XP to next level", "XP para o próximo nível", "XP para el siguiente nivel"],
     lvUp: ["Level up", "Novo nível", "Nuevo nivel"], youAre: ["New rank", "Novo cargo", "Nuevo rango"], keep: ["Keep going", "Continue", "Sigue así"], awesome: ["Continue", "Continuar", "Continuar"],
     newBadge: ["Achievement unlocked", "Conquista desbloqueada", "Logro desbloqueado"], arcade: ["Arcade", "Fliperama", "Arcade"], trophies: ["Progress", "Progresso", "Progreso"], home: ["Home", "Início", "Inicio"], certs: ["Certs", "Provas", "Exámenes"], battle: ["Battle", "Batalha", "Batalla"],
@@ -86,38 +86,48 @@
     book: ["TechQuest Library", "Biblioteca TechQuest", "Biblioteca TechQuest"], bookD: ["IT books to read and listen to, from support to architecture.", "Livros de TI para ler e ouvir, do suporte à arquitetura.", "Libros de TI para leer y escuchar, del soporte a la arquitectura."],
     lab: ["TechQuest Lab", "Laboratório TechQuest", "Laboratorio TechQuest"], labD: ["Practice code, Linux, Windows and security.", "Pratique código, Linux, Windows e segurança.", "Practica código, Linux, Windows y seguridad."],
   };
+  const TQL = x => x;
   function splash(A, onGo, force) {
     if (window.__TQ_NOSPLASH && !force) return;
     if (!force) try { if (sessionStorage.getItem('tq-splash')) return; } catch (e) {}
     if (document.querySelector('.splash')) return;
     const S = A.S; const back = !!(S.name || S.xp);
     const d = document.createElement('div'); d.className = 'splash'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'TechQuest');
-    let stage = force ? 'choose' : 'cover';
+    let stage = force ? (back ? 'where' : 'profile') : 'cover';
     const draw = () => {
       if (stage === 'cover') {
         d.innerHTML = `<button class="sp-cover" aria-label="TechQuest: ${A.esc(A.t(CH.tap))}"><span class="sp-cbot">${UIC.logo(132)}</span><span class="sp-title sp-ctitle">TechQuest</span><span class="sp-ctag">${A.esc(A.t(G.tagline))}</span>${back ? `<span class="sp-wb">${A.t(G.welcome)}${S.name ? ', <b>' + A.esc(S.name) + '</b>' : ''}!</span>` : ''}<span class="sp-tap">${A.esc(A.t(CH.tap))}</span></button><div class="sp-clangs" role="group" aria-label="Language · Idioma"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>${['en', 'pt', 'es'].map(l => `<button type="button" data-cl="${l}" class="${S.lang === l ? 'on' : ''}" aria-pressed="${S.lang === l}" lang="${l}">${{ en: 'English', pt: 'Português', es: 'Español' }[l]}</button>`).join('')}</div>`;
         d.querySelectorAll('[data-cl]').forEach(b => b.onclick = e => { e.stopPropagation(); S.lang = b.dataset.cl; A.setLang(b.dataset.cl); A.save(); draw(); });
-        d.querySelector('.sp-cover').onclick = () => { FX.unlock(); A.play('click'); stage = 'choose'; draw(); const f = d.querySelector('.sp-name') || d.querySelector('.sp-go'); if (f) f.focus(); };
+        d.querySelector('.sp-cover').onclick = () => { FX.unlock(); A.play('click'); stage = back ? 'where' : 'profile'; draw(); const f = d.querySelector('.sp-name') || d.querySelector('.sp-go'); if (f) f.focus(); };
         return;
       }
-      d.innerHTML = `<div class="sp-card"><div class="sp-bot">${UIC.logo(72)}</div><h1 class="sp-title">TechQuest</h1><p class="sp-tag">${A.t(G.tagline)}</p>
-        ${back ? `<p class="sp-wb">${A.t(G.welcome)}${S.name ? ', <b>' + A.esc(S.name) + '</b>' : ''}! · ${A.t(G.level)} ${levelOf(S.xp)}</p>` : `<div class="sp-sec"><b>${A.t(G.pick)}</b><div class="sp-avs">${AVATARS.map(a => `<button class="sp-av ${UIC.avKey(S.avatar) === a ? 'on' : ''}" data-av="${a}" aria-label="${A.t(G.colour)} ${a.slice(1)}">${UIC.avatar(a, S.name, 34)}</button>`).join('')}</div></div>
-        <div class="sp-sec"><label for="sp-name"><b>${A.t(G.yourName)}</b></label><input id="sp-name" class="sp-name" maxlength="30" value="${A.esc(S.name || '')}" autocomplete="off" placeholder="${A.esc(A.t(['Your first name (optional)', 'Seu primeiro nome (opcional)', 'Tu nombre (opcional)']))}"></div>`}
-        <div class="sp-row"><div class="sp-langs">${['en', 'pt', 'es'].map(l => `<button type="button" data-l="${l}" class="${S.lang === l ? 'on' : ''}" aria-pressed="${S.lang === l}">${l.toUpperCase()}</button>`).join('')}</div>
-        <label class="sp-tg"><input type="checkbox" class="sp-sfx" ${S.sound ? 'checked' : ''}> 🔊 ${A.t(G.sfx)}</label><label class="sp-tg"><input type="checkbox" class="sp-mus" ${S.music ? 'checked' : ''}> 🎵 ${A.t(G.music)}</label></div>
-        <p class="sp-pick"><b>${A.esc(A.t(CH.pickWhere))}</b></p>
-        <div class="sp-choose">
-          <button class="sp-tile sp-go" data-dest="app" style="--c:#4F46E5">${UIC('bookOpen', 30)}<span class=\"sp-tt\"><b>${A.esc(A.t(CH.app))}</b><small>${A.esc(A.t(CH.appD))}</small></span></button>
-          <button class="sp-tile" data-dest="book" style="--c:#B45309">${UIC('book', 30)}<span class=\"sp-tt\"><b>${A.esc(A.t(CH.book))}</b><small>${A.esc(A.t(CH.bookD))}</small></span></button>
-          <button class="sp-tile" data-dest="lab" style="--c:#0D9488">${UIC('lab', 30)}<span class=\"sp-tt\"><b>${A.esc(A.t(CH.lab))}</b><small>${A.esc(A.t(CH.labD))}</small></span></button>
-        </div></div>`;
+      const nextB = TQL(['Next', 'Próximo', 'Siguiente']), backB = TQL(['Back', 'Voltar', 'Atrás']), editB = TQL(['Edit profile', 'Editar perfil', 'Editar perfil']);
+      const head = `<div class="sp-bot">${UIC.logo(72)}</div><h1 class="sp-title">TechQuest</h1>`;
+      if (stage === 'profile') {
+        d.innerHTML = `<div class="sp-card sp-step">${head}<p class="sp-steps"><span class="on"></span><span></span></p>
+          <div class="sp-sec"><b>${A.t(G.pick)}</b><div class="sp-avs">${AVATARS.map(a => `<button class="sp-av ${UIC.avKey(S.avatar) === a ? 'on' : ''}" data-av="${a}" aria-label="${A.t(G.colour)} ${a.slice(1)}">${UIC.avatar(a, S.name, 34)}</button>`).join('')}</div></div>
+          <div class="sp-sec"><label for="sp-name"><b>${A.t(G.yourName)}</b></label><input id="sp-name" class="sp-name" maxlength="30" value="${A.esc(S.name || '')}" autocomplete="off" placeholder="${A.esc(A.t(['Your first name (optional)', 'Seu primeiro nome (opcional)', 'Tu nombre (opcional)']))}"></div>
+          <div class="sp-row"><div class="sp-langs">${['en', 'pt', 'es'].map(l => `<button type="button" data-l="${l}" class="${S.lang === l ? 'on' : ''}" aria-pressed="${S.lang === l}">${l.toUpperCase()}</button>`).join('')}</div>
+          <label class="sp-tg"><input type="checkbox" class="sp-sfx" ${S.sound ? 'checked' : ''}> ${A.t(G.sfx)}</label><label class="sp-tg"><input type="checkbox" class="sp-mus" ${S.music ? 'checked' : ''}> ${A.t(G.music)}</label></div>
+          <button class="btn sp-next">${A.t(nextB)} →</button></div>`;
+      } else {
+        d.innerHTML = `<div class="sp-card sp-step">${head}${back ? `<p class="sp-wb">${A.t(G.welcome)}${S.name ? ', <b>' + A.esc(S.name) + '</b>' : ''}! · ${A.t(G.level)} ${levelOf(S.xp)}</p>` : '<p class="sp-steps"><span></span><span class="on"></span></p>'}
+          <p class="sp-pick"><b>${A.esc(A.t(CH.pickWhere))}</b></p>
+          <div class="sp-choose">
+            <button class="sp-tile sp-go" data-dest="app" style="--c:#4F46E5">${UIC('bookOpen', 30)}<span class="sp-tt"><b>${A.esc(A.t(CH.app))}</b><small>${A.esc(A.t(CH.appD))}</small></span></button>
+            <button class="sp-tile" data-dest="book" style="--c:#B45309">${UIC('book', 30)}<span class="sp-tt"><b>${A.esc(A.t(CH.book))}</b><small>${A.esc(A.t(CH.bookD))}</small></span></button>
+            <button class="sp-tile" data-dest="lab" style="--c:#0D9488">${UIC('lab', 30)}<span class="sp-tt"><b>${A.esc(A.t(CH.lab))}</b><small>${A.esc(A.t(CH.labD))}</small></span></button>
+          </div><p class="sp-backrow"><button type="button" class="sp-link sp-prof">${back ? A.t(editB) : '← ' + A.t(backB)}</button></p></div>`;
+      }
       // keep whatever name was typed: save it on every keystroke, and before any redraw
       const keepName = () => { const nm = d.querySelector('.sp-name'); if (nm) { S.name = nm.value.trim().slice(0, 30); A.save(); } };
       const nmIn = d.querySelector('.sp-name'); if (nmIn) nmIn.oninput = keepName;
       d.querySelectorAll('[data-av]').forEach(b => b.onclick = () => { keepName(); S.avatar = b.dataset.av; A.save(); FX.unlock(); A.play('pop'); draw(); });
       d.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { keepName(); S.lang = b.dataset.l; A.setLang(b.dataset.l); FX.unlock(); A.play('click'); draw(); });
-      d.querySelector('.sp-sfx').onchange = e => { S.sound = e.target.checked; FX.setSound(S.sound); FX.unlock(); if (S.sound) A.play('ok'); };
-      d.querySelector('.sp-mus').onchange = e => { S.music = e.target.checked; FX.unlock(); FX.music(S.music); };
+      const nb = d.querySelector('.sp-next'); if (nb) nb.onclick = () => { keepName(); if (!S.avatar) S.avatar = 'a1'; A.save(); FX.unlock(); A.play('click'); stage = 'where'; draw(); const g = d.querySelector('.sp-go'); if (g) g.focus(); };
+      const pb = d.querySelector('.sp-prof'); if (pb) pb.onclick = () => { A.play('click'); stage = 'profile'; draw(); };
+      if (d.querySelector('.sp-sfx')) d.querySelector('.sp-sfx').onchange = e => { S.sound = e.target.checked; FX.setSound(S.sound); FX.unlock(); if (S.sound) A.play('ok'); };
+      if (d.querySelector('.sp-mus')) d.querySelector('.sp-mus').onchange = e => { S.music = e.target.checked; FX.unlock(); FX.music(S.music); };
       d.querySelectorAll('.sp-tile').forEach(b => b.onclick = () => {
         const dest = b.dataset.dest;
         FX.unlock(); const nm = d.querySelector('.sp-name'); if (nm && nm.value.trim()) S.name = nm.value.trim().slice(0, 30); if (!S.avatar) S.avatar = 'a1';

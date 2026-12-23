@@ -12,7 +12,7 @@
     start: TL('Start reading|Começar a ler|Empezar a leer'), cont: TL('Continue reading|Continuar lendo|Seguir leyendo'), audiobook: TL('Listen to the audiobook|Ouvir o audiolivro|Escuchar el audiolibro'),
     chapter: TL('Chapter|Capítulo|Capítulo'), page: TL('Page|Página|Página'), of: TL('of|de|de'), book: TL('of the book|do livro|del libro'),
     min: TL('min|min|min'), loading: TL('Loading…|Carregando…|Cargando…'), offline: TL('This chapter could not be loaded. Check your connection and try again.|Não foi possível carregar este capítulo. Verifique a conexão e tente de novo.|No se pudo cargar este capítulo. Revisa la conexión y vuelve a intentarlo.'),
-    retry: TL('Try again|Tentar de novo|Reintentar'), size: TL('Text size|Tamanho do texto|Tamaño del texto'), theme: TL('Page colour|Cor da página|Color de la página'),
+    retry: TL('Try again|Tentar de novo|Reintentar'), size: TL('Text size|Tamanho do texto|Tamaño del texto'), theme: TL('Page color|Cor da página|Color de la página'),
     paper: TL('Paper|Papel|Papel'), sepia: TL('Sepia|Sépia|Sepia'), night: TL('Night|Noite|Noche'), font: TL('Font|Fonte|Fuente'), serif: TL('Book|Livro|Libro'), sans: TL('Clean|Simples|Sencilla'),
     spacing: TL('Line spacing|Espaçamento|Interlineado'), mode: TL('Layout|Layout|Diseño'), pages: TL('Pages|Páginas|Páginas'), scroll: TL('Scroll|Rolagem|Desplazamiento'),
     addMark: TL('Add a bookmark here|Marcar esta página|Marcar esta página'), marked: TL('Bookmark added|Marcador adicionado|Marcador añadido'), noMarks: TL('No bookmarks yet. Tap the bookmark button to save a page.|Nenhum marcador ainda. Toque no botão de marcador para salvar uma página.|Aún no hay marcadores. Toca el botón de marcador para guardar una página.'),

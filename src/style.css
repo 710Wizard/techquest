@@ -1373,3 +1373,6 @@ details.lab-grp.fold[open]>summary{margin-bottom:10px}
 .sp-clangs button{border:0;background:transparent;color:#E2E8F0;font:inherit;font-weight:800;font-size:.85rem;padding:7px 10px;border-radius:999px;cursor:pointer;min-height:36px}
 .sp-clangs button.on{background:#fff;color:#0F172A}
 .sp-clangs button:focus-visible{outline:3px solid #FBBF24;outline-offset:2px}
+.sp-steps{display:flex;justify-content:center;gap:6px;margin:4px 0 10px}.sp-steps span{width:26px;height:6px;border-radius:6px;background:rgba(148,163,184,.4)}.sp-steps span.on{background:#818CF8}
+.sp-next{display:block;margin:14px auto 0;min-width:180px}
+.sp-backrow{text-align:center;margin:12px 0 0}.sp-link{border:0;background:none;color:#A5B4FC;font:inherit;font-weight:800;cursor:pointer;padding:8px 12px;border-radius:10px}.sp-link:focus-visible{outline:3px solid #FBBF24}
