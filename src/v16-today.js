@@ -90,7 +90,7 @@
     const lv = GAME.levelOf(S.xp); const need = GAME.need || (x => x * 100); const a = need(lv), b2 = need(lv + 1); const lvPct = Math.max(0, Math.min(100, Math.round((S.xp - a) / Math.max(1, b2 - a) * 100)));
     const st = A.streakNow ? A.streakNow() : 0;
     const ex = (S.exams || []).slice(); const lastC = ex.length ? ex[ex.length - 1].c : 'c1'; const CM = window.CERTMAP || {};
-    const mine = ex.filter(e => e.c === lastC).slice(-3); const ready = mine.length ? Math.round(mine.reduce((s, e) => s + e.r / Math.max(1, e.n), 0) / mine.length * 100) : null;
+    const mine = ex.filter(e => e.c === lastC).slice(-3); let ready = mine.length ? Math.round(mine.reduce((s, e) => s + e.r / Math.max(1, e.n), 0) / mine.length * 100) : null; try { if (window.V19 && CM[lastC]) ready = V19.readiness(A, lastC).pct; } catch (e) {}
     const exName = CM[lastC] ? CM[lastC].name : 'CompTIA A+ Core 1';
     let mast = 0; try { mast = V9.revPct ? V9.revPct(A) : 0; } catch (e) {}
     // ---- news and tip
@@ -128,7 +128,7 @@
       <section class="td-sec"><h2>${UIC('trophy', 20)} ${t(T.you)}</h2><div class="td-stats">
         <button class="td-st" data-go="trophies"><span class="td-big">${UIC('flame', 22)} ${st}</span><small>${t(T.streak)}</small></button>
         <button class="td-st" data-go="trophies"><span class="td-big">${t(T.level)} ${lv}</span><span class="td-bar"><i style="width:${lvPct}%"></i></span><small>${Math.max(0, b2 - S.xp)} ${t(T.xp)}</small></button>
-        <button class="td-st td-ready" data-go="coverage"><small>${t(T.ready)} · ${esc(exName)}</small>${ready === null ? `<span class="td-big">—</span><small>${t(T.readyNone)}</small>` : `<span class="td-big">${ready}%</span><span class="td-bar ${ready >= 80 ? 'ok' : ''}"><i style="width:${ready}%"></i></span><small>${t(T.readyHow)}</small>`}<small>${mast}% ${t(T.mastered)}</small></button>
+        <button class="td-st td-ready" data-go="ready"><small>${t(T.ready)} · ${esc(exName)}</small>${ready === null ? `<span class="td-big">—</span><small>${t(T.readyNone)}</small>` : `<span class="td-big">${ready}%</span><span class="td-bar ${ready >= 80 ? 'ok' : ''}"><i style="width:${ready}%"></i></span><small>${t(T.readyHow)}</small>`}<small>${mast}% ${t(T.mastered)}</small></button>
       </div></section>
       <section class="td-sec"><h2>${UIC('spark', 20)} ${t(T.go)}</h2><div class="td-short">
         ${[['library', 'book', '#B45309', T.lib, T.libD], ['lab', 'lab', '#0D9488', T.labs, T.labsD], ['coverage', 'quiz', '#4F46E5', T.exams, T.examsD], ['learn', 'bookOpen', '#2563EB', T.learn, T.learnD]].map(([g, ic, c, a1, d]) => `<button class="td-sc" data-go="${g}" style="--c:${c}"><span class="td-scic">${UIC(ic, 22)}</span><b>${t(a1)}</b><small>${t(d)}</small></button>`).join('')}
