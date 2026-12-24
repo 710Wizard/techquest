@@ -1,0 +1,29 @@
+name: photos
+# Photo finder: searches Wikimedia Commons for free-licensed photos of the drawings listed in
+# tools/photos/wanted.json and puts the results (candidates.json + small previews) on the
+# photo-candidates branch. It never changes main or the app; chosen photos are added by hand.
+# To install: copy this file to .github/workflows/photos.yml
+on:
+  push:
+    branches: [main]
+    paths: ['tools/photos/wanted.json', 'tools/photos/find.py']
+  workflow_dispatch:
+concurrency: { group: photos, cancel-in-progress: true }
+permissions: { contents: write }
+jobs:
+  find:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Search Wikimedia Commons
+        run: python3 tools/photos/find.py 6
+      - name: Publish to the photo-candidates branch
+        run: |
+          cd out
+          git init -q -b photo-candidates
+          git config user.name "photo-finder"
+          git config user.email "photo-finder@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Photo candidates for ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" photo-candidates
