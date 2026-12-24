@@ -267,9 +267,35 @@
     draw();
   }
 
+  // ---------- real photos next to the drawings (Wikimedia Commons, free licenses, credited). Loaded only when the reader taps "Photo".
+  const PHOTOS = {
+    'ch03-hdd': { f: 'Seagate_ST33232A_hard_disk_inner_view.jpg', a: 'Eric Gaba (Sting)', l: 'CC BY-SA 3.0', u: 'https://creativecommons.org/licenses/by-sa/3.0/' },
+    'ch03-m2': { f: 'M.2_2230_M-key_SSD_in_comparison_with_Micro-SD_card.jpg', a: 'Phiarc', l: 'CC BY-SA 4.0', u: 'https://creativecommons.org/licenses/by-sa/4.0/' },
+    'ch04-psu': { f: 'ATX-Netzteil.jpg', a: 'Rainer Knäpper', l: 'Free Art License', u: 'https://artlibre.org/licence/lal/en/' },
+  };
+  const PH = { draw: TL('Drawing|Desenho|Dibujo'), photo: TL('Photo|Foto|Foto'), by: TL('Photo|Foto|Foto'), via: TL('via Wikimedia Commons|via Wikimedia Commons|vía Wikimedia Commons'), off: TL('The photo needs an internet connection.|A foto precisa de conexão com a internet.|La foto necesita conexión a internet.') };
+  const phL = () => ({ pt: 1, es: 2 }[(document.documentElement.lang || 'en').slice(0, 2)] || 0);
+  function enhancePhotos(root) {
+    (root || document).querySelectorAll('.svgfig[data-fig]:not([data-ph])').forEach(fig => {
+      const P = PHOTOS[fig.dataset.fig]; fig.dataset.ph = P ? '1' : '0'; if (!P) return; const L = phL();
+      const bar = document.createElement('div'); bar.className = 'ph-tog'; bar.setAttribute('role', 'group');
+      bar.innerHTML = `<button type="button" class="on" aria-pressed="true">${PH.draw[L]}</button><button type="button" aria-pressed="false">${PH.photo[L]}</button>`;
+      fig.parentNode.insertBefore(bar, fig);
+      let box = null; const [bD, bP] = bar.querySelectorAll('button');
+      const show = photo => { bD.classList.toggle('on', !photo); bP.classList.toggle('on', photo); bD.setAttribute('aria-pressed', !photo); bP.setAttribute('aria-pressed', photo); fig.hidden = photo;
+        if (photo && !box) { box = document.createElement('figure'); box.className = 'ph-box'; const page = 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(P.f);
+          box.innerHTML = `<img src="https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(P.f)}?width=960" alt="" loading="lazy" referrerpolicy="no-referrer"><figcaption>${PH.by[L]}: <a href="${page}" target="_blank" rel="noopener noreferrer">${P.a}</a>, <a href="${P.u}" target="_blank" rel="noopener noreferrer">${P.l}</a>, ${PH.via[L]}</figcaption>`;
+          box.querySelector('img').onerror = () => { box.querySelector('img').replaceWith(Object.assign(document.createElement('p'), { className: 'muted', textContent: PH.off[L] })); };
+          box.querySelector('img').alt = (fig.querySelector('title') || {}).textContent || ''; fig.parentNode.insertBefore(box, fig.nextSibling); }
+        if (box) box.hidden = !photo; };
+      bD.onclick = e => { e.stopPropagation(); show(false); }; bP.onclick = e => { e.stopPropagation(); show(true); };
+    });
+  }
+  let phT = 0; new MutationObserver(() => { clearTimeout(phT); phT = setTimeout(() => enhancePhotos(), 120); }).observe(document.documentElement, { childList: true, subtree: true });
+
   window.V19 = {
     match: h => h === 'ready' || h === 'duel' || h === 'pbq' || /^pbq-[a-z0-9]+$/.test(h),
     render: ($app, A, h) => { if (h === 'ready') readyView($app, A); else if (h === 'duel') duelView($app, A); else if (h === 'pbq') pbqList($app, A); else pbqRun($app, A, h.slice(4)); },
-    readiness, PB,
+    readiness, PB, PHOTOS, enhancePhotos,
   };
 })();
