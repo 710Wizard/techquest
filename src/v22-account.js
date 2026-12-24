@@ -47,5 +47,5 @@
     if (me) pull(A).catch(() => {});
     document.addEventListener('visibilitychange', () => { if (document.hidden && me) push(A, true).catch(() => {}); });
   }
-  window.V19 = { start, panel, T, shown: () => !!(on.length || demo), me: () => me };
+  window.VACC = { start, panel, T, shown: () => !!(on.length || demo), me: () => me };
 })();

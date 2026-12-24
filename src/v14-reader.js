@@ -253,10 +253,17 @@
       while ((n = tw.nextNode())) { const L = n.nodeValue.length, a = Math.max(h.s, acc), b = Math.min(h.e, acc + L); if (b > a) segs.push([n, a - acc, b - acc]); acc += L; if (acc >= h.e) break; }
       segs.forEach(([node, a, b], k) => { let mid = a > 0 ? node.splitText(a) : node; if (b - a < mid.nodeValue.length) mid.splitText(b - a); const m = document.createElement('mark'); m.className = `rd-mk rd-mk-${h.c}${h.note && k === segs.length - 1 ? ' rd-mkn' : ''}`; m.dataset.id = h.id; mid.parentNode.insertBefore(m, mid); m.appendChild(mid); });
     }
+    // where a highlight is now: its saved place, or (if the chapter was revised) wherever its words are; nowhere if they are gone
+    function place(h) {
+      const el = flow.querySelector(`[data-a="${h.a}"]`), sq = x => x.replace(/\s+/g, ' ').trim(), want = sq(h.t || '');
+      if (!want || (el && sq(el.textContent.slice(h.s, h.e)).startsWith(want.slice(0, 380)))) return el && { el, s: h.s, e: h.e };
+      for (const b of flow.querySelectorAll('[data-a]')) { const i = b.textContent.indexOf(h.t); if (i >= 0 && !b.querySelector('[data-a]')) return { el: b, s: i, e: i + (h.e - h.s) }; }
+      return null;
+    }
     function paintHL() {
       flow.querySelectorAll('mark.rd-mk').forEach(m => { const p = m.parentNode; while (m.firstChild) p.insertBefore(m.firstChild, m); p.removeChild(m); p.normalize(); });
       const s = spine[cur]; if (!s || s.k !== 'ch') return;
-      allHL().filter(h => h.l === lang && h.ch === chKey(s)).sort((a, b) => a.s - b.s).forEach(h => { const el = flow.querySelector(`[data-a="${h.a}"]`); if (el) try { wrapHL(el, h); } catch (e) {} });
+      allHL().filter(h => h.l === lang && h.ch === chKey(s)).sort((a, b) => a.s - b.s).forEach(h => { const p = place(h); if (p) try { wrapHL(p.el, { ...h, s: p.s, e: p.e }); } catch (e) {} });
     }
     const bar = document.createElement('div'); bar.className = 'rd-hlbar'; bar.hidden = true; root.appendChild(bar);
     let pend = null;

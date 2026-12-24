@@ -211,7 +211,7 @@
     return `<div class="qs"><button class="navbtn qs-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="qsm" aria-label="${t(['Settings', 'Configurações', 'Ajustes'])}" title="${t(['Settings', 'Configurações', 'Ajustes'])}">${UIC('gear')}</button>
       <div class="qs-menu" id="qsm" hidden><p class="qs-h">${t(['Language', 'Idioma', 'Idioma'])}</p><div class="langs" role="group" aria-label="Language">${LANGS.map(l => `<button type="button" data-l="${l}" class="${S.lang === l ? 'on' : ''}" aria-pressed="${S.lang === l}">${['English', 'Português', 'Español'][LANGS.indexOf(l)]}</button>`).join('')}</div>
       ${sw('qs-snd', S.sound, `${UIC(S.sound ? 'sound' : 'mute', 18)} ${u('sound')}`)}${sw('qs-mus', !!S.music, `${UIC('music', 18)} ${t(GAME.G.music)}`)}${sw('qs-dark', isDark(), `${UIC('spark', 18)} ${t(['Dark mode', 'Modo escuro', 'Modo oscuro'])}`)}
-      ${window.V19 && V19.shown() ? `<button type="button" class="qs-more qs-acc">${UIC('users', 18)} ${V19.me() ? esc(V19.me().name || t(V19.T.h)) : t(V19.T.menu)} →</button>` : ''}
+      ${window.VACC && VACC.shown() ? `<button type="button" class="qs-more qs-acc">${UIC('users', 18)} ${VACC.me() ? esc(VACC.me().name || t(VACC.T.h)) : t(VACC.T.menu)} →</button>` : ''}
       <button type="button" class="qs-more qs-all">${UIC('gear', 18)} ${t(['All settings, backup and progress', 'Todas as configurações, backup e progresso', 'Todos los ajustes, copia y progreso'])} →</button></div></div>`;
   }
   function qsOpen(open) { const m = $top.querySelector('.qs-menu'), b = $top.querySelector('.qs-btn'); if (!m || !b) return; m.hidden = !open; b.setAttribute('aria-expanded', open); if (open) { document.body.classList.remove('tb-hid'); const f = m.querySelector('.langs .on') || m.querySelector('button'); f && f.focus({ preventScroll: true }); } }
@@ -339,7 +339,7 @@
       <footer>TechQuest Beta v1.2 · EN · PT · ES${SITE ? ` · <a href="privacy.html">${u('privacy')}</a> · <a href="TechQuest-offline.html" __DL_ATTR__>${u('offlineDl')}</a>` : ''}</footer></div>`;
     const $ = s => $app.querySelector(s);
     if (prefs) { const d = $('details[data-hs="settings"]'); if (d) d.open = true; }
-    V18.syncPanel($('.sy-slot'), api); V19.panel($('.ac-slot'), api);
+    V18.syncPanel($('.sy-slot'), api); VACC.panel($('.ac-slot'), api);
     $app.querySelectorAll('details[data-hs]').forEach(d => d.addEventListener('toggle', () => { S.hs = S.hs || {}; S.hs[d.dataset.hs] = d.open; save(); }));
     const i2 = $('.inst2'); if (i2) i2.onclick = () => $top.querySelector('.inst') && $top.querySelector('.inst').click();
     const f = $('.namebox');

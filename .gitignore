@@ -9,3 +9,5 @@ src-tauri/icons/
 tests/*.png
 *.zip
 .DS_Store
+tools/tts/models/
+out/

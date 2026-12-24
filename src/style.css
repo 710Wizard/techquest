@@ -1258,6 +1258,8 @@ html.rd-open,html.rd-open body{overflow:hidden}
 .rd .bk-read h1{display:block;font-size:1.7em;line-height:1.2;margin:.2em 0 .8em;break-inside:avoid}
 .rd .bk-read h2,.rd .bk-read h3{break-inside:avoid}
 .rd .bk-read figure,.rd .bk-read .box,.rd .bk-read pre,.rd .bk-read tr{break-inside:avoid}
+/* the "you will learn" box may continue on the next page (so a chapter never opens with a blank page), and a heading stays with its text */
+.rd .bk-read .box.objectives{break-inside:auto}.rd .bk-read :is(h1,h2,h3,.box-h){break-after:avoid}.rd .bk-read p,.rd .bk-read li{orphans:2;widows:2}
 .rd[data-mode=page] .bk-read .svgfig svg{max-height:calc(var(--rdh,600px) - 80px);width:auto;max-width:100%;margin:0 auto}
 .rd[data-mode=page] .bk-read table{display:table;overflow:visible;table-layout:fixed;width:100%;font-size:.8em}.rd[data-mode=page] .bk-read td,.rd[data-mode=page] .bk-read th{overflow-wrap:anywhere;hyphens:auto}
 .rd .bk-read pre{white-space:pre-wrap;word-break:break-word;max-height:calc(var(--rdh,600px) - 40px);overflow:auto}

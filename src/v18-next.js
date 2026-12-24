@@ -110,7 +110,7 @@
   }
   async function start(A) {
     let h = {}; try { h = await fetch('api/health', { cache: 'no-store' }).then(r => r.ok ? r.json() : {}); avail = !!h.sync && !!(window.crypto && crypto.subtle); } catch (e) {}
-    V19.start(A, h);
+    VACC.start(A, h);
     if (!avail) return; const el = document.querySelector('.sy-slot'); if (el) syncPanel(el, A);
     if (getCode()) sync(A, getCode()).then(() => A.renderTop(), () => {});
     document.addEventListener('visibilitychange', () => { const c = getCode(); if (document.hidden && c) push(A.S, c, true).catch(() => {}); });
