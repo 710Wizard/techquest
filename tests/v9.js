@@ -238,7 +238,7 @@ const { chromium } = require('playwright');
   // --- timed A+ practice exams (v9.3)
   ok(await p.evaluate(() => { const A = window.__TQ.api; return ['c1', 'c2'].every(c => { const q = window.V9.examBuild(A, c, 90); const d = {}; q.forEach(o => d[o.dom] = (d[o.dom] || 0) + 1); const w = CERTMAP[c].d.map(x => x[1]); return q.length === 90 && new Set(q.map(o => o.q)).size === 90 && w.every((x, i) => Math.abs((d[i + 1] || 0) - 90 * x / 100) <= 1); }); }), 'full exams: 90 unique questions, weighted by domain');
   ok(await p.evaluate(() => { const A = window.__TQ.api; return ['c1', 'c2'].every(c => Object.values(window.V9.examPools(A, c)).every(l => l.length >= 30)); }), 'every A+ domain has at least 30 questions to draw from');
-  await p.click('.ex-go[data-core="c1"][data-n="20"]'); await p.waitForTimeout(150);
+  await p.$eval('.ex-go[data-core="c1"][data-n="20"]',b=>{const s=document.querySelector(".ex-pick"),c=b.closest(".ex-core");if(s&&c){const i=[...document.querySelectorAll(".ex-panel .ex-core")].indexOf(c);s.value=i;s.dispatchEvent(new Event("change"))}b.click()}); await p.waitForTimeout(150);
   ok(/\d\d:\d\d/.test(await p.textContent('.ex-clock')), 'exam: clock is running');
   await p.click('.ex-body .opts button'); ok(!(await p.$('.ex-body .fb')), 'exam: no feedback before submitting');
   await p.click('.ex-flag'); ok(await p.$('.ex-grid button.fl.ans'), 'exam: question marked answered and flagged');

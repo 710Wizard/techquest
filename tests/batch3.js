@@ -78,7 +78,7 @@ const doms=await p.evaluate(()=>{const A=window.__TQ.api;return ['ccna','lnx'].m
 ok(doms[0]===5&&doms[1]===5,`every domain has at least 5 questions (ccna ${doms[0]}/5, lnx ${doms[1]}/5)`);
 for(const [k,pass,lo,hi] of [['ccna',825,300,1000],['lnx',720,100,900]]){
   await p.evaluate(()=>location.hash='home');await p.waitForTimeout(200);await p.evaluate(()=>location.hash='coverage');await p.waitForTimeout(300);
-  await p.click(`.ex-go[data-core="${k}"][data-n="20"]`);await p.waitForTimeout(200);ok(/200-301|XK0-006|CCNA|Linux\+/.test(await p.textContent('.ex-top')),`${k} exam starts`);
+  await p.$eval(`.ex-go[data-core="${k}"][data-n="20"]`,b=>{const s=document.querySelector(".ex-pick"),c=b.closest(".ex-core");if(s&&c){const i=[...document.querySelectorAll(".ex-panel .ex-core")].indexOf(c);s.value=i;s.dispatchEvent(new Event("change"))}b.click()});await p.waitForTimeout(200);ok(/200-301|XK0-006|CCNA|Linux\+/.test(await p.textContent('.ex-top')),`${k} exam starts`);
   for(let i=0;i<20;i++){await p.click('.opts button');if(await p.$('.ex-next'))await p.click('.ex-next');}
   await p.click('.ex-sub2');await p.waitForTimeout(100);const yes=await p.$('.ex-yes');if(yes)await yes.click();await p.waitForTimeout(150);
   const sc=await p.textContent('.ex-score');ok(new RegExp(String(pass)).test(sc),`${k}: pass mark ${pass} shown`);const num=+((sc.match(/\d+/)||[0])[0]);ok(num>=lo&&num<=hi,`${k}: score on ${lo}–${hi} scale (${num})`);

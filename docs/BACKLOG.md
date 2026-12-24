@@ -23,6 +23,12 @@ Rough AI cost estimates (Dec 2026 list prices): Claude Haiku 5.5 is US$0.10 per 
 
 Declined: downloadable EPUB/PDF files of the volumes or the Complete Edition (piracy risk). The Complete Edition stays inside the app only.
 
+## Done on 24 Dec 2026
+
+- Item 1 Beat the Bot (#duel), item 2 Exam readiness score (#ready), item 6 hands-on drag-and-drop tasks (#pbq, 12 tasks).
+- Item 7 Photos: Drawing/Photo switch with credits, loaded from Wikimedia Commons only on tap. First 3 photos (ch03-hdd, ch03-m2, ch04-psu) in src/v19-practice.js PHOTOS; more to add (Wikimedia rate-limits this workspace, so each photo is picked and its license checked by hand, or by a GitHub workflow the owner adds).
+- Item 8 Offline books (other session). Item 9 Volume 1 appendices in the reader. Item 10 search, highlights and notes. Item 11 "Quiz me on this chapter".
+
 ## Content protection (raised 23 Dec 2026): revisit with the owner on Friday 25 Dec 2026
 
 Proposed steps, in order:

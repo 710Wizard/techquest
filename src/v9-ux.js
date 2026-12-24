@@ -163,7 +163,7 @@
     const missed = Object.entries(S.qmiss || {}).filter(([k, v]) => v[0] > 0).sort((a, b) => b[1][0] - a[1][0]).slice(0, 5);
     const qText = k => { for (const [q, key] of qmap(A)) if (key === k) return A.t(q.q); return k; };
     const now = new Date(); const ym = now.getFullYear() * 12 + now.getMonth();
-    $app.innerHTML = `<div class="wrap"><div class="crumb"><button data-go="home">${UIC('home', 16)} ${A.t(L.home)}</button></div><h1>${A.t(L.covT)}</h1><p class="lead">${A.t(L.covNote)}</p>
+    $app.innerHTML = `<div class="wrap"><div class="crumb"><button data-go="home">${UIC('home', 16)} ${A.t(L.home)}</button></div><h1>${A.t(L.covT)}</h1><p class="lead">${A.t(L.covNote)}</p>${window.V19 ? `<div class="v19-links"><button class="btn" data-go="ready">${UIC('target', 17)} ${A.t(TQ_L('Exam readiness|Prontidão para a prova|Preparación para el examen'))}</button><button class="btn ghost" data-go="duel">${UIC('swords', 17)} ${A.t(TQ_L('Beat the Bot|Vença o Robô|Vence al Robot'))}</button><button class="btn ghost" data-go="pbq">${UIC('lab', 17)} ${A.t(TQ_L('Hands-on tasks|Tarefas práticas|Tareas prácticas'))}</button></div>` : ''}
       <div class="panel"><h3>💪 ${A.t(L.weak)}</h3>${weak.length ? `<div class="weak">${weak.map(o => `<button class="weak-i" data-go="m-${o.x.m.id}"><span>${o.x.m.icon}</span><b>${A.esc(A.t(o.x.m.title))}</b><small>${Math.round(o.st[0] / o.st[1] * 100)}% · ${A.t(L.review)} →</small></button>`).join('')}</div>` : `<p class="muted">${A.t(L.weakNone)}</p>`}</div>
       ${V9.revSecTable ? `<div class="panel cov-mast"><h3>🏅 ${A.t(V9.REV.R.mastery)}: ${V9.revPct(A)}% ${A.t(V9.REV.R.mastPct)}</h3>${V9.revSecTable(A)}<p><button class="btn small" data-go="review">🧠 ${A.t(V9.REV.R.title)}</button></p></div>` : ''}
       <div class="panel"><h3>🧠 ${A.t(L.bankT)}</h3><p>${A.t(L.bankI)}</p><div class="bank-box"><button class="btn bank-go">${A.t(L.bankGo)}</button></div></div>
@@ -218,5 +218,5 @@
       <h2>${A.t(L.progT)}</h2><div class="fb good" style="margin-bottom:12px">🚫💸 ${A.t(L.never)}</div>${D.PROGRAMS.map(p => `<div class="panel"><h3>${p.ic} ${A.esc(A.t(p.t))}</h3><p>${A.esc(A.t(p.d))}</p><a href="${p.url}" target="_blank" rel="noopener">🆓 ${p.url.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '')}</a></div>`).join('')}</div>`;
   }
 
-  window.V9 = Object.assign(window.V9 || {}, { L, isAdv, ADV, homeTop, settingsRows, bindHome, onboard, qhook, qmap, coverage, symptoms, careers, pathMods, nextOnPath, markToday, domainsOf, LABS: {} });
+  window.V9 = Object.assign(window.V9 || {}, { L, isAdv, ADV, homeTop, settingsRows, bindHome, onboard, qhook, qmap, coverage, symptoms, careers, pathMods, nextOnPath, markToday, domainsOf, covData, EXAMS, LABS: {} });
 })();

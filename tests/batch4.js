@@ -58,7 +58,7 @@ const ex=await p.evaluate(()=>[...document.querySelectorAll('.ex-core b')].map(x
 ok(ex.some(x=>/ITIL-F/.test(x)),'ITIL Foundation-style practice exam listed');
 const pool=await p.evaluate(()=>{const A=window.__TQ.api;return Object.values(V9.examPools(A,'itil')).map(l=>l.length)});
 ok(pool.reduce((a,b)=>a+b,0)>=60&&pool.every(x=>x>=6),`ITIL pool ${pool.join('/')} (every area ≥ 6)`);
-await p.click(`.ex-go[data-core="itil"][data-n="20"]`);await p.waitForTimeout(200);ok(/ITIL/.test(await p.textContent('.ex-top')),'itil exam starts');
+await p.$eval(`.ex-go[data-core="itil"][data-n="20"]`,b=>{const s=document.querySelector(".ex-pick"),c=b.closest(".ex-core");if(s&&c){const i=[...document.querySelectorAll(".ex-panel .ex-core")].indexOf(c);s.value=i;s.dispatchEvent(new Event("change"))}b.click()});await p.waitForTimeout(200);ok(/ITIL/.test(await p.textContent('.ex-top')),'itil exam starts');
 for(let i=0;i<20;i++){await p.click('.opts button');if(await p.$('.ex-next'))await p.click('.ex-next');}
 await p.click('.ex-sub2');await p.waitForTimeout(100);const yes=await p.$('.ex-yes');if(yes)await yes.click();await p.waitForTimeout(150);
 const sc=await p.textContent('.ex-score');ok(/65/.test(sc)&&/26/.test(sc),'itil: pass 65% (26 of 40) shown');const num=+((sc.match(/\d+/)||[0])[0]);ok(num>=0&&num<=100,`itil: score on 0–100 scale (${num})`);

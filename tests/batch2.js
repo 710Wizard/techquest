@@ -79,7 +79,7 @@ const doms=await p.evaluate(()=>{const A=window.__TQ.api;return ['sec','cld'].ma
 ok(doms[0]===5&&doms[1]===6,`every domain has at least 4 questions (sec ${doms[0]}/5, cld ${doms[1]}/6)`);
 for(const k of ['sec','cld']){
   await p.evaluate(()=>location.hash='home');await p.waitForTimeout(200);await p.evaluate(()=>location.hash='coverage');await p.waitForTimeout(300);
-  await p.click(`.ex-go[data-core="${k}"][data-n="20"]`);await p.waitForTimeout(200);ok(/SY0-801|CV0-004|Security\+|Cloud\+/.test(await p.textContent('.ex-top')),`${k} exam starts`);
+  await p.$eval(`.ex-go[data-core="${k}"][data-n="20"]`,b=>{const s=document.querySelector(".ex-pick"),c=b.closest(".ex-core");if(s&&c){const i=[...document.querySelectorAll(".ex-panel .ex-core")].indexOf(c);s.value=i;s.dispatchEvent(new Event("change"))}b.click()});await p.waitForTimeout(200);ok(/SY0-801|CV0-004|Security\+|Cloud\+/.test(await p.textContent('.ex-top')),`${k} exam starts`);
   for(let i=0;i<20;i++){await p.click('.opts button');if(await p.$('.ex-next'))await p.click('.ex-next');}
   await p.click('.ex-sub2');await p.waitForTimeout(100);const yes=await p.$('.ex-yes');if(yes)await yes.click();await p.waitForTimeout(150);
   const sc=await p.textContent('.ex-score');ok(/750/.test(sc),`${k}: CompTIA pass mark 750 shown`);const num=+((sc.match(/\d+/)||[0])[0]);ok(num>=100&&num<=900,`${k}: score on 100–900 scale (${num})`);

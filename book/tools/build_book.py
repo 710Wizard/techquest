@@ -70,7 +70,7 @@ def inline_svgs(body, lang):
     def rep(m):
         p = os.path.join(figdir, os.path.basename(m.group(1)))
         svg = open(p).read() if os.path.exists(p) else f"<p>[missing figure {m.group(1)}]</p>"
-        return f"<div class='svgfig'>{svg}</div>"
+        return f"<div class='svgfig' data-fig='{os.path.splitext(os.path.basename(m.group(1)))[0]}'>{svg}</div>"
     return re.sub(r'<img src="fig/([^"]+)"[^>]*/?>', rep, body)
 
 def boxes(body, lang):
