@@ -104,7 +104,7 @@ def build(vol, lang):
     out = os.path.join(BUILD, f'{vol}-{lang}.html'); open(out, 'w').write(doc)
     # app JSON
     os.makedirs(os.path.join(BUILD, 'app'), exist_ok=True)
-    json.dump({'vol': vol, 'lang': lang, 'title': L, 'chapters': [{k: c[k] for k in ('n', 'title', 'html', 'words')} for c in chaps if isinstance(c['n'], int)]}, open(os.path.join(BUILD, 'app', f'{vol}-{lang}.json'), 'w'), ensure_ascii=False)
+    json.dump({'vol': vol, 'lang': lang, 'title': L, 'chapters': [{k: c[k] for k in ('n', 'title', 'html', 'words')} for c in chaps if isinstance(c['n'], int)], 'apps': [{k: c[k] for k in ('n', 'title', 'html', 'words')} for c in chaps if not isinstance(c['n'], int)]}, open(os.path.join(BUILD, 'app', f'{vol}-{lang}.json'), 'w'), ensure_ascii=False)
     # EPUB: figures as files, callout labels as headings
     tmp = os.path.join(BUILD, f'epub-{lang}'); os.makedirs(tmp, exist_ok=True)
     mds = []

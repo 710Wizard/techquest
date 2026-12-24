@@ -5,12 +5,13 @@
 (function () {
   const TL = window.TQ_L; const UIC = window.UIC || (() => '');
   const VOLS = ['vol1', 'vol2', 'vol3', 'vol4', 'vol5', 'vol6', 'vol7'];
+  const PFX = { vol1: 'ch-', vol2: 'v2ch-', vol3: 'v3ch-', vol4: 'v4ch-', vol5: 'v5ch-', vol6: 'v6ch-', vol7: 'v7ch-' };
   const COL = { vol1: '#15803D', vol2: '#1D4ED8', vol3: '#BE123C', vol4: '#0E7490', vol5: '#7C3AED', vol6: '#B45309', vol7: '#0F766E', all: '#1E3A8A' };
   const T = {
     lib: TL('Library|Biblioteca|Biblioteca'), contents: TL('Contents|Sumário|Índice'), marks: TL('Bookmarks|Marcadores|Marcadores'),
     settings: TL('Reading settings|Configurações de leitura|Ajustes de lectura'), listen: TL('Listen|Ouvir|Escuchar'), pause: TL('Pause|Pausar|Pausa'),
     start: TL('Start reading|Começar a ler|Empezar a leer'), cont: TL('Continue reading|Continuar lendo|Seguir leyendo'), audiobook: TL('Listen to the audiobook|Ouvir o audiolivro|Escuchar el audiolibro'),
-    chapter: TL('Chapter|Capítulo|Capítulo'), page: TL('Page|Página|Página'), of: TL('of|de|de'), book: TL('of the book|do livro|del libro'),
+    apps: TL('Appendices|Apêndices|Apéndices'), chapter: TL('Chapter|Capítulo|Capítulo'), appendix: TL('Appendix|Apêndice|Apéndice'), page: TL('Page|Página|Página'), of: TL('of|de|de'), book: TL('of the book|do livro|del libro'),
     min: TL('min|min|min'), loading: TL('Loading…|Carregando…|Cargando…'), offline: TL('This chapter could not be loaded. Check your connection and try again.|Não foi possível carregar este capítulo. Verifique a conexão e tente de novo.|No se pudo cargar este capítulo. Revisa la conexión y vuelve a intentarlo.'),
     retry: TL('Try again|Tentar de novo|Reintentar'), size: TL('Text size|Tamanho do texto|Tamaño del texto'), theme: TL('Page color|Cor da página|Color de la página'),
     paper: TL('Paper|Papel|Papel'), sepia: TL('Sepia|Sépia|Sepia'), night: TL('Night|Noite|Noche'), font: TL('Font|Fonte|Fuente'), serif: TL('Book|Livro|Libro'), sans: TL('Clean|Simples|Sencilla'),
@@ -29,6 +30,8 @@
     series: TL('TechQuest Library|Biblioteca TechQuest|Biblioteca TechQuest'), volume: TL('Volume|Volume|Volumen'),
     allLegal: TL('© 2026 TechQuest. All rights reserved. Product and exam names are trademarks of their owners. This book is independent, is not endorsed by them and does not reproduce their publications: all explanations are original. Exam details were checked in December 2026; always confirm the current objectives with the exam provider.|© 2026 TechQuest. Todos os direitos reservados. Os nomes de produtos e de provas são marcas de seus donos. Este livro é independente, não é endossado por eles e não reproduz suas publicações: todas as explicações são originais. Os detalhes das provas foram conferidos em dezembro de 2026; confirme sempre os objetivos atuais com o fornecedor da prova.|© 2026 TechQuest. Todos los derechos reservados. Los nombres de productos y exámenes son marcas de sus dueños. Este libro es independiente, no está avalado por ellos y no reproduce sus publicaciones: todas las explicaciones son originales. Los detalles de los exámenes se revisaron en diciembre de 2026; confirma siempre los objetivos actuales con el proveedor del examen.'),
     chapters: TL('chapters|capítulos|capítulos'), hours: TL('hours of reading|horas de leitura|horas de lectura'),
+    qmH: TL('Check yourself|Teste você mesmo|Ponte a prueba'), qmP: TL('Answer this chapter\'s questions now, while it is fresh. You come back to this page afterwards.|Responda às questões deste capítulo agora, enquanto está fresco. Depois você volta para esta página.|Responde las preguntas de este capítulo ahora, mientras está fresco. Después vuelves a esta página.'),
+    qmRev: TL('Review questions|Questões de revisão|Preguntas de repaso'), qmQuiz: TL('Quiz me on this chapter|Quiz deste capítulo|Quiz de este capítulo'), back: TL('Back to the book|Voltar ao livro|Volver al libro'),
     prev: TL('Previous page|Página anterior|Página anterior'), next: TL('Next page|Próxima página|Página siguiente'),
   };
   const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
@@ -58,7 +61,7 @@
     const t = A.t, esc = A.esc;
     // ---- the spine: every "section" of the book in reading order
     const spine = [{ k: 'cover' }, { k: 'front' }, { k: 'toc' }];
-    vols.forEach(v => { if (!IX[v]) return; if (book === 'all') spine.push({ k: 'vol', v }); IX[v].chapters.forEach(c => spine.push({ k: 'ch', v, n: c.n, c })); });
+    vols.forEach(v => { if (!IX[v]) return; if (book === 'all') spine.push({ k: 'vol', v }); IX[v].chapters.forEach(c => spine.push({ k: 'ch', v, n: c.n, c })); (IX[v].apps || []).forEach(c => spine.push({ k: 'ch', v, n: c.n, c, app: c.n })); });
     spine.push({ k: 'end' });
     const W = s => s.k === 'ch' ? Math.max(300, s.c.words || 3000) : 300; const TOT = spine.reduce((a, s) => a + W(s), 0);
     const key = `tq-rd-${book}-${lang}`; const pos = lsGet(key, { i: 0, f: 0, bm: [] }); pos.bm = pos.bm || [];
@@ -84,14 +87,15 @@
 
     // ---- section HTML
     const cover = () => {
-      const ix = book === 'all' ? null : IX[book]; const nCh = spine.filter(s => s.k === 'ch').length; const mins = spine.reduce((a, s) => a + (s.k === 'ch' ? s.c.min || 0 : 0), 0);
+      const ix = book === 'all' ? null : IX[book]; const nCh = spine.filter(s => s.k === 'ch' && !s.app).length; const mins = spine.reduce((a, s) => a + (s.k === 'ch' ? s.c.min || 0 : 0), 0);
       const resume = pos.i > 2 && spine[pos.i];
       return `<div class="rd-cover"><div class="rd-cv"><div class="rd-cvlogo">${UIC.logo ? UIC.logo(54) : ''}</div><p class="rd-cvser">${esc(book === 'all' ? t(T.series) : ix.series || t(T.series))}</p>
         <p class="rd-cvvol">${esc(book === 'all' ? t(T.all) : ix.volume || t(T.volume) + ' ' + book.slice(3))}</p><h1 class="rd-cvh">${esc(book === 'all' ? t(T.series) : ix.title)}</h1>
         <p class="rd-cvsub">${esc(book === 'all' ? t(T.allSub) : ix.sub)}</p><p class="rd-cvmeta">${nCh} ${t(T.chapters)} · ${Math.round(mins / 60)} ${t(T.hours)}</p>${book !== 'all' && ix.edition ? `<p class="rd-cvmeta rd-cved">${esc(ix.edition)}</p>` : ''}</div>
         <div class="rd-cvbtn"><button class="btn rd-go" data-i="${resume ? pos.i : 3}">${resume ? t(T.cont) + ': ' + esc(secTitle(spine[pos.i])) : t(T.start)} →</button><button class="btn ghost rd-go rd-golisten" data-i="${resume ? pos.i : 3}">${UIC('headset', 16)} ${t(T.audiobook)}</button>${BOOKMUSIC.button(A, 'rd-bgmc', true)}</div></div>`;
     };
-    const secTitle = s => s.k === 'ch' ? `${t(T.chapter)} ${s.n}: ${s.c.title}` : s.k === 'vol' ? `${IX[s.v].volume || t(T.volume)} · ${IX[s.v].title}` : s.k === 'toc' ? t(T.contents) : s.k === 'end' ? t(T.endH) : s.k === 'front' ? t(T.howH) : label;
+    const lab = s => `${t(s.app ? T.appendix : T.chapter)} ${s.n}`;
+    const secTitle = s => s.k === 'ch' ? `${lab(s)}: ${s.c.title}` : s.k === 'vol' ? `${IX[s.v].volume || t(T.volume)} · ${IX[s.v].title}` : s.k === 'toc' ? t(T.contents) : s.k === 'end' ? t(T.endH) : s.k === 'front' ? t(T.howH) : label;
     const front = () => {
       const ix = book === 'all' ? null : IX[book];
       return `<div class="rd-front"><p class="rd-tpser">${esc(book === 'all' ? t(T.series) : ix.series || t(T.series))}</p><h1 class="rd-tph">${esc(book === 'all' ? t(T.all) : ix.title)}</h1><p class="rd-tpsub">${esc(book === 'all' ? t(T.allSub) : ix.sub)}</p>
@@ -103,6 +107,7 @@
       spine.forEach((s, i) => {
         if (s.k !== 'ch' && s.k !== 'vol') return;
         if (s.k === 'vol') { h += `<li class="rd-tocv"><button class="rd-tl" data-i="${i}"><b>${esc(IX[s.v].volume || t(T.volume))}</b> · ${esc(IX[s.v].title)}</button></li>`; return; }
+        if (s.app === 'A') h += `<li class="rd-tocv rd-tocapp"><b>${t(T.apps)}</b></li>`;
         h += `<li class="${i === cur ? 'on' : ''}"><button class="rd-tl" data-i="${i}"><span class="rd-tn">${s.n}</span><span class="rd-tx">${esc(s.c.title)}<small>${s.c.min || ''} ${t(T.min)}</small></span></button>${inSheet && i === cur && s.c.sec ? `<ul class="rd-secs">${s.c.sec.map(x => `<li><button class="rd-tl" data-i="${i}" data-sec="${esc(x.id)}">${esc(x.t)}</button></li>`).join('')}</ul>` : ''}</li>`;
       });
       return `<ol class="rd-toc">${h}</ol>`;
@@ -140,11 +145,11 @@
     function status() {
       const s = spine[cur]; if (!s) return;
       const before = spine.slice(0, cur).reduce((a, x) => a + W(x), 0); const pct = Math.min(100, Math.round((before + frac() * W(s)) / TOT * 100));
-      $('.rd-where').textContent = s.k === 'ch' ? `${t(T.chapter)} ${s.n}${book === 'all' ? ' · ' + (IX[s.v].volume || '') : ''}` : secTitle(s);
+      $('.rd-where').textContent = s.k === 'ch' ? `${lab(s)}${book === 'all' ? ' · ' + (IX[s.v].volume || '') : ''}` : secTitle(s);
       $('.rd-pg').textContent = (P.mode === 'page' ? `${t(T.page)} ${page + 1} ${t(T.of)} ${pages} · ` : '') + `${pct}% ${t(T.book)}`;
       if (!sliding) $('.rd-slide').value = Math.round((before + frac() * W(s)) / TOT * 1000);
       $('.rd-prev').disabled = cur === 0 && page === 0; $('.rd-next').disabled = cur === spine.length - 1 && page >= pages - 1;
-      if (s.k === 'ch') courseRead(s);
+      if (s.k === 'ch' && !s.app) courseRead(s);
     }
     function courseRead(s) { // reading in the book also counts in the volume's course progress
       try { const S = A.S; S.course = S.course || {}; const c = S.course[s.v] = S.course[s.v] || {}; const u = c[s.n] = c[s.n] || { read: 0, rv: {}, q: 0 }; const p = Math.round(frac() * 100); if (p > u.read) { u.read = p; clearTimeout(courseRead.t); courseRead.t = setTimeout(() => A.save(), 1500); } } catch (e) {}
@@ -167,14 +172,17 @@
       };
       if (s.k === 'cover') render(cover()); else if (s.k === 'front') render(front()); else if (s.k === 'toc') render(`<div class="rd-tocpg"><h1 class="rd-cvh">${t(T.contents)}</h1>${tocHtml(false)}</div>`);
       else if (s.k === 'vol') render(volPage(s)); else if (s.k === 'end') render(endPage());
-      else { flow.innerHTML = `<div class="rd-load"><span class="sk-t">${t(T.loading)}</span><div class="sk" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div>`; chJSON(s).then(d => render(`<div class="rd-chhead"><span class="rd-chno">${t(T.chapter)} ${s.n}</span></div>` + d.html)).catch(() => { busy = false; flow.innerHTML = `<div class="rd-load"><p>${t(T.offline)}</p><button class="btn rd-retry">${t(T.retry)}</button></div>`; flow.querySelector('.rd-retry').onclick = () => open(i, at, then); }); }
+      else { flow.innerHTML = `<div class="rd-load"><span class="sk-t">${t(T.loading)}</span><div class="sk" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div>`; chJSON(s).then(d => render(`<div class="rd-chhead"><span class="rd-chno">${lab(s)}</span></div>` + d.html + (s.app ? '' : quizMe(s)))).catch(() => { busy = false; flow.innerHTML = `<div class="rd-load"><p>${t(T.offline)}</p><button class="btn rd-retry">${t(T.retry)}</button></div>`; flow.querySelector('.rd-retry').onclick = () => open(i, at, then); }); }
     }
-    const chJSON = s => getJSON(`book/${s.v}/${lang}/ch${String(s.n).padStart(2, '0')}.json`).catch(() => getJSON(`book/${s.v}/en/ch${String(s.n).padStart(2, '0')}.json`));
+    const fid = s => s.app ? 'app' + s.app : 'ch' + String(s.n).padStart(2, '0');
+    const chJSON = s => getJSON(`book/${s.v}/${lang}/${fid(s)}.json`).catch(() => getJSON(`book/${s.v}/en/${fid(s)}.json`));
+    const quizMe = s => `<aside class="rd-quizme"><h2>${t(T.qmH)}</h2><p>${t(T.qmP)}</p><div class="rd-cvbtn"><button class="btn rd-qm" data-r="${PFX[s.v]}${s.n}-quiz">${UIC('quiz', 16)} ${t(T.qmQuiz)}</button><button class="btn ghost rd-qm" data-r="${PFX[s.v]}${s.n}-rev">${t(T.qmRev)}</button></div></aside>`;
     const prefetch = i => { const s = spine[i]; if (s && s.k === 'ch') chJSON(s).catch(() => {}); };
     function bind() {
       BOOKMUSIC.bind(flow, A);
       flow.querySelectorAll('.rd-go').forEach(b => b.onclick = e => { e.stopPropagation(); const lis = b.classList.contains('rd-golisten'); open(+b.dataset.i, b.dataset.i == pos.i && pos.i > 2 ? pos.f : 0, lis ? () => startListen() : null); });
       flow.querySelectorAll('.rd-tl').forEach(b => b.onclick = e => { e.stopPropagation(); open(+b.dataset.i, b.dataset.sec || 0); });
+      flow.querySelectorAll('.rd-qm').forEach(b => b.onclick = e => { e.stopPropagation(); stopListen(); pos.i = cur; pos.f = frac(); pos.at = Date.now(); lsSet(key, pos); try { sessionStorage.setItem('tq-rd-ret', JSON.stringify({ book, base: b.dataset.r.replace(/-(quiz|rev)$/, '') })); } catch (e2) {} A.go(b.dataset.r); });
       flow.querySelectorAll('.rd-nv').forEach(b => b.onclick = e => { e.stopPropagation(); A.go('read-' + b.dataset.v); });
       blocks.forEach((el, bi) => el.addEventListener('click', ev => { if (!audio || ev.target.closest('a,button')) return; ev.stopPropagation(); audio.jump(bi); }));
     }
@@ -244,7 +252,7 @@
       if (s.k !== 'ch') { let j = cur; while (j < spine.length && spine[j].k !== 'ch') j++; if (j < spine.length) open(j, 0, () => startListen(0)); return; }
       if (audio) { audio.stop(); audio = null; }
       const from = fromBlock === undefined ? firstOnScreen() : fromBlock;
-      const base = `book/${s.v}/${lang}/audio/ch${String(s.n).padStart(2, '0')}`;
+      const base = `book/${s.v}/${lang}/audio/${fid(s)}`;
       player.hidden = false; setOn(true); updateMedia(s);
       getJSON(base + '.json').then(j => { if (spine[cur] !== s) return; playFile(s, base, j, from); }).catch(() => { if (spine[cur] === s) playVoice(s, from); });
     }
@@ -276,7 +284,7 @@
       audio = { voice: true, auto: false, stop: () => { audio && (audio.voice = false); h && h.stop && h.stop(); FX.stopSpeech(); }, toggle: () => { if (lbtn.classList.contains('on')) { const keep = curB; audio.stop(); audio.voice = true; audio.paused = keep; setOn(false); player.hidden = false; } else { audio.voice = true; go(Math.max(0, map.indexOf(audio.paused !== undefined ? audio.paused : curB))); setOn(true); } }, jump: bi => { audio.stop(); audio.voice = true; go(Math.max(0, map.indexOf(bi))); }, skip: () => {}, seek: () => {}, rate: () => { const keep = curB; audio.stop(); audio.voice = true; go(Math.max(0, map.indexOf(keep))); } };
     }
     function updateMedia(s) {
-      try { if (!('mediaSession' in navigator)) return; navigator.mediaSession.metadata = new MediaMetadata({ title: `${s.n}. ${s.c.title}`, artist: 'TechQuest', album: book === 'all' ? t(T.all) : (IX[s.v].volume || '') + ' · ' + IX[s.v].title });
+      try { if (!('mediaSession' in navigator)) return; navigator.mediaSession.metadata = new MediaMetadata({ title: `${s.app ? t(T.appendix) + ' ' : ''}${s.n}. ${s.c.title}`, artist: 'TechQuest', album: book === 'all' ? t(T.all) : (IX[s.v].volume || '') + ' · ' + IX[s.v].title });
         const ms = navigator.mediaSession; ms.setActionHandler('play', () => audio && audio.toggle()); ms.setActionHandler('pause', () => audio && audio.toggle());
         ms.setActionHandler('seekbackward', () => audio && audio.skip(-15)); ms.setActionHandler('seekforward', () => audio && audio.skip(15));
         ms.setActionHandler('nexttrack', () => toNextChapter()); ms.setActionHandler('previoustrack', () => { let j = cur - 1; while (j > 0 && spine[j].k !== 'ch') j--; if (spine[j] && spine[j].k === 'ch') open(j, 0, () => startListen(0)); });
@@ -299,5 +307,19 @@
 
   // leaving the reader: stop the narration and restore page scrolling
   window.addEventListener('hashchange', () => { if (!/^#read-/.test(location.hash) && R) R.destroy(); });
+  // "Quiz me on this chapter": while the learner is on that chapter's quiz or review, a pill brings them back to the same page of the book
+  function backPill() {
+    let ret = null; try { ret = JSON.parse(sessionStorage.getItem('tq-rd-ret') || 'null'); } catch (e) {}
+    const old = document.querySelector('.rd-backbook'); const h = location.hash.slice(1);
+    const onIt = ret && (h === ret.base || h === ret.base + '-quiz' || h === ret.base + '-rev');
+    if (!onIt) { if (old) old.remove(); if (ret && !/^read-/.test(h)) try { sessionStorage.removeItem('tq-rd-ret'); } catch (e) {} return; }
+    if (old) return;
+    const L = { pt: 1, es: 2 }[(document.documentElement.lang || 'en').slice(0, 2)] || 0;
+    const b = document.createElement('button'); b.className = 'rd-backbook'; b.type = 'button';
+    b.innerHTML = `${UIC('bookOpen', 18)} <span>${T.back[L]}</span>`;
+    b.onclick = () => { try { sessionStorage.removeItem('tq-rd-ret'); } catch (e) {} b.remove(); location.hash = '#read-' + ret.book; };
+    document.body.appendChild(b);
+  }
+  window.addEventListener('hashchange', () => setTimeout(backPill, 50));
   window.V14 = { reader, COL };
 })();
