@@ -168,7 +168,7 @@
     const h = location.hash.replace(/^#/, '');
     if (h.startsWith('s-') && findSec(h.slice(2))) view = { name: 'section', id: h.slice(2) };
     else if (h.startsWith('m-') && findMod(h.slice(2))) view = { name: 'module', id: h.slice(2), step: VIDEOS[h.slice(2)] ? 'watch' : 'learn', card: 0 };
-    else if (['glossary', 'final', 'certificate', 'battle', 'teachers', 'certs', 'history', 'arcade', 'trophies', 'lab', 'community', 'coverage', 'symptoms', 'careers', 'paths', 'review', 'verify', 'skills', 'book', 'toolkit', 'course', 'library', 'gallery', 'mistakes'].includes(h)) view = { name: h === 'book' ? 'course' : h };
+    else if (['glossary', 'final', 'certificate', 'battle', 'teachers', 'certs', 'history', 'arcade', 'trophies', 'lab', 'community', 'coverage', 'symptoms', 'careers', 'paths', 'review', 'verify', 'skills', 'book', 'toolkit', 'course', 'library', 'gallery', 'mistakes', 'prefs'].includes(h)) view = { name: h === 'book' ? 'course' : h };
     else if (/^ch-\d+(-(rev|quiz|prac))?$/.test(h)) { const mm = h.split('-'); view = { name: 'unit', n: +mm[1], tab: mm[2] || 'read' }; }
     else if (h === 'vol2') view = { name: 'course', vol: 'vol2' };
     else if (/^v2ch-\d+(-(rev|quiz|prac))?$/.test(h)) { const mm = h.split('-'); view = { name: 'unit', vol: 'vol2', n: +mm[1], tab: mm[2] || 'read' }; }
@@ -212,7 +212,7 @@
       <button type="button" class="qs-more">${UIC('gear', 18)} ${t(['All settings, backup and progress', 'Todas as configurações, backup e progresso', 'Todos los ajustes, copia y progreso'])} →</button></div></div>`;
   }
   function qsOpen(open) { const m = $top.querySelector('.qs-menu'), b = $top.querySelector('.qs-btn'); if (!m || !b) return; m.hidden = !open; b.setAttribute('aria-expanded', open); if (open) { document.body.classList.remove('tb-hid'); const f = m.querySelector('.langs .on') || m.querySelector('button'); f && f.focus({ preventScroll: true }); } }
-  function openSettings() { go('learn'); setTimeout(() => { const d = document.querySelector('details[data-hs="settings"]'); if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, 120); }
+  function openSettings() { if (TQX.on('home')) { go('prefs'); return; } go('learn'); setTimeout(() => { const d = document.querySelector('details[data-hs="settings"]'); if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, 120); }
   function renderTop() {
     const st = streakNow();
     $top.innerHTML = `<div class="wrap tmain"><button class="logo" data-go="home" aria-label="TechQuest home">${UIC.logo(32)}<span>TechQuest<small class="beta">Beta 1.4</small></span></button>${swRow()}<div class="spacer"></div>
@@ -233,7 +233,7 @@
     $top.querySelectorAll('[data-sw]').forEach(b => b.onclick = () => {
       FX.play && FX.play('click'); swMenu(false); const d = b.dataset.sw; if (d === curSw()) return;
       // the standalone Lab is its own page on the website; the offline file uses the in-app Lab
-      if (d === 'lab') { if (SITE && /^https?:/.test(location.protocol)) { location.href = 'lab/'; return; } go('lab'); }
+      if (d === 'lab') { if ((SITE || window.TQ_PREVIEW) && /^https?:/.test(location.protocol)) { location.href = 'lab/'; return; } go('lab'); }
       else if (d === 'book') go('library'); else go('learn');
     });
     updateBack();
@@ -247,7 +247,7 @@
   function render() {
     document.title = 'TechQuest: ' + u('tagline');
     const v = view.name;
-    if (v === 'home') V16.today($app, api); else if (v === 'learn') home(); else if (v === 'section') section(); else if (v === 'module') moduleView(); else if (v === 'glossary') glossary(); else if (v === 'final') finalView(); else if (v === 'certificate') certView(); else if (v === 'verify') V9.verifyView($app, api); else if (v === 'skills') V9.skillsView($app, api); else if (v === 'battle') battleView(); else if (v === 'teachers') TEACHER($app, api); else if (v === 'certs') PAGES.certs($app, api); else if (v === 'history') PAGES.history($app, api); else if (v === 'arcade') GAME.arcade($app, api); else if (v === 'trophies') GAME.trophies($app, api); else if (v === 'play') GAME.playGame($app, api, view.id); else if (v === 'lab') V9.labHome($app, api); else if (v === 'labrun') V9.labRun($app, api, view.id); else if (v === 'community') V9.community($app, api); else if (v === 'coverage') V9.coverage($app, api); else if (v === 'review') V9.reviewView($app, api); else if (v === 'symptoms') V9.symptoms($app, api); else if (v === 'careers') V9.careers($app, api); else if (v === 'paths') V9.paths($app, api); else if (v === 'path') V9.pathView($app, api, view.id); else if (v === 'course') V11.home($app, api, view.vol); else if (v === 'library') V10.book($app, api); else if (v === 'unit') V11.unit($app, api, view.n, view.tab, view.vol); else if (v === 'toolkit') V10.toolkit($app, api, view.tab); else if (v === 'gallery') V12G.view($app, api, view.id); else if (v === 'mistakes') V13.mistakes($app); else if (v === 'reader') V14.reader($app, api, view.book);
+    if (v === 'home') V16.today($app, api); else if (v === 'learn' || v === 'prefs') home(); else if (v === 'section') section(); else if (v === 'module') moduleView(); else if (v === 'glossary') glossary(); else if (v === 'final') finalView(); else if (v === 'certificate') certView(); else if (v === 'verify') V9.verifyView($app, api); else if (v === 'skills') V9.skillsView($app, api); else if (v === 'battle') battleView(); else if (v === 'teachers') TEACHER($app, api); else if (v === 'certs') PAGES.certs($app, api); else if (v === 'history') PAGES.history($app, api); else if (v === 'arcade') GAME.arcade($app, api); else if (v === 'trophies') GAME.trophies($app, api); else if (v === 'play') GAME.playGame($app, api, view.id); else if (v === 'lab') V9.labHome($app, api); else if (v === 'labrun') V9.labRun($app, api, view.id); else if (v === 'community') V9.community($app, api); else if (v === 'coverage') V9.coverage($app, api); else if (v === 'review') V9.reviewView($app, api); else if (v === 'symptoms') V9.symptoms($app, api); else if (v === 'careers') V9.careers($app, api); else if (v === 'paths') V9.paths($app, api); else if (v === 'path') V9.pathView($app, api, view.id); else if (v === 'course') V11.home($app, api, view.vol); else if (v === 'library') V10.book($app, api); else if (v === 'unit') V11.unit($app, api, view.n, view.tab, view.vol); else if (v === 'toolkit') V10.toolkit($app, api, view.tab); else if (v === 'gallery') V12G.view($app, api, view.id); else if (v === 'mistakes') V13.mistakes($app); else if (v === 'reader') V14.reader($app, api, view.book);
     bindGo($app);
     GAME.bottomNav(api, v === 'play' ? 'play-' + view.id : v === 'labrun' ? 'lab' : ['section', 'module', 'glossary', 'final', 'certificate', 'battle', 'arcade', 'review'].includes(v) ? 'learn' : v);
     $app.classList.remove('enter'); void $app.offsetWidth; $app.classList.add('enter');
@@ -276,7 +276,10 @@
   function home() {
     const done = MODS.filter(x => isDone(x.m.id)).length, pct = Math.round(done / MODS.length * 100);
     const nx = nextMod();
-    $app.innerHTML = `<div class="wrap">
+    const X2 = TQX.on('home'), prefs = view.name === 'prefs';
+    const hero2 = `<section class="hero lrn2"><div><h1>${u('learn')}</h1><div class="progress" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="${u('overall')}"><i style="width:${pct}%"></i></div><p class="lrn2-n">${done} / ${MODS.length} ${u('modulesDone')}</p>${V9.homeTop(api)}</div></section>`;
+    const prefsHead = `<div class="crumb"><button data-go="home">${UIC('home', 16)} ${t(GAME.G.home)}</button></div><h1>${t(['Settings', 'Configurações', 'Ajustes'])}</h1>`;
+    $app.innerHTML = `<div class="wrap${X2 ? prefs ? ' only-prefs' : ' no-prefs' : ''}">${X2 ? prefs ? prefsHead : hero2 : `
       <section class="hero"><div>
         <h1>${S.name ? `${u('hi')}, ${esc(S.name)}` : t(['Welcome to TechQuest', 'Bem-vindo ao TechQuest', 'Bienvenido a TechQuest'])}</h1>
         ${resumeCard()}
@@ -288,7 +291,7 @@
         <div class="progress" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="${u('overall')}"><i style="width:${pct}%"></i></div>
         <div class="stats"><span>${UIC('bookOpen', 16)} ${done} / ${MODS.length} ${u('modulesDone')}</span><span>${UIC('star', 16)} ${S.xp} XP</span>${streakNow() ? `<span>${UIC('flame', 16)} ${streakNow()} ${u('streak')}</span>` : ''}<span>${UIC('flag', 16)} ${u('final')}: ${S.final.passed ? u('passed') : (S.final.best ? S.final.best + '%' : '—')}</span></div>
         ${GAME.playerCard(api)}
-      </div></section>
+      </div></section>`}
       ${worldMap()}
       ${hsOpen('more', `${UIC('spark', 22)} ${u('more')}`, false, '16')}
       <div class="grid">
@@ -310,7 +313,8 @@
         <button class="scard" style="--sc:#22B8CF" data-go="glossary"><div class="ic">${UIC('book', 26)}</div><h3>${u('glossary')}</h3><p>${GLOSSARY.length} ${t(["tech words explained simply", "palavras de tecnologia explicadas", "palabras de tecnología explicadas"])}</p></button>
         <button class="scard" style="--sc:#16A34A" data-go="teachers"><div class="ic">${UIC('users', 26)}</div><h3>${u('teachers')}</h3><p>${t(["Lesson plans, worksheets, answer keys and more.", "Planos de aula, atividades, gabaritos e mais.", "Planes de clase, fichas, respuestas y más."])}</p></button>
       </div>${HS_END}
-      ${hsOpen('settings', `${UIC('gear', 22)} ${t(['Settings, saving and parents', 'Configurações, salvamento e pais', 'Ajustes, guardado y familias'])}`, false)}
+      ${hsOpen('settings', `${UIC('gear', 22)} ${t(['Settings, saving and parents', 'Configurações, salvamento e pais', 'Ajustes, guardado y familias'])}`, prefs)}
+      <div class="sy-slot"></div>
       <div class="panel" style="margin-bottom:12px"><h3>${t(['Your name', 'Seu nome', 'Tu nombre'])}</h3><form class="namebox"><input maxlength="30" value="${esc(S.name)}" placeholder="${u('namePh')}" aria-label="${u('namePh')}"><button class="btn ghost small">${u('save')}</button></form></div>
       <div class="cols2" style="margin-bottom:16px">
         <div class="panel"><h3>${u('settings')}</h3>
@@ -331,6 +335,8 @@
       <p style="text-align:center;margin-top:18px"><button class="btn small ghost" data-go="start">${UIC('home', 16)} ${t(V10.T.startScr)}</button></p>
       <footer>TechQuest Beta v1.2 · EN · PT · ES${SITE ? ` · <a href="privacy.html">${u('privacy')}</a> · <a href="TechQuest-offline.html" __DL_ATTR__>${u('offlineDl')}</a>` : ''}</footer></div>`;
     const $ = s => $app.querySelector(s);
+    if (prefs) { const d = $('details[data-hs="settings"]'); if (d) d.open = true; }
+    V18.syncPanel($('.sy-slot'), api);
     $app.querySelectorAll('details[data-hs]').forEach(d => d.addEventListener('toggle', () => { S.hs = S.hs || {}; S.hs[d.dataset.hs] = d.open; save(); }));
     const i2 = $('.inst2'); if (i2) i2.onclick = () => $top.querySelector('.inst') && $top.querySelector('.inst').click();
     const f = $('.namebox');
@@ -651,7 +657,7 @@
   function battleView() {
     document.documentElement.style.setProperty('--c', '#E0464B');
     $app.innerHTML = `<div class="wrap"><div class="crumb"><button data-go="learn">${UIC('bookOpen', 16)} ${t(['Learn', 'Aprender', 'Aprender'])}</button> › <span>${u('battle')}</span></div><h1>${u('battle')}</h1><div id="bz"><div class="panel"><p>${u('battleIntro')}</p>
-      <div class="cols2"><div class="field"><label>🔴 ${u('player')} 1</label><input class="p1" maxlength="16" value="${u('player')} 1"></div><div class="field"><label>🔵 ${u('player')} 2</label><input class="p2" maxlength="16" value="${u('player')} 2"></div></div>
+      <div class="cols2"><div class="field"><label for="bt-p1">🔴 ${u('player')} 1</label><input id="bt-p1" class="p1" maxlength="16" value="${u('player')} 1"></div><div class="field"><label for="bt-p2">🔵 ${u('player')} 2</label><input id="bt-p2" class="p2" maxlength="16" value="${u('player')} 2"></div></div>
       <div class="field"><label>${u('qEach')}</label><div class="seg nq">${[3, 5, 8].map(n => `<button data-n="${n}" class="${n === 5 ? 'on' : ''}">${n}</button>`).join('')}</div></div>
       <button class="btn sb">${u('startBattle')}</button></div></div></div>`;
     let nq = 5;
@@ -683,7 +689,7 @@
   }
 
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.prt'); if (b) { try { window.print(); } catch (er) {} } });
-  const api = { S, MODS, SECS, t, u, esc, li, SITE, go, save, isDark, loadNote: () => loadNote, bindGo, stars, isDone, runQuiz, shuffle, addXP, play: FX.play, confetti: FX.confetti, renderAct, renderTop, toast, setLang, nextMod, findMod, streakNow, applyPrefs, speak: (txt) => FX.speak && FX.speak(txt, S.lang), check: () => GAME.check(api) };
+  const api = { S, MODS, SECS, t, u, esc, li, SITE, go, save, isDark, loadNote: () => loadNote, bindGo, stars, isDone, runQuiz, shuffle, addXP, play: FX.play, confetti: FX.confetti, renderAct, renderTop, toast, setLang, nextMod, findMod, streakNow, applyPrefs, speak: (txt) => FX.speak && FX.speak(txt, S.lang), check: () => GAME.check(api), rerender: () => { renderTop(); render(); }, onboard: () => V9.onboard(api, { applyPrefs, rerender: render }, true) };
   if (window.V13) V13.init(api);
   // ---------- start
   document.documentElement.lang = S.lang === 'pt' ? 'pt-BR' : S.lang;
@@ -692,9 +698,12 @@
   if (!S.certRule2) { const NEW98 = ['hw9', 'hw10', 'hw11', 'hw12', 'st6', 'net17', 'cl9', 'os5', 'os6', 'os7', 'sec8', 'sec9', 'sec10', 'hd3', 'hd4']; if (S.final.passed && MODS.every(x => NEW98.includes(x.m.id) || isDone(x.m.id))) S.certV1 = true; S.certRule2 = 1; save(); }
   applyPrefs(); renderTop(); route();
   if (loadNote === 'damaged') setTimeout(() => toast(t(['Your saved progress was damaged and could not be read. A copy was kept on this device; you can restore a backup in Settings.', 'Seu progresso salvo estava danificado e não pôde ser lido. Uma cópia foi guardada neste aparelho; você pode restaurar um backup em Configurações.', 'Tu progreso guardado estaba dañado y no se pudo leer. Se guardó una copia en este dispositivo; puedes restaurar una copia de seguridad en Configuración.'])), 1800);
-  GAME.splash(api, () => { applyPrefs(); renderTop(); render(); if (view.name === 'home') V9.onboard(api, { applyPrefs, rerender: render, done: () => V17.auto(api) }); setTimeout(() => V17.auto(api), 500); });
+  GAME.splash(api, () => { applyPrefs(); renderTop(); render(); if (view.name === 'home' && !TQX.on('start')) V9.onboard(api, { applyPrefs, rerender: render, done: () => V17.auto(api) }); setTimeout(() => V17.auto(api), 500); });
   setTimeout(() => V17.auto(api), 300); // the start screen was already passed in this session (for example, coming back from the Lab page)
   // soft tap sound + haptic on every button outside the activities (activities play their own sounds)
   document.addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('button, [role=button], .mitem, .scard'); if (b && !b.disabled && !b.closest('.act, .try, .tv, .term, .splash')) FX.play('tap'); }, { passive: true });
+  const boot = document.getElementById('boot'); if (boot) boot.remove();
+  if (window.__tqTap) { const c = document.querySelector('.sp-cover'); if (c) c.click(); } // tapped while the app was still loading
+  V18.preview(api); if (/^https?:/.test(location.protocol)) V18.start(api);
   window.__TQ = { S, MODS, go, FX, api };
 })();

@@ -34,7 +34,7 @@
   const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   const cache = {};
-  const getJSON = p => { if (cache[p]) return cache[p]; const pr = fetch(p, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }); pr.catch(() => delete cache[p]); return (cache[p] = pr); };
+  const getJSON = p => { if (cache[p]) return cache[p]; const pr = fetch(p, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).catch(async e => { const hit = window.caches && await caches.match(p); if (!hit) throw e; return hit.json(); }); pr.catch(() => delete cache[p]); return (cache[p] = pr); };
   const fmt = x => { x = Math.max(0, Math.floor(x || 0)); const h = Math.floor(x / 3600), m = Math.floor(x % 3600 / 60), s = x % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s).padStart(2, '0'); };
 
   let R = null; // the open reader
@@ -44,7 +44,7 @@
     const m = String(arg || 'vol1').match(/^(vol[1-7]|all)(?:-(\d+))?$/) || [0, 'vol1'];
     const book = m[1], jump = m[2] ? +m[2] : 0; const lang = A.S.lang || 'en'; const t = A.t, esc = A.esc;
     const vols = book === 'all' ? VOLS : [book];
-    $app.innerHTML = `<div class="rd" style="--rdc:${COL[book]}"><div class="rd-load">${t(T.loading)}</div></div>`;
+    $app.innerHTML = `<div class="rd" style="--rdc:${COL[book]}"><div class="rd-load"><span class="sk-t">${t(T.loading)}</span><div class="sk" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div></div>`;
     const root = $app.querySelector('.rd'); document.documentElement.classList.add('rd-open');
     const IX = {};
     Promise.all(vols.map(v => getJSON(`book/${v}/${lang}/index.json`).catch(() => getJSON(`book/${v}/en/index.json`)).then(j => { IX[v] = j; }).catch(() => {}))).then(() => {
@@ -167,7 +167,7 @@
       };
       if (s.k === 'cover') render(cover()); else if (s.k === 'front') render(front()); else if (s.k === 'toc') render(`<div class="rd-tocpg"><h1 class="rd-cvh">${t(T.contents)}</h1>${tocHtml(false)}</div>`);
       else if (s.k === 'vol') render(volPage(s)); else if (s.k === 'end') render(endPage());
-      else { flow.innerHTML = `<p class="rd-load">${t(T.loading)}</p>`; chJSON(s).then(d => render(`<div class="rd-chhead"><span class="rd-chno">${t(T.chapter)} ${s.n}</span></div>` + d.html)).catch(() => { busy = false; flow.innerHTML = `<div class="rd-load"><p>${t(T.offline)}</p><button class="btn rd-retry">${t(T.retry)}</button></div>`; flow.querySelector('.rd-retry').onclick = () => open(i, at, then); }); }
+      else { flow.innerHTML = `<div class="rd-load"><span class="sk-t">${t(T.loading)}</span><div class="sk" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div>`; chJSON(s).then(d => render(`<div class="rd-chhead"><span class="rd-chno">${t(T.chapter)} ${s.n}</span></div>` + d.html)).catch(() => { busy = false; flow.innerHTML = `<div class="rd-load"><p>${t(T.offline)}</p><button class="btn rd-retry">${t(T.retry)}</button></div>`; flow.querySelector('.rd-retry').onclick = () => open(i, at, then); }); }
     }
     const chJSON = s => getJSON(`book/${s.v}/${lang}/ch${String(s.n).padStart(2, '0')}.json`).catch(() => getJSON(`book/${s.v}/en/ch${String(s.n).padStart(2, '0')}.json`));
     const prefetch = i => { const s = spine[i]; if (s && s.k === 'ch') chJSON(s).catch(() => {}); };

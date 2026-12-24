@@ -7,14 +7,13 @@ const URL0 = process.env.TQ_URL || 'http://localhost:8080';
   const page = async (ctx) => { const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message)); return p; };
   for (const [lang, w, h] of [['pt', 393, 700], ['en', 320, 480], ['es', 1280, 800]]) {
     const ctx = await b.newContext({ viewport: { width: w, height: h }, hasTouch: w < 800, isMobile: w < 800, serviceWorkers: 'block' }); const p = await page(ctx);
-    await p.addInitScript(l => { if (!localStorage.getItem('techquest-v1')) localStorage.setItem('techquest-v1', JSON.stringify({ lang: l, name: 'Tay', xp: 50, done: {} })); }, lang); await p.goto(URL0); await p.waitForSelector('.sp-cover'); await p.waitForTimeout(800);
-    const m = await p.evaluate(() => { const r = document.querySelector('.sp-cover').getBoundingClientRect(), l = document.querySelector('.sp-clangs').getBoundingClientRect(); return { dx: r.left + r.right - innerWidth, dy: r.top + r.bottom - innerHeight, gap: r.top - l.bottom, fits: r.height + 128 <= innerHeight }; });
+    await p.addInitScript(l => { if (!localStorage.getItem('techquest-v1')) localStorage.setItem('techquest-v1', JSON.stringify({ lang: l, name: 'Tay', xp: 50, done: {} })); }, lang); await p.goto(URL0); await p.waitForSelector('.sp-tap'); await p.waitForTimeout(800);
+    const m = await p.evaluate(() => { const r = document.querySelector('.splash .sp-cover').getBoundingClientRect(), l = document.querySelector('.sp-clangs').getBoundingClientRect(); return { dx: r.left + r.right - innerWidth, dy: r.top + r.bottom - innerHeight, gap: r.top - l.bottom, fits: r.height + 128 <= innerHeight }; });
     ok(Math.abs(m.dx) < 3 && (!m.fits || Math.abs(m.dy) < 3) && m.gap >= 0, `${lang} ${w}x${h}: start screen centered, clear of the language buttons ${JSON.stringify(m)}`); await p.screenshot({ path: D + 'cover-' + lang + '.png' });
-    await p.click('.sp-cover'); await p.waitForTimeout(600); await p.screenshot({ path: D + 'where-' + lang + '.png' }); await p.click('.sp-go'); await p.waitForSelector('.onb'); await p.waitForTimeout(900);
-    ok(!(await p.$('.tour')), 'tutorial waits for the welcome questions'); await p.click('.onb-skip'); await p.waitForSelector('.tour', { timeout: 3000 }); ok(true, 'tutorial opens on the first visit');
+    await p.click('.sp-cover'); await p.waitForSelector('.tour', { timeout: 4000 }); ok(true, 'tutorial opens on the first visit'); await p.waitForTimeout(700);
     for (let i = 0; i < 6; i++) { const o = await p.evaluate(() => { const c = document.querySelector('.tour-card'); return c.scrollWidth <= c.clientWidth + 1; }); ok(o, 'step ' + (i + 1) + ' fits'); await p.screenshot({ path: D + `tour-${lang}-${i + 1}.png` }); await p.click('.tour-n'); }
     ok(!(await p.$('.tour')), 'last step closes it');
-    await p.evaluate(() => sessionStorage.clear()); await p.reload(); await p.waitForTimeout(500); await p.click('.sp-cover'); await p.click('.sp-tile[data-dest=book]'); await p.waitForTimeout(1300);
+    await p.evaluate(() => sessionStorage.clear()); await p.reload(); await p.waitForTimeout(500); await p.click('.sp-cover'); await p.waitForTimeout(700); await p.evaluate(() => { location.hash = 'library'; }); await p.waitForTimeout(900);
     ok(!(await p.$('.tour')), 'second visit: does not open again'); await p.locator('.lib-tour').scrollIntoViewIfNeeded(); await p.screenshot({ path: D + 'lib-' + lang + '.png' });
     await p.click('.lib-tour'); ok(await p.isVisible('.tour'), 'opens from the Library'); await p.keyboard.press('Escape'); ok(!(await p.$('.tour')), 'Escape closes it'); await ctx.close();
   }

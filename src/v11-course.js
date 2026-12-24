@@ -425,7 +425,7 @@
   // ---------- course home (syllabus) ----------
   function home($app, A, vol) {
     useVol(vol); const t = A.t;
-    $app.innerHTML = `<div class="wrap cr"><p class="muted">${t(T.loading)}</p></div>`;
+    $app.innerHTML = `<div class="wrap cr"><p class="muted sk-t">${t(T.loading)}</p><div class="sk" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div>`;
     loadIndex(A.S.lang).then(() => (VOL === 'vol1' ? drawHome : drawHome2)($app, A));
   }
   function drawHome($app, A) {
@@ -459,7 +459,7 @@
           <tr class="tot"><td>${t(T.grade)}</td><td>100%</td><td><b>${g.total}%</b></td></tr></tbody></table></div>
         <div class="panel"><h3>${t(T.certH)}</h3><p>${t(T.certP)}</p><p>Core 1: ${ex('c1')}<br>Core 2: ${ex('c2')}</p><button class="btn ghost" data-go="coverage">${t(T.examsBtn)} →</button></div>
       </div>
-      <div class="panel"><h3>${t(T.gbH)}</h3><div class="cr-scroll"><table class="cr-tbl cr-gb"><thead><tr><th>${t(T.unit)}</th><th>${t(T.read)}</th><th>${t(T.review)}</th><th>${t(T.quiz)}</th><th>${t(T.labs)}</th><th>${t(T.status)}</th></tr></thead><tbody>
+      <div class="panel"><h3>${t(T.gbH)}</h3><div class="cr-scroll" tabindex="0"><table class="cr-tbl cr-gb"><thead><tr><th>${t(T.unit)}</th><th>${t(T.read)}</th><th>${t(T.review)}</th><th>${t(T.quiz)}</th><th>${t(T.labs)}</th><th>${t(T.status)}</th></tr></thead><tbody>
         ${UNITS.map((un, i) => { const n = i + 1; const u = us(A, n); const c = chap(lang, n) || chap('en', n); const s = unitState(A, n); return `<tr><td>${n}. ${esc(t(TITLES[i]))}</td><td>${c ? Math.min(100, u.read) + '%' : '–'}</td><td>${c && Object.keys(u.rv || {}).length ? revPct(u, c.rq) + '%' : '–'}</td><td>${u.q ? u.q + '%' : '–'}</td><td>${un.labs.filter(id => labOk(A, id)).length}/${un.labs.length}</td><td>${c ? t(T[s]) : t(T.writing)}</td></tr>`; }).join('')}</tbody></table></div></div>
       <div class="panel"><h3>${t(T.libraryH)}</h3><p>${t(T.libraryP)}</p><button class="btn ghost" data-go="library">${t(T.libraryH)} →</button></div>
     </div>`;
@@ -502,7 +502,7 @@
     stopListen(); useVol(vol);
     const t = A.t; tab = tab || 'read';
     if (!UNITS[n - 1]) { A.go(HOMEGO()); return; }
-    $app.innerHTML = `<div class="wrap cr"><p class="muted">${t(T.loading)}</p></div>`;
+    $app.innerHTML = `<div class="wrap cr"><p class="muted sk-t">${t(T.loading)}</p><div class="sk" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div>`;
     loadIndex(A.S.lang).then(() => {
       const lang = A.S.lang; const useLang = chap(lang, n) ? lang : (chap('en', n) ? 'en' : null);
       if (!useLang) { drawUnit($app, A, n, tab, null, lang, !(IDX[lang] || IDX.en)); return; }
@@ -521,12 +521,12 @@
       A.bindGo($app); bindVol($app, A); return;
     }
     const c = chap(useLang, n);
-    const tabs = [['read', T.tabRead], ['rev', T.tabRev], ['quiz', T.tabQuiz], ['prac', T.tabPrac]];
+    const short = TQX.on('look'); const tabs = [['read', short ? TL('Read|Ler|Leer') : T.tabRead], ['rev', short ? TL('Review|Revisão|Repaso') : T.tabRev], ['quiz', short ? TL('Quiz|Quiz|Quiz') : T.tabQuiz], ['prac', short ? TL('Labs|Prática|Práctica') : T.tabPrac]];
     const ok = { read: u.read >= 90, rev: revSeen(u, d.rq.length) && revPct(u, d.rq.length) >= 70, quiz: (u.q || 0) >= 70, prac: un.labs.every(id => labOk(A, id)) };
     $app.innerHTML = `<div class="wrap cr cr-unitpage">${head}
       <div class="cr-uhead"><span class="cr-n big">${n}</span><div><span class="cr-kicker">${t(T.unit)} ${n} · ${c ? c.min + ' ' + t(T.min) : ''}</span><h1>${esc(d.title)}</h1></div></div>
       ${useLang !== A.S.lang ? `<div class="fb">${t(T.otherLang)}</div>` : ''}
-      <div class="steps cr-tabs" role="tablist">${tabs.map(([k, l]) => `<button role="tab" data-tab="${k}" class="${tab === k ? 'on' : ''} ${ok[k] ? 'ok' : ''}" aria-selected="${tab === k}">${t(l)}${k === 'rev' ? ` (${d.rq.length})` : ''}${ok[k] ? ' ✓' : ''}</button>`).join('')}</div>
+      <div class="steps cr-tabs" role="tablist">${tabs.map(([k, l]) => `<button role="tab" data-tab="${k}" class="${tab === k ? 'on' : ''} ${ok[k] ? 'ok' : ''}" aria-selected="${tab === k}">${t(l)}${k === 'rev' && !short ? ` (${d.rq.length})` : ''}${ok[k] ? ' ✓' : ''}</button>`).join('')}</div>
       <div class="cr-check"><b>${t(T.checklist)}:</b> <span class="${ok.read ? 'ok' : ''}">${ok.read ? '✓' : '○'} ${t(T.ckRead)}</span> <span class="${ok.rev ? 'ok' : ''}">${ok.rev ? '✓' : '○'} ${t(T.ckRev)}</span> <span class="${ok.quiz ? 'ok' : ''}">${ok.quiz ? '✓' : '○'} ${t(T.ckQuiz)}</span></div>
       <div id="cr-stage"></div>
       <div class="row cr-unav">${n > 1 ? `<button class="btn ghost" data-go="${PFX()}${n - 1}">← ${t(T.prevUnit)}</button>` : ''}<span class="spacer"></span>${n < UNITS.length ? `<button class="btn ghost" data-go="${PFX()}${n + 1}">${t(T.nextUnit)} →</button>` : ''}</div></div>`;

@@ -97,6 +97,25 @@
     const fresh = NEWS.filter(n => (Date.now() - Date.parse(n.d)) / 864e5 <= 14);
     const doy = Math.floor((Date.now() - Date.parse(new Date().getFullYear() + '-01-01')) / 864e5); const tip = TIPS[doy % TIPS.length];
 
+    if (TQX.on('home')) {
+      const main = cont[0] || (nx ? { h: 'm-' + nx.m.id, ic: 'play', kind: `${t(T.lesson)} · ${nx.m.min || 15} ${t(T.min)}`, title: t(nx.m.title) } : { h: 'final', ic: 'flag', kind: '', title: t(T.allLessons) });
+      const doneN = A.MODS.filter(x => A.isDone(x.m.id)).length;
+      const H = { cont: TL('Continue|Continuar|Continuar'), also: TL('Also open|Também em andamento|También en curso'), today: TL("Today's plan|Plano de hoje|Plan de hoy"), pers: TL('Make a plan for me|Montar um plano para mim|Crear un plan para mí'), persD: TL('3 quick questions|3 perguntas rápidas|3 preguntas rápidas'), lessons: TL('lessons|lições|lecciones'), more: TL('News and tip of the day|Novidades e dica do dia|Novedades y consejo del día') };
+      $app.innerHTML = `<div class="wrap today t2">
+        <h1>${S.name ? `${t(T.hi)}, ${esc(S.name)}` : t(T.welcome)}</h1>
+        <button class="t2-main" data-go="${esc(main.h)}"><span class="t2-kind">${esc(main.kind)}</span><b>${esc(main.title)}</b><span class="t2-go">${UIC('play', 20)} ${t(cont.length || doneN ? H.cont : TL('Start|Começar|Empezar'))}</span></button>
+        ${cont.length > 1 ? `<section><h2>${t(H.also)}</h2><div class="t2-list">${cont.slice(1).map(c => `<button data-go="${esc(c.h)}">${UIC(c.ic, 20)}<span><b>${esc(c.title)}</b><small>${esc(c.kind)}</small></span><span aria-hidden="true">→</span></button>`).join('')}</div></section>` : ''}
+        ${S.onb && !S.onb.skipped ? '' : `<button class="t2-pers">${UIC('target', 20)}<span><b>${t(H.pers)}</b><small>${t(H.persD)}</small></span><span aria-hidden="true">→</span></button>`}
+        <section><h2>${t(H.today)} <small>${t(T.about)} ${Math.round(mins / 5) * 5} ${t(T.min)}</small></h2><div class="td-plan">
+          ${step('l', 'bookOpen', t(T.pLesson), nx ? esc(t(nx.m.title)) : t(T.allLessons), nx ? 'm-' + nx.m.id : 'final')}
+          ${step('r', 'brain', cards ? `${cards} ${t(T.pCards)}` : `10 ${t(T.pCards)}`, cards ? '' : t(T.noCards), cards ? 'review' : 'mistakes')}
+          ${step('b', 'lab', t(T.pLab), nextLab && V9.LABS[nextLab] ? esc(t(V9.LABS[nextLab].t)) : t(T.allLabs), nextLab ? 'lab-' + nextLab : 'lab')}</div></section>
+        <button class="t2-prog" data-go="trophies" aria-label="${esc(t(T.you))}"><span><b>${t(T.level)} ${lv}</b><span class="td-bar"><i style="width:${lvPct}%"></i></span></span><span><b>${doneN}/${A.MODS.length}</b><small>${t(H.lessons)}</small></span><span><b>${st}</b><small>${t(T.streak)}</small></span></button>
+        <details class="t2-more"><summary>${t(H.more)}</summary>${fresh.length ? `<ul class="td-news">${fresh.map(n => `<li><button data-go="${n.go}"><span>${t(n.t)}</span><span aria-hidden="true">→</span></button></li>`).join('')}</ul>` : ''}<p><b>${t(T.tip)}:</b> ${t(tip)}</p></details></div>`;
+      const pb = $app.querySelector('.t2-pers'); if (pb) pb.onclick = () => A.onboard();
+      $app.querySelectorAll('.td-step').forEach(b => b.onclick = () => { S.plan = pd; pd[b.dataset.step] = 1; A.save(); A.go(b.dataset.to); });
+      A.bindGo($app); return;
+    }
     $app.innerHTML = `<div class="wrap today">
       <section class="td-hero"><div class="td-hi"><h1>${S.name ? `${t(T.hi)}, ${esc(S.name)}` : t(T.welcome)}</h1><p class="lead">${t(T.sub)}</p></div>
         <button class="td-me" data-go="trophies" aria-label="${esc(t(T.trophies))}">${GAME.playerChip ? GAME.playerChip(A) : ''}</button></section>

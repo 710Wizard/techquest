@@ -79,7 +79,7 @@ const fakeSpeech = mode => {
   await p.waitForFunction(() => !document.querySelector('.spk.on'), null, { timeout: 4000 }).catch(() => {});
   ok('Button returns to "Read aloud" when finished', !(await p.$('.spk.on')), await p.evaluate(() => document.querySelector('.spk').textContent + ' | ' + (document.querySelector('.readalong') || {}).textContent));
   // language: Portuguese uses a Portuguese voice
-  await p.evaluate(l => { document.body.classList.remove('tb-hid'); const m = document.querySelector('.qs-menu'); if (m && m.hidden) document.querySelector('.qs-btn').click(); document.querySelector(`.qs-menu .langs [data-l="${l}"]`).click(); }, 'pt'); await p.waitForTimeout(80); await p.waitForTimeout(150);
+  await p.evaluate(l => { document.body.classList.remove('tb-hid'); const m = document.querySelector('.qs-menu'); if (m && m.hidden) document.querySelector('.qs-btn').click(); document.querySelector(`.qs-menu .langs [data-l="${l}"]`).click(); const b = document.querySelector('.qs-btn'); if (b.getAttribute('aria-expanded') === 'true') b.click(); }, 'pt'); await p.waitForTimeout(80); await p.waitForTimeout(150);
   const vtag = await p.evaluate(() => { const v = window.__TQ.FX.pickVoice('pt'); return v && v.lang; });
   ok('Portuguese picks a pt-BR voice', vtag === 'pt-BR', vtag);
   await p.click('.spk'); await p.waitForTimeout(400);
@@ -103,7 +103,7 @@ const fakeSpeech = mode => {
   const ids = await r.evaluate(() => window.__TQ.MODS.map(x => x.m.id));
   let scenes = 0; const empty = []; const missing = [];
   for (const l of ['en', 'pt', 'es']) {
-    await r.hash('home'); await r.evaluate(l => { document.body.classList.remove('tb-hid'); const m = document.querySelector('.qs-menu'); if (m && m.hidden) document.querySelector('.qs-btn').click(); document.querySelector(`.qs-menu .langs [data-l="${l}"]`).click(); }, `${l}`); await r.waitForTimeout(80);
+    await r.hash('home'); await r.evaluate(l => { document.body.classList.remove('tb-hid'); const m = document.querySelector('.qs-menu'); if (m && m.hidden) document.querySelector('.qs-btn').click(); document.querySelector(`.qs-menu .langs [data-l="${l}"]`).click(); const b = document.querySelector('.qs-btn'); if (b.getAttribute('aria-expanded') === 'true') b.click(); }, `${l}`); await r.waitForTimeout(80);
     for (const id of ids) {
       await r.evaluate(h => { location.hash = h; }, 'm-' + id); await r.waitForTimeout(40);
       if (!(await r.$('.tv'))) { missing.push(id); continue; }

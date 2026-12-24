@@ -32,6 +32,16 @@ jobs:
       - run: node tests/player.js
       - run: node tests/pages.js
       - run: node tests/game.js
+      - run: |
+          npm install --no-save wrangler@4
+          python3 - <<'PY'
+          import json, re
+          c = json.loads(re.sub(r'^\s*//.*$', '', open('wrangler.jsonc').read(), flags=re.M)); c['kv_namespaces'] = [{'binding': 'SYNC', 'id': 'local'}]; c.pop('ai'); json.dump(c, open('wrangler.test.json', 'w'))
+          PY
+          npx wrangler dev --local --port 8787 -c wrangler.test.json > /tmp/wrangler.log 2>&1 &
+          for i in $(seq 60); do curl -sf localhost:8787/api/health && break; sleep 2; done
+          node tests/next.js
+          TQ_URL=http://localhost:8787 node tests/tour-music.js
       - if: failure()
         uses: actions/upload-artifact@v4
         with:

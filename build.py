@@ -3,8 +3,8 @@ root = os.path.dirname(os.path.abspath(__file__))
 src = os.path.join(root, 'src')
 shell = open(os.path.join(src, 'shell.html'), encoding='utf-8').read()
 css = open(os.path.join(src, 'style.css'), encoding='utf-8').read() + '\n' + open(os.path.join(src, 'theme-modern.css'), encoding='utf-8').read()
-parts = [os.path.join(src, 'safe.js'), os.path.join(src, 'theme.js'), os.path.join(src, 'ui-icons.js'), os.path.join(src, 'tv-icons.js'), os.path.join(src, 'ui.js')] + sorted(glob.glob(os.path.join(src, 'content', '*.js'))) + [os.path.join(src, f) for f in ('term.js', 'widgets.js')] + sorted(glob.glob(os.path.join(src, 'w-*.js'))) + [os.path.join(src, f) for f in ('features.js', 'player.js', 'teacher.js', 'viz.js', 'pages.js', 'v9-data.js', 'v9-bank2.js', 'v9-bank3.js', 'v9-bank4.js', 'v9-bank5.js', 'v9-bank6.js', 'v9-bank7.js', 'v9-bank8.js', 'v9-bank9.js', 'v9-bank10.js', 'v9-bank11.js', 'v9-bank12.js', 'v9-ux.js', 'v9-lab.js', 'v9-lab2.js', 'v9-lab3.js', 'v9-lab4.js', 'v9-lab5.js', 'v9-lab6.js', 'v9-lab7.js', 'v9-lab8.js', 'v9-lab9.js', 'v9-lab10.js', 'v9-lab11.js', 'v9-lab12.js', 'v9-lab13.js', 'v9-lab14.js', 'v9-lab15.js', 'v9-lab16.js', 'v9-formlab.js', 'v9-lab17.js', 'v9-lab18.js', 'v9-lab19.js', 'v9-lab20.js', 'v9-sandbox.js', 'v9-lab21.js', 'v9-exam.js', 'v9-community.js', 'v9-paths.js', 'v9-review.js', 'v9-backup.js', 'v9-skills.js', 'v10-runner.js', 'v10-hub.js', 'v11-course.js', 'v12-search.js', 'v12-gallery.js', 'v13-plus.js', 'v14-reader.js', 'v15-fold.js', 'v16-today.js', 'v17-music.js', 'v17-tour.js', 'game.js', 'voice.js', 'emoji-clean.js', 'app.js')]
-js = '\n;\n'.join(open(p, encoding='utf-8').read() for p in parts)
+parts = [os.path.join(src, 'v0-flags.js'), os.path.join(src, 'safe.js'), os.path.join(src, 'theme.js'), os.path.join(src, 'ui-icons.js'), os.path.join(src, 'tv-icons.js'), os.path.join(src, 'ui.js')] + sorted(glob.glob(os.path.join(src, 'content', '*.js'))) + [os.path.join(src, f) for f in ('term.js', 'widgets.js')] + sorted(glob.glob(os.path.join(src, 'w-*.js'))) + [os.path.join(src, f) for f in ('features.js', 'player.js', 'teacher.js', 'viz.js', 'pages.js', 'v9-data.js', 'v9-bank2.js', 'v9-bank3.js', 'v9-bank4.js', 'v9-bank5.js', 'v9-bank6.js', 'v9-bank7.js', 'v9-bank8.js', 'v9-bank9.js', 'v9-bank10.js', 'v9-bank11.js', 'v9-bank12.js', 'v9-ux.js', 'v9-lab.js', 'v9-lab2.js', 'v9-lab3.js', 'v9-lab4.js', 'v9-lab5.js', 'v9-lab6.js', 'v9-lab7.js', 'v9-lab8.js', 'v9-lab9.js', 'v9-lab10.js', 'v9-lab11.js', 'v9-lab12.js', 'v9-lab13.js', 'v9-lab14.js', 'v9-lab15.js', 'v9-lab16.js', 'v9-formlab.js', 'v9-lab17.js', 'v9-lab18.js', 'v9-lab19.js', 'v9-lab20.js', 'v9-sandbox.js', 'v9-lab21.js', 'v9-exam.js', 'v9-community.js', 'v9-paths.js', 'v9-review.js', 'v9-backup.js', 'v9-skills.js', 'v10-runner.js', 'v10-hub.js', 'v11-course.js', 'v12-search.js', 'v12-gallery.js', 'v13-plus.js', 'v14-reader.js', 'v15-fold.js', 'v16-today.js', 'v17-music.js', 'v17-tour.js', 'v18-next.js', 'game.js', 'voice.js', 'emoji-clean.js', 'app.js')]
+js = '\n;\n'.join('/*@%s*/\n' % os.path.basename(p) + open(p, encoding='utf-8').read() for p in parts)
 # chapters of Volume 1 written in all three languages, counted from the book sources (so a new chapter needs no app code change)
 import re as _re
 _wr = min(len(glob.glob(os.path.join(root, 'book', 'vol1', l, 'ch[0-9][0-9].md'))) for l in ('en', 'pt', 'es'))
@@ -50,13 +50,33 @@ head = '''<meta name="theme-color" content="#5B5BF7">
     document.body.appendChild(d);
   }); }</script>
 </head>'''
-site_html = full.replace('__DL_ATTR__', 'download').replace('</head>', head, 1)
+# The website loads a small page first (it paints the start screen at once) and then the app in a few script files. Their names
+# change when their content changes, so browsers keep them and later visits download nothing. The single offline file stays whole.
+import hashlib, json
+# test builds (any Cloudflare branch build except main, or TQ_PREVIEW=1) show the Preview button
+branch = os.environ.get('WORKERS_CI_BRANCH', '')
+PREVIEW = os.environ.get('TQ_PREVIEW') == '1' or (branch not in ('', 'main'))
+site_js = js.replace("window.TQ_THEME = '__THEME__'", "window.TQ_THEME = 'modern'; window.TQ_PREVIEW = %s" % ('true' if PREVIEW else 'false')).replace('__DL_ATTR__', 'download')
+os.makedirs(os.path.join(kit, 'js'), exist_ok=True)
+pieces, cur_p, size = [], [], 0
+for f in _re.split(r'(?=/\*@[\w.-]+\*/\n)', site_js):
+    if size > 700000: pieces.append(''.join(cur_p)); cur_p, size = [], 0
+    cur_p.append(f); size += len(f)
+pieces.append(''.join(cur_p)); names = []
+for i, c in enumerate(pieces):
+    n = 'js/%d-%s.js' % (i, hashlib.sha256(c.encode()).hexdigest()[:10]); names.append(n)
+    open(os.path.join(kit, n), 'w', encoding='utf-8').write(c)
+boot = open(os.path.join(src, 'boot.html'), encoding='utf-8').read()
+site_html = shell.replace('/*CSS*/', css).replace('<script>\n/*JS*/\n</script>', boot + '\n'.join('<script defer src="%s"></script>' % n for n in names))
+assert '/*JS*/' not in site_html
+site_html = site_html.replace('</head>', head, 1)
 open(os.path.join(kit, 'index.html'), 'w', encoding='utf-8').write(site_html)
 for f in ('manifest.webmanifest', 'sw.js', 'privacy.html'):
     shutil.copy(os.path.join(web, f), kit)
 for f in os.listdir(os.path.join(web, 'icons')):
     shutil.copy(os.path.join(web, 'icons', f), os.path.join(kit, 'icons'))
 open(os.path.join(kit, '.nojekyll'), 'w').write('')
+_sw = os.path.join(kit, 'sw.js'); _t = open(_sw, encoding='utf-8').read().replace('/*JS*/', ''.join("'./%s', " % n for n in names)).replace("beta-1-5'", "beta-1-5-%s'" % hashlib.sha256(site_html.encode()).hexdigest()[:8]); open(_sw, 'w', encoding='utf-8').write(_t)
 shutil.copy(os.path.join(web, '_headers'), kit)  # Cloudflare security and cache headers
 # standalone Lab section (/lab/): its own page plus the shared code runner
 os.makedirs(os.path.join(kit, 'lab'), exist_ok=True)

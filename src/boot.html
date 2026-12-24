@@ -1,0 +1,12 @@
+<div id="boot" class="splash"><div class="sp-cover"><span class="sp-cbot"><svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="bLg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3B82F6"/><stop offset="1" stop-color="#1E3A8A"/></linearGradient></defs><rect width="40" height="40" rx="11" fill="url(#bLg)"/><path d="m11 14 6 6-6 6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 27h9" stroke="#5EEAD4" stroke-width="3" stroke-linecap="round"/></svg></span><span class="sp-title sp-ctitle">TechQuest</span><span class="sp-ctag" id="boot-t"></span><span class="boot-bar" role="progressbar" aria-label="TechQuest"><i></i></span></div></div>
+<script>
+(function () { // paints the start screen while the app downloads; a tap here is remembered and used as soon as it is ready
+  var l = '', b = document.getElementById('boot'), s = {};
+  try { s = JSON.parse(localStorage.getItem('techquest-v1') || '{}') || {}; l = s.lang; } catch (e) {}
+  if (['en', 'pt', 'es'].indexOf(l) < 0) l = (navigator.language || 'en').slice(0, 2).toLowerCase(); if (['en', 'pt', 'es'].indexOf(l) < 0) l = 'en';
+  document.documentElement.lang = l === 'pt' ? 'pt-BR' : l; document.body.className = 'modern';
+  document.getElementById('boot-t').textContent = { en: 'Hands-on IT training: hardware, networks, security, cloud and code.', pt: 'Treinamento prático de TI: hardware, redes, segurança, nuvem e código.', es: 'Formación práctica en TI: hardware, redes, seguridad, nube y código.' }[l];
+  var seen = false; try { seen = !!sessionStorage.getItem('tq-splash'); } catch (e) {}
+  if (seen) b.className += ' boot-plain'; else b.onclick = function () { window.__tqTap = 1; b.className += ' boot-tap'; };
+})();
+</script>

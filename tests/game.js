@@ -19,25 +19,22 @@ const { chromium, devices } = require('playwright');
   // 1. start screen
   ok(!!(await p.$('.splash')), 'start screen shows on first visit');
   ok(await p.isVisible('.sp-cover'), 'cover screen first'); await p.tap('.sp-cover'); await p.waitForTimeout(200);
-  ok((await p.$$('.sp-tile')).length === 3, 'chooser: App, Book, Lab');
-  await p.tap('.sp-av[data-av="a2"]');
-  await p.tap('#sp-name'); await p.fill('#sp-name', 'Ana');
-  await p.tap('.sp-go', { force: true }); await p.waitForTimeout(600);
-  ok(await p.isVisible('.onb'), 'welcome questions follow the start screen'); await p.tap('.onb-skip'); await p.waitForTimeout(200);
-  ok(!(await p.$('.onb')), 'welcome questions can be skipped');
-  ok(!(await p.$('.splash')), 'START tap closes start screen');
+  // quick start: the first tap opens the app; the short tutorial follows on the first visit; name and avatar are set later
+  await p.waitForSelector('.tour', { timeout: 4000 }); await p.waitForTimeout(500); ok(!(await p.$('.splash')), 'first tap opens the app'); ok(true, 'tutorial follows on the first visit');
+  await p.tap('.tour-x'); ok(!(await p.$('.tour')), 'tutorial can be skipped');
+  await p.evaluate(() => { location.hash = 'start'; }); await p.tap('[data-avopen]'); await p.tap('[data-av="a2"]'); await p.fill('#sp-name', 'Ana'); await p.tap('.sp-next'); ok((await p.$$('.sp-tile')).length === 3, 'chooser: App, Book, Lab'); await p.tap('.sp-go', { force: true }); await p.waitForTimeout(700);
   const st = await p.evaluate(() => ({ a: window.__TQ.S.avatar, n: window.__TQ.S.name, au: window.__TQ.FX.audioState() }));
   ok(st.a === 'a2' && st.n === 'Ana', 'avatar + name saved (' + st.a + ' ' + st.n + ')');
   ok(st.au === 'running', 'audio unlocked by first tap (' + st.au + ')');
-  ok(await p.evaluate(() => window.__TQ.FX.isMusic()), 'music loop playing');
+  ok(!(await p.evaluate(() => window.__TQ.FX.isMusic())), 'app music stays off until it is turned on');
   const s0 = await p.evaluate(() => window.__snd);
   ok(s0 > 0, 'boot jingle played sounds (' + s0 + ' notes)');
 
   // 2. bottom nav (phone) + player chip
   ok(await p.isVisible('#bnav'), 'bottom nav visible on phone');
   ok(await p.isVisible('.pchip'), 'player chip in top bar');
-  await p.tap('#bnav [data-go="arcade"]'); await p.waitForTimeout(200);
-  ok(/arcade/.test(await p.evaluate(() => location.hash)), 'bottom nav → Arcade');
+  await p.evaluate(() => { location.hash = 'arcade'; }); await p.waitForTimeout(200);
+  ok(/arcade/.test(await p.evaluate(() => location.hash)), 'Arcade opens');
   const cards = await p.$$('.arc'); ok(cards.length >= 19, 'arcade lists games (' + cards.length + ')');
 
   // 3. robot game, all by touch taps
@@ -78,14 +75,16 @@ const { chromium, devices } = require('playwright');
   const touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
   await p.evaluate(() => { document.querySelector('.game-stage .lb-board').scrollIntoView({ block: 'center' }); }); await p.waitForTimeout(500);
   const center = async sel => { const bb = await (await p.$(sel)).boundingBox(); return [bb.x + bb.width / 2, bb.y + bb.height / 2]; };
-  const lab0 = bd.labels[0]; const sid0 = [].concat(lab0.to)[0];
+  // the chip tray sticks to the bottom and can cover part of the board, so drag onto a spot that is in view (as a person would)
+  const li0 = await p.evaluate(L => L.findIndex(l => { const e = document.querySelector(`.game-stage .lb-spot[data-s="${[].concat(l.to)[0]}"]`), r = e && e.getBoundingClientRect(); return e && [].concat(l.to).length === 1 && document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest('.lb-spot') === e; }), bd.labels);
+  const lab0 = bd.labels[li0]; const sid0 = [].concat(lab0.to)[0];
   const [sx2, sy2] = await center(`.game-stage .lb-spot[data-s="${sid0}"]`);
-  const [cx2, cy2] = await center('.game-stage .lb-chip[data-l="0"]');
+  const [cx2, cy2] = await center(`.game-stage .lb-chip[data-l="${li0}"]`);
   await touch('touchStart', cx2, cy2);
   for (let i = 1; i <= 12; i++) await touch('touchMove', cx2 + (sx2 - cx2) * i / 12, cy2 + (sy2 - cy2) * i / 12);
   await touch('touchEnd'); await p.waitForTimeout(400);
   ok(!!(await p.$(`.game-stage .lb-spot[data-s="${sid0}"].ok`)), 'finger drag drops a label on the board');
-  for (let k = 1; k < bd.labels.length; k++) {
+  for (let k = 0; k < bd.labels.length; k++) { if (k === li0) continue;
     for (const sid of [].concat(bd.labels[k].to)) { const chip = await p.$(`.game-stage .lb-chip[data-l="${k}"]`); if (!chip) break; const spot = await p.$(`.game-stage .lb-spot[data-s="${sid}"]:not(.ok)`); if (!spot) continue; await chip.tap(); await spot.tap(); }
   }
   ok(!!(await p.$('.game-stage .donemsg .fb')), 'Motherboard Map completed by touch (chips left: ' + (await p.$$('.game-stage .lb-chip')).length + ', hash ' + (await p.evaluate(()=>location.hash)) + ')');
@@ -105,13 +104,13 @@ const { chromium, devices } = require('playwright');
   await p.evaluate(() => window.GAME.levelUp(window.__TQ.api, 3)); await p.waitForTimeout(200);
   ok(!!(await p.$('.lvup')), 'level-up celebration shows');
   const lb = await p.$('.lvup button'); if (lb) await lb.tap({ force: true }); await p.waitForTimeout(400);
-  await p.tap('#bnav [data-go="trophies"]'); await p.waitForTimeout(250);
+  await p.tap('.pchip'); await p.waitForTimeout(250);
   ok(!!(await p.$('.bdg.on')), 'trophies page shows earned badge');
-  await p.tap('.sp-av[data-av="a12"]'); await p.waitForTimeout(150);
+  await p.tap('[data-avopen]'); await p.tap('[data-av="a12"]'); await p.waitForTimeout(150);
   ok((await p.evaluate(() => window.__TQ.S.avatar)) === 'a12', 'avatar changed from trophies by tap');
 
   // 9. returning visit: new session shows "Continue" screen
-  const p2 = await ctx.newPage(); await p2.goto(url); await p2.waitForTimeout(300);
+  const p2 = await ctx.newPage(); await p2.goto(url); await p2.waitForTimeout(600);
   ok(/Ana/.test(await p2.textContent('.splash')), 'returning player is welcomed by name');
   await p2.close();
 

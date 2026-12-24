@@ -11,5 +11,12 @@
   },
   "ai": {
     "binding": "AI"
-  }
+  },
+  // Limits on new voice sentences and on sync (per minute). Sync stays off until a KV namespace is added:
+  //   "kv_namespaces": [{ "binding": "SYNC", "id": "..." }]
+  "ratelimits": [
+    { "name": "TTS_USER", "namespace_id": "1001", "simple": { "limit": 40, "period": 60 } },
+    { "name": "TTS_ALL", "namespace_id": "1002", "simple": { "limit": 300, "period": 60 } },
+    { "name": "SYNC_USER", "namespace_id": "1003", "simple": { "limit": 30, "period": 60 } }
+  ]
 }

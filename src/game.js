@@ -90,7 +90,7 @@
   function splash(A, onGo, force) {
     if (window.__TQ_NOSPLASH && !force) return;
     if (!force) try { if (sessionStorage.getItem('tq-splash')) return; } catch (e) {}
-    if (document.querySelector('.splash')) return;
+    if (document.querySelector('.splash:not(#boot)')) return;
     const S = A.S; const back = !!(S.name || S.xp);
     const d = document.createElement('div'); d.className = 'splash'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'TechQuest');
     let stage = force ? (back ? 'where' : 'profile') : 'cover';
@@ -98,7 +98,7 @@
       if (stage === 'cover') {
         d.innerHTML = `<button class="sp-cover" aria-label="TechQuest: ${A.esc(A.t(CH.tap))}"><span class="sp-cbot">${UIC.logo(132)}</span><span class="sp-title sp-ctitle">TechQuest</span><span class="sp-ctag">${A.esc(A.t(G.tagline))}</span>${back ? `<span class="sp-wb">${A.t(G.welcome)}${S.name ? ', <b>' + A.esc(S.name) + '</b>' : ''}!</span>` : ''}<span class="sp-tap">${A.esc(A.t(CH.tap))}</span></button><div class="sp-clangs" role="group" aria-label="Language · Idioma"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>${['en', 'pt', 'es'].map(l => `<button type="button" data-cl="${l}" class="${S.lang === l ? 'on' : ''}" aria-pressed="${S.lang === l}" lang="${l}">${{ en: 'English', pt: 'Português', es: 'Español' }[l]}</button>`).join('')}</div>`;
         d.querySelectorAll('[data-cl]').forEach(b => b.onclick = e => { e.stopPropagation(); S.lang = b.dataset.cl; A.setLang(b.dataset.cl); A.save(); draw(); });
-        d.querySelector('.sp-cover').onclick = () => { FX.unlock(); A.play('click'); stage = back ? 'where' : 'profile'; draw(); const f = d.querySelector('.sp-name') || d.querySelector('.sp-go'); if (f) f.focus(); };
+        d.querySelector('.sp-cover').onclick = () => { if (TQX.on('start')) { FX.unlock(); if (!S.avatar) S.avatar = 'a1'; A.save(); FX.setSound(S.sound); A.play('boot'); FX.music(!!S.music); try { sessionStorage.setItem('tq-splash', '1'); } catch (e) {} d.classList.add('out'); setTimeout(() => d.remove(), 450); onGo && onGo(); return; } FX.unlock(); A.play('click'); stage = back ? 'where' : 'profile'; draw(); const f = d.querySelector('.sp-name') || d.querySelector('.sp-go'); if (f) f.focus(); };
         return;
       }
       const nextB = TQL(['Next', 'Próximo', 'Siguiente']), backB = TQL(['Back', 'Voltar', 'Atrás']), editB = TQL(['Edit profile', 'Editar perfil', 'Editar perfil']);
@@ -134,7 +134,7 @@
         A.save(); FX.setSound(S.sound); A.play('boot'); FX.music(!!S.music);
         try { sessionStorage.setItem('tq-splash', '1'); } catch (e) {}
         // the standalone Lab is a separate page on the website; the single offline file falls back to the in-app Lab
-        if (dest === 'lab' && A.SITE && /^https?:/.test(location.protocol)) { location.href = 'lab/'; return; }
+        if (dest === 'lab' && (A.SITE || window.TQ_PREVIEW) && /^https?:/.test(location.protocol)) { location.href = 'lab/'; return; }
         d.classList.add('out'); setTimeout(() => d.remove(), 450); onGo && onGo();
         if (dest === 'book') A.go('library'); else if (dest === 'lab') A.go('lab');
       });

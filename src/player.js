@@ -61,9 +61,9 @@
     const S = { i: 0, playing: false, started: false, narr: !!FX.canSpeak() && ctx.narr !== false, cc: true, speed: 1, timer: null, t0: 0, elapsed: 0, voiceOk: true, done: false, raf: 0 };
     const caps = scenes.map(s => t(s.cap));
     const durs = caps.map(DUR);
-    el.innerHTML = `<div class="tv" tabindex="-1"><div class="tv-stage"><svg viewBox="0 0 640 360" class="tv-svg" role="img"></svg><button class="tv-big" aria-label="${t(L.play)}">▶</button></div>
+    el.innerHTML = `<div class="tv" tabindex="-1"><div class="tv-stage"><svg viewBox="0 0 640 360" class="tv-svg" role="img" aria-label="${t(ctx.title || L.scene)}"></svg><button class="tv-big" aria-label="${t(L.play)}">▶</button></div>
       <div class="tv-cap" aria-live="polite"></div>
-      <div class="tv-bar"><div class="tv-prog" role="slider" aria-label="progress">${scenes.map((s, i) => `<button class="tv-ch" data-i="${i}" title="${t(L.scene)} ${i + 1}" style="flex:${durs[i]}"><i></i></button>`).join('')}</div>
+      <div class="tv-bar"><div class="tv-prog" role="group" aria-label="${t(L.scene)}">${scenes.map((s, i) => `<button class="tv-ch" data-i="${i}" title="${t(L.scene)} ${i + 1}" style="flex:${durs[i]}"><i></i></button>`).join('')}</div>
       <div class="tv-ctl"><button class="tv-pp" aria-label="play">▶</button><button class="tv-pv" aria-label="${t(L.prev)}">⏮</button><button class="tv-nx" aria-label="${t(L.next)}">⏭</button><span class="tv-sc"></span><span class="spacer"></span>
       <button class="tv-cc on" aria-pressed="true" title="${t(L.cc)}">CC</button>${FX.canSpeak() ? `<button class="tv-nr ${S.narr ? 'on' : ''}" aria-pressed="${S.narr}" title="${t(L.narr)}">${UIC(S.narr ? 'sound' : 'mute', 18)}</button>` : ''}<button class="tv-sp" title="${t(L.speed)}">1×</button><button class="tv-fs" title="${t(L.full)}">⛶</button></div></div><div class="tv-msg"></div></div>`;
     const $ = s => el.querySelector(s);

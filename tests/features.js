@@ -14,7 +14,7 @@ const results = []; const ok = (name, pass, info) => { results.push([pass ? 'PAS
   await p.goto(APP); await p.evaluate(() => localStorage.clear()); await p.reload(); await p.waitForTimeout(200);
   const hash = async h => { await p.evaluate(h => { location.hash = h; }, h); await p.waitForTimeout(120); };
   // the save-code box lives in the Settings section, which is collapsed by default since Beta 1.2
-  const openSettings = async () => { await p.evaluate(() => { const d = document.querySelector('details[data-hs="settings"]'); if (d) d.open = true; }); await p.waitForTimeout(80); };
+  const openSettings = async () => { await p.evaluate(() => { location.hash = 'prefs'; }); await p.waitForTimeout(150); };
 
   // 1. Save code round trip
   await p.evaluate(() => { const S = window.__TQ.S; S.name = 'Ana'; S.xp = 345; S.done.hw1 = { best: 3, passed: true }; S.done.net2 = { best: 2, passed: true }; });
@@ -43,11 +43,11 @@ const results = []; const ok = (name, pass, info) => { results.push([pass ? 'PAS
 
   // 3. Teacher hub tabs render in each language
   for (const l of ['en', 'pt', 'es']) {
-    await p.evaluate(l => { document.body.classList.remove('tb-hid'); const m = document.querySelector('.qs-menu'); if (m && m.hidden) document.querySelector('.qs-btn').click(); document.querySelector(`.qs-menu .langs [data-l="${l}"]`).click(); }, `${l}`); await p.waitForTimeout(80);
+    await p.evaluate(l => { document.body.classList.remove('tb-hid'); const m = document.querySelector('.qs-menu'); if (m && m.hidden) document.querySelector('.qs-btn').click(); document.querySelector(`.qs-menu .langs [data-l="${l}"]`).click(); const b = document.querySelector('.qs-btn'); if (b.getAttribute('aria-expanded') === 'true') b.click(); }, `${l}`); await p.waitForTimeout(80);
     for (const tab of ['over', 'plans', 'ws', 'keys', 'cert', 'pilot', 'review']) { await p.click(`[data-tab="${tab}"]`); }
   }
   ok('Teacher hub: all 7 tabs in 3 languages', errs.length === 0, errs.join('; '));
-  await p.evaluate(l => { document.body.classList.remove('tb-hid'); const m = document.querySelector('.qs-menu'); if (m && m.hidden) document.querySelector('.qs-btn').click(); document.querySelector(`.qs-menu .langs [data-l="${l}"]`).click(); }, 'en'); await p.waitForTimeout(80);
+  await p.evaluate(l => { document.body.classList.remove('tb-hid'); const m = document.querySelector('.qs-menu'); if (m && m.hidden) document.querySelector('.qs-btn').click(); document.querySelector(`.qs-menu .langs [data-l="${l}"]`).click(); const b = document.querySelector('.qs-btn'); if (b.getAttribute('aria-expanded') === 'true') b.click(); }, 'en'); await p.waitForTimeout(80);
 
   // 4. Quiz Battle plays to the end with a winner or tie
   await hash('battle'); await p.click('.nq [data-n="3"]'); await p.click('.sb');
@@ -82,7 +82,7 @@ const results = []; const ok = (name, pass, info) => { results.push([pass ? 'PAS
   // 7. Every page and lesson card renders in all 3 languages without errors
   const ids = await p.evaluate(() => window.__TQ.MODS.map(x => x.m.id));
   for (const l of ['en', 'pt', 'es']) {
-    await hash('home'); await p.evaluate(l => { document.body.classList.remove('tb-hid'); const m = document.querySelector('.qs-menu'); if (m && m.hidden) document.querySelector('.qs-btn').click(); document.querySelector(`.qs-menu .langs [data-l="${l}"]`).click(); }, `${l}`); await p.waitForTimeout(80);
+    await hash('home'); await p.evaluate(l => { document.body.classList.remove('tb-hid'); const m = document.querySelector('.qs-menu'); if (m && m.hidden) document.querySelector('.qs-btn').click(); document.querySelector(`.qs-menu .langs [data-l="${l}"]`).click(); const b = document.querySelector('.qs-btn'); if (b.getAttribute('aria-expanded') === 'true') b.click(); }, `${l}`); await p.waitForTimeout(80);
     for (const h of ['home', 'glossary', 'final', 'certificate', 'battle', 'teachers']) await hash(h);
     for (const id of ids) { await hash('m-' + id); await p.click('[data-step="learn"]'); const n = await p.$$eval('.dots i', d => d.length); for (let i = 1; i < n; i++) await p.click('.nx'); }
     const secs = await p.evaluate(() => window.COURSE.sections.map(s => s.id)); for (const s of secs) await hash('s-' + s);
