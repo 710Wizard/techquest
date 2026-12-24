@@ -3,7 +3,7 @@
   const G = {
     start: ["Get started", "Começar", "Empezar"], cont: ["Continue", "Continuar", "Continuar"], welcome: ["Welcome back", "Bem-vindo de volta", "Bienvenido de nuevo"],
     tagline: ["Hands-on IT training: hardware, networks, security, cloud and code. Free, offline and ready for your first tech job.", "Treinamento prático de TI: hardware, redes, segurança, nuvem e código. Grátis, offline e pronto para o seu primeiro emprego em tecnologia.", "Formación práctica en TI: hardware, redes, seguridad, nube y código. Gratis, sin conexión y lista para tu primer trabajo en tecnología."], learner: ["Learner", "Estudante", "Estudiante"], color: ["Color", "Cor", "Color"],
-    pick: ["Profile color", "Cor do perfil", "Color del perfil"], avH: ["Avatar", "Avatar", "Avatar"], avInit: ["Initials", "Iniciais", "Iniciales"], avFun: ["Fun", "Divertidos", "Divertidos"], avPro: ["Serious", "Sérios", "Serios"], skin: ["Skin tone", "Tom de pele", "Tono de piel"], yourName: ["Your name", "Seu nome", "Tu nombre"], sfx: ["Sound effects", "Efeitos sonoros", "Efectos de sonido"], music: ["Music", "Música", "Música"],
+    pick: ["Profile color", "Cor do perfil", "Color del perfil"], avH: ["Avatar", "Avatar", "Avatar"], avInit: ["Initials", "Iniciais", "Iniciales"], avFun: ["Fun", "Divertidos", "Divertidos"], avPro: ["Serious", "Sérios", "Serios"], skin: ["Skin tone", "Tom de pele", "Tono de piel"], tapColor: ["Tap your avatar to change its color", "Toque no avatar para mudar a cor", "Toca tu avatar para cambiar su color"], yourName: ["Your name", "Seu nome", "Tu nombre"], sfx: ["Sound effects", "Efeitos sonoros", "Efectos de sonido"], music: ["Music", "Música", "Música"],
     level: ["Level", "Nível", "Nivel"], lvShort: ["Lv", "Nv", "Nv"], toNext: ["XP to next level", "XP para o próximo nível", "XP para el siguiente nivel"],
     lvUp: ["Level up", "Novo nível", "Nuevo nivel"], youAre: ["New rank", "Novo cargo", "Nuevo rango"], keep: ["Keep going", "Continue", "Sigue así"], awesome: ["Continue", "Continuar", "Continuar"],
     newBadge: ["Achievement unlocked", "Conquista desbloqueada", "Logro desbloqueado"], arcade: ["Arcade", "Fliperama", "Arcade"], trophies: ["Progress", "Progresso", "Progreso"], home: ["Home", "Início", "Inicio"], certs: ["Certs", "Provas", "Exámenes"], battle: ["Battle", "Batalha", "Batalla"],
@@ -209,21 +209,22 @@
   }
 
   // v17 avatar picker: profile color + character (initials, fun faces or serious people) + skin tone for people
-  let avTab = null;
+  let avTab = null, avOpen = false;
   function avPicker(A) {
     const S = A.S, P = UIC.avParts(S.avatar), F = UIC.faces;
     if (!avTab) avTab = P.f ? (F.fun.includes(P.f) ? 'fun' : 'pro') : 'init';
-    const colors = AVATARS.map(a => `<button class="sp-av ${P.c === a ? 'on' : ''}" data-av="${a}" aria-label="${A.t(G.color)} ${a.slice(1)}">${UIC.avatar(UIC.avMake(a, P.f, P.t), S.name, 34)}</button>`).join('');
+    const colors = `<div class="av-cur"><button type="button" class="av-curbtn" data-avopen aria-expanded="${avOpen}" aria-label="${A.t(G.pick)}">${UIC.avatar(S.avatar, S.name, 76)}<span class="av-caret">▾</span></button><small>${A.t(G.tapColor)}</small>${avOpen ? `<div class="av-pop" role="listbox">${AVATARS.map(a => `<button class="av-sw ${P.c === a ? 'on' : ''}" data-av="${a}" role="option" aria-selected="${P.c === a}" aria-label="${A.t(G.color)} ${a.slice(1)}" style="background:${UIC.avGrad(a)}"></button>`).join('')}</div>` : ''}</div>`;
     const tabs = [['init', G.avInit], ['fun', G.avFun], ['pro', G.avPro]].map(([k, l]) => `<button type="button" class="av-tab ${avTab === k ? 'on' : ''}" data-avtab="${k}" aria-pressed="${avTab === k}">${A.t(l)}</button>`).join('');
     const list = avTab === 'init' ? [''] : F[avTab];
-    const faces = list.map(f => `<button class="sp-av ${P.f === f ? 'on' : ''}" data-face="${f}" aria-label="${A.esc(f || A.t(G.avInit))}">${UIC.avatar(UIC.avMake(P.c, f, P.t), S.name, 34)}</button>`).join('');
+    const faces = list.map(f => `<button class="sp-av ${P.f === f ? 'on' : ''}" data-face="${f}" aria-label="${A.esc(f || A.t(G.avInit))}">${UIC.avatar(UIC.avMake(P.c, f, P.f === f ? P.t : (UIC.faceTone[f] ?? 1)), S.name, 34)}</button>`).join('');
     const tones = F.pro.includes(P.f) ? `<div class="av-tones"><small>${A.t(G.skin)}</small>${UIC.skins.map((c, i) => `<button class="av-tone ${P.t === i ? 'on' : ''}" data-tone="${i}" style="background:${c}" aria-label="${A.t(G.skin)} ${i + 1}"></button>`).join('')}</div>` : '';
-    return `<div class="sp-sec"><b>${A.t(G.pick)}</b><div class="sp-avs">${colors}</div></div><div class="sp-sec av-sec"><b>${A.t(G.avH)}</b><div class="av-tabs">${tabs}</div><div class="sp-avs av-faces">${faces}</div>${tones}</div>`;
+    return `<div class="sp-sec av-sec">${colors}</div><div class="sp-sec av-sec"><b>${A.t(G.avH)}</b><div class="av-tabs">${tabs}</div><div class="sp-avs av-faces">${faces}</div>${tones}</div>`;
   }
   function bindAv(root, A, before, after) {
     const S = A.S, set = v => { if (before) before(); S.avatar = v; A.save(); try { FX.unlock(); } catch (e) {} A.play('pop'); after(); };
-    root.querySelectorAll('[data-av]').forEach(b => b.onclick = () => { const P = UIC.avParts(S.avatar); set(UIC.avMake(b.dataset.av, P.f, P.t)); });
-    root.querySelectorAll('[data-face]').forEach(b => b.onclick = () => { const P = UIC.avParts(S.avatar); set(UIC.avMake(P.c, b.dataset.face, P.t)); });
+    root.querySelectorAll('[data-av]').forEach(b => b.onclick = () => { const P = UIC.avParts(S.avatar); avOpen = false; set(UIC.avMake(b.dataset.av, P.f, P.t)); });
+    root.querySelectorAll('[data-avopen]').forEach(b => b.onclick = () => { if (before) before(); avOpen = !avOpen; A.play('click'); after(); });
+    root.querySelectorAll('[data-face]').forEach(b => b.onclick = () => { const P = UIC.avParts(S.avatar), f = b.dataset.face; set(UIC.avMake(P.c, f, P.f === f ? P.t : (UIC.faceTone[f] ?? 1))); });
     root.querySelectorAll('[data-tone]').forEach(b => b.onclick = () => { const P = UIC.avParts(S.avatar); set(UIC.avMake(P.c, P.f, +b.dataset.tone)); });
     root.querySelectorAll('[data-avtab]').forEach(b => b.onclick = () => { if (before) before(); avTab = b.dataset.avtab; A.play('click'); after(); });
   }
