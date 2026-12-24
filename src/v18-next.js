@@ -2,31 +2,49 @@
 (function () {
   const TL = window.TQ_L, UIC = window.UIC; const KEY = 'techquest-v1';
 
-  // ---------- 1) books for offline reading: text and figures of one volume, kept until the person removes them
-  const BC = 'tq-books-1';
+  // ---------- 1) books that are simply there offline. All seven volumes in the person's language are about 3 MB to download, so
+  // they are saved quietly in the background: first the book being read, then the rest. book-versions.json lists a fingerprint of
+  // every chapter, so later visits fetch only chapters that changed. Saved chapters open at once, online or not.
+  const BC = 'tq-books-1', MK = 'tq-off';
   const B = {
-    get: TL('Download for offline reading|Baixar para ler offline|Descargar para leer sin conexión'), busy: TL('Downloading…|Baixando…|Descargando…'),
-    have: TL('Saved on this device|Salvo neste aparelho|Guardado en este dispositivo'), del: TL('Remove|Remover|Quitar'),
-    note: TL('Text and figures only. The audiobook still needs internet.|Só texto e figuras. O audiolivro ainda precisa de internet.|Solo texto y figuras. El audiolibro sigue necesitando internet.'),
-    fail: TL('The download did not finish. Check your connection and free space, then try again.|O download não terminou. Verifique a conexão e o espaço livre e tente de novo.|La descarga no terminó. Revisa la conexión y el espacio libre, y vuelve a intentarlo.'),
+    busy: TL('Saving the books for offline reading|Salvando os livros para ler offline|Guardando los libros para leer sin conexión'),
+    have: TL('All books are saved for offline reading|Todos os livros estão salvos para ler offline|Todos los libros están guardados para leer sin conexión'),
+    note: TL('The recorded audiobook still needs internet.|O audiolivro gravado ainda precisa de internet.|El audiolibro grabado todavía necesita internet.'),
   };
-  const canStore = () => { try { return !!window.caches && /^https?:$/.test(location.protocol); } catch (e) { return false; } };
-  const filesOf = async (v, lang) => { const u = `book/${v}/${lang}/index.json`; const r = await fetch(u); if (!r.ok) throw new Error(r.status); const j = await r.json(); return [u].concat(j.chapters.map(c => `book/${v}/${lang}/ch${String(c.n).padStart(2, '0')}.json`)); };
-  const mark = (v, lang, on) => { let m = {}; try { m = JSON.parse(localStorage.getItem('tq-off') || '{}'); } catch (e) {} if (on === undefined) return !!m[v + lang]; if (on) m[v + lang] = 1; else delete m[v + lang]; try { localStorage.setItem('tq-off', JSON.stringify(m)); } catch (e) {} };
-  function offlineRow(root, A, v) {
-    if (!canStore() || v === 'all' || !root) return; const t = A.t, lang = A.S.lang || 'en';
-    const draw = (st, pct) => {
-      root.innerHTML = st === 'have' ? `<span class="off-ok">${UIC('check', 16)} ${t(B.have)}</span> <button type="button" class="sp-link off-del">${t(B.del)}</button><small class="muted">${t(B.note)}</small>`
-        : `<button type="button" class="btn small ghost off-get" ${st === 'busy' ? 'disabled' : ''}>${UIC('download', 16)} ${st === 'busy' ? t(B.busy) + ' ' + pct + '%' : t(B.get)}</button><small class="${st === 'fail' ? 'off-bad' : 'muted'}">${t(st === 'fail' ? B.fail : B.note)}</small>`;
-      const g = root.querySelector('.off-get'); if (g) g.onclick = async () => {
-        draw('busy', 0);
-        try { const c = await caches.open(BC), fs = await filesOf(v, lang); let n = 0; for (const f of fs) { const r = await fetch(f); if (!r.ok) throw new Error(r.status); await c.put(f, r); n++; const b = root.querySelector('.off-get'); if (b) b.lastChild.textContent = ` ${t(B.busy)} ${Math.round(n / fs.length * 100)}%`; }
-          mark(v, lang, true); draw('have'); } catch (e) { draw('fail'); }
-      };
-      const d = root.querySelector('.off-del'); if (d) d.onclick = async () => { try { const c = await caches.open(BC); for (const k of await c.keys()) if (k.url.includes(`/book/${v}/${lang}/`)) await c.delete(k); } catch (e) {} mark(v, lang, false); draw('none'); };
-    };
-    draw(mark(v, lang) ? 'have' : 'none');
+  let saved = {}; try { saved = JSON.parse(localStorage.getItem(MK) || '{}') || {}; } catch (e) {}
+  const okStore = () => { try { return !!window.caches && /^https?:$/.test(location.protocol); } catch (e) { return false; } };
+  let running = '', state = null; // state = { n, of }
+  const paintBooks = () => { const el = document.querySelector('.off-row'); if (el && window.__TQ) offlineRow(el, window.__TQ.api); };
+  async function saveBooks(A) {
+    const lang = A.S.lang || 'en', net = navigator.connection || {};
+    if (!okStore() || running === lang || navigator.onLine === false || net.saveData || /2g/.test(net.effectiveType || '')) return; running = lang;
+    try {
+      const r = await fetch('book-versions.json', { cache: 'no-cache' }); if (!r.ok) return; const V = await r.json(); const c = await caches.open(BC);
+      const have = new Set((await c.keys()).map(k => new URL(k.url).pathname.split('/book/')[1]));
+      const at = v => { try { return (JSON.parse(localStorage.getItem(`tq-rd-${v.split('/')[0]}-${lang}`) || '{}') || {}).at || 0; } catch (e) { return 0; } };
+      const files = Object.keys(V).filter(f => f.startsWith('vol') ? f.split('/')[1] === lang : f === `gallery/${lang}.json`).sort((a, b) => at(b) - at(a) || (a < b ? -1 : 1));
+      const need = files.filter(f => saved[f] !== V[f] || !have.has(f)); state = { n: files.length - need.length, of: files.length }; paintBooks();
+      for (const f of need) {
+        if ((A.S.lang || 'en') !== lang) return; // language changed: the new language starts its own round
+        const q = await fetch('book/' + f, { cache: 'no-cache', priority: 'low' }); if (!q.ok) throw new Error(q.status);
+        await c.put('book/' + f, q); saved[f] = V[f]; state.n++; if (state.n % 8 === 0 || state.n === state.of) { try { localStorage.setItem(MK, JSON.stringify(saved)); } catch (e) {} paintBooks(); }
+      }
+      // ask the browser to keep the files when space runs low (Firefox would show a question, so it is skipped there)
+      try { if (navigator.storage && navigator.storage.persist && !/Firefox/.test(navigator.userAgent)) navigator.storage.persist(); } catch (e) {}
+    } catch (e) { /* offline or out of space: it goes on at the next visit or when the connection returns */ } finally { try { localStorage.setItem(MK, JSON.stringify(saved)); } catch (e) {} if (running === lang) running = ''; if ((A.S.lang || 'en') !== lang) saveBooks(A); }
   }
+  // a chapter as JSON: the saved copy first, then the network
+  async function chapter(p) {
+    const f = p.replace(/^book\//, '');
+    if (okStore() && saved[f]) { try { const hit = await (await caches.open(BC)).match(p); if (hit) return hit.json(); } catch (e) {} }
+    try { const r = await fetch(p, { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status); return await r.json(); }
+    catch (e) { const hit = okStore() && await caches.match(p); if (!hit) throw e; return hit.json(); }
+  }
+  function offlineRow(root, A) {
+    if (!root || !state) return; const t = A.t, all = state.n >= state.of;
+    root.innerHTML = `<span class="${all ? 'off-ok' : 'muted'}">${all ? UIC('check', 16) + ' ' + t(B.have) : t(B.busy) + '… ' + Math.round(state.n / state.of * 100) + '%'}</span>${all ? `<small class="muted">${t(B.note)}</small>` : ''}`;
+  }
+  function startBooks(A) { setTimeout(() => saveBooks(A), 3500); window.addEventListener('online', () => saveBooks(A)); }
 
   // ---------- 2) sync: no account and no email. The progress is encrypted on this device with a key made from a private code;
   // the server only stores the locked copy, under an address that is also made from the code.
@@ -99,7 +117,7 @@
 
   // ---------- 3) Preview panel (test builds only)
   const P = { b: TL('Preview|Teste|Prueba'), h: TL('Compare the changes|Compare as mudanças|Compara los cambios'), p: TL('Turn a change off to see how the live site does it today.|Desative uma mudança para ver como o site atual faz hoje.|Desactiva un cambio para ver cómo lo hace hoy el sitio actual.'), again: TL('Start again as a new visitor|Recomeçar como visitante novo|Empezar de nuevo como visitante nuevo'), sure: TL('Tap again: this erases the progress of this test|Toque de novo: isto apaga o progresso deste teste|Toca otra vez: esto borra el progreso de esta prueba'), close: TL('Close|Fechar|Cerrar'),
-    home: TL('Simpler Home and Learn|Início e Aprender mais simples|Inicio y Aprender más simples'), start: TL('Quick start|Começo rápido|Inicio rápido'), look: TL('Cleaner visual style|Visual mais limpo|Estilo visual más limpio'), motion: TL('Smoother motion and loading|Movimento e carregamento mais suaves|Movimiento y carga más suaves') };
+    home: TL('Simpler Home, Learn and menu|Início, Aprender e menu mais simples|Inicio, Aprender y menú más simples'), start: TL('Quick start|Começo rápido|Inicio rápido'), look: TL('Cleaner visual style|Visual mais limpo|Estilo visual más limpio'), motion: TL('Smoother motion and loading|Movimento e carregamento mais suaves|Movimiento y carga más suaves') };
   function preview(A) {
     if (!window.TQ_PREVIEW || document.querySelector('.pv-b')) return;
     const b = document.createElement('button'); b.type = 'button'; b.className = 'pv-b'; b.textContent = A.t(P.b); document.body.appendChild(b);
@@ -112,5 +130,5 @@
       d.querySelector('.pv-r').focus();
     };
   }
-  window.V18 = { offlineRow, start, preview, syncPanel, _t: { merge, join, newCode, pull, push } };
+  window.V18 = { offlineRow, startBooks, saveBooks, chapter, start, preview, syncPanel, _t: { merge, join, newCode, pull, push } };
 })();

@@ -49,6 +49,7 @@
     $app.innerHTML = `<div class="wrap"><div class="crumb"><button data-go="home">${UIC('home', 16)} ${A.t(L.home)}</button></div><h1>${A.t(T.title)}</h1><p class="lead">${A.t(T.intro)}</p>
       <input class="search lab-q" type="search" placeholder="${A.esc(A.t(LT.find))}" aria-label="${A.esc(A.t(LT.find))}" autocomplete="off">
       <div class="lab-cats" role="tablist"></div><div class="lab-list"></div>
+      ${A.LABPAGE && /^https?:$/.test(location.protocol) ? `<a class="lib-link lab-full" href="lab/">${UIC('terminal', 20)}<span><b>${A.t(TL(`Lab workspace|Bancada do Laboratório|Espacio del Laboratorio`))}</b><small>${A.t(TL(`Write and run your own code, plus Linux, Windows, macOS and security practice|Escreva e rode seu próprio código, além de prática em Linux, Windows, macOS e segurança|Escribe y ejecuta tu propio código, además de práctica en Linux, Windows, macOS y seguridad`))}</small></span><span aria-hidden="true">→</span></a>` : ''}
       <p style="margin-top:18px"><button class="btn ghost" data-go="arcade">${A.t(T.more)}</button></p></div>`;
     const $cats = $app.querySelector('.lab-cats'), $list = $app.querySelector('.lab-list');
     const done = ids => ids.filter(id => S.lab[id]).length;

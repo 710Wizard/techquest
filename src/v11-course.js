@@ -414,7 +414,7 @@
   function getJSON(path) {
     if (cache[path]) return cache[path];
     if (location.protocol === 'file:') return Promise.reject(new Error('offline file'));
-    const p = fetch(path, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+    const p = V18.chapter(path);
     p.catch(() => delete cache[path]); cache[path] = p; return p;
   }
   function loadIndex(lang) { return Promise.all([lang, 'en'].filter((v, i, a) => a.indexOf(v) === i).map(l => getJSON(`book/${VOL}/${l}/index.json`).then(d => { IDX[l] = d; }).catch(() => {}))); }

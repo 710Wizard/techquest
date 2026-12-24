@@ -241,7 +241,7 @@
     const ib = $top.querySelector('.inst');
     if (ib) ib.onclick = async () => { try { deferredInstall.prompt(); await deferredInstall.userChoice; } catch (e) {} deferredInstall = null; renderTop(); };
   }
-  function setLang(l) { S.lang = l; S.langs = S.langs || {}; S.langs[l] = 1; save(); document.documentElement.lang = l === 'pt' ? 'pt-BR' : l; }
+  function setLang(l) { S.lang = l; if (window.__TQ) setTimeout(() => V18.saveBooks(api), 1500); S.langs = S.langs || {}; S.langs[l] = 1; save(); document.documentElement.lang = l === 'pt' ? 'pt-BR' : l; }
   function bindGo(root) { root.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go)); }
 
   function render() {
@@ -689,7 +689,7 @@
   }
 
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.prt'); if (b) { try { window.print(); } catch (er) {} } });
-  const api = { S, MODS, SECS, t, u, esc, li, SITE, go, save, isDark, loadNote: () => loadNote, bindGo, stars, isDone, runQuiz, shuffle, addXP, play: FX.play, confetti: FX.confetti, renderAct, renderTop, toast, setLang, nextMod, findMod, streakNow, applyPrefs, speak: (txt) => FX.speak && FX.speak(txt, S.lang), check: () => GAME.check(api), rerender: () => { renderTop(); render(); }, onboard: () => V9.onboard(api, { applyPrefs, rerender: render }, true) };
+  const api = { S, MODS, SECS, t, u, esc, li, SITE, LABPAGE: SITE || !!window.TQ_PREVIEW, go, save, isDark, loadNote: () => loadNote, bindGo, stars, isDone, runQuiz, shuffle, addXP, play: FX.play, confetti: FX.confetti, renderAct, renderTop, toast, setLang, nextMod, findMod, streakNow, applyPrefs, speak: (txt) => FX.speak && FX.speak(txt, S.lang), check: () => GAME.check(api), rerender: () => { renderTop(); render(); }, onboard: () => V9.onboard(api, { applyPrefs, rerender: render }, true) };
   if (window.V13) V13.init(api);
   // ---------- start
   document.documentElement.lang = S.lang === 'pt' ? 'pt-BR' : S.lang;
@@ -704,6 +704,6 @@
   document.addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('button, [role=button], .mitem, .scard'); if (b && !b.disabled && !b.closest('.act, .try, .tv, .term, .splash')) FX.play('tap'); }, { passive: true });
   const boot = document.getElementById('boot'); if (boot) boot.remove();
   if (window.__tqTap) { const c = document.querySelector('.sp-cover'); if (c) c.click(); } // tapped while the app was still loading
-  V18.preview(api); if (/^https?:/.test(location.protocol)) V18.start(api);
+  V18.preview(api); V18.startBooks(api); if (/^https?:/.test(location.protocol)) V18.start(api);
   window.__TQ = { S, MODS, go, FX, api };
 })();

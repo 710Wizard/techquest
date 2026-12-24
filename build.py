@@ -87,6 +87,12 @@ if os.path.isdir(os.path.join(web, 'audio')):
     shutil.copytree(os.path.join(web, 'audio'), os.path.join(kit, 'audio'), dirs_exist_ok=True)
 if os.path.isdir(os.path.join(web, 'book')):
     shutil.copytree(os.path.join(web, 'book'), os.path.join(kit, 'book'), dirs_exist_ok=True)
+# fingerprints of every chapter: the app saves the books on the device by itself and later fetches only what changed
+if os.path.isdir(os.path.join(web, 'book')):
+    _v = {}
+    for f in sorted(glob.glob(os.path.join(web, 'book', 'vol*', '*', '*.json')) + glob.glob(os.path.join(web, 'book', 'gallery', '*.json'))):
+        _v[os.path.relpath(f, os.path.join(web, 'book')).replace(os.sep, '/')] = hashlib.sha256(open(f, 'rb').read()).hexdigest()[:10]
+    json.dump(_v, open(os.path.join(kit, 'book-versions.json'), 'w'), separators=(',', ':'))
 # single offline file people can download and double-click (no install needed)
 shutil.copy(os.path.join(root, 'dist', 'index.html'), os.path.join(kit, 'TechQuest-offline.html'))
 shutil.copy(os.path.join(web, 'HOW-TO-PUBLISH-FOR-FREE.md'), os.path.join(root, 'dist-web'))

@@ -16,7 +16,7 @@
   const cache = {};
   function data(lang) {
     if (!cache[lang]) {
-      cache[lang] = fetch(`book/gallery/${lang}.json`, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+      cache[lang] = V18.chapter(`book/gallery/${lang}.json`);
       cache[lang].catch(() => delete cache[lang]);
     }
     return cache[lang];

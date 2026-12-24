@@ -34,7 +34,7 @@
   const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   const cache = {};
-  const getJSON = p => { if (cache[p]) return cache[p]; const pr = fetch(p, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).catch(async e => { const hit = window.caches && await caches.match(p); if (!hit) throw e; return hit.json(); }); pr.catch(() => delete cache[p]); return (cache[p] = pr); };
+  const getJSON = p => { if (cache[p]) return cache[p]; const pr = V18.chapter(p); pr.catch(() => delete cache[p]); return (cache[p] = pr); };
   const fmt = x => { x = Math.max(0, Math.floor(x || 0)); const h = Math.floor(x / 3600), m = Math.floor(x % 3600 / 60), s = x % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s).padStart(2, '0'); };
 
   let R = null; // the open reader

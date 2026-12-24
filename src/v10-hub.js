@@ -52,6 +52,7 @@
     $app.innerHTML = `<div class="wrap lib"><div class="crumb"><button data-go="home">${UIC('home', 16)} ${t(T.home)}</button></div>
       <h1>${UIC('book', 30)} ${t(TL(`TechQuest Library|Biblioteca TechQuest|Biblioteca TechQuest`))}</h1>
       <p class="lead">${t(TL(`Seven books in English, Portuguese and Spanish, from your first help desk ticket to architecture. Tap a book to open it.|Sete livros em português, inglês e espanhol, do primeiro chamado de suporte até arquitetura. Toque num livro para abri-lo.|Siete libros en español, inglés y portugués, del primer ticket de soporte a la arquitectura. Toca un libro para abrirlo.`))}</p>
+      <div class="off-row" aria-live="off"></div>
       <div class="shelf" role="group" aria-label="${esc(t(TL('Bookshelf|Estante|Estantería')))}"><div class="shelf-row">${SHELF.map((b, i) => `<button class="spine${b.v === shelfPick ? ' on' : ''}${b.v === 'all' ? ' sp-all' : ''}" data-b="${b.v}" style="--c:${b.c}" aria-pressed="${b.v === shelfPick}" aria-label="${esc(volName(i))}"><span class="sp-n">${i < 7 ? i + 1 : '★'}</span><span class="sp-t">${esc(t(b.sp))}</span><span class="sp-logo">${UIC.logo ? UIC.logo(18) : ''}</span></button>`).join('')}</div><div class="shelf-board"></div></div>
       <div class="bk-detail" aria-live="polite"></div>
       <div class="lib-more">${V17.link(A)}<button class="lib-link" data-go="gallery">${UIC('devices', 18)} <span><b>${t(V12G.T.title)}</b><small>${t(TL(`Labeled drawings of real equipment|Desenhos com legendas de equipamentos reais|Dibujos con etiquetas de equipos reales`))}</small></span> →</button>
@@ -66,15 +67,16 @@
         <div class="bk-info"><h2>${esc(volName(i))}</h2><p>${t(SHELF_D[i])}</p>
           <p class="bk-meta"><span>${n} ${t(TL('chapters|capítulos|capítulos'))}</span><span class="bk-hrs"></span><span>${UIC('headset', 14)} ${t(TL('Audiobook|Audiolivro|Audiolibro'))}</span></p>
           ${!all ? `<div class="bk-prog"><i style="width:${Math.round(done / n * 100)}%"></i></div><small class="muted">${done} / ${n} ${t(TL('chapters read|capítulos lidos|capítulos leídos'))}</small>` : ''}
-          <div class="bk-actions">${!all ? `<button class="btn" data-go="${b.go}">${t(done ? TL('Continue learning|Continuar estudando|Seguir aprendiendo') : TL('Start learning|Começar a estudar|Empezar a aprender'))} →</button>` : ''}<button class="btn ${all ? '' : 'ghost'}" data-go="read-${v}">${UIC('book', 16)} ${t(TL('Read & listen|Ler e ouvir|Leer y escuchar'))}</button></div><div class="off-row"></div>
+          <div class="bk-actions">${!all ? `<button class="btn" data-go="${b.go}">${t(done ? TL('Continue learning|Continuar estudando|Seguir aprendiendo') : TL('Start learning|Começar a estudar|Empezar a aprender'))} →</button>` : ''}<button class="btn ${all ? '' : 'ghost'}" data-go="read-${v}">${UIC('book', 16)} ${t(TL('Read & listen|Ler e ouvir|Leer y escuchar'))}</button></div>
           ${!all ? `<p class="muted bk-tip">${t(TL('Start learning opens the course: chapters, review questions, quizzes and labs. Read & listen opens it as a book with the audiobook.|Começar a estudar abre o curso: capítulos, questões de revisão, quizzes e laboratórios. Ler e ouvir abre como livro, com o audiolivro.|Empezar a aprender abre el curso: capítulos, preguntas de repaso, cuestionarios y laboratorios. Leer y escuchar lo abre como libro, con el audiolibro.'))}</p>` : ''}</div></div>`;
-      A.bindGo(det); V18.offlineRow(det.querySelector('.off-row'), A, v);
+      A.bindGo(det);
       const vols = all ? ['vol1', 'vol2', 'vol3', 'vol4', 'vol5', 'vol6', 'vol7'] : [v];
       Promise.all(vols.map(x => fetch(`book/${x}/${lang}/index.json`).then(r => r.ok ? r.json() : null).catch(() => null))).then(js => { const mins = js.reduce((a, j) => a + (j ? j.chapters.reduce((s2, c) => s2 + (c.min || 0), 0) : 0), 0); const el = det.querySelector('.bk-hrs'); if (el && mins && shelfPick === v) el.textContent = Math.round(mins / 60) + ' ' + t(TL('hours|horas|horas')); });
       if (window.matchMedia && matchMedia('(max-width:760px)').matches) det.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
     $app.querySelectorAll('.spine').forEach(x => x.onclick = () => show(x.dataset.b === shelfPick ? '' : x.dataset.b));
     show(shelfPick);
+    V18.offlineRow($app.querySelector('.off-row'), A);
     $app.querySelector('.lib-tour').onclick = () => V17.open(A);
     A.bindGo($app);
   }

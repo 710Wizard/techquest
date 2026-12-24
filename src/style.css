@@ -1480,6 +1480,19 @@ body.dark .av-pop{background:#1E293B}body.dark .av-tab.on{background:#334155;col
 @media (prefers-reduced-motion:reduce){.sk,.boot-bar i,.x-motion #app.enter>.wrap,.x-motion .tour-tx,.x-motion .tour-ic{animation:none!important}}
 body.calm .sk,body.calm .tour-tx,body.calm .tour-ic,body.calm #app.enter>.wrap{animation:none!important}
 /* preview button and panel (test builds only) */
-.pv-b{position:fixed;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:190;border:0;border-radius:12px;background:#0E1729;color:#fff;font:inherit;font-weight:700;padding:10px 16px;min-height:44px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.3)}body.dark .pv-b{background:#fff;color:#0E1729}
+.pv-b{position:fixed;right:0;top:42%;writing-mode:vertical-rl;z-index:190;border:0;border-radius:12px 0 0 12px;background:#0E1729;color:#fff;font:inherit;font-weight:700;padding:14px 6px;min-width:32px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.3)}body.dark .pv-b{background:#fff;color:#0E1729}
 .pv .tour-card{text-align:left}.pv h2{margin:0 0 4px}.pv p{margin:0 0 10px;color:var(--muted)}.pv-r{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-weight:600;text-align:left;min-height:52px;cursor:pointer}.pv .tour-nav{margin-top:16px}
 .x-look .td-bar i{background:var(--brand)}
+.off-row{margin:0 0 14px}
+/* phones: the bottom menu already says where you are, so the second switcher in the top bar goes away */
+@media (max-width:760px){.x-home .top .tsw{display:none}.x-home .top:not(.inner) .logo span{display:block}.x-home .top .logo small{display:none}}
+.lab-full{text-decoration:none;margin-top:18px}
+/* tutorial: one accent instead of a new color on every step */
+.x-look .tour-card{--c:var(--brand)!important}
+/* readable text on every surface (at least 4.5:1) */
+.x-look body.modern{--good:#047857}.x-look body.modern.dark{--good:#34D399}
+.x-look body.modern.dark :is(.btn:not(.ghost),.t2-main){--c:#2563EB}
+.x-look body.modern:not(.dark) .cr-n{color:#1D4ED8}.x-look body.modern.dark .cr-n{color:#93C5FD}.x-look body.modern.dark .sc-now{color:#A5B4FC}
+.x-look .rd[data-th=night] .rd-chno{color:color-mix(in srgb,var(--rdc) 45%,#fff)}
+.x-look .bdg:not(.on){opacity:1}.x-look .bdg:not(.on) .bdg-ic{opacity:.45}.x-look .av-cur small{opacity:1;color:var(--muted)}
+.x-look body.modern:not(.dark) .steps button.ok{color:#065F46}
