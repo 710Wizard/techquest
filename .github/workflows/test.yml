@@ -30,12 +30,11 @@ jobs:
         with:
           node-version: '22'
       - run: python build.py
-      - run: npm install --no-save playwright@1
+      - run: npm install --no-save playwright@1 wrangler@4   # together: a second --no-save install would remove the first
       - run: npx playwright install --with-deps chromium
       # every test file still runs; they run side by side instead of one after another
       - run: node tests/run-all.js
       - run: |
-          npm install --no-save wrangler@4
           python3 - <<'PY'
           import json, re
           c = json.loads(re.sub(r'^\s*//.*$', '', open('wrangler.jsonc').read(), flags=re.M)); c['kv_namespaces'] = [{'binding': 'SYNC', 'id': 'local'}]; c.pop('ai'); json.dump(c, open('wrangler.test.json', 'w'))
