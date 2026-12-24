@@ -1515,3 +1515,12 @@ body.calm .sk,body.calm .tour-tx,body.calm .tour-ic,body.calm #app.enter>.wrap{a
 @media (prefers-reduced-motion:reduce){.x-alive :is(.right,.wrong,.combo,.rs-bar i,.rs-ic,.td-bar i,.progress i,.bk-info,.bk-cover){animation:none!important}}
 body:is(.calm,.lite) :is(.right,.wrong,.combo,.rs-bar i,.rs-ic,.td-bar i,.progress i,.bk-info,.bk-cover){animation:none!important}
 .dq h2{display:block}.dq h2 small{display:block;margin:2px 0 0}.badgepop span>small{color:#FDE047!important}
+/* v21: pictures on the Learn cards */
+.lart{margin:12px 0 18px}.lart-b{position:relative;display:block;width:100%;max-height:420px;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:zoom-in;font:inherit;background:color-mix(in srgb,var(--ink) 6%,var(--card))}.lart-f .lart-b{background:#fff}.lart-f:not(.in) .lart-b{background:color-mix(in srgb,var(--ink) 6%,var(--card))}
+.lart-b svg:not(.uic){display:block;width:100%;height:100%}.lart-b .tv{display:block;border-radius:0;box-shadow:none}.lart-f .lart-b>svg{padding:6px}.lart-z{position:absolute;right:8px;bottom:8px;display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:rgba(14,23,41,.78);color:#fff}
+.lart figcaption{margin-top:8px;font-size:.92rem;line-height:1.45;color:var(--muted)}.lart-s figcaption{display:none}.lart-b:focus-visible{outline:3px solid #FBBF24;outline-offset:2px}
+.x-motion .lart-f.in .lart-b>svg{animation:v20fade .3s ease-out}@keyframes v20fade{from{opacity:0}}
+.lart-big{position:fixed;inset:0;z-index:230;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:12px;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));background:rgba(6,10,20,.94);color:#fff}.lart-top{display:flex;justify-content:space-between;gap:12px}.lart-big p{margin:0 auto;max-width:720px;text-align:center;max-height:22vh;overflow:auto}
+.lart-v{overflow:auto;background:#fff;border-radius:12px;display:flex;cursor:zoom-in;-webkit-overflow-scrolling:touch}.lart-v.tv{background:#0B1022;box-shadow:none}.lart-v svg{margin:auto;width:100%;max-height:100%;height:auto;flex:none}.lart-v.z{cursor:zoom-out}.lart-v.z svg{width:1100px;max-height:none}.lart-v:focus-visible{outline:3px solid #FBBF24}
+@media (prefers-reduced-motion:reduce){.lart *{animation:none!important}}body:is(.calm,.lite) .lart *{animation:none!important}
+.lesson .lhead{margin-bottom:10px}

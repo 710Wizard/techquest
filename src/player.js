@@ -56,6 +56,8 @@
     return '';
   }
 
+  const sceneSvg = (sc, t) => `<defs>${window.TQ_ICON_DEFS || ''}<marker id="tvah" markerWidth="10" markerHeight="10" refX="6" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#fff"/></marker><radialGradient id="tvbg" cx="50%" cy="30%" r="85%"><stop offset="0" stop-color="${mixHex(sc.bg || '#2B2F77', '#0F172A', .55)}"/><stop offset="1" stop-color="#070B16"/></radialGradient><pattern id="tvgrid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#fff" stroke-opacity=".045"/></pattern></defs><rect width="640" height="360" fill="url(#tvbg)"/><rect width="640" height="360" fill="url(#tvgrid)"/>` +
+        (sc.items || []).map(it => drawItem(it, t)).join('');
   window.TQTV = function (el, scenes, ctx) {
     const t = ctx.t, lang = ctx.lang;
     const S = { i: 0, playing: false, started: false, narr: !!FX.canSpeak() && ctx.narr !== false, cc: true, speed: 1, timer: null, t0: 0, elapsed: 0, voiceOk: true, done: false, raf: 0 };
@@ -70,8 +72,7 @@
     const svg = $('.tv-svg'), tv = $('.tv');
     function drawScene() {
       const sc = scenes[S.i];
-      svg.innerHTML = `<defs>${window.TQ_ICON_DEFS || ''}<marker id="tvah" markerWidth="10" markerHeight="10" refX="6" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#fff"/></marker><radialGradient id="tvbg" cx="50%" cy="30%" r="85%"><stop offset="0" stop-color="${mixHex(sc.bg || '#2B2F77', '#0F172A', .55)}"/><stop offset="1" stop-color="#070B16"/></radialGradient><pattern id="tvgrid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#fff" stroke-opacity=".045"/></pattern></defs><rect width="640" height="360" fill="url(#tvbg)"/><rect width="640" height="360" fill="url(#tvgrid)"/>` +
-        (sc.items || []).map(it => drawItem(it, t)).join('');
+      svg.innerHTML = sceneSvg(sc, t);
       $('.tv-cap').innerHTML = S.cc ? `<span>${esc(caps[S.i])}</span>` : '';
       $('.tv-sc').textContent = `${t(L.scene)} ${S.i + 1} / ${scenes.length}`;
       tv.classList.toggle('paused', !S.playing);
@@ -143,4 +144,6 @@
     return { play, pause, go, state: S };
   };
   window.TQ_STRINGS = Object.assign(window.TQ_STRINGS || {}, { player: L });
+  // one scene as a picture (used on the Learn cards)
+  window.TQTV.still = (sc, t) => `<svg viewBox="0 0 640 360" class="tv-svg">${sceneSvg(sc, t)}</svg>`;
 })();
