@@ -76,7 +76,7 @@ const { chromium, devices } = require('playwright');
   await p.evaluate(() => { document.querySelector('.game-stage .lb-board').scrollIntoView({ block: 'center' }); }); await p.waitForTimeout(500);
   const center = async sel => { const bb = await (await p.$(sel)).boundingBox(); return [bb.x + bb.width / 2, bb.y + bb.height / 2]; };
   // the chip tray sticks to the bottom and can cover part of the board, so drag onto a spot that is in view (as a person would)
-  const li0 = await p.evaluate(L => L.findIndex(l => { const e = document.querySelector(`.game-stage .lb-spot[data-s="${[].concat(l.to)[0]}"]`), r = e && e.getBoundingClientRect(); return e && [].concat(l.to).length === 1 && document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest('.lb-spot') === e; }), bd.labels);
+  const li0 = await p.evaluate(L => L.findIndex((l, i) => { const e = document.querySelector(`.game-stage .lb-spot[data-s="${[].concat(l.to)[0]}"]`), r = e && e.getBoundingClientRect(); return e && [].concat(l.to).length === 1 && document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest('.lb-spot') === e && (k => { const c = document.querySelector(`.game-stage .lb-chip[data-l="${k}"]`), q = c.getBoundingClientRect(); return document.elementFromPoint(q.x + q.width / 2, q.y + q.height / 2)?.closest('.lb-chip') === c; })(i); }), bd.labels);
   const lab0 = bd.labels[li0]; const sid0 = [].concat(lab0.to)[0];
   const [sx2, sy2] = await center(`.game-stage .lb-spot[data-s="${sid0}"]`);
   const [cx2, cy2] = await center(`.game-stage .lb-chip[data-l="${li0}"]`);
