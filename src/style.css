@@ -561,9 +561,9 @@ button:active:not([disabled]):not(.btn),.scard:active,.mitem:active,.arc:active{
   .pcard-av{font-size:2.2rem;width:54px;height:54px}
 }
 .navbtn,.xp{white-space:nowrap}
-@media (max-width:1180px){.navbtn .nl{display:none}.navbtn.hide-m{font-size:1.3rem;padding:6px}}
+@media (max-width:1899px){.navbtn .nl{display:none}.navbtn.hide-m{font-size:1.3rem;padding:6px}}
 @media (max-width:760px){.hero .mascot{width:140px}.arc-grid{grid-template-columns:repeat(2,1fr);gap:10px}.arc{min-height:150px;padding:12px}.arc-emo{font-size:2.1rem}.arc small{font-size:.8rem}
-  .sp-card{padding:16px 14px 18px}.sp-bot{width:96px;margin-top:-40px}.sp-title{font-size:2rem}.sp-avs{grid-template-columns:repeat(6,44px);gap:10px}.sp-av{width:44px;height:44px}.sp-av .tq-av{width:38px!important;height:38px!important}.splash{place-items:start center;padding-top:50px}}
+  .sp-card{padding:16px 14px 18px}.sp-bot{width:96px;margin-top:-40px}.sp-title{font-size:2rem}.sp-avs{grid-template-columns:repeat(6,44px);gap:10px}.sp-av{width:44px;height:44px}.sp-av .tq-av{width:38px!important;height:38px!important}}
 
 .lb-chip{touch-action:none}
 .badgepop,.toast,.lb-ghost,.confetti,canvas.cf{pointer-events:none}
@@ -1417,3 +1417,22 @@ details.lab-grp.fold[open]>summary{margin-bottom:10px}
 @keyframes avpop{from{opacity:0;transform:translate(-50%,-6px)}to{opacity:1;transform:translate(-50%,0)}}
 .av-sw{width:34px;height:34px;border-radius:50%;border:2px solid #fff;padding:0;cursor:pointer;outline:3px solid transparent;outline-offset:1px;box-shadow:0 1px 4px rgba(0,0,0,.2)}.av-sw.on{outline-color:#6366F1}
 body.dark .av-pop{background:#1E293B}body.dark .av-tab.on{background:#334155;color:#C7D2FE}
+
+/* start screen: centered on every screen size; equal room above and below keeps it clear of the language buttons, and auto margins never cut off tall content */
+.splash{padding:64px 16px}.splash>.sp-cover,.splash>.sp-card{margin:auto}
+/* tutorial */
+.tour{position:fixed;inset:0;z-index:205;background:rgba(8,12,24,.78);display:grid;padding:16px;overflow:auto}
+.tour-card{margin:auto;width:min(440px,100%);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:22px;padding:16px 20px 20px;box-shadow:0 20px 50px rgba(0,0,0,.35);text-align:center}
+.tour-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted)}.tour-x{border:0;background:none;color:var(--muted);font:inherit;font-weight:800;min-height:44px;padding:8px;cursor:pointer;text-decoration:underline}
+.tour-ic{width:88px;height:88px;margin:8px auto 14px;border-radius:24px;display:grid;place-items:center;background:var(--c);color:#fff}
+.tour-tx{min-height:196px}.tour-tx h2{margin:0 0 8px;font-size:1.35rem}.tour-tx p{margin:0;line-height:1.55}
+.tour-dots{display:flex;justify-content:center;gap:6px;margin:14px 0}.tour-dots i{width:8px;height:8px;border-radius:9px;background:var(--muted);opacity:.4}.tour-dots i.on{width:24px;background:var(--brand);opacity:1}
+.tour-nav{display:flex;gap:10px}.tour-nav .btn{flex:1;margin:0;justify-content:center;text-align:center}
+/* audiobook background music switch */
+.bgm{display:inline-flex!important;align-items:center;gap:6px;cursor:pointer}.bgm-sw{position:relative;width:26px;height:15px;border-radius:9px;background:currentColor;opacity:.35;flex:none}.bgm-sw:after{content:"";position:absolute;top:2px;left:2px;width:11px;height:11px;border-radius:50%;background:#fff;transition:transform .15s}
+.bgm.on .bgm-sw{background:#16A34A;opacity:1}.bgm.on .bgm-sw:after{transform:translateX(11px)}
+.rd-ib.bgm.on{background:transparent;color:var(--rdink)}
+.rd-bgmc{border:0;background:none;color:inherit;font:inherit;font-weight:700;min-height:44px;padding:8px 12px;justify-content:center}
+.cr-bgm{border:0;background:none;color:inherit;font:inherit;font-weight:700;min-height:44px;padding:8px 0}
+/* course toolbar on phones: the contents menu gets its own full-width line instead of being squeezed out of sight */
+@media (max-width:760px){.cr-bar{flex-wrap:wrap}.cr-bar .cr-sel{order:5;flex:1 1 200px;min-width:0}.cr-bar .cr-sel select{width:100%;max-width:none;min-height:40px}.cr-bar .cr-readbar{order:6}}

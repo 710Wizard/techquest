@@ -114,7 +114,7 @@
       if (!skipped) { S.mode = ans.age === 'teen' ? 'explorer' : 'pro'; if (ans.style === 'listen') S.listen = true; }
       let lowMem = false; try { lowMem = navigator.deviceMemory && navigator.deviceMemory <= 2; } catch (e) {}
       if (lowMem && !S.lite && !S.liteAsked) { S.lite = true; S.liteAsked = 1; setTimeout(() => A.toast('🪶 ' + A.t(L.liteAsk)), 600); }
-      A.save(); d.remove(); H.applyPrefs(); H.rerender(); if (!skipped) A.toast('🗺️ ' + A.t(L.ready));
+      A.save(); d.remove(); H.applyPrefs(); H.rerender(); H.done && H.done(); if (!skipped) A.toast('🗺️ ' + A.t(L.ready));
     };
     const draw = () => {
       const [key, q, opts, vals] = QS[step];

@@ -554,9 +554,11 @@
         <label class="cr-sel"><span class="sr">${t(T.contents)}</span><select class="cr-toc"><option value="">${t(T.contents)}</option>${secs.map(s => `<option value="${esc(s.id)}">${esc(s.t)}</option>`).join('')}</select></label>
         <span class="spacer"></span><button class="btn small ghost cr-rate" title="${t(T.speed)}">${rate}×</button><button class="btn small ghost cr-fs" data-d="-10" aria-label="${t(T.size)} −">A−</button><button class="btn small ghost cr-fs" data-d="10" aria-label="${t(T.size)} +">A+</button>
         <div class="cr-readbar" aria-hidden="true"><i style="width:${Math.min(100, u.read)}%"></i></div></div>
+      ${BOOKMUSIC.button(A, 'cr-bgm', true)}
       <p class="muted cr-hint">${t(T.listenHint)}</p>
       <article class="bk-read" lang="${lang}" style="font-size:${fs}%">${d.html}</article>
       <div class="panel cr-end"><p>${t(T.endRead)}</p><button class="btn" data-tab2="rev">${t(T.tabRev)} →</button></div>`;
+    BOOKMUSIC.bind(stage, A);
     const art = stage.querySelector('.bk-read'); const bar = stage.querySelector('.cr-readbar i');
     art.querySelectorAll('h2,h3').forEach(h => h.style.scrollMarginTop = 'calc(var(--tbh, 62px) + 70px)');
     art.querySelectorAll('a[href^="http"]').forEach(a => { a.target = '_blank'; a.rel = 'noopener noreferrer'; });
@@ -581,7 +583,7 @@
     let startAt = -1;
     const clean = s => s.replace(/\s+/g, ' ').replace(/→/g, ', ').replace(/[•·]/g, ', ').trim();
     function firstVisible() { for (let i = 0; i < blocks.length; i++) { const r = blocks[i].getBoundingClientRect(); if (r.bottom > 80) return i; } return 0; }
-    function setBtn(on) { btn.classList.toggle('on', on); btn.setAttribute('aria-pressed', on); btn.innerHTML = on ? `❚❚ ${t(T.pause)}` : `${UIC('sound', 16)} ${t(T.listen)}`; }
+    function setBtn(on) { BOOKMUSIC.narrating(on); btn.classList.toggle('on', on); btn.setAttribute('aria-pressed', on); btn.innerHTML = on ? `❚❚ ${t(T.pause)}` : `${UIC('sound', 16)} ${t(T.listen)}`; }
     function hl(bi) { const cur = art.querySelector('.cr-hl'); const el = blocks[bi]; if (!el || cur === el) return; if (cur) cur.classList.remove('cr-hl'); el.classList.add('cr-hl'); const r = el.getBoundingClientRect(); if (r.top < 70 || r.bottom > window.innerHeight - 40) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
     const unhl = () => art.querySelectorAll('.cr-hl').forEach(e => e.classList.remove('cr-hl'));
 

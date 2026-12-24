@@ -54,7 +54,7 @@
       <p class="lead">${t(TL(`Seven books in English, Portuguese and Spanish, from your first help desk ticket to architecture. Tap a book to open it.|Sete livros em português, inglês e espanhol, do primeiro chamado de suporte até arquitetura. Toque num livro para abri-lo.|Siete libros en español, inglés y portugués, del primer ticket de soporte a la arquitectura. Toca un libro para abrirlo.`))}</p>
       <div class="shelf" role="group" aria-label="${esc(t(TL('Bookshelf|Estante|Estantería')))}"><div class="shelf-row">${SHELF.map((b, i) => `<button class="spine${b.v === shelfPick ? ' on' : ''}${b.v === 'all' ? ' sp-all' : ''}" data-b="${b.v}" style="--c:${b.c}" aria-pressed="${b.v === shelfPick}" aria-label="${esc(volName(i))}"><span class="sp-n">${i < 7 ? i + 1 : '★'}</span><span class="sp-t">${esc(t(b.sp))}</span><span class="sp-logo">${UIC.logo ? UIC.logo(18) : ''}</span></button>`).join('')}</div><div class="shelf-board"></div></div>
       <div class="bk-detail" aria-live="polite"></div>
-      <div class="lib-more"><button class="lib-link" data-go="gallery">${UIC('devices', 18)} <span><b>${t(V12G.T.title)}</b><small>${t(TL(`Labeled drawings of real equipment|Desenhos com legendas de equipamentos reais|Dibujos con etiquetas de equipos reales`))}</small></span> →</button>
+      <div class="lib-more">${V17.link(A)}<button class="lib-link" data-go="gallery">${UIC('devices', 18)} <span><b>${t(V12G.T.title)}</b><small>${t(TL(`Labeled drawings of real equipment|Desenhos com legendas de equipamentos reais|Dibujos con etiquetas de equipos reales`))}</small></span> →</button>
         <button class="lib-link" data-go="toolkit">${UIC('folder', 18)} <span><b>${t(T.tk)}</b><small>${t(TL(`Fixes, commands, ports and templates|Soluções, comandos, portas e modelos|Soluciones, comandos, puertos y plantillas`))}</small></span> →</button></div></div>`;
     const det = $app.querySelector('.bk-detail');
     function show(v) {
@@ -75,6 +75,7 @@
     }
     $app.querySelectorAll('.spine').forEach(x => x.onclick = () => show(x.dataset.b === shelfPick ? '' : x.dataset.b));
     show(shelfPick);
+    $app.querySelector('.lib-tour').onclick = () => V17.open(A);
     A.bindGo($app);
   }
 

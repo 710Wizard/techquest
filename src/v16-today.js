@@ -24,6 +24,7 @@
   };
   // newest first; items older than 14 days are hidden automatically
   const NEWS = [
+    { d: '2026-12-24', t: TL('Background music for the audiobooks: turn it on or off in the player.|Música de fundo nos audiolivros: ligue ou desligue no player.|Música de fondo en los audiolibros: actívala o desactívala en el reproductor.'), go: 'library' },
     { d: '2026-12-24', t: TL('New avatars: 12 fun faces and 21 people of many backgrounds, with 7 skin tones. Tap your avatar to change its color.|Novos avatares: 12 carinhas divertidas e 21 pessoas de muitas origens, com 7 tons de pele. Toque no avatar para mudar a cor.|Nuevos avatares: 12 caras divertidas y 21 personas de muchos orígenes, con 7 tonos de piel. Toca tu avatar para cambiar su color.'), go: 'trophies' },
     { d: '2026-12-24', t: TL('New chapter: Operating Systems Through History, from Unix to Windows 11, macOS 27 and Android 17.|Novo capítulo: Sistemas Operacionais ao Longo da História, do Unix ao Windows 11, macOS 27 e Android 17.|Nuevo capítulo: Los Sistemas Operativos a Través de la Historia, de Unix a Windows 11, macOS 27 y Android 17.'), go: 'ch-19' },
     { d: '2026-12-23', t: TL('Volume 7 is complete: 20 chapters on projects, agile, architecture and leadership.|O Volume 7 está completo: 20 capítulos sobre projetos, ágil, arquitetura e liderança.|El Volumen 7 está completo: 20 capítulos sobre proyectos, ágil, arquitectura y liderazgo.'), go: 'vol7' },

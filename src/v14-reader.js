@@ -22,7 +22,7 @@
     howH: TL('How to use this book|Como usar este livro|Cómo usar este libro'),
     how: TL('Each chapter starts with what you will learn and a real story set in a Brazilian city, then explains the ideas with figures. Look for the boxes: Oops (real mistakes), Exam tip, From the field and Try it. Each chapter ends with a summary, key terms, 30 review questions with answers, hands-on labs and practice scenarios. Turn pages by tapping the sides of the page, swiping or using the arrow keys.|Cada capítulo começa com o que você vai aprender e uma história real numa cidade brasileira, e depois explica as ideias com figuras. Procure os quadros: Ops (erros reais), Dica de prova, Da prática e Experimente. Cada capítulo termina com um resumo, termos-chave, 30 questões de revisão com respostas, laboratórios práticos e cenários de prática. Vire as páginas tocando nas laterais da página, deslizando o dedo ou usando as setas do teclado.|Cada capítulo empieza con lo que vas a aprender y una historia real en una ciudad brasileña, y después explica las ideas con figuras. Busca los recuadros: Ups (errores reales), Consejo para el examen, Desde el terreno y Pruébalo. Cada capítulo termina con un resumen, términos clave, 30 preguntas de repaso con respuestas, laboratorios prácticos y escenarios de práctica. Pasa las páginas tocando los lados de la página, deslizando el dedo o con las flechas del teclado.'),
     audioH: TL('The audiobook|O audiolivro|El audiolibro'),
-    audio: TL('Every chapter can be read aloud. Tap Listen: the narration starts on the page you are reading, highlights each paragraph and turns the pages for you, then continues with the next chapter. It keeps playing with the screen off. Use the sleep timer to stop at the end of a chapter.|Todo capítulo pode ser lido em voz alta. Toque em Ouvir: a narração começa na página que você está lendo, destaca cada parágrafo, vira as páginas para você e continua no capítulo seguinte. Continua tocando com a tela desligada. Use o timer para parar no fim de um capítulo.|Cada capítulo se puede escuchar. Toca Escuchar: la narración empieza en la página que estás leyendo, resalta cada párrafo, pasa las páginas por ti y continúa con el capítulo siguiente. Sigue sonando con la pantalla apagada. Usa el temporizador para parar al final de un capítulo.'),
+    audio: TL('Every chapter can be read aloud. Tap Listen: the narration starts on the page you are reading, highlights each paragraph and turns the pages for you, then continues with the next chapter. It keeps playing with the screen off. Turn background music on or off in the player, and use the sleep timer to stop at the end of a chapter.|Todo capítulo pode ser lido em voz alta. Toque em Ouvir: a narração começa na página que você está lendo, destaca cada parágrafo, vira as páginas para você e continua no capítulo seguinte. Continua tocando com a tela desligada. Ligue ou desligue a música de fundo no player e use o timer para parar no fim de um capítulo.|Cada capítulo se puede escuchar. Toca Escuchar: la narración empieza en la página que estás leyendo, resalta cada párrafo, pasa las páginas por ti y continúa con el capítulo siguiente. Sigue sonando con la pantalla apagada. Activa o desactiva la música de fondo en el reproductor y usa el temporizador para parar al final de un capítulo.'),
     endH: TL('The end|Fim|Fin'), endP: TL('You have reached the end of this book. Well done!|Você chegou ao fim deste livro. Parabéns!|Has llegado al final de este libro. ¡Enhorabuena!'),
     nextVol: TL('Next volume|Próximo volume|Siguiente volumen'), practice: TL('Practice this volume|Praticar este volume|Practicar este volumen'), again: TL('Back to the cover|Voltar à capa|Volver a la portada'),
     all: TL('Complete Edition|Edição Completa|Edición Completa'), allSub: TL('All seven volumes of the TechQuest Library in one book: from your first help desk ticket to architecture and project leadership.|Os sete volumes da Biblioteca TechQuest num só livro: do primeiro chamado de suporte até arquitetura e liderança de projetos.|Los siete volúmenes de la Biblioteca TechQuest en un solo libro: del primer ticket de soporte a la arquitectura y el liderazgo de proyectos.'),
@@ -75,7 +75,7 @@
       <div class="rd-view" tabindex="0"><div class="rd-flow bk-read" lang="${lang}"></div></div>
       <div class="rd-player" hidden><button class="rd-ib rd-pp" aria-label="${esc(t(T.pause))}">❚❚</button><button class="rd-ib rd-b15" aria-label="−15 s">↺15</button>
         <input type="range" class="rd-seek" min="0" max="1" value="0" step="1" aria-label="${esc(t(TL('Position|Posição|Posición')))}"><span class="rd-time">0:00</span>
-        <button class="rd-ib rd-f15" aria-label="+15 s">15↻</button><button class="rd-ib rd-rate" aria-label="${esc(t(T.speed))}">${P.rate}×</button><button class="rd-ib rd-sleep" aria-label="${esc(t(T.sleep))}">☾</button><button class="rd-ib rd-px" aria-label="${esc(t(T.close))}">✕</button></div>
+        <button class="rd-ib rd-f15" aria-label="+15 s">15↻</button><button class="rd-ib rd-rate" aria-label="${esc(t(T.speed))}">${P.rate}×</button>${BOOKMUSIC.button(A, 'rd-ib rd-bgm')}<button class="rd-ib rd-sleep" aria-label="${esc(t(T.sleep))}">☾</button><button class="rd-ib rd-px" aria-label="${esc(t(T.close))}">✕</button></div>
       <footer class="rd-foot"><button class="rd-ib rd-prev" aria-label="${esc(t(T.prev))}">‹</button><div class="rd-prog"><input type="range" class="rd-slide" min="0" max="1000" value="0" aria-label="%"><small class="rd-pg"></small></div><button class="rd-ib rd-next" aria-label="${esc(t(T.next))}">›</button></footer>
       <div class="rd-sheet" hidden></div>`;
     const $ = s => root.querySelector(s);
@@ -89,7 +89,7 @@
       return `<div class="rd-cover"><div class="rd-cv"><div class="rd-cvlogo">${UIC.logo ? UIC.logo(54) : ''}</div><p class="rd-cvser">${esc(book === 'all' ? t(T.series) : ix.series || t(T.series))}</p>
         <p class="rd-cvvol">${esc(book === 'all' ? t(T.all) : ix.volume || t(T.volume) + ' ' + book.slice(3))}</p><h1 class="rd-cvh">${esc(book === 'all' ? t(T.series) : ix.title)}</h1>
         <p class="rd-cvsub">${esc(book === 'all' ? t(T.allSub) : ix.sub)}</p><p class="rd-cvmeta">${nCh} ${t(T.chapters)} · ${Math.round(mins / 60)} ${t(T.hours)}</p>${book !== 'all' && ix.edition ? `<p class="rd-cvmeta rd-cved">${esc(ix.edition)}</p>` : ''}</div>
-        <div class="rd-cvbtn"><button class="btn rd-go" data-i="${resume ? pos.i : 3}">${resume ? t(T.cont) + ': ' + esc(secTitle(spine[pos.i])) : t(T.start)} →</button><button class="btn ghost rd-go rd-golisten" data-i="${resume ? pos.i : 3}">${UIC('headset', 16)} ${t(T.audiobook)}</button></div></div>`;
+        <div class="rd-cvbtn"><button class="btn rd-go" data-i="${resume ? pos.i : 3}">${resume ? t(T.cont) + ': ' + esc(secTitle(spine[pos.i])) : t(T.start)} →</button><button class="btn ghost rd-go rd-golisten" data-i="${resume ? pos.i : 3}">${UIC('headset', 16)} ${t(T.audiobook)}</button>${BOOKMUSIC.button(A, 'rd-bgmc', true)}</div></div>`;
     };
     const secTitle = s => s.k === 'ch' ? `${t(T.chapter)} ${s.n}: ${s.c.title}` : s.k === 'vol' ? `${IX[s.v].volume || t(T.volume)} · ${IX[s.v].title}` : s.k === 'toc' ? t(T.contents) : s.k === 'end' ? t(T.endH) : s.k === 'front' ? t(T.howH) : label;
     const front = () => {
@@ -172,6 +172,7 @@
     const chJSON = s => getJSON(`book/${s.v}/${lang}/ch${String(s.n).padStart(2, '0')}.json`).catch(() => getJSON(`book/${s.v}/en/ch${String(s.n).padStart(2, '0')}.json`));
     const prefetch = i => { const s = spine[i]; if (s && s.k === 'ch') chJSON(s).catch(() => {}); };
     function bind() {
+      BOOKMUSIC.bind(flow, A);
       flow.querySelectorAll('.rd-go').forEach(b => b.onclick = e => { e.stopPropagation(); const lis = b.classList.contains('rd-golisten'); open(+b.dataset.i, b.dataset.i == pos.i && pos.i > 2 ? pos.f : 0, lis ? () => startListen() : null); });
       flow.querySelectorAll('.rd-tl').forEach(b => b.onclick = e => { e.stopPropagation(); open(+b.dataset.i, b.dataset.sec || 0); });
       flow.querySelectorAll('.rd-nv').forEach(b => b.onclick = e => { e.stopPropagation(); A.go('read-' + b.dataset.v); });
@@ -230,7 +231,7 @@
     const lbtn = $('.rd-listen'), player = $('.rd-player');
     function hl(bi) { const el = blocks[bi]; const old = flow.querySelector('.cr-hl'); if (old === el) return; if (old) old.classList.remove('cr-hl'); if (!el) return; el.classList.add('cr-hl'); if (P.mode === 'page') { const p = pageOf(el); if (p !== page) goPage(p); } else { const r = el.getBoundingClientRect(), vr = view.getBoundingClientRect(); if (r.top < vr.top + 10 || r.bottom > vr.bottom - 10) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } }
     const firstOnScreen = () => { if (P.mode === 'page') { const i = blocks.findIndex(el => pageOf(el) >= page); return i < 0 ? 0 : i; } const vr = view.getBoundingClientRect(); const i = blocks.findIndex(el => el.getBoundingClientRect().bottom > vr.top + 10); return i < 0 ? 0 : i; };
-    function setOn(on) { lbtn.classList.toggle('on', on); lbtn.setAttribute('aria-pressed', on); player.hidden = !on && !audio; $('.rd-pp').textContent = on ? '❚❚' : '▶'; }
+    function setOn(on) { BOOKMUSIC.narrating(on); lbtn.classList.toggle('on', on); lbtn.setAttribute('aria-pressed', on); player.hidden = !on && !audio; $('.rd-pp').textContent = on ? '❚❚' : '▶'; }
     function stopListen() { if (audio) { audio.stop(); audio = null; } FX.stopSpeech(); flow.querySelectorAll('.cr-hl').forEach(e => e.classList.remove('cr-hl')); setOn(false); player.hidden = true; sleepAt = 0; sleepEnd = false; sleepK = 0; $('.rd-sleep').textContent = '☾'; }
     function toNextChapter() {
       const s = spine[cur]; if (sleepEnd) { stopListen(); return; }
@@ -281,6 +282,7 @@
         ms.setActionHandler('nexttrack', () => toNextChapter()); ms.setActionHandler('previoustrack', () => { let j = cur - 1; while (j > 0 && spine[j].k !== 'ch') j--; if (spine[j] && spine[j].k === 'ch') open(j, 0, () => startListen(0)); });
       } catch (e) {}
     }
+    BOOKMUSIC.bind(player, A);
     lbtn.onclick = () => { if (audio) stopListen(); else startListen(); };
     $('.rd-pp').onclick = () => audio && audio.toggle();
     $('.rd-b15').onclick = () => audio && audio.skip(-15); $('.rd-f15').onclick = () => audio && audio.skip(15);

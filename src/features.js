@@ -49,11 +49,11 @@
   };
   function play(name) { if (!enabled) return; try { SOUNDS[name] && SOUNDS[name](); } catch (e) {} if (vibeOn && navigator.vibrate) { try { navigator.vibrate(name === 'bad' ? [30, 40, 30] : name === 'win' || name === 'levelup' ? [20, 30, 20, 30, 40] : name === 'ok' ? 15 : 0); } catch (e) {} } }
   // ---------- Background music: a gentle, generated chiptune loop (no files)
-  let musicWanted = false, musicTimer = null, musicGain = null, step = 0, nextT = 0;
+  let musicHeld = false, musicWanted = false, musicTimer = null, musicGain = null, step = 0, nextT = 0;
   const PROG = [[262, 330, 392], [196, 247, 294], [220, 262, 330], [175, 220, 262]]; // C G Am F
   const MEL = [0, 1, 2, 1, 2, 1, 0, 2];
   function startMusic() {
-    const c = ac(); if (!c || musicTimer) return;
+    if (musicHeld) return; const c = ac(); if (!c || musicTimer) return;
     if (!musicGain) { musicGain = c.createGain(); musicGain.gain.value = 0.05; musicGain.connect(master); }
     nextT = c.currentTime + 0.1;
     musicTimer = setInterval(() => {
@@ -70,6 +70,8 @@
   }
   function stopMusic() { clearInterval(musicTimer); musicTimer = null; }
   function music(on) { musicWanted = !!on; if (on) { if (ctx && ctx.state === 'running') startMusic(); } else stopMusic(); }
+  // the audiobook has its own background music switch, so the app's music waits while a book is being read aloud
+  function holdMusic(on) { musicHeld = !!on; if (on) stopMusic(); else if (musicWanted && ctx && ctx.state === 'running') startMusic(); }
   function musicVol(v) { if (musicGain) musicGain.gain.value = v; }
   // Quieter music while a voice is talking, so every word is easy to hear
   let ducked = false;
@@ -326,5 +328,5 @@
   });
   try { new MutationObserver(() => a11yScan()).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) {}
 
-  window.FX = { cloudOn, clipText, clipHash, clipFor, loadClips, primeAudio: () => primeCloud(), audioEl: () => getCloudEl(), setVoiceSource: v => { try { localStorage.setItem('tq-voice-src', v); } catch (e) {} if (v !== 'device') for (const k in cloudBad) delete cloudBad[k]; }, voiceInfo, voicesFor, setVoice, sayOnce, primeSpeech, bed, play, confetti, setSound: v => { enabled = !!v; if (!enabled) bed(false); }, music, musicVol, audioState, unlock, setVibe: v => { vibeOn = !!v; }, isMusic: () => musicWanted, canSpeak, speakList, sentences, stopSpeech, isSpeaking, htmlToText, makeCode, readCode, a11yScan, pickVoice };
+  window.FX = { cloudOn, clipText, clipHash, clipFor, loadClips, primeAudio: () => primeCloud(), audioEl: () => getCloudEl(), setVoiceSource: v => { try { localStorage.setItem('tq-voice-src', v); } catch (e) {} if (v !== 'device') for (const k in cloudBad) delete cloudBad[k]; }, voiceInfo, voicesFor, setVoice, sayOnce, primeSpeech, bed, play, confetti, setSound: v => { enabled = !!v; if (!enabled) bed(false); }, music, holdMusic, musicVol, audioState, unlock, setVibe: v => { vibeOn = !!v; }, isMusic: () => musicWanted, canSpeak, speakList, sentences, stopSpeech, isSpeaking, htmlToText, makeCode, readCode, a11yScan, pickVoice };
 })();

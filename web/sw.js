@@ -1,5 +1,5 @@
 /* TechQuest service worker: makes the app work offline. Bump VERSION when you publish an update. */
-const VERSION = 'techquest-beta-1-4';
+const VERSION = 'techquest-beta-1-4-1';
 const AUDIO = 'techquest-audio-1';
 const CORE = ['./', './index.html', './manifest.webmanifest', './privacy.html', './lab/', './lab/runner.js', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
