@@ -3,10 +3,10 @@
   const LANGS = ['en', 'pt', 'es'];
   const KEY = 'techquest-v1';
   let canSave = true;
-  let loadNote = '';
+  let loadNote = '', loadedRaw = null;
   function load() {
     let raw = null;
-    try { raw = localStorage.getItem(KEY); } catch (e) { canSave = false; return null; }
+    try { raw = localStorage.getItem(KEY); loadedRaw = raw; } catch (e) { canSave = false; return null; }
     if (!raw) return null;
     let s = null;
     try { s = JSON.parse(raw); } catch (e) {
@@ -23,10 +23,13 @@
   const S = Object.assign(DEFAULTS(), load() || {});
   // Beta v1.2: the Modern design is the default (Classic stays in Settings). Dark mode follows the device the first time.
   if (S.themeBuild !== window.TQ_THEME) { S.theme = window.TQ_THEME; if (S.dark === undefined) { try { S.dark = !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches); } catch (e) { S.dark = false; } } S.themeBuild = window.TQ_THEME; }
-  let saveWarned = false;
+  let saveWarned = false, lastJSON = loadedRaw;
+  // flush() runs when the tab hides or closes. If another tab, a restore or a fresh start has written newer
+  // progress since this tab last saved, keep that and don't write this tab's older copy over it.
+  function flush() { let cur = null; try { cur = localStorage.getItem(KEY); } catch (e) {} if (cur !== null && cur !== lastJSON) return; if (JSON.stringify(S) !== lastJSON) save(); }
   function save() {
     if (window.__tqWipe) return; // a restore or a fresh start is reloading the page: don't write the old progress back
-    try { localStorage.setItem(KEY, JSON.stringify(S)); canSave = true; }
+    try { lastJSON = JSON.stringify(S); localStorage.setItem(KEY, lastJSON); canSave = true; }
     catch (e) {
       canSave = false;
       if (!saveWarned) { saveWarned = true; setTimeout(() => toast(t(["Your progress could not be saved on this device (storage is full or blocked). Open Settings to download a backup.", "Seu progresso não pôde ser salvo neste aparelho (armazenamento cheio ou bloqueado). Abra Configurações para baixar um backup.", "No se pudo guardar tu progreso en este dispositivo (almacenamiento lleno o bloqueado). Abre Configuración para descargar una copia."])), 50); }
@@ -691,7 +694,7 @@
   }
 
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.prt'); if (b) { try { window.print(); } catch (er) {} } });
-  const api = { S, MODS, SECS, t, u, esc, li, SITE, LABPAGE: SITE || !!window.TQ_PREVIEW, go, save, isDark, loadNote: () => loadNote, bindGo, stars, isDone, runQuiz, shuffle, addXP, play: FX.play, confetti: FX.confetti, renderAct, renderTop, toast, setLang, nextMod, findMod, streakNow, applyPrefs, speak: (txt) => FX.speak && FX.speak(txt, S.lang), check: () => GAME.check(api), rerender: () => { renderTop(); render(); }, onboard: () => V9.onboard(api, { applyPrefs, rerender: render }, true) };
+  const api = { S, MODS, SECS, t, u, esc, li, SITE, LABPAGE: SITE || !!window.TQ_PREVIEW, go, save, flush, isDark, loadNote: () => loadNote, bindGo, stars, isDone, runQuiz, shuffle, addXP, play: FX.play, confetti: FX.confetti, renderAct, renderTop, toast, setLang, nextMod, findMod, streakNow, applyPrefs, speak: (txt) => FX.speak && FX.speak(txt, S.lang), check: () => GAME.check(api), rerender: () => { renderTop(); render(); }, onboard: () => V9.onboard(api, { applyPrefs, rerender: render }, true) };
   if (window.V13) V13.init(api);
   // ---------- start
   document.documentElement.lang = S.lang === 'pt' ? 'pt-BR' : S.lang;

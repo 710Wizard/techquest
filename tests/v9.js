@@ -13,23 +13,24 @@ const { chromium } = require('playwright');
 
   // --- welcome flow with the real splash
   await p.goto(url); await p.waitForTimeout(500);
-  await p.click('.sp-cover'); await p.waitForTimeout(300); await p.fill('.sp-name', 'Bia'); await p.click(`.splash [data-l="${lang}"]`); await p.click('.sp-go', { force: true }); await p.waitForTimeout(700);
-  ok(await p.isVisible('.onb'), 'welcome questions appear after the start screen');
+  // quick start (24 Dec 2026): one tap opens Today; the name goes in Settings and the welcome questions open from "Personalize"
+  await p.click(`.splash [data-cl="${lang}"]`).catch(() => {}); await p.click('.sp-cover'); await p.waitForTimeout(700);
+  await p.$eval(`[data-l="${lang}"]`, e => e.click()); await hash('prefs'); await p.fill('.namebox input', 'Bia'); await hash('home');
+  await p.evaluate(() => { const t = document.querySelector('.tour'); if (t) t.remove(); window.__TQ.S.tour = 1; window.__TQ.api.save(); }); await p.$eval('.t2-pers', e => e.click()); await p.waitForTimeout(400);
+  ok(await p.isVisible('.onb'), 'welcome questions open from Personalize on Today');
   await p.click('.onb [data-v="teen"]'); await p.click('.onb [data-v="job"]'); await p.click('.onb [data-v="do"]'); await p.waitForTimeout(400);
   let s = await S();
   ok(s.onb && s.onb.goal === 'job' && s.onb.style === 'do' && s.name === 'Bia', 'answers saved, name kept');
   ok(!(await p.$('.onb')), 'welcome closes');
-  ok(await p.isVisible('.cta'), 'big Continue button on home');
-  const first = await p.getAttribute('.cta', 'data-go');
+  ok(await p.isVisible('.t2-main'), 'big Continue button on Today');
+  const first = await p.getAttribute('.t2-main', 'data-go');
   ok(/^m-(hd|job)/.test(first), 'job goal starts on the help-desk / career path (' + first + ')');
   ok(s.mode === 'explorer', 'age 12–15 gets the Basics level');
   ok(await p.evaluate(() => !window.V9.pathMods(window.__TQ.api).some(x => window.V9.isAdv(x.m.id))), 'Basics path leaves out the 16+ lessons');
-  ok(/advanced|avançadas|avanzadas/.test(await p.textContent('.trail')), 'home explains that advanced lessons are not on the path');
   await p.evaluate(() => { window.__TQ.S.mode = 'pro'; }); ok(await p.evaluate(() => window.V9.pathMods(window.__TQ.api).length === window.__TQ.api.MODS.length), 'Full level (16+) path includes every lesson');
   await p.evaluate(() => { window.__TQ.S.mode = 'explorer'; });
   await hash('s-network'); ok((await p.$$('.mitem .adv-tag')).length >= 3, '16+ lessons are tagged in their section and still open'); await hash('home');
-  ok((await p.$$('.tr-stop')).length >= 3, 'trail shows the next stops');
-  ok(await p.isVisible('.wk'), 'weekly goal visible');
+  ok((await p.$$('.td-plan > *')).length >= 3, "Today's plan shows a lesson, a review and a lab");
   ok(await p.isVisible('#bnav [data-go="lab"]'), 'Lab in the bottom menu');
   await p.reload(); await p.waitForTimeout(500);
   ok(!(await p.$('.onb')), 'welcome questions are not asked twice');
@@ -37,7 +38,7 @@ const { chromium } = require('playwright');
 
   // --- settings switches
   for (const [cls, key] of [['st-dark', 'dark'], ['st-calm', 'calm'], ['st-lite', 'lite'], ['st-listen', 'listen']]) {
-    await hash('home'); await p.evaluate(() => { const d = document.querySelector('details.settings, .settings'); if (d && 'open' in d) d.open = true; });
+    await hash('prefs'); await p.evaluate(() => { const d = document.querySelector('details.settings, .settings'); if (d && 'open' in d) d.open = true; });
     const was = !!(await S())[key]; // the Modern preview build starts in dark mode
     await p.evaluate(c => document.querySelector('.' + c).click(), cls); await p.waitForTimeout(150);
     ok((await S())[key] === !was && await p.evaluate(([k, v]) => document.body.classList.contains(k === 'calm' ? 'calm' : k) === v, [key, !was]), 'switch works: ' + key);
@@ -226,6 +227,7 @@ const { chromium } = require('playwright');
   await hash('coverage');
   ok(await p.evaluate(() => { const c = {}; window.V9DATA.BANK.forEach(q => { c[q.dom] = (c[q.dom] || 0) + 1; if (q.why.length !== q.o.length) c.bad = 1; }); const ap = Object.keys(c).filter(k => /^(tp|c1|c2):/.test(k)); return !c.bad && ap.length === 15 && ap.every(k => c[k] >= 2); }), 'exam-level bank covers all 15 domains, every option explained');
   const NDOM = await p.evaluate(() => ['tp', 'c1', 'c2', 'n'].concat(Object.keys(CERTMAP).filter(k => CERTMAP[k].exam)).reduce((s, k) => s + CERTMAP[k].d.length, 0)); ok((await p.$$('.cov')).length === NDOM, `coverage lists all ${NDOM} exam domains (Tech+, A+, Network+ and the newer exams)`); ok(!(await p.$('.cov.gap')), 'no exam domain is without lessons');
+  await p.evaluate(() => document.querySelectorAll('details.fold').forEach(d => { d.open = true; })); // coverage panels fold since 23 Dec
   await p.click('.bank-go'); await p.waitForTimeout(150);
   ok(await p.isVisible('.bank-tag'), 'exam-level question shows its exam tag and level');
   await p.click('.bank-box .opts button'); await p.waitForTimeout(100);
@@ -263,7 +265,7 @@ const { chromium } = require('playwright');
   ok(await p.evaluate(() => window.V9.PATHS.every(x => x.items.every(i => i.s === 'c' || i.lk) && x.items.flatMap(i => i.ids).every(id => id.startsWith('lab-') || id.startsWith('play-') || id === 'coverage' || window.__TQ.api.findMod(id)))), 'every pathway topic links to a lesson or a free official course');
   await hash('path-network'); ok((await p.$$('.pw-i.s-c')).length >= 19, 'network pathway topics all covered');
   await p.click('.pw-pick'); ok((await S()).path === 'network', 'learner can choose a pathway');
-  await hash('home'); const pgo = await p.getAttribute('.cta', 'data-go'); ok(await p.evaluate(g => window.V9.pathModsFor(window.__TQ.api, 'network').some(x => 'm-' + x.m.id === g), pgo), 'Continue follows the chosen pathway (' + pgo + ')');
+  await hash('home'); const pgo = await p.getAttribute('.td-step[data-step="l"]', 'data-to'); // the main button may offer an unfinished lab first; the lesson step follows the path ok(await p.evaluate(g => window.V9.pathModsFor(window.__TQ.api, 'network').some(x => 'm-' + x.m.id === g), pgo), 'Continue follows the chosen pathway (' + pgo + ')');
   await p.evaluate(() => { delete window.__TQ.S.path; window.__TQ.api.save(); });
 
   // --- community

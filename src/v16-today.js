@@ -78,7 +78,8 @@
     items.sort((a, b) => b.at - a.at);
     const cont = items.slice(0, 3);
     // ---- the plan
-    const nx = A.nextMod();
+    // follow the learner's path (their goal from the welcome questions, or a chosen pathway), like the classic Continue button
+    let nx = null; try { nx = V9.pathMods ? V9.pathMods(A).find(x => !A.isDone(x.m.id)) || null : null; } catch (e) {} if (!nx) nx = A.nextMod();
     let due = 0; try { due = V9.revDue ? V9.revDue(A).length : 0; } catch (e) {}
     const labIds = Object.keys(V9.LABS || {}); S.lab = S.lab || {};
     const nextLab = labIds.find(id => !S.lab[id]) || labIds[new Date().getDate() % Math.max(1, labIds.length)];

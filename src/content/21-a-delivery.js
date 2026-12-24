@@ -23,6 +23,6 @@
     pk005: ['CompTIA Project+ (PK0-005)', 'https://www.comptia.org/en-us/certifications/project/'],
     psm1: ['Scrum.org: Professional Scrum Master I', 'https://www.scrum.org/assessments/professional-scrum-master-i-certification'],
   });
-  const EX = { pm1: ['pjp:1', 'pjp:2'], pm2: ['psm:1', 'psm:2'], itim1: ['pjp:4'] };
+  const EX = { pm1: ['pjp:1', 'pjp:2', 'pjp:3'], pm2: ['psm:1', 'psm:2', 'psm:3'], itim1: ['pjp:4'] };
   window.TQ_RW = window.TQ_RW || {}; Object.keys(EX).forEach(id => { const r = window.TQ_RW[id] || (window.TQ_RW[id] = {}); r.ex = (r.ex || []).concat(EX[id]); });
 })();

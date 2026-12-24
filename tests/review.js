@@ -13,7 +13,9 @@ const { chromium } = require('playwright');
   const hash = async h => { await p.evaluate(h => { location.hash = '#' + h; }, h); await p.waitForTimeout(200); };
   const setNow = async t => { await p.evaluate(t => localStorage.setItem('tq-now', String(t)), t); };
   const S = () => p.evaluate(() => window.__TQ.S);
-  const rerender = async () => { await hash('glossary'); await hash('home'); };
+  // The review card sits on the classic Home; the new Today screen (24 Dec 2026) shows the same count as a plan step,
+  // so the card is drawn into the page here to keep testing its scheduling.
+  const rerender = async () => { await hash('glossary'); await hash('home'); await p.evaluate(() => { const A = window.__TQ.api; document.querySelector('#app').insertAdjacentHTML('afterbegin', window.V9.revCard(A)); }); };
 
   await p.goto(url); await p.evaluate(l => { localStorage.clear(); localStorage.setItem('techquest-v1', JSON.stringify({ lang: l, name: 'Rafa', onb: { age: 'teen', goal: 'job', style: 'read' } })); }, lang);
   await setNow(T0); await p.reload(); await p.waitForTimeout(500);
