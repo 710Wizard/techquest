@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      # the recorded narration (about 4 GB) isn't needed by the tests, so it isn't downloaded
+      # the recorded narration (about 4 GB) isn't downloaded, except the three chapters the background-music test plays
       - uses: actions/checkout@v4
         with:
           filter: blob:none
@@ -23,6 +23,9 @@ jobs:
           sparse-checkout: |
             /*
             !*.mp3
+            /web/book/vol1/pt/audio/ch01.mp3
+            /web/book/vol1/pt/audio/ch02.mp3
+            /web/book/vol1/pt/audio/ch05.mp3
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
