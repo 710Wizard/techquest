@@ -30,6 +30,11 @@
     series: TL('TechQuest Library|Biblioteca TechQuest|Biblioteca TechQuest'), volume: TL('Volume|Volume|Volumen'),
     allLegal: TL('© 2026 TechQuest. All rights reserved. Product and exam names are trademarks of their owners. This book is independent, is not endorsed by them and does not reproduce their publications: all explanations are original. Exam details were checked in December 2026; always confirm the current objectives with the exam provider.|© 2026 TechQuest. Todos os direitos reservados. Os nomes de produtos e de provas são marcas de seus donos. Este livro é independente, não é endossado por eles e não reproduz suas publicações: todas as explicações são originais. Os detalhes das provas foram conferidos em dezembro de 2026; confirme sempre os objetivos atuais com o fornecedor da prova.|© 2026 TechQuest. Todos los derechos reservados. Los nombres de productos y exámenes son marcas de sus dueños. Este libro es independiente, no está avalado por ellos y no reproduce sus publicaciones: todas las explicaciones son originales. Los detalles de los exámenes se revisaron en diciembre de 2026; confirma siempre los objetivos actuales con el proveedor del examen.'),
     chapters: TL('chapters|capítulos|capítulos'), hours: TL('hours of reading|horas de leitura|horas de lectura'),
+    find: TL('Search|Buscar|Buscar'), findPh: TL('Search the book…|Buscar no livro…|Buscar en el libro…'), thisBook: TL('This book|Este livro|Este libro'), all7: TL('All 7 books|Os 7 livros|Los 7 libros'),
+    searching: TL('Searching|Buscando|Buscando'), noHits: TL('Nothing found. Try a shorter word.|Nada encontrado. Tente uma palavra mais curta.|No se encontró nada. Prueba una palabra más corta.'), hits: TL('results|resultados|resultados'),
+    notes: TL('Highlights|Destaques|Destacados'), note: TL('Note|Nota|Nota'), saveNote: TL('Save note|Salvar nota|Guardar nota'), notePh: TL('Write your note…|Escreva sua nota…|Escribe tu nota…'),
+    noNotes: TL('Select text in a chapter to highlight it in a color or add a note. Your highlights and notes stay on this device and in your backups.|Selecione um trecho de um capítulo para destacá-lo com uma cor ou adicionar uma nota. Seus destaques e notas ficam neste aparelho e nos seus backups.|Selecciona un texto de un capítulo para destacarlo con un color o añadir una nota. Tus destacados y notas se quedan en este dispositivo y en tus copias de seguridad.'),
+    hlColor: TL('Highlight color|Cor do destaque|Color del destacado'),
     qmH: TL('Check yourself|Teste você mesmo|Ponte a prueba'), qmP: TL('Answer this chapter\'s questions now, while it is fresh. You come back to this page afterwards.|Responda às questões deste capítulo agora, enquanto está fresco. Depois você volta para esta página.|Responde las preguntas de este capítulo ahora, mientras está fresco. Después vuelves a esta página.'),
     qmRev: TL('Review questions|Questões de revisão|Preguntas de repaso'), qmQuiz: TL('Quiz me on this chapter|Quiz deste capítulo|Quiz de este capítulo'), back: TL('Back to the book|Voltar ao livro|Volver al libro'),
     prev: TL('Previous page|Página anterior|Página anterior'), next: TL('Next page|Próxima página|Página siguiente'),
@@ -165,7 +170,7 @@
         flow.querySelectorAll('a[href^="http"]').forEach(a => { a.target = '_blank'; a.rel = 'noopener noreferrer'; });
         const tagged = flow.querySelectorAll('[data-a]'); blocks = [...tagged];
         blocks.forEach((el, bi) => { el.dataset.bi = bi; });
-        bind(); A.bindGo(flow);
+        bind(); A.bindGo(flow); paintHL();
         const fin = () => { layout(at === 'end' ? 1 : typeof at === 'number' ? at : 0); if (typeof at === 'string' && at !== 'end') { const el = flow.querySelector('#' + CSS.escape(at)); if (el) { if (P.mode === 'page') goPage(pageOf(el)); else el.scrollIntoView({ block: 'start' }); } } busy = false; save(); then && then(); prefetch(i + 1); };
         // wait for fonts and layout before measuring pages
         requestAnimationFrame(() => requestAnimationFrame(fin));
@@ -192,7 +197,7 @@
     function prev() { if (busy) return; if (P.mode === 'page' && page > 0) goPage(page - 1); else if (cur > 0) { stopIfLeaving(); open(cur - 1, 'end'); } }
     function stopIfLeaving() { if (audio && !audio.auto) stopListen(); }
     $('.rd-next').onclick = next; $('.rd-prev').onclick = prev;
-    view.addEventListener('click', e => { if (P.mode !== 'page' || e.target.closest('a,button,input,select,summary,details,pre,table,.rd-cover')) return; const x = e.clientX / view.clientWidth; if (x > 0.66) next(); else if (x < 0.34) prev(); });
+    view.addEventListener('click', e => { if (P.mode !== 'page' || e.target.closest('a,button,input,select,summary,details,pre,table,.rd-cover,mark,.rd-hlbar') || hasSel()) return; const x = e.clientX / view.clientWidth; if (x > 0.66) next(); else if (x < 0.34) prev(); });
     let tx = 0, ty = 0; view.addEventListener('touchstart', e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
     view.addEventListener('touchend', e => { if (P.mode !== 'page') return; const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty; if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3) { if (dx < 0) next(); else prev(); } }, { passive: true });
     view.addEventListener('scroll', () => { if (P.mode === 'scroll') { status(); save(); } }, { passive: true });
@@ -206,15 +211,16 @@
     // ---- sheets: contents, bookmarks, settings
     const sheet = $('.rd-sheet');
     function showSheet(html) { sheet.innerHTML = `<div class="rd-sh"><button class="rd-ib rd-shx" aria-label="${esc(t(T.close))}">✕</button>${html}</div>`; sheet.hidden = false; sheet.querySelector('.rd-shx').onclick = () => { sheet.hidden = true; }; sheet.onclick = e => { if (e.target === sheet) sheet.hidden = true; }; }
+    let openTab = '';
     $('.rd-tocb').onclick = () => {
-      showSheet(`<div class="rd-tabs"><button class="on" data-tb="toc">${t(T.contents)}</button><button data-tb="bm">${t(T.marks)} (${pos.bm.length})</button></div><div class="rd-shb"></div>`);
+      showSheet(`<div class="rd-tabs"><button class="on" data-tb="toc">${t(T.contents)}</button><button data-tb="find">${t(T.find)}</button><button data-tb="hl">${t(T.notes)} (${bookHL().length})</button><button data-tb="bm">${t(T.marks)} (${pos.bm.length})</button></div><div class="rd-shb"></div>`);
       const body = sheet.querySelector('.rd-shb');
       const drawToc = () => { body.innerHTML = `<button class="rd-tl rd-tlfront" data-i="0">${esc(label)}</button>` + tocHtml(true); body.querySelectorAll('.rd-tl').forEach(b => b.onclick = () => { sheet.hidden = true; stopIfLeaving(); open(+b.dataset.i, b.dataset.sec || 0); }); const on = body.querySelector('li.on'); if (on) on.scrollIntoView({ block: 'center' }); };
       const drawBm = () => { body.innerHTML = pos.bm.length ? `<ul class="rd-bms">${pos.bm.map((b, k) => `<li><button class="rd-bmgo" data-k="${k}"><b>${esc(b.l)}</b><small>${esc(b.d)}</small></button><button class="rd-ib rd-bmdel" data-k="${k}" aria-label="${esc(t(T.del))}">✕</button></li>`).join('')}</ul>` : `<p class="muted">${t(T.noMarks)}</p>`;
         body.querySelectorAll('.rd-bmgo').forEach(b => b.onclick = () => { const m = pos.bm[+b.dataset.k]; sheet.hidden = true; stopIfLeaving(); open(m.i, m.f); });
         body.querySelectorAll('.rd-bmdel').forEach(b => b.onclick = () => { pos.bm.splice(+b.dataset.k, 1); lsSet(key, pos); drawBm(); }); };
-      sheet.querySelectorAll('[data-tb]').forEach(b => b.onclick = () => { sheet.querySelectorAll('[data-tb]').forEach(x => x.classList.toggle('on', x === b)); (b.dataset.tb === 'toc' ? drawToc : drawBm)(); });
-      drawToc();
+      sheet.querySelectorAll('[data-tb]').forEach(b => b.onclick = () => { sheet.querySelectorAll('[data-tb]').forEach(x => x.classList.toggle('on', x === b)); ({ toc: drawToc, bm: drawBm, find: () => drawFind(body), hl: () => drawHL(body) })[b.dataset.tb](); });
+      if (openTab) { const tb = sheet.querySelector(`[data-tb="${openTab}"]`); openTab = ''; tb.click(); } else drawToc();
     };
     $('.rd-mark').onclick = () => {
       const s = spine[cur]; const first = P.mode === 'page' ? blocks.find(el => pageOf(el) === page) : blocks.find(el => el.getBoundingClientRect().bottom > view.getBoundingClientRect().top + 10);
@@ -234,6 +240,95 @@
       sheet.querySelectorAll('.rd-fs').forEach(b => b.onclick = () => { P.fs = Math.max(80, Math.min(170, P.fs + +b.dataset.d)); savePrefs(); sheet.querySelector('.rd-fsv').textContent = P.fs + '%'; layout(); });
     };
     $('.rd-back').onclick = () => { stopListen(); A.go(book === 'all' ? 'library' : 'library'); };
+
+    // ---- highlights and notes: kept in the learner's saved state (A.S.rdhl), so they travel with backups and sync
+    const HLC = ['y', 'g', 'b', 'p'];
+    const allHL = () => (A.S.rdhl = A.S.rdhl || []);
+    const chKey = s => s.v + ':' + s.n;
+    const bookHL = () => allHL().filter(h => h.l === lang && (book === 'all' || h.v === book));
+    const hasSel = () => { const g = window.getSelection(); return !!(g && g.rangeCount && !g.isCollapsed && flow.contains(g.anchorNode)); };
+    const offIn = (blk, node, off) => { const r = document.createRange(); r.setStart(blk, 0); r.setEnd(node, off); return r.toString().length; };
+    function wrapHL(el, h) {
+      const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let acc = 0, n; const segs = [];
+      while ((n = tw.nextNode())) { const L = n.nodeValue.length, a = Math.max(h.s, acc), b = Math.min(h.e, acc + L); if (b > a) segs.push([n, a - acc, b - acc]); acc += L; if (acc >= h.e) break; }
+      segs.forEach(([node, a, b], k) => { let mid = a > 0 ? node.splitText(a) : node; if (b - a < mid.nodeValue.length) mid.splitText(b - a); const m = document.createElement('mark'); m.className = `rd-mk rd-mk-${h.c}${h.note && k === segs.length - 1 ? ' rd-mkn' : ''}`; m.dataset.id = h.id; mid.parentNode.insertBefore(m, mid); m.appendChild(mid); });
+    }
+    function paintHL() {
+      flow.querySelectorAll('mark.rd-mk').forEach(m => { const p = m.parentNode; while (m.firstChild) p.insertBefore(m.firstChild, m); p.removeChild(m); p.normalize(); });
+      const s = spine[cur]; if (!s || s.k !== 'ch') return;
+      allHL().filter(h => h.l === lang && h.ch === chKey(s)).sort((a, b) => a.s - b.s).forEach(h => { const el = flow.querySelector(`[data-a="${h.a}"]`); if (el) try { wrapHL(el, h); } catch (e) {} });
+    }
+    const bar = document.createElement('div'); bar.className = 'rd-hlbar'; bar.hidden = true; root.appendChild(bar);
+    let pend = null;
+    function showBar(rect, h) {
+      bar.innerHTML = HLC.map(c => `<button class="rd-hc rd-mk-${c} ${h && h.c === c ? 'on' : ''}" data-c="${c}" aria-label="${esc(t(T.hlColor))} ${c}"></button>`).join('') + `<button class="rd-hn">${UIC('chat', 15)} ${t(T.note)}</button>` + (h ? `<button class="rd-hx" aria-label="${esc(t(T.del))}">✕</button>` : '');
+      bar.hidden = false; const bw = bar.offsetWidth || 240, bh = bar.offsetHeight || 44;
+      let top = rect.bottom + 14; if (top + bh > innerHeight - 70) top = Math.max(60, rect.top - bh - 14);
+      bar.style.top = top + 'px'; bar.style.left = Math.max(8, Math.min(innerWidth - bw - 8, rect.left + rect.width / 2 - bw / 2)) + 'px';
+      const make = c => { const s = spine[cur]; const nh = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), l: lang, ch: chKey(s), v: s.v, n: s.n, a: pend.a, s: pend.s, e: pend.e, c, t: pend.t.slice(0, 400), note: '', at: Date.now(), lb: secTitle(s) }; allHL().push(nh); return nh; };
+      bar.querySelectorAll('.rd-hc').forEach(b => b.onclick = e => { e.stopPropagation(); if (h) h.c = b.dataset.c; else if (pend) make(b.dataset.c); A.save(); try { getSelection().removeAllRanges(); } catch (e2) {} hideBar(); paintHL(); });
+      bar.querySelector('.rd-hn').onclick = e => { e.stopPropagation(); const hh = h || (pend && make('y')); if (!hh) return; A.save(); try { getSelection().removeAllRanges(); } catch (e2) {} hideBar(); paintHL(); noteSheet(hh); };
+      const x = bar.querySelector('.rd-hx'); if (x) x.onclick = e => { e.stopPropagation(); const L = allHL(); const k = L.indexOf(h); if (k >= 0) L.splice(k, 1); A.save(); hideBar(); paintHL(); };
+    }
+    function hideBar() { bar.hidden = true; pend = null; }
+    function noteSheet(h) {
+      showSheet(`<h3>${t(T.note)}</h3><blockquote class="rd-nq rd-mk-${h.c}">${esc(h.t)}</blockquote><textarea class="rd-ta" maxlength="2000" rows="5" placeholder="${esc(t(T.notePh))}">${esc(h.note || '')}</textarea><p><button class="btn rd-nsave">${t(T.saveNote)}</button></p>`);
+      const ta = sheet.querySelector('.rd-ta'); setTimeout(() => ta.focus(), 50);
+      sheet.querySelector('.rd-nsave').onclick = () => { h.note = ta.value.trim(); h.at = Date.now(); A.save(); sheet.hidden = true; paintHL(); };
+    }
+    let selT = 0;
+    const onSel = () => { if (!root.isConnected) { document.removeEventListener('selectionchange', onSel); return; } clearTimeout(selT); selT = setTimeout(() => {
+      const g = getSelection(); if (!g || !g.rangeCount || g.isCollapsed) { if (pend) hideBar(); return; }
+      const r = g.getRangeAt(0); if (!flow.contains(r.commonAncestorContainer)) return;
+      const sc = r.startContainer.nodeType === 1 ? r.startContainer : r.startContainer.parentElement; const blk = sc && sc.closest('[data-a]'); if (!blk || !flow.contains(blk)) return;
+      const s0 = offIn(blk, r.startContainer, r.startOffset), e0 = blk.contains(r.endContainer) ? offIn(blk, r.endContainer, r.endOffset) : blk.textContent.length;
+      if (e0 - s0 < 2) return; pend = { a: blk.dataset.a, s: s0, e: e0, t: blk.textContent.slice(s0, e0).replace(/\s+/g, ' ').trim() };
+      showBar(r.getBoundingClientRect(), null); }, 350); };
+    document.addEventListener('selectionchange', onSel);
+    flow.addEventListener('click', e => { const m = e.target.closest('mark.rd-mk'); if (!m || hasSel()) return; e.stopPropagation(); const h = allHL().find(x => x.id === m.dataset.id); if (h) showBar(m.getBoundingClientRect(), h); });
+    root.addEventListener('pointerdown', e => { if (!bar.hidden && !bar.contains(e.target) && !e.target.closest('mark.rd-mk')) setTimeout(() => { if (!hasSel()) hideBar(); }, 0); });
+    const spineOf = (v, n) => spine.findIndex(x => x.k === 'ch' && x.v === v && String(x.n) === String(n));
+    function goTo(i, a, id) { stopIfLeaving(); open(i, 0, () => { const el = (id && flow.querySelector(`mark[data-id="${id}"]`)) || flow.querySelector(`[data-a="${a}"]`); if (!el) return; if (P.mode === 'page') goPage(pageOf(el)); else el.scrollIntoView({ block: 'center' }); const blk = el.closest('[data-a]') || el; blk.classList.add('rd-found'); setTimeout(() => blk.classList.remove('rd-found'), 2600); }); }
+    function drawHL(body) {
+      const L = bookHL().map(h => ({ h, i: spineOf(h.v, h.n) })).filter(x => x.i >= 0).sort((a, b) => a.i - b.i || a.h.a - b.h.a || a.h.s - b.h.s);
+      body.innerHTML = L.length ? `<ul class="rd-hls">${L.map(({ h, i }) => `<li class="rd-mkb-${h.c}"><button class="rd-hlgo" data-id="${h.id}" data-i="${i}"><small>${esc(h.lb || secTitle(spine[i]))}</small><span class="rd-hlq">${esc(h.t)}</span>${h.note ? `<em>${esc(h.note)}</em>` : ''}</button><button class="rd-ib rd-hledit" data-id="${h.id}" aria-label="${esc(t(T.note))}">${UIC('chat', 15)}</button><button class="rd-ib rd-hldel" data-id="${h.id}" aria-label="${esc(t(T.del))}">✕</button></li>`).join('')}</ul>` : `<p class="muted">${t(T.noNotes)}</p>`;
+      const byId = id => allHL().find(x => x.id === id);
+      body.querySelectorAll('.rd-hlgo').forEach(b => b.onclick = () => { const h = byId(b.dataset.id); sheet.hidden = true; goTo(+b.dataset.i, h.a, h.id); });
+      body.querySelectorAll('.rd-hledit').forEach(b => b.onclick = () => noteSheet(byId(b.dataset.id)));
+      body.querySelectorAll('.rd-hldel').forEach(b => b.onclick = () => { const L2 = allHL(); L2.splice(L2.indexOf(byId(b.dataset.id)), 1); A.save(); paintHL(); drawHL(body); });
+    }
+
+    // ---- search the open book or all seven
+    const norm = x => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const textCache = {};
+    const chapterText = (v, c, isApp) => { const path = `book/${v}/${lang}/${isApp ? 'app' + c.n : 'ch' + String(c.n).padStart(2, '0')}.json`; if (textCache[path]) return textCache[path];
+      return (textCache[path] = getJSON(path).then(d => { const doc = new DOMParser().parseFromString(`<div>${d.html}</div>`, 'text/html'); return [...doc.querySelectorAll('[data-a]')].filter(el => !el.querySelector('[data-a]')).map(el => { const tx = el.textContent.replace(/\s+/g, ' ').trim(); return { a: el.dataset.a, tx, nx: norm(tx) }; }); }).catch(() => [])); };
+    let lastQ = '', scope = 'book', srun = 0;
+    function drawFind(body) {
+      body.innerHTML = `<div class="rd-srch"><input type="search" class="search rd-q" placeholder="${esc(t(T.findPh))}" value="${esc(lastQ)}" aria-label="${esc(t(T.find))}">${book !== 'all' ? `<div class="rd-row rd-scope"><button class="rd-opt ${scope === 'book' ? 'on' : ''}" data-sc="book">${t(T.thisBook)}</button><button class="rd-opt ${scope === 'all' ? 'on' : ''}" data-sc="all">${t(T.all7)}</button></div>` : ''}<p class="rd-sst muted"></p><ul class="rd-sres"></ul></div>`;
+      const q = body.querySelector('.rd-q'); let tm = 0; q.oninput = () => { clearTimeout(tm); tm = setTimeout(() => runFind(body, q.value), 380); };
+      body.querySelectorAll('[data-sc]').forEach(b => b.onclick = () => { scope = b.dataset.sc; body.querySelectorAll('[data-sc]').forEach(x => x.classList.toggle('on', x === b)); runFind(body, q.value); });
+      setTimeout(() => q.focus(), 50); if (lastQ) runFind(body, lastQ);
+    }
+    async function runFind(body, q0) {
+      const q = q0.trim(); lastQ = q; const run = ++srun; const st = body.querySelector('.rd-sst'), ul = body.querySelector('.rd-sres'); ul.innerHTML = '';
+      if (q.length < 2) { st.textContent = ''; return; }
+      const nq = norm(q); const vs = book === 'all' || scope === 'all' ? VOLS : [book]; let hits = 0, done = 0;
+      const ixs = await Promise.all(vs.map(v => (IX[v] ? Promise.resolve(IX[v]) : getJSON(`book/${v}/${lang}/index.json`).catch(() => null))));
+      const jobs = []; vs.forEach((v, k) => { const ix = ixs[k]; if (!ix) return; ix.chapters.forEach(c => jobs.push([v, ix, c, false])); (ix.apps || []).forEach(c => jobs.push([v, ix, c, true])); });
+      for (const [v, ix, c, isApp] of jobs) {
+        if (run !== srun || !body.isConnected) return;
+        const blocksT = await chapterText(v, c, isApp); done++;
+        for (const b of blocksT) { const at = b.nx.indexOf(nq); if (at < 0) continue; if (++hits > 300) break;
+          const a0 = Math.max(0, at - 50), snip = (a0 ? '…' : '') + esc(b.tx.slice(a0, at)) + '<mark>' + esc(b.tx.slice(at, at + q.length)) + '</mark>' + esc(b.tx.slice(at + q.length, at + q.length + 70)) + '…';
+          const where = (vs.length > 1 ? (ix.volume || v) + ' · ' : '') + `${t(isApp ? T.appendix : T.chapter)} ${c.n}`;
+          const li = document.createElement('li'); li.innerHTML = `<button class="rd-sr"><small>${esc(where)} · ${esc(c.title)}</small><span>${snip}</span></button>`;
+          li.firstChild.onclick = () => { sheet.hidden = true; const i = spineOf(v, c.n); if (i >= 0) goTo(i, b.a); else { try { sessionStorage.setItem('tq-rd-find', JSON.stringify({ v, n: c.n, a: b.a })); } catch (e) {} A.go('read-' + v); } };
+          ul.appendChild(li); }
+        st.textContent = `${t(T.searching)}… ${done}/${jobs.length}`; if (hits > 300) break;
+      }
+      if (run === srun) st.textContent = hits ? `${Math.min(hits, 300)}${hits > 300 ? '+' : ''} ${t(T.hits)}` : t(T.noHits);
+    }
 
     // ---- the audiobook
     const lbtn = $('.rd-listen'), player = $('.rd-player');
@@ -299,10 +394,12 @@
     $('.rd-rate').onclick = e => { const RR = [0.85, 1, 1.15, 1.3, 1.5, 1.75]; P.rate = RR[(RR.indexOf(P.rate) + 1) % RR.length]; e.target.textContent = P.rate + '×'; savePrefs(); audio && audio.rate(P.rate); };
     $('.rd-sleep').onclick = e => { const opts = [0, 15, 30, 60, -1]; sleepK = (sleepK + 1) % opts.length; const o = opts[sleepK]; sleepEnd = o === -1; sleepAt = o > 0 ? Date.now() + o * 60000 : 0; e.target.textContent = o === 0 ? '☾' : o === -1 ? '☾ ' + t(T.endCh) : '☾ ' + o + ' min'; };
 
-    R = { destroy: () => { stopListen(); document.removeEventListener('keydown', onKey); window.removeEventListener('resize', onResize); document.documentElement.classList.remove('rd-open'); R = null; } };
+    R = { destroy: () => { stopListen(); document.removeEventListener('selectionchange', onSel); bar.remove(); document.removeEventListener('keydown', onKey); window.removeEventListener('resize', onResize); document.documentElement.classList.remove('rd-open'); R = null; } };
     // start: a chapter from the link, else where the reader stopped (on the cover the first time)
     const jumpI = jump ? spine.findIndex(s => s.k === 'ch' && s.n === jump) : -1;
-    if (jumpI > 0) open(jumpI, 0); else if (pos.i > 0 && pos.i < spine.length) open(pos.i, pos.f); else open(0, 0);
+    let pf = null; try { pf = JSON.parse(sessionStorage.getItem('tq-rd-find') || 'null'); sessionStorage.removeItem('tq-rd-find'); } catch (e) {}
+    const pfI = pf ? spineOf(pf.v, pf.n) : -1;
+    if (pfI > 0) goTo(pfI, pf.a); else if (jumpI > 0) open(jumpI, 0); else if (pos.i > 0 && pos.i < spine.length) open(pos.i, pos.f); else open(0, 0);
   }
 
   // leaving the reader: stop the narration and restore page scrolling
