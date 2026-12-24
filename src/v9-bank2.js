@@ -61,7 +61,7 @@
     Q('tp:4', 2, `Which data type fits a person's age, like 15?|Qual tipo de dado serve para a idade, como 15?|¿Qué tipo de dato sirve para una edad, como 15?`, [
       [`Integer|Inteiro|Entero`, `Whole numbers are integers.|Números inteiros são do tipo inteiro.|Los números enteros son de tipo entero.`],
       [`Boolean|Booleano|Booleano`, `Booleans hold only true or false.|Booleano só guarda verdadeiro ou falso.|El booleano solo guarda verdadero o falso.`],
-      [`String|Texto (string)|Texto (string)`, `A string is text; you couldn't do maths with it directly.|String é texto; não dá para fazer conta direto.|Un string es texto; no puedes hacer cuentas directo.`],
+      [`String|Texto (string)|Texto (string)`, `A string is text; you couldn't do math with it directly.|String é texto; não dá para fazer conta direto.|Un string es texto; no puedes hacer cuentas directo.`],
       [`Float with letters|Decimal com letras|Decimal con letras`, `Floats hold decimals, never letters.|Decimais guardam frações, nunca letras.|Los decimales guardan fracciones, nunca letras.`]]),
     Q('tp:4', 3, `Which language is compiled into a program before it runs, rather than read line by line?|Qual linguagem é compilada antes de rodar, em vez de lida linha a linha?|¿Qué lenguaje se compila antes de ejecutarse, en vez de leerse línea por línea?`, [
       [`C++|C++|C++`, `C++ is compiled into machine code first.|C++ é compilado em código de máquina antes.|C++ se compila a código de máquina primero.`],

@@ -789,7 +789,7 @@ def v3_ch08_sase(L):
     b += box(60, 170, 330, 60, 'slate', 8) + text(225, 196, T('Whole internal network', 'Toda a rede interna', 'Toda la red interna')[L], 12, 800, INK) + text(225, 216, T('servers · file shares · admin consoles', 'servidores · compartilhamentos · consoles', 'servidores · recursos compartidos · consolas')[L], 10, 700, MUTED)
     b += arrow(325, 142, 325, 168)
     b += text(225, 260, T('Once connected, the user is on the network.', 'Uma vez conectado, o usuário está na rede.', 'Una vez conectado, el usuario está en la red.')[L], 11, 700, INK)
-    b += text(225, 284, T('Internet-facing appliance: a favourite target.', 'Appliance exposto à internet: alvo preferido.', 'Equipo expuesto a internet: objetivo favorito.')[L], 11, 800, C['rose'][1])
+    b += text(225, 284, T('Internet-facing appliance: a favorite target.', 'Appliance exposto à internet: alvo preferido.', 'Equipo expuesto a internet: objetivo favorito.')[L], 11, 800, C['rose'][1])
     b += text(225, 304, T('Branch traffic is often backhauled to HQ.', 'O tráfego das filiais costuma voltar à matriz.', 'El tráfico de las sucursales suele volver a la sede.')[L], 11, 700, MUTED)
     b += box(450, 52, 410, 270, 'teal', 12) + text(655, 78, T('Zero trust access (ZTNA) through SASE', 'Acesso zero trust (ZTNA) via SASE', 'Acceso de confianza cero (ZTNA) mediante SASE')[L], 14, 800, C['teal'][1])
     b += box(468, 100, 134, 40, 'blue', 8) + text(535, 125, T('User + device', 'Usuário + dispositivo', 'Usuario + dispositivo')[L], 11, 800, C['blue'][1])
@@ -818,7 +818,7 @@ def v3_ch09_classes(L):
     W, H = 880, 470; b = text(W / 2, 30, title, 19, 700)
     lv = [(T('Restricted', 'Restrito', 'Restringido'), T('trade secrets, keys, merger plans', 'segredos comerciais, chaves, planos de fusão', 'secretos comerciales, claves, planes de fusión'), T('named people only · encrypted · every access logged', 'só pessoas nomeadas · criptografado · todo acesso registrado', 'solo personas designadas · cifrado · todo acceso registrado'), 'rose'),
           (T('Confidential', 'Confidencial', 'Confidencial'), T('customer records, contracts, salaries', 'cadastros de clientes, contratos, salários', 'datos de clientes, contratos, salarios'), T('need-to-know · encrypted · DLP · no personal accounts', 'necessidade de saber · criptografado · DLP · sem contas pessoais', 'necesidad de saber · cifrado · DLP · sin cuentas personales'), 'amber'),
-          (T('Sensitive / private', 'Sensível / privado', 'Sensible / privado'), T('personal data, health details, IDs', 'dados pessoais, dados de saúde, documentos', 'datos personales, datos de salud, documentos'), T('privacy law applies · minimise · mask in tests', 'lei de privacidade se aplica · minimize · mascare em testes', 'se aplica la ley de privacidad · minimiza · enmascara en pruebas'), 'violet'),
+          (T('Sensitive / private', 'Sensível / privado', 'Sensible / privado'), T('personal data, health details, IDs', 'dados pessoais, dados de saúde, documentos', 'datos personales, datos de salud, documentos'), T('privacy law applies · minimize · mask in tests', 'lei de privacidade se aplica · minimize · mascare em testes', 'se aplica la ley de privacidad · minimiza · enmascara en pruebas'), 'violet'),
           (T('Internal', 'Interno', 'Interno'), T('policies, org charts, project notes', 'políticas, organogramas, notas de projeto', 'políticas, organigramas, notas de proyecto'), T('staff only · normal access controls', 'só funcionários · controles de acesso normais', 'solo personal · controles de acceso normales'), 'blue'),
           (T('Public', 'Público', 'Público'), T('website, press releases, brochures', 'site, comunicados, folhetos', 'sitio web, comunicados, folletos'), T('approved for release · protect integrity', 'aprovado para divulgação · proteja a integridade', 'aprobado para su difusión · protege la integridad'), 'green')]
     b += text(130, 64, T('Label', 'Rótulo', 'Etiqueta')[L], 11, 800, MUTED) + text(390, 64, T('Examples', 'Exemplos', 'Ejemplos')[L], 11, 800, MUTED) + text(690, 64, T('Handling', 'Tratamento', 'Tratamiento')[L], 11, 800, MUTED)
@@ -879,7 +879,7 @@ def v3_ch09_dlp(L):
     for i, (n, d, c) in enumerate(where):
         x = 20 + i * 215
         b += box(x, 74, 200, 74, c, 10) + text(x + 100, 102, n[L], 13, 800, C[c][1]) + text(x + 100, 126, d[L], 10, 700, INK, wrapn=30)
-    b += text(W / 2, 182, T('How it recognises sensitive data', 'Como reconhece dados sensíveis', 'Cómo reconoce los datos sensibles')[L], 12, 800, MUTED)
+    b += text(W / 2, 182, T('How it recognizes sensitive data', 'Como reconhece dados sensíveis', 'Cómo reconoce los datos sensibles')[L], 12, 800, MUTED)
     how = [T('patterns (card, ID numbers)', 'padrões (cartão, documentos)', 'patrones (tarjeta, documentos)'), T('exact data match', 'correspondência exata', 'coincidencia exacta'), T('document fingerprints', 'impressões de documentos', 'huellas de documentos'), T('classification labels', 'rótulos de classificação', 'etiquetas de clasificación')]
     for i, h in enumerate(how):
         x = 20 + i * 215
@@ -1000,7 +1000,7 @@ def v3_ch10_ha(L):
     b += text(655, 244, T('Nodes act as one system; if A fails,', 'Os nós agem como um só sistema; se A falhar,', 'Los nodos actúan como un solo sistema; si A falla,')[L], 11, 700, INK)
     b += text(655, 264, T('B takes over (failover). Active/active also exists.', 'B assume (failover). Também existe ativo/ativo.', 'B toma el relevo (failover). También existe activo/activo.')[L], 11, 700, INK)
     b += text(655, 284, T('Typical for databases and stateful services.', 'Típico de bancos de dados e serviços com estado.', 'Típico de bases de datos y servicios con estado.')[L], 10, 700, MUTED)
-    lv = [(T('Multiple servers', 'Vários servidores', 'Varios servidores'), T('survives a server failure', 'sobrevive à falha de um servidor', 'sobrevive al fallo de un servidor')), (T('Multiple zones', 'Várias zonas', 'Varias zonas'), T('survives a data centre failure', 'sobrevive à falha de um data center', 'sobrevive al fallo de un centro de datos')), (T('Multiple regions', 'Várias regiões', 'Varias regiones'), T('survives a regional disaster', 'sobrevive a um desastre regional', 'sobrevive a un desastre regional')), (T('Multiple providers', 'Vários provedores', 'Varios proveedores'), T('survives a provider-wide outage', 'sobrevive a uma falha do provedor', 'sobrevive a una caída del proveedor'))]
+    lv = [(T('Multiple servers', 'Vários servidores', 'Varios servidores'), T('survives a server failure', 'sobrevive à falha de um servidor', 'sobrevive al fallo de un servidor')), (T('Multiple zones', 'Várias zonas', 'Varias zonas'), T('survives a data center failure', 'sobrevive à falha de um data center', 'sobrevive al fallo de un centro de datos')), (T('Multiple regions', 'Várias regiões', 'Varias regiones'), T('survives a regional disaster', 'sobrevive a um desastre regional', 'sobrevive a un desastre regional')), (T('Multiple providers', 'Vários provedores', 'Varios proveedores'), T('survives a provider-wide outage', 'sobrevive a uma falha do provedor', 'sobrevive a una caída del proveedor'))]
     for i, (n, d) in enumerate(lv):
         x = 20 + i * 215
         b += box(x, 320, 200, 70, 'teal', 10) + text(x + 100, 346, n[L], 12, 800, C['teal'][1]) + text(x + 100, 370, d[L], 10, 700, INK)
@@ -1115,8 +1115,8 @@ def v3_ch11_mobile(L):
         for j, v in enumerate([o, p, ctl]):
             b += box(300 + j * 190, y, 180, 48, 'slate', 8) + text(390 + j * 190, y + 29, v[L], 11, 700, INK)
     b += box(20, 320, 840, 82, 'green', 10) + text(440, 344, T('MDM / UEM enforces policy on all of them', 'O MDM / UEM aplica a política em todos', 'El MDM / UEM aplica la política en todos')[L], 13, 800, C['green'][1])
-    b += text(440, 368, T('enrolment · passcode and encryption · app allow lists · VPN and Wi-Fi profiles · remote lock and wipe', 'registro · senha e criptografia · lista de apps permitidos · perfis de VPN e Wi-Fi · bloqueio e limpeza remotos', 'registro · código y cifrado · lista de apps permitidas · perfiles de VPN y wifi · bloqueo y borrado remotos')[L], 11, 700, INK)
-    b += text(440, 390, T('On BYOD, containerisation separates work data so only the work profile can be wiped.', 'No BYOD, a conteinerização separa os dados de trabalho para que só o perfil de trabalho seja apagado.', 'En BYOD, la contenerización separa los datos de trabajo para que solo se borre el perfil de trabajo.')[L], 10, 700, MUTED)
+    b += text(440, 368, T('enrollment · passcode and encryption · app allow lists · VPN and Wi-Fi profiles · remote lock and wipe', 'registro · senha e criptografia · lista de apps permitidos · perfis de VPN e Wi-Fi · bloqueio e limpeza remotos', 'registro · código y cifrado · lista de apps permitidas · perfiles de VPN y wifi · bloqueo y borrado remotos')[L], 11, 700, INK)
+    b += text(440, 390, T('On BYOD, containerization separates work data so only the work profile can be wiped.', 'No BYOD, a conteinerização separa os dados de trabalho para que só o perfil de trabalho seja apagado.', 'En BYOD, la contenerización separa los datos de trabajo para que solo se borre el perfil de trabajo.')[L], 10, 700, MUTED)
     return svg(W, H, b, title)
 
 
@@ -1364,7 +1364,7 @@ FIGS.update({'v3-ch13-pipeline': v3_ch13_pipeline, 'v3-ch13-sources': v3_ch13_so
 def v3_ch14_lifecycle(L):
     title = T('The identity life cycle: joiner, mover, leaver', 'O ciclo de vida da identidade: entrada, mudança, saída', 'El ciclo de vida de la identidad: alta, cambio, baja')[L]
     W, H = 880, 400; b = text(W / 2, 30, title, 19, 700)
-    st = [(T('Joiner', 'Entrada', 'Alta'), T('identity proofing · create account from HR record · role-based access · enrol MFA', 'prova de identidade · conta criada a partir do RH · acesso por função · cadastrar MFA', 'verificación de identidad · cuenta desde el registro de RR. HH. · acceso por rol · registrar MFA'), 'green'),
+    st = [(T('Joiner', 'Entrada', 'Alta'), T('identity proofing · create account from HR record · role-based access · enroll MFA', 'prova de identidade · conta criada a partir do RH · acesso por função · cadastrar MFA', 'verificación de identidad · cuenta desde el registro de RR. HH. · acceso por rol · registrar MFA'), 'green'),
           (T('Mover', 'Mudança', 'Cambio'), T('add the new role · remove the old one · review the result', 'acrescentar a nova função · remover a antiga · revisar o resultado', 'añadir el rol nuevo · quitar el antiguo · revisar el resultado'), 'amber'),
           (T('Leaver', 'Saída', 'Baja'), T('disable at once · revoke sessions and tokens · recover devices · transfer data', 'desativar na hora · revogar sessões e tokens · recolher aparelhos · transferir dados', 'desactivar de inmediato · revocar sesiones y tokens · recuperar equipos · transferir datos'), 'rose')]
     for i, (n, d, c) in enumerate(st):
@@ -1485,7 +1485,7 @@ def v3_ch15_balance(L):
     for i, s in enumerate(ben):
         b += text(50, 118 + i * 40, '+  ' + s[L], 12, 700, INK, 'start')
     b += box(450, 52, 410, 350, 'amber', 12) + text(655, 80, T('Considerations', 'Pontos de atenção', 'Aspectos a valorar')[L], 15, 800, C['amber'][1])
-    con = [T('complexity: harder to understand and debug', 'complexidade: mais difícil de entender e depurar', 'complejidad: más difícil de entender y depurar'), T('cost: tools, licences, people to build it', 'custo: ferramentas, licenças, quem constrói', 'coste: herramientas, licencias, quién lo construye'), T('single point of failure: one bug, everywhere', 'ponto único de falha: um bug, em todo lugar', 'punto único de fallo: un error, en todas partes'), T('technical debt: quick scripts nobody owns', 'dívida técnica: scripts rápidos sem dono', 'deuda técnica: scripts rápidos sin propietario'), T('ongoing supportability: who fixes it next year?', 'sustentação contínua: quem corrige no ano que vem?', 'mantenimiento continuo: ¿quién lo arregla el año que viene?')]
+    con = [T('complexity: harder to understand and debug', 'complexidade: mais difícil de entender e depurar', 'complejidad: más difícil de entender y depurar'), T('cost: tools, licenses, people to build it', 'custo: ferramentas, licenças, quem constrói', 'coste: herramientas, licencias, quién lo construye'), T('single point of failure: one bug, everywhere', 'ponto único de falha: um bug, em todo lugar', 'punto único de fallo: un error, en todas partes'), T('technical debt: quick scripts nobody owns', 'dívida técnica: scripts rápidos sem dono', 'deuda técnica: scripts rápidos sin propietario'), T('ongoing supportability: who fixes it next year?', 'sustentação contínua: quem corrige no ano que vem?', 'mantenimiento continuo: ¿quién lo arregla el año que viene?')]
     for i, s in enumerate(con):
         b += text(480, 118 + i * 52, '–  ' + s[L], 12, 700, INK, 'start')
     return svg(W, H, b, title)
@@ -1590,7 +1590,7 @@ def v3_ch16_nist(L):
     title = T('NIST SP 800-61 Rev. 3: incident response in CSF 2.0', 'NIST SP 800-61 Rev. 3: resposta a incidentes no CSF 2.0', 'NIST SP 800-61 Rev. 3: respuesta a incidentes en el CSF 2.0')[L]
     W, H = 880, 430; b = text(W / 2, 30, title, 19, 700)
     b += text(W / 2, 64, T('Incident response (each incident)', 'Resposta a incidentes (cada incidente)', 'Respuesta a incidentes (cada incidente)')[L], 12, 800, MUTED)
-    top = [(T('Detect', 'Detectar', 'Detectar'), T('find and analyse possible attacks', 'encontrar e analisar possíveis ataques', 'encontrar y analizar posibles ataques'), 'blue'),
+    top = [(T('Detect', 'Detectar', 'Detectar'), T('find and analyze possible attacks', 'encontrar e analisar possíveis ataques', 'encontrar y analizar posibles ataques'), 'blue'),
            (T('Respond', 'Responder', 'Responder'), T('manage, report, contain, eradicate', 'gerir, comunicar, conter, erradicar', 'gestionar, comunicar, contener, erradicar'), 'rose'),
            (T('Recover', 'Recuperar', 'Recuperar'), T('restore assets and operations', 'restaurar ativos e operações', 'restaurar activos y operaciones'), 'green')]
     for i, (n, d, c) in enumerate(top):
@@ -1605,7 +1605,7 @@ def v3_ch16_nist(L):
         x = 60 + i * 270
         b += box(x, 212, 240, 84, c, 10) + text(x + 120, 244, n[L], 15, 800, C[c][1]) + text(x + 120, 270, d[L], 10, 700, INK, wrapn=34)
     b += box(60, 320, 780, 90, 'slate', 10)
-    b += text(450, 350, T('Improvement: lessons learned from every Function are analysed, prioritized', 'Melhoria: lições de todas as Funções são analisadas, priorizadas', 'Mejora: las lecciones de todas las Funciones se analizan, priorizan')[L], 12, 800, INK)
+    b += text(450, 350, T('Improvement: lessons learned from every Function are analyzed, prioritized', 'Melhoria: lições de todas as Funções são analisadas, priorizadas', 'Mejora: las lecciones de todas las Funciones se analizan, priorizan')[L], 12, 800, INK)
     b += text(450, 374, T('and used to update all six Functions, not only response.', 'e usadas para atualizar as seis Funções, não só a resposta.', 'y se usan para actualizar las seis Funciones, no solo la respuesta.')[L], 12, 800, INK)
     b += text(450, 398, T('Rev. 3 (April 2025) replaces Rev. 2 (2012) and its four-phase cycle.', 'A Rev. 3 (abril de 2025) substitui a Rev. 2 (2012) e seu ciclo de quatro fases.', 'La Rev. 3 (abril de 2025) sustituye a la Rev. 2 (2012) y su ciclo de cuatro fases.')[L], 10, 700, MUTED)
     b += f"<path d='M 70 365 C 30 330, 30 140, 56 120' fill='none' stroke='{MUTED}' stroke-width='2' stroke-dasharray='5 4' marker-end='url(#ar)'/>"
@@ -1817,7 +1817,7 @@ def v3_ch18_compliance(L):
     st = [(T('Requirements', 'Requisitos', 'Requisitos'), T('laws, regulations, contracts, standards', 'leis, regulamentos, contratos, normas', 'leyes, reglamentos, contratos, normas'), 'slate'),
           (T('Controls', 'Controles', 'Controles'), T('policies and technical measures', 'políticas e medidas técnicas', 'políticas y medidas técnicas'), 'blue'),
           (T('Monitoring', 'Monitoramento', 'Supervisión'), T('internal and external, automated checks', 'interno e externo, verificações automáticas', 'interna y externa, comprobaciones automáticas'), 'teal'),
-          (T('Evidence', 'Evidências', 'Evidencias'), T('attestation and acknowledgement', 'atestação e ciência', 'atestación y acuse de recibo'), 'violet'),
+          (T('Evidence', 'Evidências', 'Evidencias'), T('attestation and acknowledgment', 'atestação e ciência', 'atestación y acuse de recibo'), 'violet'),
           (T('Reporting', 'Relatórios', 'Informes'), T('internal: leadership · external: regulators', 'interno: diretoria · externo: reguladores', 'interno: dirección · externo: reguladores'), 'green')]
     for i, (n, d, c) in enumerate(st):
         x = 20 + i * 172
@@ -1917,7 +1917,7 @@ def v3_ch18_pentest(L):
 
 
 def v3_ch18_awareness(L):
-    title = T('A security awareness program that changes behaviour', 'Um programa de conscientização que muda comportamentos', 'Un programa de concienciación que cambia conductas')[L]
+    title = T('A security awareness program that changes behavior', 'Um programa de conscientização que muda comportamentos', 'Un programa de concienciación que cambia conductas')[L]
     W, H = 880, 460; b = text(W / 2, 30, title, 19, 700)
     st = [(T('Development', 'Desenvolvimento', 'Desarrollo'), T('risks, audience, goals, content', 'riscos, público, metas, conteúdo', 'riesgos, público, metas, contenido'), 'blue'),
           (T('Execution', 'Execução', 'Ejecución'), T('short, frequent, role-based', 'curto, frequente, por função', 'breve, frecuente, por rol'), 'teal'),
@@ -1936,7 +1936,7 @@ def v3_ch18_awareness(L):
         b += box(x, y, 200, 44, 'slate', 8) + text(x + 100, y + 27, s[L], 11, 800, INK)
     b += box(20, 330, 410, 112, 'green', 10) + text(225, 356, T('Measure what matters', 'Meça o que importa', 'Mide lo que importa')[L], 13, 800, C['green'][1])
     b += text(225, 388, T('report rate and time to report rise; click rate and repeat clickers fall', 'taxa e rapidez de reporte sobem; cliques e reincidentes caem', 'la tasa y rapidez de aviso suben; los clics y reincidentes bajan')[L], 11, 700, INK, wrapn=56)
-    b += box(450, 330, 410, 112, 'amber', 10) + text(655, 356, T('Anomalous behaviour to recognize', 'Comportamentos anômalos a reconhecer', 'Conductas anómalas que reconocer')[L], 13, 800, C['amber'][1])
+    b += box(450, 330, 410, 112, 'amber', 10) + text(655, 356, T('Anomalous behavior to recognize', 'Comportamentos anômalos a reconhecer', 'Conductas anómalas que reconocer')[L], 13, 800, C['amber'][1])
     b += text(655, 388, T('risky (bypassing controls), unexpected (odd hours, new places), unintentional (mistakes)', 'arriscado (burlar controles), inesperado (horários, lugares), não intencional (erros)', 'arriesgada (saltarse controles), inesperada (horas, lugares), involuntaria (errores)')[L], 11, 700, INK, wrapn=56)
     return svg(W, H, b, title)
 
@@ -2003,7 +2003,7 @@ def v3_ch19_pbq(L):
         x = 20 + i * 172
         b += box(x, 56, 160, 120, c, 10) + text(x + 80, 86, n[L], 13, 800, C[c][1] if c != 'slate' else INK, wrapn=20) + text(x + 80, 128, d[L], 10, 700, INK, wrapn=22)
         if i: b += arrow(x - 12, 116, x - 2, 116)
-    b += text(W / 2, 208, T('Typical PBQ tasks and the chapters that practise them', 'Tarefas típicas de PBQ e os capítulos que as praticam', 'Tareas típicas de PBQ y los capítulos que las practican')[L], 13, 800, MUTED)
+    b += text(W / 2, 208, T('Typical PBQ tasks and the chapters that practice them', 'Tarefas típicas de PBQ e os capítulos que as praticam', 'Tareas típicas de PBQ y los capítulos que las practican')[L], 13, 800, MUTED)
     tk = [(T('Order firewall rules', 'Ordenar regras de firewall', 'Ordenar reglas de firewall'), T('Ch. 8, 15', 'Cap. 8, 15', 'Cap. 8, 15')), (T('Match attacks to evidence', 'Associar ataques a evidências', 'Asociar ataques y evidencias'), T('Ch. 3–4, 13', 'Cap. 3–4, 13', 'Cap. 3–4, 13')),
           (T('Pick controls for a diagram', 'Escolher controles num diagrama', 'Elegir controles en un diagrama'), T('Ch. 7–9', 'Cap. 7–9', 'Cap. 7–9')), (T('Order incident steps', 'Ordenar passos do incidente', 'Ordenar pasos del incidente'), T('Ch. 16', 'Cap. 16', 'Cap. 16')),
           (T('Configure access and MFA', 'Configurar acesso e MFA', 'Configurar acceso y MFA'), T('Ch. 14', 'Cap. 14', 'Cap. 14')), (T('Read a log, find the attacker', 'Ler um log e achar o atacante', 'Leer un registro y hallar al atacante'), T('Ch. 13, 16', 'Cap. 13, 16', 'Cap. 13, 16')),

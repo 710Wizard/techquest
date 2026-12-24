@@ -1,6 +1,6 @@
 /* Beta v1.2 video art: every emoji used in TechQuest TV scenes is drawn as an original line icon
    on a soft tile (24 x 24 grid, stroke only), so the videos look like clean explainer diagrams.
-   TVICON(grapheme, size) returns SVG markup centred on 0,0, or null if the grapheme is not an emoji.
+   TVICON(grapheme, size) returns SVG markup centered on 0,0, or null if the grapheme is not an emoji.
    TVTEXT(str) tidies emoji out of captions and labels drawn as SVG text. */
 (function () {
   const U = (window.UIC && UIC.P) || {};
@@ -122,7 +122,7 @@
     star5: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
   });
   const C = { def: '#7DD3FC', ok: '#4ADE80', bad: '#F87171', warn: '#FBBF24', vio: '#C4B5FD', gold: '#FACC15', silver: '#CBD5E1', bronze: '#FB923C', pink: '#F9A8D4', teal: '#5EEAD4' };
-  // emoji → [icon, colour]
+  // emoji → [icon, color]
   const M = {
     '✅': ['check', 'ok'], '✔️': ['check', 'ok'], '❌': ['x', 'bad'], '✖️': ['x', 'bad'], '💻': ['laptop'], '📦': ['box', 'warn'], '📄': ['file'], '📃': ['file'], '📜': ['file', 'warn'], '📱': ['phone'], '📲': ['phone'],
     '🔌': ['plug', 'warn'], '🔒': ['lock', 'ok'], '🔐': ['lock', 'ok'], '🔓': ['unlock', 'warn'], '🖥️': ['monitor'], '🌐': ['globe'], '🌍': ['globe'], '🌎': ['globe'], '🛡️': ['shield', 'ok'],
@@ -164,7 +164,7 @@
     if (cc === 'US') { let st = ''; for (let i = 0; i < 7; i++) st += `<rect x="${f(x)}" y="${f(y + i * h / 6.5)}" width="${f(w)}" height="${f(h / 13)}" fill="#B22234"/>`; return `<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" fill="#fff"/>${st}<rect x="${f(x)}" y="${f(y)}" width="${f(w * .42)}" height="${f(h * .54)}" fill="#3C3B6E"/>` + frame; }
     return tile(`<g transform="translate(${f(-sz * .41)} ${f(-sz * .41)}) scale(${(sz * .82 / 24).toFixed(3)})" fill="none" stroke="${C.def}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${P.flag}</g><text y="${f(sz * .62)}" text-anchor="middle" font-size="${f(sz * .3)}" font-weight="800" fill="${C.def}">${cc}</text>`, sz, C.def);
   }
-  // Returns SVG for one grapheme centred on 0,0 (size ≈ font size of the emoji it replaces)
+  // Returns SVG for one grapheme centered on 0,0 (size ≈ font size of the emoji it replaces)
   window.TVICON = function (gph, sz) {
     if (!isEmo(gph)) return null;
     if (/\p{Regional_Indicator}/u.test(gph)) { const cc = Array.from(gph).map(c => String.fromCharCode(c.codePointAt(0) - 0x1F1E6 + 65)).join(''); return FLAG(cc, sz); }

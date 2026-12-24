@@ -2,7 +2,7 @@
 (function () {
   const G = {
     start: ["Get started", "Começar", "Empezar"], cont: ["Continue", "Continuar", "Continuar"], welcome: ["Welcome back", "Bem-vindo de volta", "Bienvenido de nuevo"],
-    tagline: ["Hands-on IT training: hardware, networks, security, cloud and code. Free, offline and ready for your first tech job.", "Treinamento prático de TI: hardware, redes, segurança, nuvem e código. Grátis, offline e pronto para o seu primeiro emprego em tecnologia.", "Formación práctica en TI: hardware, redes, seguridad, nube y código. Gratis, sin conexión y lista para tu primer trabajo en tecnología."], learner: ["Learner", "Estudante", "Estudiante"], colour: ["Color", "Cor", "Color"],
+    tagline: ["Hands-on IT training: hardware, networks, security, cloud and code. Free, offline and ready for your first tech job.", "Treinamento prático de TI: hardware, redes, segurança, nuvem e código. Grátis, offline e pronto para o seu primeiro emprego em tecnologia.", "Formación práctica en TI: hardware, redes, seguridad, nube y código. Gratis, sin conexión y lista para tu primer trabajo en tecnología."], learner: ["Learner", "Estudante", "Estudiante"], color: ["Color", "Cor", "Color"],
     pick: ["Profile color", "Cor do perfil", "Color del perfil"], yourName: ["Your name", "Seu nome", "Tu nombre"], sfx: ["Sound effects", "Efeitos sonoros", "Efectos de sonido"], music: ["Music", "Música", "Música"],
     level: ["Level", "Nível", "Nivel"], lvShort: ["Lv", "Nv", "Nv"], toNext: ["XP to next level", "XP para o próximo nível", "XP para el siguiente nivel"],
     lvUp: ["Level up", "Novo nível", "Nuevo nivel"], youAre: ["New rank", "Novo cargo", "Nuevo rango"], keep: ["Keep going", "Continue", "Sigue así"], awesome: ["Continue", "Continuar", "Continuar"],
@@ -14,7 +14,7 @@
     soundHelp: ["🔇 No sound? Turn your device volume up and make sure the silent switch is off. In some app previews sound is blocked: open TechQuest in its own browser tab or install it.", "🔇 Sem som? Aumente o volume e confira se o modo silencioso está desligado. Em algumas pré-visualizações o som é bloqueado: abra o TechQuest numa aba própria ou instale.", "🔇 ¿Sin sonido? Sube el volumen y revisa que el modo silencio esté apagado. En algunas vistas previas el sonido está bloqueado: abre TechQuest en su propia pestaña o instálalo."],
     testSnd: ["🔊 Test sound", "🔊 Testar som", "🔊 Probar sonido"],
   };
-  const AVATARS = UIC.avKeys; // Beta v1.2: profile colours with initials instead of cartoon animals
+  const AVATARS = UIC.avKeys; // Beta v1.2: profile colors with initials instead of cartoon animals
   const RANKS = [[1, 'star', ["Trainee", "Trainee", "Aprendiz"]], [3, 'headset', ["Help Desk Tier 1", "Suporte Nível 1", "Soporte Nivel 1"]], [5, 'cpu', ["Technician", "Técnico", "Técnico"]], [7, 'network', ["Specialist", "Especialista", "Especialista"]], [9, 'gear', ["Administrator", "Administrador", "Administrador"]], [11, 'code', ["Engineer", "Engenheiro", "Ingeniero"]], [13, 'award', ["Architect", "Arquiteto", "Arquitecto"]]];
   const need = n => 25 * n * (n - 1);
   const levelOf = xp => { let n = 1; while (xp >= need(n + 1)) n++; return n; };
@@ -105,7 +105,7 @@
       const head = `<div class="sp-bot">${UIC.logo(72)}</div><h1 class="sp-title">TechQuest</h1>`;
       if (stage === 'profile') {
         d.innerHTML = `<div class="sp-card sp-step">${head}<p class="sp-steps"><span class="on"></span><span></span></p>
-          <div class="sp-sec"><b>${A.t(G.pick)}</b><div class="sp-avs">${AVATARS.map(a => `<button class="sp-av ${UIC.avKey(S.avatar) === a ? 'on' : ''}" data-av="${a}" aria-label="${A.t(G.colour)} ${a.slice(1)}">${UIC.avatar(a, S.name, 34)}</button>`).join('')}</div></div>
+          <div class="sp-sec"><b>${A.t(G.pick)}</b><div class="sp-avs">${AVATARS.map(a => `<button class="sp-av ${UIC.avKey(S.avatar) === a ? 'on' : ''}" data-av="${a}" aria-label="${A.t(G.color)} ${a.slice(1)}">${UIC.avatar(a, S.name, 34)}</button>`).join('')}</div></div>
           <div class="sp-sec"><label for="sp-name"><b>${A.t(G.yourName)}</b></label><input id="sp-name" class="sp-name" maxlength="30" value="${A.esc(S.name || '')}" autocomplete="off" placeholder="${A.esc(A.t(['Your first name (optional)', 'Seu primeiro nome (opcional)', 'Tu nombre (opcional)']))}"></div>
           <div class="sp-row"><div class="sp-langs">${['en', 'pt', 'es'].map(l => `<button type="button" data-l="${l}" class="${S.lang === l ? 'on' : ''}" aria-pressed="${S.lang === l}">${l.toUpperCase()}</button>`).join('')}</div>
           <label class="sp-tg"><input type="checkbox" class="sp-sfx" ${S.sound ? 'checked' : ''}> ${A.t(G.sfx)}</label><label class="sp-tg"><input type="checkbox" class="sp-mus" ${S.music ? 'checked' : ''}> ${A.t(G.music)}</label></div>
@@ -202,7 +202,7 @@
     $app.innerHTML = `<div class="wrap"><div class="crumb"><button data-go="home">${UIC('home', 16)} ${A.u('home')}</button> › <span>${A.t(G.trophT)}</span></div><h1>${A.t(G.trophT)}</h1>
       ${playerCard(A)}
       ${V9.skillsLink ? `<div class="panel skr-cta"><b>${A.esc(A.t(V9.SKILLS_L.open))}</b><p class="muted">${A.esc(A.t(V9.SKILLS_L.openD))}</p>${V9.skillsLink(A)}</div>` : ''}
-      <div class="panel" style="margin-bottom:20px"><b>${A.t(G.pick)}</b><div class="sp-avs">${AVATARS.map(a => `<button class="sp-av ${UIC.avKey(S.avatar) === a ? 'on' : ''}" data-av="${a}" aria-label="${A.t(G.colour)} ${a.slice(1)}">${UIC.avatar(a, S.name, 34)}</button>`).join('')}</div></div>
+      <div class="panel" style="margin-bottom:20px"><b>${A.t(G.pick)}</b><div class="sp-avs">${AVATARS.map(a => `<button class="sp-av ${UIC.avKey(S.avatar) === a ? 'on' : ''}" data-av="${a}" aria-label="${A.t(G.color)} ${a.slice(1)}">${UIC.avatar(a, S.name, 34)}</button>`).join('')}</div></div>
       <h2>${A.t(G.stats)}</h2><div class="stat-grid">${[[UIC('bookOpen', 26), st.mods + ' / ' + st.total, G.sMods], [UIC('lab', 26), st.tries + ' / ' + st.totalTries, G.sTries], [UIC('play', 26), st.vids, G.sVids], [UIC('arcade', 26), st.games, G.sGames], [UIC('flame', 26), st.streak, G.sStreak]].map(x => `<div class="stat"><span>${x[0]}</span><b>${x[1]}</b><small>${A.t(x[2])}</small></div>`).join('')}</div>
       <h2>${A.t(G.badges)} <small>${got} / ${list.length}</small></h2><div class="bdg-grid">${list.map(b => { const on = S.badges[b.id]; return `<div class="bdg ${on ? 'on' : ''}"><span class="bdg-ic">${on ? GAME_IC(b.icon) : UIC('lock', 26)}</span><b>${A.esc(A.t(b.name))}</b><small>${A.esc(A.t(b.desc))}</small>${on ? `<small class="bdg-d">✅ ${on}</small>` : ''}</div>`; }).join('')}</div></div>`;
     $app.querySelectorAll('[data-av]').forEach(b => b.onclick = () => { S.avatar = b.dataset.av; A.save(); A.play('pop'); A.renderTop(); trophies($app, A); A.bindGo($app); });

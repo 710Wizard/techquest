@@ -249,7 +249,7 @@ def v7_ch04_start(L):
              ('violet', T('Business case', 'Caso de negócio', 'Caso de negocio'), T('options, costs,\nbenefits, risks', 'opções, custos,\nbenefícios, riscos', 'opciones, costos,\nbeneficios, riesgos')),
              ('blue', T('Approval', 'Aprovação', 'Aprobación'), T('portfolio or\nsponsor decides', 'portfólio ou\npatrocinador decide', 'portafolio o\npatrocinador decide')),
              ('green', T('Charter', 'Termo de abertura', 'Acta'), T('authorizes the\nproject and the PM', 'autoriza o projeto\ne o GP', 'autoriza el\nproyecto y al GP')),
-             ('amber', T('Stakeholders', 'Partes interessadas', 'Interesados'), T('identify, analyse,\nplan engagement', 'identificar, analisar,\nplanejar o engajamento', 'identificar, analizar,\nplanificar la implicación')),
+             ('amber', T('Stakeholders', 'Partes interessadas', 'Interesados'), T('identify, analyze,\nplan engagement', 'identificar, analisar,\nplanejar o engajamento', 'identificar, analizar,\nplanificar la implicación')),
              ('rose', T('Kickoff', 'Kickoff', 'Kickoff'), T('align everyone and\nstart the work', 'alinhar todos e\ncomeçar o trabalho', 'alinear a todos y\nempezar el trabajo'))]
     b = _flow6(b, steps, L, h=190)
     b += text(W / 2, 292, T('Initiation answers: why are we doing this, what will we deliver, who decides and who is affected?', 'A iniciação responde: por que fazemos isso, o que vamos entregar, quem decide e quem é afetado?', 'El inicio responde: ¿por qué lo hacemos, qué entregaremos, quién decide y a quién afecta?')[L], 11, 700, MUTED)
@@ -346,7 +346,7 @@ def v7_ch05_reqs(L):
 def v7_ch05_wbs(L):
     title = T('A work breakdown structure (WBS)', 'Uma estrutura analítica do projeto (EAP)', 'Una estructura de desglose del trabajo (EDT)')[L]
     W, H = 920, 430; b = text(W / 2, 30, title, 19, 700)
-    b += box(330, 50, 260, 46, 'slate', 10) + text(460, 79, T('1 Distribution centre IT', '1 TI do centro de distribuição', '1 TI del centro de distribución')[L], 13, 800, C['slate'][1])
+    b += box(330, 50, 260, 46, 'slate', 10) + text(460, 79, T('1 Distribution center IT', '1 TI do centro de distribuição', '1 TI del centro de distribución')[L], 13, 800, C['slate'][1])
     cols = [('blue', T('1.1 Network', '1.1 Rede', '1.1 Red'), [T('1.1.1 Design', '1.1.1 Desenho', '1.1.1 Diseño'), T('1.1.2 Cabling', '1.1.2 Cabeamento', '1.1.2 Cableado'), T('1.1.3 Wi-Fi', '1.1.3 Wi-Fi', '1.1.3 Wifi')]),
             ('violet', T('1.2 Warehouse system', '1.2 Sistema de armazém', '1.2 Sistema de almacén'), [T('1.2.1 Configuration', '1.2.1 Configuração', '1.2.1 Configuración'), T('1.2.2 Data load', '1.2.2 Carga de dados', '1.2.2 Carga de datos'), T('1.2.3 Integration', '1.2.3 Integração', '1.2.3 Integración')]),
             ('green', T('1.3 Devices', '1.3 Dispositivos', '1.3 Dispositivos'), [T('1.3.1 Scanners', '1.3.1 Leitores', '1.3.1 Escáneres'), T('1.3.2 Label printers', '1.3.2 Impressoras de etiqueta', '1.3.2 Impresoras de etiquetas'), T('1.3.3 Workstations', '1.3.3 Estações', '1.3.3 Puestos')]),
@@ -919,7 +919,7 @@ def v7_ch09_closure(L):
         b += box(x, 64, w, 200, col, 12) + text(x + w / 2, 94, str(i + 1), 20, 800, C[col][1]) + text(x + w / 2, 124, nm[L], 12.5, 800, C[col][1], wrapn=14) + text(x + w / 2, 182, d[L], 10.5, 700, INK, wrapn=18)
         if i < n - 1:
             b += arrow(x + w, 164, x + w + 10, 164)
-    b += text(W / 2, 300, T('Projects that are cancelled early still need closure: record why, what was delivered and what was learned.', 'Projetos cancelados antes do fim também precisam de encerramento: registre por quê, o que foi entregue e o que se aprendeu.', 'Los proyectos cancelados antes de tiempo también necesitan cierre: registre por qué, qué se entregó y qué se aprendió.')[L], 12, 800, INK, wrapn=110)
+    b += text(W / 2, 300, T('Projects that are canceled early still need closure: record why, what was delivered and what was learned.', 'Projetos cancelados antes do fim também precisam de encerramento: registre por quê, o que foi entregue e o que se aprendeu.', 'Los proyectos cancelados antes de tiempo también necesitan cierre: registre por qué, qué se entregó y qué se aprendió.')[L], 12, 800, INK, wrapn=110)
     b += text(W / 2, 360, T('Benefits are usually measured after closure, by the business owner named in the business case.', 'Os benefícios costumam ser medidos depois do encerramento, pelo dono do negócio indicado no caso de negócio.', 'Los beneficios suelen medirse después del cierre, por el dueño del negocio indicado en el caso de negocio.')[L], 11.5, 700, MUTED)
     return svg(W, H, b, title)
 
@@ -1330,7 +1330,7 @@ def v7_ch13_vision(L):
         b += text(300, y + 24, nm, 13.5, 800, C[col][1]) + text(300, y + 44, d[L], 10.5, 700, INK)
         b += text(640, y + 34, ex[L], 10.8, 700, INK, anchor='start', wrapn=38)
         b += f"<line x1='{x + w + 6}' y1='{y + 29}' x2='632' y2='{y + 29}' stroke='{LINE}' stroke-dasharray='3 3'/>"
-    b += text(W / 2, 410, T('Each level answers "why" for the level below it. Measure outcomes (behaviour, value), not just outputs (features shipped).', 'Cada nível responde ao "por quê" do nível abaixo. Meça resultados (comportamento, valor), não só entregas (funcionalidades lançadas).', 'Cada nivel responde al "por qué" del nivel inferior. Mida resultados (comportamiento, valor), no solo entregables (funcionalidades publicadas).')[L], 11.5, 800, INK, wrapn=120)
+    b += text(W / 2, 410, T('Each level answers "why" for the level below it. Measure outcomes (behavior, value), not just outputs (features shipped).', 'Cada nível responde ao "por quê" do nível abaixo. Meça resultados (comportamento, valor), não só entregas (funcionalidades lançadas).', 'Cada nivel responde al "por qué" del nivel inferior. Mida resultados (comportamiento, valor), no solo entregables (funcionalidades publicadas).')[L], 11.5, 800, INK, wrapn=120)
     return svg(W, H, b, title)
 
 
@@ -1418,7 +1418,7 @@ def v7_ch13_elicit(L):
         x = 30 + (i % 3) * 292; y = 54 + (i // 3) * 104
         b += box(x, y, 276, 92, col, 12) + text(x + 138, y + 32, n[L], 13.5, 800, C[col][1] if col != 'slate' else INK) + text(x + 138, y + 58, d[L], 11, 700, INK, wrapn=40)
     b += text(W / 2, 384, T('Combine techniques: people describe what they think they do; observation shows what they actually do.', 'Combine técnicas: as pessoas descrevem o que acham que fazem; a observação mostra o que de fato fazem.', 'Combine técnicas: la gente describe lo que cree que hace; la observación muestra lo que hace de verdad.')[L], 11.5, 800, INK, wrapn=120)
-    b += text(W / 2, 410, T('Then analyse, document, validate with stakeholders and manage changes.', 'Depois analise, documente, valide com as partes interessadas e gerencie as mudanças.', 'Después analice, documente, valide con los interesados y gestione los cambios.')[L], 11, 700, MUTED)
+    b += text(W / 2, 410, T('Then analyze, document, validate with stakeholders and manage changes.', 'Depois analise, documente, valide com as partes interessadas e gerencie as mudanças.', 'Después analice, documente, valide con los interesados y gestione los cambios.')[L], 11, 700, MUTED)
     return svg(W, H, b, title)
 
 
@@ -1611,7 +1611,7 @@ def v7_ch15_adm(L):
              ('blue', 'C–D', T('data, application and technology baseline, target and gaps', 'dados, aplicações e tecnologia: atual, alvo e lacunas', 'datos, aplicaciones y tecnología: actual, objetivo y brechas')),
              ('teal', 'E–F', T('group work into projects; roadmap and transition architectures', 'agrupar o trabalho em projetos; roadmap e arquiteturas de transição', 'agrupar el trabajo en proyectos; hoja de ruta y arquitecturas de transición')),
              ('amber', 'G–H', T('make sure projects follow the architecture; manage changes', 'garantir que os projetos sigam a arquitetura; gerenciar mudanças', 'asegurar que los proyectos siguen la arquitectura; gestionar cambios')),
-             ('rose', T('Centre', 'Centro', 'Centro'), T('requirements are managed throughout every phase', 'os requisitos são gerenciados em todas as fases', 'los requisitos se gestionan en todas las fases'))]
+             ('rose', T('Center', 'Centro', 'Centro'), T('requirements are managed throughout every phase', 'os requisitos são gerenciados em todas as fases', 'los requisitos se gestionan en todas las fases'))]
     for i, (col, k, d) in enumerate(notes):
         y = 72 + i * 70
         kk = k if isinstance(k, str) else k[L]
@@ -1723,7 +1723,7 @@ def v7_ch16_pillars(L):
     title = T('Well-architected design: six pillars', 'Design bem arquitetado: seis pilares', 'Diseño bien arquitecturado: seis pilares')[L]
     W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
     p = [('slate', T('Operational excellence', 'Excelência operacional', 'Excelencia operativa'), T('automate operations, monitor, learn from failures, small reversible changes', 'automatizar a operação, monitorar, aprender com falhas, mudanças pequenas e reversíveis', 'automatizar operaciones, monitorizar, aprender de los fallos, cambios pequeños y reversibles')),
-         ('rose', T('Security', 'Segurança', 'Seguridad'), T('identity first, least privilege, encryption, traceability, defence in depth', 'identidade primeiro, menor privilégio, criptografia, rastreabilidade, defesa em profundidade', 'identidad primero, mínimo privilegio, cifrado, trazabilidad, defensa en profundidad')),
+         ('rose', T('Security', 'Segurança', 'Seguridad'), T('identity first, least privilege, encryption, traceability, defense in depth', 'identidade primeiro, menor privilégio, criptografia, rastreabilidade, defesa em profundidade', 'identidad primero, mínimo privilegio, cifrado, trazabilidad, defensa en profundidad')),
          ('blue', T('Reliability', 'Confiabilidade', 'Fiabilidad'), T('redundancy across zones, automatic recovery, tested backups and DR', 'redundância entre zonas, recuperação automática, backups e DR testados', 'redundancia entre zonas, recuperación automática, copias y DR probadas')),
          ('violet', T('Performance efficiency', 'Eficiência de desempenho', 'Eficiencia del rendimiento'), T('right resource types, scale horizontally, caching, measure and adjust', 'tipos certos de recurso, escalar horizontalmente, cache, medir e ajustar', 'tipos de recurso adecuados, escalar horizontalmente, caché, medir y ajustar')),
          ('green', T('Cost optimization', 'Otimização de custos', 'Optimización de costos'), T('pay for what you use, right-size, commit for steady load, tag and review', 'pagar pelo que usa, dimensionar certo, compromisso para carga estável, etiquetar e revisar', 'pagar por lo que se usa, dimensionar bien, compromiso para carga estable, etiquetar y revisar')),
@@ -1819,14 +1819,14 @@ FIGS.update({'v7-ch16-process': v7_ch16_process, 'v7-ch16-pillars': v7_ch16_pill
 
 # ---------------------------------------------------------------- Chapter 17: Security, data and integration architecture
 def v7_ch17_zerotrust(L):
-    title = T('Zero trust and defence in depth', 'Zero trust e defesa em profundidade', 'Confianza cero y defensa en profundidad')[L]
+    title = T('Zero trust and defense in depth', 'Zero trust e defesa em profundidade', 'Confianza cero y defensa en profundidad')[L]
     W, H = 920, 440; b = text(W / 2, 30, title, 19, 700)
     layers = [('slate', T('Policies, training, governance', 'Políticas, treinamento, governança', 'Políticas, formación, gobierno')), ('amber', T('Identity and access', 'Identidade e acesso', 'Identidad y acceso')), ('blue', T('Network segmentation', 'Segmentação da rede', 'Segmentación de la red')),
               ('teal', T('Endpoints and workloads', 'Endpoints e cargas', 'Endpoints y cargas')), ('violet', T('Application', 'Aplicação', 'Aplicación')), ('rose', T('Data', 'Dados', 'Datos'))]
     for i, (col, n) in enumerate(layers):
         r = 170 - i * 26
         b += f"<rect x='{220 - r}' y='{230 - r}' width='{2 * r}' height='{2 * r - 20}' rx='{14}' fill='{C[col][0]}' stroke='{C[col][1]}' stroke-width='1.6'/>" + text(220, 230 - r + 18, n[L], 11, 800, C[col][1] if col != 'slate' else INK)
-    b += text(220, 418, T('Defence in depth: if one layer fails, the next still protects', 'Defesa em profundidade: se uma camada falhar, a próxima ainda protege', 'Defensa en profundidad: si falla una capa, la siguiente sigue protegiendo')[L], 11, 800, INK, wrapn=48)
+    b += text(220, 418, T('Defense in depth: if one layer fails, the next still protects', 'Defesa em profundidade: se uma camada falhar, a próxima ainda protege', 'Defensa en profundidad: si falla una capa, la siguiente sigue protegiendo')[L], 11, 800, INK, wrapn=48)
     b += text(680, 66, T('Zero trust: never trust, always verify', 'Zero trust: nunca confie, sempre verifique', 'Confianza cero: nunca confíe, verifique siempre')[L], 14, 800, INK)
     pr = [('amber', T('Verify explicitly', 'Verificar explicitamente', 'Verificar explícitamente'), T('every request: user, device health, location, risk', 'cada requisição: usuário, saúde do dispositivo, local, risco', 'cada petición: usuario, estado del dispositivo, ubicación, riesgo')),
           ('blue', T('Least privilege', 'Menor privilégio', 'Mínimo privilegio'), T('just enough access, just in time', 'acesso só o necessário, só quando preciso', 'acceso justo y necesario, solo cuando hace falta')),
@@ -1866,7 +1866,7 @@ def v7_ch17_identity(L):
 def v7_ch17_data(L):
     title = T('A modern data platform', 'Uma plataforma de dados moderna', 'Una plataforma de datos moderna')[L]
     W, H = 920, 440; b = text(W / 2, 30, title, 19, 700)
-    src = [T('enrolment (OLTP)', 'matrícula (OLTP)', 'matrícula (OLTP)'), T('learning platform', 'plataforma de ensino', 'plataforma de aprendizaje'), T('finance', 'financeiro', 'finanzas'), T('files and logs', 'arquivos e logs', 'archivos y registros')]
+    src = [T('enrollment (OLTP)', 'matrícula (OLTP)', 'matrícula (OLTP)'), T('learning platform', 'plataforma de ensino', 'plataforma de aprendizaje'), T('finance', 'financeiro', 'finanzas'), T('files and logs', 'arquivos e logs', 'archivos y registros')]
     b += text(100, 62, T('Sources', 'Fontes', 'Fuentes')[L], 12.5, 800, INK)
     for i, s in enumerate(src):
         b += f"<rect x='30' y='{74 + i * 50}' width='140' height='40' rx='8' fill='{C['slate'][0]}' stroke='{C['slate'][1]}'/>" + text(100, 98 + i * 50, s[L], 10.5, 700, INK)
@@ -1917,7 +1917,7 @@ def v7_ch17_gov(L):
         if i < 5:
             b += arrow(x + 120, 336, x + 145, 336)
     b += text(W / 2, 390, T('Privacy by design (LGPD): collect only what is needed, for a stated purpose, with a legal basis;', 'Privacidade desde a concepção (LGPD): coletar só o necessário, com finalidade declarada e base legal;', 'Privacidad desde el diseño (LGPD): recoger solo lo necesario, con una finalidad declarada y una base legal;')[L], 11, 800, INK)
-    b += text(W / 2, 410, T('protect it at every stage, honour data subjects\' rights, and delete it when the purpose ends.', 'proteger em cada etapa, respeitar os direitos dos titulares e eliminar quando a finalidade acabar.', 'protegerlos en cada etapa, respetar los derechos de los titulares y eliminarlos cuando acabe la finalidad.')[L], 11, 800, INK)
+    b += text(W / 2, 410, T('protect it at every stage, honor data subjects\' rights, and delete it when the purpose ends.', 'proteger em cada etapa, respeitar os direitos dos titulares e eliminar quando a finalidade acabar.', 'protegerlos en cada etapa, respetar los derechos de los titulares y eliminarlos cuando acabe la finalidad.')[L], 11, 800, INK)
     return svg(W, H, b, title)
 
 
@@ -1945,7 +1945,7 @@ def v7_ch17_integration(L):
     b += f"<circle cx='460' cy='200' r='40' fill='#ffffff' stroke='{C['amber'][1]}' stroke-width='2'/>" + text(460, 196, T('integration', 'integração', 'integración')[L], 10, 800, C['amber'][1]) + text(460, 210, 'hub', 10, 800, C['amber'][1])
     b += text(460, 320, T('central, but can become a bottleneck', 'central, mas pode virar gargalo', 'central, pero puede ser un cuello de botella')[L], 10.5, 800, INK)
     b += box(620, 50, 280, 290, 'green', 12) + text(760, 74, T('API-led and events', 'APIs e eventos', 'API y eventos')[L], 13.5, 800, C['green'][1])
-    lay = [(T('experience APIs', 'APIs de experiência', 'API de experiencia'), 'app · portal'), (T('process APIs', 'APIs de processo', 'API de proceso'), T('enrol student', 'matricular aluno', 'matricular alumno')[L]), (T('system APIs', 'APIs de sistema', 'API de sistema'), 'ERP · LMS · CRM')]
+    lay = [(T('experience APIs', 'APIs de experiência', 'API de experiencia'), 'app · portal'), (T('process APIs', 'APIs de processo', 'API de proceso'), T('enroll student', 'matricular aluno', 'matricular alumno')[L]), (T('system APIs', 'APIs de sistema', 'API de sistema'), 'ERP · LMS · CRM')]
     for i, (n, d) in enumerate(lay):
         y = 92 + i * 56
         b += f"<rect x='640' y='{y}' width='240' height='46' rx='8' fill='#ffffff' stroke='{C['green'][1]}'/>" + text(760, y + 20, n[L], 11, 800, C['green'][1]) + text(760, y + 36, d, 10, 700, INK)
@@ -2306,7 +2306,7 @@ def v7_ch20_scenario(L):
     st = [('blue', T('1. Read the last line', '1. Leia a última linha', '1. Lea la última línea'), T('What exactly is asked: FIRST, NEXT, BEST, MOST likely?', 'O que exatamente se pede: PRIMEIRO, PRÓXIMO, MELHOR, MAIS provável?', '¿Qué se pide exactamente: PRIMERO, SIGUIENTE, MEJOR, MÁS probable?')),
           ('teal', T('2. Find the context', '2. Encontre o contexto', '2. Encuentre el contexto'), T('your role, the phase, the approach (predictive or agile), the constraint', 'o seu papel, a fase, a abordagem (preditiva ou ágil), a restrição', 'su rol, la fase, el enfoque (predictivo o ágil), la restricción')),
           ('amber', T('3. Eliminate', '3. Elimine', '3. Descarte'), T('remove answers that break the rules, skip steps or are out of your role', 'tire respostas que violam regras, pulam etapas ou fogem do seu papel', 'quite respuestas que rompen reglas, saltan pasos o no son de su rol')),
-          ('green', T('4. Choose the best', '4. Escolha a melhor', '4. Elija la mejor'), T('often: analyse before acting, talk to people, follow the process', 'muitas vezes: analise antes de agir, converse com as pessoas, siga o processo', 'a menudo: analice antes de actuar, hable con las personas, siga el proceso')),
+          ('green', T('4. Choose the best', '4. Escolha a melhor', '4. Elija la mejor'), T('often: analyze before acting, talk to people, follow the process', 'muitas vezes: analise antes de agir, converse com as pessoas, siga o processo', 'a menudo: analice antes de actuar, hable con las personas, siga el proceso')),
           ('violet', T('5. Flag and move on', '5. Marque e siga', '5. Marque y siga'), T('do not lose minutes; come back at the end', 'não perca minutos; volte no fim', 'no pierda minutos; vuelva al final'))]
     for i, (col, n, d) in enumerate(st):
         x = 30 + i * 176

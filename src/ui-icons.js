@@ -64,7 +64,7 @@
   UIC.has = n => !!P[n];
   // Brand mark: a terminal prompt in a rounded square (replaces the cartoon robot in the top bar and start screen)
   UIC.logo = (s) => `<svg class="tq-logo" width="${s || 34}" height="${s || 34}" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="tqLg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3B82F6"/><stop offset="1" stop-color="#1E3A8A"/></linearGradient></defs><rect width="40" height="40" rx="11" fill="url(#tqLg)"/><path d="m11 14 6 6-6 6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 27h9" stroke="#5EEAD4" stroke-width="3" stroke-linecap="round"/></svg>`;
-  // Profile avatars: colour + initials (no cartoon animals). Old emoji avatars map to a colour.
+  // Profile avatars: color + initials (no cartoon animals). Old emoji avatars map to a color.
   const AVC = { a1: ['#2563EB', '#1E3A8A'], a2: ['#0EA5E9', '#0369A1'], a3: ['#14B8A6', '#0F766E'], a4: ['#22C55E', '#15803D'], a5: ['#84CC16', '#4D7C0F'], a6: ['#F59E0B', '#B45309'], a7: ['#F97316', '#C2410C'], a8: ['#EF4444', '#B91C1C'], a9: ['#EC4899', '#BE185D'], a10: ['#A855F7', '#7E22CE'], a11: ['#6366F1', '#4338CA'], a12: ['#64748B', '#334155'] };
   const OLD = ['🤖', '🦊', '🐼', '🐱', '🐸', '🦄', '🐧', '👾', '🦖', '🐙', '🦉', '🚀'];
   UIC.avKeys = Object.keys(AVC);

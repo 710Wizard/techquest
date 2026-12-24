@@ -48,7 +48,7 @@ def v5_ch01_stack(L):
     for i, (col, n, d) in enumerate(plats):
         x = 30 + i * 290
         b += box(x, 330, 280, 100, 'green', 12) + text(x + 140, 360, n, 13, 800, C['green'][1]) + text(x + 140, 388, d[L], 11, 700, INK)
-    b += text(W / 2, 466, T('Admin centres: entra.microsoft.com · intune.microsoft.com · security.microsoft.com. Automation: Microsoft Graph and PowerShell.', 'Centros de administração: entra.microsoft.com · intune.microsoft.com · security.microsoft.com. Automação: Microsoft Graph e PowerShell.', 'Centros de administración: entra.microsoft.com · intune.microsoft.com · security.microsoft.com. Automatización: Microsoft Graph y PowerShell.')[L], 11, 700, MUTED)
+    b += text(W / 2, 466, T('Admin centers: entra.microsoft.com · intune.microsoft.com · security.microsoft.com. Automation: Microsoft Graph and PowerShell.', 'Centros de administração: entra.microsoft.com · intune.microsoft.com · security.microsoft.com. Automação: Microsoft Graph e PowerShell.', 'Centros de administración: entra.microsoft.com · intune.microsoft.com · security.microsoft.com. Automatización: Microsoft Graph y PowerShell.')[L], 11, 700, MUTED)
     return svg(W, H, b, title)
 
 
@@ -120,7 +120,7 @@ FIGS.update({'v5-ch01-shift': v5_ch01_shift, 'v5-ch01-stack': v5_ch01_stack, 'v5
 def v5_ch02_tenant(L):
     title = T('Inside a Microsoft Entra tenant', 'Por dentro de um locatário do Microsoft Entra', 'Dentro de un inquilino de Microsoft Entra')[L]
     W, H = 920, 470; b = text(W / 2, 30, title, 19, 700)
-    b += box(30, 52, 860, 380, 'violet', 16) + text(460, 80, T('Tenant: one organisation · tenant ID (GUID) · techquestlab.onmicrosoft.com + verified custom domains', 'Locatário: uma organização · ID do locatário (GUID) · techquestlab.onmicrosoft.com + domínios personalizados verificados', 'Inquilino: una organización · ID de inquilino (GUID) · techquestlab.onmicrosoft.com + dominios personalizados verificados')[L], 12, 800, C['violet'][1])
+    b += box(30, 52, 860, 380, 'violet', 16) + text(460, 80, T('Tenant: one organization · tenant ID (GUID) · techquestlab.onmicrosoft.com + verified custom domains', 'Locatário: uma organização · ID do locatário (GUID) · techquestlab.onmicrosoft.com + domínios personalizados verificados', 'Inquilino: una organización · ID de inquilino (GUID) · techquestlab.onmicrosoft.com + dominios personalizados verificados')[L], 12, 800, C['violet'][1])
     items = [('blue', T('Users', 'Usuários', 'Usuarios'), T('members and guests\ncloud-only or synced', 'membros e convidados\nsó na nuvem ou sincronizados', 'miembros e invitados\nsolo nube o sincronizados')),
              ('teal', T('Groups', 'Grupos', 'Grupos'), T('security · Microsoft 365\nassigned or dynamic', 'segurança · Microsoft 365\natribuídos ou dinâmicos', 'seguridad · Microsoft 365\nasignados o dinámicos')),
              ('amber', T('Devices', 'Dispositivos', 'Dispositivos'), T('joined · hybrid joined\nregistered', 'ingressados · híbridos\nregistrados', 'unidos · híbridos\nregistrados')),
@@ -130,7 +130,7 @@ def v5_ch02_tenant(L):
     for i, (col, n, d) in enumerate(items):
         x = 60 + (i % 3) * 270; y = 104 + (i // 3) * 130
         b += box(x, y, 250, 110, col, 12) + text(x + 125, y + 32, n[L], 14, 800, C[col][1]) + text(x + 125, y + 62, d[L], 11, 700, INK)
-    b += box(60, 370, 790, 46, 'slate', 10) + text(455, 398, T('Settings: tenant properties · company branding · user, group, device and external collaboration settings · licences', 'Configurações: propriedades do locatário · identidade visual · usuários, grupos, dispositivos e colaboração externa · licenças', 'Ajustes: propiedades del inquilino · personalización de marca · usuarios, grupos, dispositivos y colaboración externa · licencias')[L], 11, 700, INK)
+    b += box(60, 370, 790, 46, 'slate', 10) + text(455, 398, T('Settings: tenant properties · company branding · user, group, device and external collaboration settings · licenses', 'Configurações: propriedades do locatário · identidade visual · usuários, grupos, dispositivos e colaboração externa · licenças', 'Ajustes: propiedades del inquilino · personalización de marca · usuarios, grupos, dispositivos y colaboración externa · licencias')[L], 11, 700, INK)
     b += text(W / 2, 455, T('Editions: Free · P1 (Conditional Access, dynamic groups) · P2 (ID Protection, PIM) · ID Governance add-on', 'Edições: Free · P1 (Acesso Condicional, grupos dinâmicos) · P2 (ID Protection, PIM) · complemento ID Governance', 'Ediciones: Free · P1 (acceso condicional, grupos dinámicos) · P2 (ID Protection, PIM) · complemento ID Governance')[L], 11, 700, MUTED)
     return svg(W, H, b, title)
 
@@ -164,7 +164,7 @@ def v5_ch02_roles(L):
             ('amber', 'Conditional Access Administrator', T('Conditional Access policies', 'políticas de Acesso Condicional', 'directivas de acceso condicional')),
             ('blue', 'Helpdesk Administrator', T('passwords of non-admins, invalidate sessions', 'senhas de não administradores, invalidar sessões', 'contraseñas de no administradores, invalidar sesiones')),
             ('blue', 'Groups Administrator', T('groups and group settings', 'grupos e configurações de grupos', 'grupos y ajustes de grupos')),
-            ('blue', 'License Administrator', T('licence assignments, usage location', 'atribuição de licenças, local de uso', 'asignación de licencias, ubicación de uso')),
+            ('blue', 'License Administrator', T('license assignments, usage location', 'atribuição de licenças, local de uso', 'asignación de licencias, ubicación de uso')),
             ('green', 'Global Reader', T('read everything, change nothing', 'lê tudo, não altera nada', 'lee todo, no cambia nada'))]
     for i, (col, n, d) in enumerate(rows):
         y = 56 + i * 40
@@ -187,7 +187,7 @@ def v5_ch02_au(L):
         b += box(x + 16, 198, 228, 70, col, 8) + text(x + 130, 226, r[L], 11, 700, INK)
         b += box(x + 16, 284, 228, 80, 'slate', 8) + text(x + 130, 316, m[L], 11, 700, INK)
     b += text(W / 2, 410, T('Adding a group to an AU scopes the group itself, not its members. AUs cannot be nested.', 'Adicionar um grupo a uma UA dá escopo ao grupo, não aos membros. UAs não podem ser aninhadas.', 'Añadir un grupo a una UA da ámbito sobre el grupo, no sobre sus miembros. Las UA no se pueden anidar.')[L], 12, 800, INK)
-    b += text(W / 2, 434, T('Licence: Entra ID P1 for each AU administrator (and for members of dynamic AUs).', 'Licença: Entra ID P1 para cada administrador de UA (e para membros de UAs dinâmicas).', 'Licencia: Entra ID P1 para cada administrador de UA (y para miembros de UA dinámicas).')[L], 11, 700, MUTED)
+    b += text(W / 2, 434, T('License: Entra ID P1 for each AU administrator (and for members of dynamic AUs).', 'Licença: Entra ID P1 para cada administrador de UA (e para membros de UAs dinâmicas).', 'Licencia: Entra ID P1 para cada administrador de UA (y para miembros de UA dinámicas).')[L], 11, 700, MUTED)
     return svg(W, H, b, title)
 
 
@@ -227,7 +227,7 @@ def v5_ch03_hybrid(L):
     b += text(460, 246, T('objects every 30 min (Connect)', 'objetos a cada 30 min (Connect)', 'objetos cada 30 min (Connect)')[L], 10, 700, MUTED) + text(460, 266, T('password hashes every 2 min', 'hashes de senha a cada 2 min', 'hashes de contraseña cada 2 min')[L], 10, 700, MUTED)
     b += arrow(290, 210, 330, 210) + arrow(590, 210, 630, 210)
     b += box(630, 70, 260, 280, 'violet', 14) + text(760, 98, 'Microsoft Entra ID', 14, 800, C['violet'][1])
-    for i, t in enumerate([T('synchronised users', 'usuários sincronizados', 'usuarios sincronizados'), T('groups and devices', 'grupos e dispositivos', 'grupos y dispositivos'), T('Microsoft 365, SaaS apps', 'Microsoft 365, apps SaaS', 'Microsoft 365, apps SaaS'), T('Conditional Access, MFA', 'Acesso Condicional, MFA', 'acceso condicional, MFA')]):
+    for i, t in enumerate([T('synchronized users', 'usuários sincronizados', 'usuarios sincronizados'), T('groups and devices', 'grupos e dispositivos', 'grupos y dispositivos'), T('Microsoft 365, SaaS apps', 'Microsoft 365, apps SaaS', 'Microsoft 365, apps SaaS'), T('Conditional Access, MFA', 'Acesso Condicional, MFA', 'acceso condicional, MFA')]):
         b += box(650, 116 + i * 56, 220, 44, 'violet', 8) + text(760, 143 + i * 56, t[L], 11, 700, INK)
     b += box(30, 370, 860, 50, 'blue', 10) + text(460, 400, T('Sign-in: password hash sync (cloud checks) · pass-through auth (agent asks AD) · federation (AD FS decides)', 'Entrada: sincronização de hash (a nuvem confere) · autenticação de passagem (o agente pergunta ao AD) · federação (o AD FS decide)', 'Inicio de sesión: sincronización de hash (la nube comprueba) · autenticación de paso a través (el agente pregunta al AD) · federación (AD FS decide)')[L], 11, 800, C['blue'][1])
     return svg(W, H, b, title)
@@ -379,7 +379,7 @@ def v5_ch04_sspr(L):
 def v5_ch04_banned(L):
     title = T('How Entra password protection judges a new password', 'Como a proteção de senha do Entra julga uma senha nova', 'Cómo juzga la protección de contraseñas de Entra una contraseña nueva')[L]
     W, H = 920, 430; b = text(W / 2, 30, title, 19, 700)
-    steps = [('slate', T('Normalise', 'Normalizar', 'Normalizar'), T('lower case; common\nswaps: 0→o 1→l $→s @→a', 'minúsculas; trocas\ncomuns: 0→o 1→l $→s @→a', 'minúsculas; cambios\nhabituales: 0→o 1→l $→s @→a')),
+    steps = [('slate', T('Normalize', 'Normalizar', 'Normalizar'), T('lower case; common\nswaps: 0→o 1→l $→s @→a', 'minúsculas; trocas\ncomuns: 0→o 1→l $→s @→a', 'minúsculas; cambios\nhabituales: 0→o 1→l $→s @→a')),
              ('blue', T('Fuzzy match', 'Correspondência aproximada', 'Coincidencia aproximada'), T('banned terms within\none edit', 'termos proibidos a\numa edição de distância', 'términos prohibidos a\nuna edición')),
              ('violet', T('Substring', 'Subcadeia', 'Subcadena'), T('user\'s name and the\ntenant name', 'nome do usuário e\nnome do locatário', 'nombre del usuario y\nnombre del inquilino')),
              ('green', T('Score', 'Pontuação', 'Puntuación'), T('1 point per banned term,\n1 per other character;\nneeds 5 or more', '1 ponto por termo proibido,\n1 por outro caractere;\nprecisa de 5 ou mais', '1 punto por término prohibido,\n1 por otro carácter;\nnecesita 5 o más'))]
@@ -388,7 +388,7 @@ def v5_ch04_banned(L):
         b += box(x, 66, 204, 150, col, 12) + text(x + 102, 98, n[L], 13, 800, C[col][1]) + text(x + 102, 144, d[L], 11, 700, INK)
         if i < 3:
             b += arrow(x + 204, 141, x + 222, 141)
-    ex = [('rose', 'Ex@mple!', T('normalises to "example!": banned term (1) + "!" (1) = 2 → rejected', 'normaliza para "example!": termo proibido (1) + "!" (1) = 2 → recusada', 'se normaliza a "example!": término prohibido (1) + "!" (1) = 2 → rechazada')),
+    ex = [('rose', 'Ex@mple!', T('normalizes to "example!": banned term (1) + "!" (1) = 2 → rejected', 'normaliza para "example!": termo proibido (1) + "!" (1) = 2 → recusada', 'se normaliza a "example!": término prohibido (1) + "!" (1) = 2 → rechazada')),
           ('green', 'Blue-Kettle-Rain-77', T('no banned terms: 19 characters = 19 points → accepted', 'sem termos proibidos: 19 caracteres = 19 pontos → aceita', 'sin términos prohibidos: 19 caracteres = 19 puntos → aceptada'))]
     for j, (col, pw, d) in enumerate(ex):
         y = 250 + j * 76
@@ -571,7 +571,7 @@ def v5_ch06_android(L):
 def v5_ch06_restrict(L):
     title = T('Will this enrollment be allowed?', 'Este registro vai ser permitido?', '¿Se permitirá esta inscripción?')[L]
     W, H = 920, 450; b = text(W / 2, 30, title, 19, 700)
-    steps = [('blue', T('Can the user enroll?', 'O usuário pode registrar?', '¿Puede inscribirse el usuario?'), T('licence for Intune; inside MDM\nuser scope (Windows); join allowed', 'licença do Intune; dentro do escopo\nde usuário do MDM (Windows); ingresso permitido', 'licencia de Intune; dentro del ámbito\nde usuario MDM (Windows); unión permitida')),
+    steps = [('blue', T('Can the user enroll?', 'O usuário pode registrar?', '¿Puede inscribirse el usuario?'), T('license for Intune; inside MDM\nuser scope (Windows); join allowed', 'licença do Intune; dentro do escopo\nde usuário do MDM (Windows); ingresso permitido', 'licencia de Intune; dentro del ámbito\nde usuario MDM (Windows); unión permitida')),
              ('violet', T('Which restriction policy?', 'Qual política de restrição?', '¿Qué directiva de restricción?'), T('highest-priority policy assigned\nto the user; otherwise Default', 'política de maior prioridade atribuída\nao usuário; senão a Default', 'directiva de mayor prioridad asignada\nal usuario; si no, la predeterminada')),
              ('amber', T('Platform rules', 'Regras de plataforma', 'Reglas de plataforma'), T('platform allowed? OS version in range?\nmanufacturer? personal allowed?', 'plataforma permitida? versão do sistema na faixa?\nfabricante? pessoal permitido?', '¿plataforma permitida? ¿versión en rango?\n¿fabricante? ¿personal permitido?')),
              ('rose', T('Device limit', 'Limite de dispositivos', 'Límite de dispositivos'), T('Intune limit (1–15, default 5) and\nEntra maximum per user: lowest wins', 'limite do Intune (1–15, padrão 5) e\nmáximo do Entra por usuário: o menor vence', 'límite de Intune (1–15, 5 por defecto) y\nmáximo de Entra por usuario: gana el menor'))]
@@ -581,7 +581,7 @@ def v5_ch06_restrict(L):
         if i < 3:
             b += arrow(310, y + 74, 310, y + 86)
     b += box(620, 54, 270, 330, 'slate', 12) + text(755, 84, T('Common errors', 'Erros comuns', 'Errores habituales')[L], 13, 800, INK)
-    errs = [('0x801c0003', T('user not allowed to join', 'usuário sem permissão para ingressar', 'usuario sin permiso para unirse')), ('0x80180018', T('licence problem', 'problema de licença', 'problema de licencia')), ('0x80180014', T('Windows MDM blocked or\nrestriction not met', 'MDM do Windows bloqueado\nou restrição não cumprida', 'MDM de Windows bloqueado\no restricción no cumplida')), ('DeviceCapReached', T('device limit reached', 'limite de dispositivos atingido', 'límite de dispositivos alcanzado'))]
+    errs = [('0x801c0003', T('user not allowed to join', 'usuário sem permissão para ingressar', 'usuario sin permiso para unirse')), ('0x80180018', T('license problem', 'problema de licença', 'problema de licencia')), ('0x80180014', T('Windows MDM blocked or\nrestriction not met', 'MDM do Windows bloqueado\nou restrição não cumprida', 'MDM de Windows bloqueado\no restricción no cumplida')), ('DeviceCapReached', T('device limit reached', 'limite de dispositivos atingido', 'límite de dispositivos alcanzado'))]
     for j, (code, d) in enumerate(errs):
         y = 104 + j * 68
         b += text(755, y + 14, code, 12, 800, C['rose'][1], mono=True) + text(755, y + 34, d[L], 10, 700, INK)
@@ -610,7 +610,7 @@ def v5_ch07_flow(L):
         if c < 3 and i < 6 and not (r == 0 and c == 3):
             b += arrow(x + 198, y + 75, x + 222, y + 75)
     b += arrow(30 + 3 * 222 + 99, 216, 30 + 2 * 222 + 111 + 99 + 60, 256)
-    b += text(W / 2, 448, T('No image to build: the device keeps the OEM\'s Windows and Intune adds the organisation\'s apps and settings.', 'Sem imagem para criar: o dispositivo mantém o Windows do OEM e o Intune adiciona apps e configurações.', 'Sin imagen que crear: el dispositivo conserva el Windows del OEM e Intune añade apps y configuración.')[L], 11, 700, MUTED)
+    b += text(W / 2, 448, T('No image to build: the device keeps the OEM\'s Windows and Intune adds the organization\'s apps and settings.', 'Sem imagem para criar: o dispositivo mantém o Windows do OEM e o Intune adiciona apps e configurações.', 'Sin imagen que crear: el dispositivo conserva el Windows del OEM e Intune añade apps y configuración.')[L], 11, 700, MUTED)
     return svg(W, H, b, title)
 
 
@@ -770,7 +770,7 @@ def v5_ch08_remed(L):
             b += arrow(x + 198, 145, x + 222, 145)
     b += box(30, 254, 860, 124, 'amber', 12) + text(W / 2, 284, T('Platform scripts vs remediations', 'Scripts de plataforma x correções', 'Scripts de plataforma frente a correcciones')[L], 13, 800, C['amber'][1])
     b += text(W / 2, 324, T('Platform script: runs once per device (or again if changed), as system or user, through the Intune Management Extension.', 'Script de plataforma: roda uma vez por dispositivo (ou de novo se mudar), como sistema ou usuário, pela Intune Management Extension.', 'Script de plataforma: se ejecuta una vez por dispositivo (o de nuevo si cambia), como sistema o usuario, mediante Intune Management Extension.')[L], 11, 700, INK)
-    b += text(W / 2, 360, T('Remediation: a detect/fix pair on a schedule, with reporting; needs Windows Enterprise E3/E5 (or equivalent) licences.', 'Correção: par detectar/corrigir agendado, com relatório; exige licenças Windows Enterprise E3/E5 (ou equivalentes).', 'Corrección: par detectar/corregir programado, con informes; requiere licencias Windows Enterprise E3/E5 (o equivalentes).')[L], 11, 700, INK)
+    b += text(W / 2, 360, T('Remediation: a detect/fix pair on a schedule, with reporting; needs Windows Enterprise E3/E5 (or equivalent) licenses.', 'Correção: par detectar/corrigir agendado, com relatório; exige licenças Windows Enterprise E3/E5 (ou equivalentes).', 'Corrección: par detectar/corregir programado, con informes; requiere licencias Windows Enterprise E3/E5 (o equivalentes).')[L], 11, 700, INK)
     return svg(W, H, b, title)
 
 
@@ -913,8 +913,8 @@ def v5_ch10_hotpatch(L):
         col = 'amber' if base else 'green'
         x = 30 + i * 72
         b += box(x, 60, 64, 110, col, 10) + text(x + 32, 92, m, 13, 800, C[col][1]) + text(x + 32, 128, T('baseline', 'base', 'base')[L] if base else 'hotpatch', 10, 800, INK) + text(x + 32, 150, T('restart', 'reinicia', 'reinicia')[L] if base else T('no restart', 'sem reiniciar', 'sin reiniciar')[L], 9, 700, MUTED)
-    b += box(30, 196, 860, 176, 'blue', 12) + text(W / 2, 226, T('Requirements and behaviour', 'Requisitos e comportamento', 'Requisitos y comportamiento')[L], 13, 800, C['blue'][1])
-    req = [T('Windows 11 Enterprise 24H2 or later; Windows Enterprise E3/E5 (or equivalent) licence', 'Windows 11 Enterprise 24H2 ou posterior; licença Windows Enterprise E3/E5 (ou equivalente)', 'Windows 11 Enterprise 24H2 o posterior; licencia Windows Enterprise E3/E5 (o equivalente)'),
+    b += box(30, 196, 860, 176, 'blue', 12) + text(W / 2, 226, T('Requirements and behavior', 'Requisitos e comportamento', 'Requisitos y comportamiento')[L], 13, 800, C['blue'][1])
+    req = [T('Windows 11 Enterprise 24H2 or later; Windows Enterprise E3/E5 (or equivalent) license', 'Windows 11 Enterprise 24H2 ou posterior; licença Windows Enterprise E3/E5 (ou equivalente)', 'Windows 11 Enterprise 24H2 o posterior; licencia Windows Enterprise E3/E5 (o equivalente)'),
            T('virtualization-based security (VBS) on; managed with Intune quality update policies (Autopatch)', 'segurança baseada em virtualização (VBS) ligada; gerenciado por políticas de qualidade do Intune (Autopatch)', 'seguridad basada en virtualización (VBS) activada; administrado con directivas de calidad de Intune (Autopatch)'),
            T('on by default since May 2026 for eligible devices not in a quality update policy', 'ligado por padrão desde maio de 2026 para dispositivos elegíveis fora de uma política de qualidade', 'activado por defecto desde mayo de 2026 para equipos aptos sin directiva de calidad'),
            T('protection applies at once; the restart waits for the next baseline month', 'a proteção vale na hora; o reinício espera o próximo mês de base', 'la protección se aplica al instante; el reinicio espera al siguiente mes base')]
@@ -1041,7 +1041,7 @@ FIGS.update({'v5-ch11-types': v5_ch11_types, 'v5-ch11-win32': v5_ch11_win32, 'v5
 
 # ---------------- Chapter 12: Apple platforms ----------------
 def v5_ch12_stack(L):
-    title = T('How organisations manage Apple devices', 'Como as organizações gerenciam dispositivos Apple', 'Cómo administran las organizaciones los dispositivos Apple')[L]
+    title = T('How organizations manage Apple devices', 'Como as organizações gerenciam dispositivos Apple', 'Cómo administran las organizaciones los dispositivos Apple')[L]
     W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
     nodes = [('slate', 'Apple Business', T('device assignment,\napps and books,\nManaged Apple Accounts', 'atribuição de dispositivos,\napps e livros,\nContas Apple Gerenciadas', 'asignación de dispositivos,\napps y libros,\ncuentas de Apple administradas'), 30),
              ('blue', T('MDM service (Intune)', 'Serviço MDM (Intune)', 'Servicio MDM (Intune)'), T('enrollment, declarations,\nprofiles, commands,\ninventory', 'registro, declarações,\nperfis, comandos,\ninventário', 'inscripción, declaraciones,\nperfiles, órdenes,\ninventario'), 330),
@@ -1115,7 +1115,7 @@ def v5_ch12_accounts(L):
     W, H = 920, 350; b = text(W / 2, 30, title, 19, 700)
     cols = [('slate', T('Local Mac accounts', 'Contas locais do Mac', 'Cuentas locales del Mac'), T('administrator: installs apps,\nchanges settings\n\nstandard: everyday use\n(recommended)\n\nsharing only: file sharing,\nno login\n\nguest: temporary,\nerased at logout', 'administrador: instala apps,\nmuda configurações\n\npadrão: uso diário\n(recomendado)\n\nsó compartilhamento: arquivos,\nsem login\n\nconvidado: temporário,\napagado ao sair', 'administrador: instala apps,\ncambia ajustes\n\nestándar: uso diario\n(recomendado)\n\nsolo compartir: archivos,\nsin inicio de sesión\n\ninvitado: temporal,\nse borra al salir')),
             ('blue', T('Apple Account', 'Conta Apple', 'Cuenta de Apple'), T('personal; owned by the user\n\niCloud, App Store purchases,\nFind My, Activation Lock\n\nused on personal devices\nand with User Enrollment\nonly for personal data', 'pessoal; pertence ao usuário\n\niCloud, compras na App Store,\nBuscar, Bloqueio de Ativação\n\nusada em dispositivos pessoais\ne, no Registro de Usuário,\nsó para dados pessoais', 'personal; pertenece al usuario\n\niCloud, compras en App Store,\nBuscar, Bloqueo de activación\n\nse usa en dispositivos personales\ny, en la inscripción de usuario,\nsolo para datos personales')),
-            ('green', T('Managed Apple Account', 'Conta Apple Gerenciada', 'Cuenta de Apple administrada'), T('owned by the organisation;\ncreated in Apple Business\n\nfederated with Entra ID:\nusers sign in with their\nwork password and MFA\n\nfor account-driven enrollment,\nwork iCloud, Shared iPad', 'pertence à organização;\ncriada no Apple Business\n\nfederada com o Entra ID:\no usuário entra com a senha\nde trabalho e MFA\n\npara registro por conta,\niCloud de trabalho, iPad Compartilhado', 'pertenece a la organización;\ncreada en Apple Business\n\nfederada con Entra ID:\nel usuario entra con su\ncontraseña de trabajo y MFA\n\npara la inscripción por cuenta,\niCloud de trabajo, iPad compartido'))]
+            ('green', T('Managed Apple Account', 'Conta Apple Gerenciada', 'Cuenta de Apple administrada'), T('owned by the organization;\ncreated in Apple Business\n\nfederated with Entra ID:\nusers sign in with their\nwork password and MFA\n\nfor account-driven enrollment,\nwork iCloud, Shared iPad', 'pertence à organização;\ncriada no Apple Business\n\nfederada com o Entra ID:\no usuário entra com a senha\nde trabalho e MFA\n\npara registro por conta,\niCloud de trabalho, iPad Compartilhado', 'pertenece a la organización;\ncreada en Apple Business\n\nfederada con Entra ID:\nel usuario entra con su\ncontraseña de trabajo y MFA\n\npara la inscripción por cuenta,\niCloud de trabajo, iPad compartido'))]
     for i, (col, n, d) in enumerate(cols):
         x = 30 + i * 296
         b += box(x, 60, 268, 260, col, 12) + text(x + 134, 92, n[L], 14, 800, C[col][1]) + text(x + 134, 130, d[L], 11, 700, INK)
@@ -1140,7 +1140,7 @@ def v5_ch13_flow(L):
         if i < 4:
             b += arrow(x + 160, 160, x + 176, 160)
     b += box(30, 288, 860, 104, 'rose', 12) + text(W / 2, 318, T('What makes it "zero touch"', 'O que o torna "sem toque"', 'Qué lo hace "sin contacto"')[L], 13, 800, C['rose'][1])
-    b += text(W / 2, 344, T('the device is tied to the organisation before it ships, so even after an erase it re-enrolls;\nusers can\'t skip or remove management', 'o dispositivo fica ligado à organização antes do envio, então mesmo depois de apagado\nele se registra de novo; o usuário não pula nem remove o gerenciamento', 'el dispositivo queda vinculado a la organización antes del envío, así que incluso tras un borrado\nvuelve a inscribirse; el usuario no puede omitir ni quitar la administración')[L], 11, 700, INK)
+    b += text(W / 2, 344, T('the device is tied to the organization before it ships, so even after an erase it re-enrolls;\nusers can\'t skip or remove management', 'o dispositivo fica ligado à organização antes do envio, então mesmo depois de apagado\nele se registra de novo; o usuário não pula nem remove o gerenciamento', 'el dispositivo queda vinculado a la organización antes del envío, así que incluso tras un borrado\nvuelve a inscribirse; el usuario no puede omitir ni quitar la administración')[L], 11, 700, INK)
     return svg(W, H, b, title)
 
 
@@ -1149,7 +1149,7 @@ def v5_ch13_ab(L):
     W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
     items = [('blue', T('Devices', 'Dispositivos', 'Dispositivos'), T('purchased devices appear\nautomatically; assign each\nto an MDM server', 'os dispositivos comprados\naparecem sozinhos; atribua\ncada um a um servidor MDM', 'los dispositivos comprados\naparecen solos; asigne cada\nuno a un servidor MDM')),
              ('violet', T('Device management', 'Gerenciamento', 'Administración'), T('built-in MDM with Blueprints,\nor link a third-party MDM\nsuch as Intune', 'MDM interno com Blueprints,\nou vincule um MDM de\nterceiros como o Intune', 'MDM integrado con Blueprints,\no vincule un MDM de\nterceros como Intune')),
-             ('green', T('Apps and books', 'Apps e livros', 'Apps y libros'), T('buy licences in volume;\nlocations and tokens\nsync them to the MDM', 'compre licenças por volume;\nlocais e tokens as\nsincronizam com o MDM', 'compre licencias por volumen;\nubicaciones y tokens las\nsincronizan con el MDM')),
+             ('green', T('Apps and books', 'Apps e livros', 'Apps y libros'), T('buy licenses in volume;\nlocations and tokens\nsync them to the MDM', 'compre licenças por volume;\nlocais e tokens as\nsincronizam com o MDM', 'compre licencias por volumen;\nubicaciones y tokens las\nsincronizan con el MDM')),
              ('amber', T('Accounts', 'Contas', 'Cuentas'), T('Managed Apple Accounts;\nfederation and directory\nsync with Entra ID', 'Contas Apple Gerenciadas;\nfederação e sincronização\nde diretório com o Entra ID', 'cuentas de Apple administradas;\nfederación y sincronización\nde directorio con Entra ID')),
              ('slate', T('People and roles', 'Pessoas e funções', 'Personas y roles'), T('groups, built-in and\ncustom roles for\nadministrators', 'grupos, funções internas\ne personalizadas para\nadministradores', 'grupos, roles integrados\ny personalizados para\nadministradores')),
              ('rose', T('More', 'Mais', 'Más'), T('email and calendar with your\ndomain, AppleCare+ for\nBusiness, Admin API', 'e-mail e agenda com o seu\ndomínio, AppleCare+ for\nBusiness, Admin API', 'correo y calendario con su\ndominio, AppleCare+ for\nBusiness, Admin API'))]
@@ -1216,7 +1216,7 @@ def v5_ch14_ladder(L):
             ('amber', T('4. Recover', '4. Recuperar', '4. Recuperar')
              , T('Safe Mode, macOS Recovery, reinstall without erasing, revive firmware', 'Modo Seguro, Recuperação do macOS, reinstalar sem apagar, reviver o firmware', 'Modo seguro, Recuperación de macOS, reinstalar sin borrar, revivir el firmware')),
             ('rose', T('5. Restore', '5. Restaurar', '5. Restaurar'), T('back up, then erase and restore; ADE re-enrolls the device', 'fazer backup, depois apagar e restaurar; o ADE registra o dispositivo de novo', 'hacer copia, después borrar y restaurar; ADE vuelve a inscribir el dispositivo')),
-            ('green', T('6. Repair or escalate', '6. Reparar ou escalar', '6. Reparar o escalar'), T('hardware fault: AppleCare, Apple or an authorised service provider; Find My off first', 'falha de hardware: AppleCare, Apple ou assistência autorizada; desligue o Buscar antes', 'fallo de hardware: AppleCare, Apple o un proveedor autorizado; desactive Encontrar antes'))]
+            ('green', T('6. Repair or escalate', '6. Reparar ou escalar', '6. Reparar o escalar'), T('hardware fault: AppleCare, Apple or an authorized service provider; Find My off first', 'falha de hardware: AppleCare, Apple ou assistência autorizada; desligue o Buscar antes', 'fallo de hardware: AppleCare, Apple o un proveedor autorizado; desactive Encontrar antes'))]
     for i, (col, n, d) in enumerate(rows):
         y = 52 + i * 62
         b += box(30, y, 860, 54, col, 8) + text(46, y + 23, n[L], 13, 800, C[col][1], anchor='start') + text(46, y + 43, d[L], 10, 700, INK, anchor='start')
@@ -1472,7 +1472,7 @@ def v5_ch17_pillars(L):
         r, c = divmod(i, 3)
         x = 30 + c * 296; y = 60 + r * 170
         b += box(x, y, 268, 150, col, 12) + text(x + 134, y + 34, n[L], 13, 800, C[col][1], wrapn=30) + text(x + 134, y + 80, d[L], 11, 700, INK)
-    b += text(W / 2, 404, T('Most features need Microsoft Entra ID P2 or Microsoft Entra ID Governance licences.', 'A maioria dos recursos exige licenças Microsoft Entra ID P2 ou Microsoft Entra ID Governance.', 'La mayoría de las funciones requieren licencias Microsoft Entra ID P2 o Microsoft Entra ID Governance.')[L], 11, 700, MUTED)
+    b += text(W / 2, 404, T('Most features need Microsoft Entra ID P2 or Microsoft Entra ID Governance licenses.', 'A maioria dos recursos exige licenças Microsoft Entra ID P2 ou Microsoft Entra ID Governance.', 'La mayoría de las funciones requieren licencias Microsoft Entra ID P2 o Microsoft Entra ID Governance.')[L], 11, 700, MUTED)
     return svg(W, H, b, title)
 
 
@@ -1534,10 +1534,10 @@ def v5_ch17_lcw(L):
     title = T('Lifecycle workflows: joiners, movers and leavers', 'Fluxos de ciclo de vida: entradas, mudanças e saídas', 'Flujos de ciclo de vida: altas, cambios y bajas')[L]
     W, H = 920, 380; b = text(W / 2, 30, title, 19, 700)
     rows = [('green', T('Before day one (joiner)', 'Antes do primeiro dia (entrada)', 'Antes del primer día (alta)'), T('generate a Temporary Access Pass, email the manager, add to groups and Teams', 'gerar um Passe de Acesso Temporário, avisar o gestor, adicionar a grupos e Teams', 'generar un Pase de acceso temporal, avisar al responsable, añadir a grupos y Teams')),
-            ('blue', T('First day', 'Primeiro dia', 'Primer día'), T('enable the account, send a welcome email, assign licences and access packages', 'ativar a conta, enviar boas-vindas, atribuir licenças e pacotes de acesso', 'habilitar la cuenta, enviar la bienvenida, asignar licencias y paquetes de acceso')),
+            ('blue', T('First day', 'Primeiro dia', 'Primer día'), T('enable the account, send a welcome email, assign licenses and access packages', 'ativar a conta, enviar boas-vindas, atribuir licenças e pacotes de acesso', 'habilitar la cuenta, enviar la bienvenida, asignar licencias y paquetes de acceso')),
             ('amber', T('Change of job (mover)', 'Mudança de cargo', 'Cambio de puesto')
              , T('department or title changes: remove old access, add new, notify the manager', 'mudança de departamento ou cargo: tirar o acesso antigo, dar o novo, avisar o gestor', 'cambia el departamento o el puesto: quitar el acceso antiguo, dar el nuevo, avisar')),
-            ('rose', T('Last day (leaver)', 'Último dia (saída)', 'Último día (baja)'), T('disable the account, revoke sessions, remove groups, licences and access packages', 'desativar a conta, revogar sessões, remover grupos, licenças e pacotes', 'deshabilitar la cuenta, revocar sesiones, quitar grupos, licencias y paquetes')),
+            ('rose', T('Last day (leaver)', 'Último dia (saída)', 'Último día (baja)'), T('disable the account, revoke sessions, remove groups, licenses and access packages', 'desativar a conta, revogar sessões, remover grupos, licenças e pacotes', 'deshabilitar la cuenta, revocar sesiones, quitar grupos, licencias y paquetes')),
             ('slate', T('After leaving', 'Depois da saída', 'Después de la baja'), T('delete the account after a set number of days; guests: inactivity and sponsor checks', 'excluir a conta após alguns dias; convidados: inatividade e verificação do responsável', 'eliminar la cuenta tras unos días; invitados: inactividad y comprobación del patrocinador'))]
     for i, (col, n, d) in enumerate(rows):
         y = 52 + i * 62
@@ -1649,7 +1649,7 @@ def v5_ch19_layers(L):
             ('green', T('Device', 'Dispositivo', 'Dispositivo'), T('join and registration, enrollment, compliance, PRT; first look: dsregcmd /status and the Intune device page', 'ingresso e registro, inscrição, conformidade, PRT; primeiro: dsregcmd /status e a página do dispositivo', 'unión y registro, inscripción, cumplimiento, PRT; primero: dsregcmd /status y la página del dispositivo')),
             ('rose', T('Policy', 'Política', 'Directiva'), T('Conditional Access, configuration, assignments and filters; first look: What If and policy status', 'Acesso Condicional, configuração, atribuições e filtros; primeiro: What If e o status da política', 'acceso condicional, configuración, asignaciones y filtros; primero: What If y el estado de la directiva')),
             ('amber', T('Network', 'Rede', 'Red'), T('proxies, TLS inspection, required endpoints, DNS; first look: can the device reach the service?', 'proxies, inspeção TLS, endpoints necessários, DNS; primeiro: o dispositivo alcança o serviço?', 'proxies, inspección TLS, puntos de conexión necesarios, DNS; primero: ¿llega el dispositivo al servicio?')),
-            ('violet', T('App', 'App', 'App'), T('licence, assignment, consent, install and detection, SSO; first look: the app\'s logs and assignment', 'licença, atribuição, consentimento, instalação e detecção, SSO; primeiro: logs e atribuição do app', 'licencia, asignación, consentimiento, instalación y detección, SSO; primero: registros y asignación de la app'))]
+            ('violet', T('App', 'App', 'App'), T('license, assignment, consent, install and detection, SSO; first look: the app\'s logs and assignment', 'licença, atribuição, consentimento, instalação e detecção, SSO; primeiro: logs e atribuição do app', 'licencia, asignación, consentimiento, instalación y detección, SSO; primero: registros y asignación de la app'))]
     for i, (col, n, d) in enumerate(rows):
         y = 52 + i * 62
         b += box(30, y, 860, 54, col, 8) + text(46, y + 23, n[L], 13, 800, C[col][1], anchor='start') + text(46, y + 43, d[L], 10, 700, INK, anchor='start')
@@ -1715,7 +1715,7 @@ def v5_ch19_sync(L):
     b += arrow(250, 145, 350, 145)
     b += box(350, 70, 220, 150, 'amber', 12) + text(460, 104, T('Connect Sync\nor Cloud Sync', 'Connect Sync\nou Cloud Sync', 'Connect Sync\no Cloud Sync')[L], 14, 800, C['amber'][1]) + text(460, 168, T('scope, rules,\nevery 30 minutes', 'escopo, regras,\na cada 30 minutos', 'ámbito, reglas,\ncada 30 minutos')[L], 11, 700, INK)
     b += arrow(570, 145, 670, 145)
-    b += box(670, 70, 220, 150, 'blue', 12) + text(780, 104, 'Microsoft Entra ID', 14, 800, C['blue'][1]) + text(780, 150, T('cloud objects,\nsign-in, licences', 'objetos na nuvem,\nlogin, licenças', 'objetos en la nube,\ninicio de sesión, licencias')[L], 11, 700, INK)
+    b += box(670, 70, 220, 150, 'blue', 12) + text(780, 104, 'Microsoft Entra ID', 14, 800, C['blue'][1]) + text(780, 150, T('cloud objects,\nsign-in, licenses', 'objetos na nuvem,\nlogin, licenças', 'objetos en la nube,\ninicio de sesión, licencias')[L], 11, 700, INK)
     b += box(30, 246, 860, 130, 'rose', 12) + text(W / 2, 274, T('Common causes and tools', 'Causas comuns e ferramentas', 'Causas habituales y herramientas')[L], 13, 800, C['rose'][1])
     b += text(W / 2, 316, T('object outside the sync scope (OU or group filter) · duplicate UPN or proxy address · attribute errors\npassword hash sync stopped · device not in scope for hybrid join\nsync errors report and Microsoft Entra Connect Health · Start-ADSyncSyncCycle -PolicyType Delta', 'objeto fora do escopo (filtro de UO ou grupo) · UPN ou endereço proxy duplicado · erros de atributo\nsincronização de hash de senha parada · dispositivo fora do escopo do ingresso híbrido\nrelatório de erros de sincronização e Microsoft Entra Connect Health · Start-ADSyncSyncCycle -PolicyType Delta', 'objeto fuera del ámbito (filtro de UO o grupo) · UPN o dirección proxy duplicados · errores de atributos\nsincronización de hash de contraseña detenida · dispositivo fuera del ámbito de la unión híbrida\ninforme de errores de sincronización y Microsoft Entra Connect Health · Start-ADSyncSyncCycle -PolicyType Delta')[L], 10, 700, INK)
     return svg(W, H, b, title)
@@ -1756,7 +1756,7 @@ def v5_ch20_plan(L):
     title = T('A ten-week plan per exam', 'Um plano de dez semanas por prova', 'Un plan de diez semanas por examen')[L]
     W, H = 920, 380; b = text(W / 2, 30, title, 19, 700)
     steps = [('blue', T('Weeks 1-4: learn', 'Semanas 1-4: aprender', 'Semanas 1-4: aprender'), T('read the chapters for\nthe exam, do every\nlab, make flash cards', 'ler os capítulos da\nprova, fazer todos os\nlabs, criar flashcards', 'leer los capítulos del\nexamen, hacer todos los\nlabs, crear tarjetas')),
-             ('green', T('Weeks 5-7: practise', 'Semanas 5-7: praticar', 'Semanas 5-7: practicar'), T('a lab tenant and test\ndevices; redo labs from\nmemory; break and fix', 'um locatário de teste e\ndispositivos; refazer\nlabs de memória', 'un inquilino de prueba y\ndispositivos; rehacer\nlabs de memoria')),
+             ('green', T('Weeks 5-7: practice', 'Semanas 5-7: praticar', 'Semanas 5-7: practicar'), T('a lab tenant and test\ndevices; redo labs from\nmemory; break and fix', 'um locatário de teste e\ndispositivos; refazer\nlabs de memória', 'un inquilino de prueba y\ndispositivos; rehacer\nlabs de memoria')),
              ('amber', T('Weeks 8-9: test', 'Semanas 8-9: testar', 'Semanas 8-9: evaluar'), T('timed practice exams;\nmistake log; study the\nweak, heavy domains', 'simulados com tempo;\nlog de erros; estudar\nos domínios fracos', 'exámenes cronometrados;\nregistro de errores;\nestudiar lo débil')),
              ('violet', T('Week 10: exam', 'Semana 10: prova', 'Semana 10: examen'), T('light review of the\nmistake log; check\nID and booking; sleep', 'revisão leve do log de\nerros; conferir ID e\nagendamento; dormir', 'repaso ligero del\nregistro; comprobar\nID y reserva; dormir'))]
     for i, (col, n, d) in enumerate(steps):

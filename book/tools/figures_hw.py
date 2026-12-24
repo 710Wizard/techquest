@@ -371,7 +371,7 @@ def hw_blocks(L):
         for k in range(24):
             b += LN(qx + 18 + k * 8.5, y + 26, qx + 18 + k * 8.5, y + 48, ['#2563eb', '#f8fafc', '#f97316', '#f8fafc', '#16a34a', '#f8fafc', '#92400e', '#f8fafc'][k % 8], 2)
     b += badge(qx + 180, qy - 22, 1) + badge(qx + 120, qy + 26, 2)
-    b += legend([t('Connecting blocks pressed onto the wires, colour-coded by pair', 'Blocos de conexão encaixados sobre os fios, com cores por par', 'Bloques de conexión sobre los cables, con colores por par'),
+    b += legend([t('Connecting blocks pressed onto the wires, color-coded by pair', 'Blocos de conexão encaixados sobre os fios, com cores por par', 'Bloques de conexión sobre los cables, con colores por par'),
                  t('Wires laid into the base rows, then punched down', 'Fios assentados nas fileiras da base e depois inseridos', 'Cables colocados en las filas de la base y luego insertados')], qx - 40, qy + 250, colw=300, rows=2, size=11.5, wrapn=40)
     # punch-down tool
     tx, ty = 520, 470
@@ -437,7 +437,7 @@ def hw_rack(L):
     # callouts
     b += callout(rx + 100, y1 + 20, rx - 40, y1 + 20, t('Patch panel: building cables end on the back; numbered ports on the front', 'Patch panel: os cabos do prédio terminam atrás; portas numeradas na frente', 'Panel de parcheo: los cables del edificio terminan detrás; puertos numerados delante'), 'left', 11.5, 26)
     b += callout(rx + 60, y2 + 20, rx - 40, y2 + 70, t('Cable manager keeps patch cables tidy', 'Organizador de cabos mantém os patch cords arrumados', 'El organizador mantiene ordenados los latiguillos'), 'left', 11.5, 26)
-    b += callout(rx + 120, y2 - 2, rx - 40, y3 + 110, t('Patch cables: short cords from panel to switch (colour by use)', 'Patch cords: cabos curtos do painel ao switch (cor por uso)', 'Latiguillos: cables cortos del panel al switch (color por uso)'), 'left', 11.5, 26)
+    b += callout(rx + 120, y2 - 2, rx - 40, y3 + 110, t('Patch cables: short cords from panel to switch (color by use)', 'Patch cords: cabos curtos do painel ao switch (cor por uso)', 'Latiguillos: cables cortos del panel al switch (color por uso)'), 'left', 11.5, 26)
     b += callout(rx + 200, y3 + 12, rx + rw + 40, y3 + 10, t('Switch: 24 ports with link lights', 'Switch: 24 portas com luzes de link', 'Switch: 24 puertos con luces de enlace'), 'right', 11.5, 24)
     b += callout(rx + 425, y3 + 20, rx + rw + 40, y3 + 60, t('SFP slots for fiber uplinks', 'Slots SFP para uplinks de fibra', 'Ranuras SFP para enlaces de fibra'), 'right', 11.5, 24)
     b += callout(rx + 378, y3 + 17, rx + rw + 40, y3 + 110, t('Console port for setup', 'Porta de console para configuração', 'Puerto de consola para configurar'), 'right', 11.5, 24)
@@ -477,7 +477,7 @@ def hw_jack(L):
     b += R(kx + 60, ky + 210, 80, 14, '#cbd5e1', '#475569', 1, 3) + text(kx + 100, ky + 221, 'A | B', 10, 800, INK)
     b += PATH(f'M{kx + 100},{ky + 330} L{kx + 100},{ky + 240}', 'none', '#2563eb', 14)
     b += callout(kx + 35, ky + 20, kx - 40, ky + 30, t('IDC slots: each wire is pushed in with a punch-down tool', 'Fendas IDC: cada fio é inserido com a ferramenta punch-down', 'Ranuras IDC: cada cable se inserta con la herramienta punch-down'), 'left', 11.5, 24)
-    b += callout(kx + 75, ky + 80, kx - 40, ky + 140, t('Colour labels show where each wire goes (T568A or T568B)', 'Etiquetas coloridas mostram onde vai cada fio (T568A ou T568B)', 'Etiquetas de color indican dónde va cada cable (T568A o T568B)'), 'left', 11.5, 24)
+    b += callout(kx + 75, ky + 80, kx - 40, ky + 140, t('Color labels show where each wire goes (T568A or T568B)', 'Etiquetas coloridas mostram onde vai cada fio (T568A ou T568B)', 'Etiquetas de color indican dónde va cada cable (T568A o T568B)'), 'left', 11.5, 24)
     b += callout(kx + 100, ky + 290, kx - 40, ky + 280, t('Cable from the wall, keeping the twists up to the jack', 'Cabo da parede, mantendo as tranças até o conector', 'Cable de la pared, manteniendo el trenzado hasta el conector'), 'left', 11.5, 24)
     note = t('Untwist no more than about 13 mm (1/2 in) of each pair, or the link may fail certification.', 'Não destrance mais que cerca de 13 mm de cada par, ou o link pode falhar na certificação.', 'No destrence más de unos 13 mm de cada par, o el enlace puede fallar la certificación.')
     return hw_svg(W, H, b, title, note)
@@ -2056,7 +2056,7 @@ def hw_blocks(L):
            t('Bridging clip: joins both halves; pull it to isolate a line for testing', 'Clipe de ponte: une as metades; retire-o para isolar a linha e testar', 'Clip puente: une las mitades; quítelo para aislar la línea y probar'),
            t('Cross-connect wire to the phones or the next block', 'Fio de jumper para os telefones ou o próximo bloco', 'Cable de puente hacia los teléfonos u otro bloque'),
            t('Standoff bracket on the plywood backboard', 'Suporte espaçador na placa de madeira', 'Soporte separador en el tablero de madera'),
-           t('Connecting blocks (C-4 or C-5) pressed over the wires, colour-coded by pair', 'Blocos de conexão (C-4 ou C-5) prensados sobre os fios, com cores por par', 'Bloques de conexión (C-4 o C-5) prensados sobre los cables, con colores por par'),
+           t('Connecting blocks (C-4 or C-5) pressed over the wires, color-coded by pair', 'Blocos de conexão (C-4 ou C-5) prensados sobre os fios, com cores por par', 'Bloques de conexión (C-4 o C-5) prensados sobre los cables, con colores por par'),
            t('Index strip: wires laid in pair order before the block goes on', 'Régua de índice: fios na ordem dos pares antes do bloco', 'Regleta índice: cables en orden de pares antes del bloque'),
            t('Black 110 wiring base with legs', 'Base 110 preta com pés', 'Base 110 negra con patas'),
            t('Label strip for circuit numbers', 'Régua de etiquetas para os circuitos', 'Regleta de etiquetas para los circuitos'),
@@ -2169,7 +2169,7 @@ FIGS.update({'hw-patch': hw_patch})
 
 
 def fan120(x, y, s, frame='#111827'):
-    """Square case fan (s = frame size in px) seen from the front, centred at x, y."""
+    """Square case fan (s = frame size in px) seen from the front, centered at x, y."""
     import math
     o = R(x - s / 2, y - s / 2, s, s, frame, '#020617', 1.4, s * 0.08)
     for dx in (-1, 1):
@@ -2293,7 +2293,7 @@ FIGS.update({'hw-pc-inside': hw_pc_inside})
 
 
 def lc_conn(x, y, housing='#1d4ed8', dark='#1e3a8a', boot='#facc15'):
-    """LC connector side view, ferrule pointing left; (x, y) = ferrule tip centre."""
+    """LC connector side view, ferrule pointing left; (x, y) = ferrule tip center."""
     o = R(x, y - 3, 16, 6, '#f8fafc', '#94a3b8', 0.8, 1.5)
     o += R(x + 16, y - 9, 34, 18, housing, dark, 1.2, 2)
     o += PATH(f"M{x + 22},{y - 9} L{x + 56},{y - 20} L{x + 60},{y - 16} L{x + 40},{y - 9}", housing, dark, 1.2)
@@ -2362,7 +2362,7 @@ def hw_fiber(L):
     b = nums(b, [(fx - 30, fy + 8), (fx + 115, fy + 6), (fx + 368, fy + 2), (fx + 408, fy + 40)], 10)
     b += legend([t('Edge connector: slides into the switch\'s SFP cage', 'Conector de borda: encaixa na gaiola SFP do switch', 'Conector de borde: entra en la jaula SFP del switch'),
                  t('Label: speed, standard, wavelength, reach', 'Etiqueta: velocidade, padrão, comprimento de onda, alcance', 'Etiqueta: velocidad, estándar, longitud de onda, alcance'),
-                 t('Bail latch: pull it to remove the module (colour often shows the type)', 'Alavanca: puxe para retirar o módulo (a cor costuma indicar o tipo)', 'Palanca: tire de ella para sacar el módulo (el color suele indicar el tipo)'),
+                 t('Bail latch: pull it to remove the module (color often shows the type)', 'Alavanca: puxe para retirar o módulo (a cor costuma indicar o tipo)', 'Palanca: tire de ella para sacar el módulo (el color suele indicar el tipo)'),
                  t('Duplex LC port: TX on one fiber, RX on the other; cross them end to end', 'Porta LC duplex: TX numa fibra, RX na outra; cruze de ponta a ponta', 'Puerto LC dúplex: TX en una fibra, RX en la otra; crúcelos de extremo a extremo')], 520, 470, colw=460, rows=4, size=10.5, wrapn=74, start=10)
     b += legend([t('Jacket', 'Capa', 'Cubierta'), t('Aramid yarn', 'Aramida', 'Aramida'), t('900 µm buffer', 'Buffer de 900 µm', 'Buffer de 900 µm'), t('Glass fiber (coated)', 'Fibra de vidro (revestida)', 'Fibra de vidrio (recubierta)')], 520, 600, colw=230, rows=2, size=10.5, wrapn=30)
     note = t('Dust is the most common cause of fiber problems: clean and inspect every connector before mating it. Never look into a fiber end.', 'A poeira é a causa mais comum de problemas na fibra: limpe e inspecione cada conector antes de encaixar. Nunca olhe dentro de uma ponta de fibra.', 'El polvo es la causa más común de problemas en la fibra: limpie e inspeccione cada conector antes de conectarlo. Nunca mire el extremo de una fibra.')
@@ -2455,7 +2455,7 @@ def hw_rack(L):
     for i in range(14):
         b += R(rx + 220 + i * 16, y + 18, 8, 52, '#1a1e26', 'none', 0, 2)
     right = [(t('Patch panel (1U): building cables are punched down on the back; numbered ports on the front', 'Patch panel (1U): os cabos do prédio são inseridos atrás; portas numeradas na frente', 'Panel de parcheo (1U): los cables del edificio se insertan detrás; puertos numerados delante'), rx + 300, ry + 20),
-             (t('Patch cables: short cords from panel to switch, coloured by use', 'Patch cords: cabos curtos do painel ao switch, com cor por uso', 'Latiguillos: cables cortos del panel al switch, con color por uso'), rx + 110, ry + U + 22),
+             (t('Patch cables: short cords from panel to switch, colored by use', 'Patch cords: cabos curtos do painel ao switch, com cor por uso', 'Latiguillos: cables cortos del panel al switch, con color por uso'), rx + 110, ry + U + 22),
              (t('Switch: 24 ports with link lights, 4 SFP+ uplinks, console port', 'Switch: 24 portas com luzes de link, 4 uplinks SFP+, porta de console', 'Switch: 24 puertos con luces de enlace, 4 enlaces SFP+, puerto de consola'), rx + 400, ry + 2 * U + 22),
              (t('Cable managers (D-rings and brush strip) keep the cords tidy', 'Organizadores de cabos (argolas e escova) arrumam os cabos', 'Organizadores (anillas y cepillo) ordenan los cables'), rx + 250, ry + 3 * U + 22),
              (t('Server (2U): hot-swap drive bays at the front', 'Servidor (2U): baias hot-swap na frente', 'Servidor (2U): bahías hot-swap delante'), rx + 200, ry + 6 * U),
@@ -2785,10 +2785,10 @@ def hw_jack(L):
     b = leader_list(b, [(t('RJ45 jack: plug the patch cable from the computer here', 'Tomada RJ45: aqui se liga o patch cord do computador', 'Toma RJ45: aquí se conecta el latiguillo del ordenador'), px + 85, py + 92),
                         (t('Label matches the patch panel port', 'A etiqueta corresponde à porta do patch panel', 'La etiqueta coincide con el puerto del panel'), px + 120, py + 150)], 'right', 290, 140, 70, 1, 22, 10.5)
     b = leader_list(b, [(t('IDC slots: each wire is pushed in with a punch-down tool, which also trims it', 'Fendas IDC: cada fio é inserido com a ferramenta punch-down, que corta a sobra', 'Ranuras IDC: cada cable se inserta con la herramienta punch-down, que corta el sobrante'), kx + 48, ky + 40),
-                        (t('Colour labels show where each wire goes (A or B scheme)', 'Etiquetas coloridas mostram onde vai cada fio (esquema A ou B)', 'Etiquetas de color indican dónde va cada cable (esquema A o B)'), kx + 104, ky + 64),
+                        (t('Color labels show where each wire goes (A or B scheme)', 'Etiquetas coloridas mostram onde vai cada fio (esquema A ou B)', 'Etiquetas de color indican dónde va cada cable (esquema A o B)'), kx + 104, ky + 64),
                         (t('Cable from the wall: keep the twists up to the jack', 'Cabo da parede: mantenha as tranças até o conector', 'Cable de la pared: mantenga los trenzados hasta la toma'), kx + 134, ky + 360)], 'right', 900, 300, 66, 3, 14, 10.5) if False else b
     b += legend([t('IDC slots: each wire is pushed in with a punch-down tool, which also trims it', 'Fendas IDC: cada fio é inserido com a ferramenta punch-down, que corta a sobra', 'Ranuras IDC: cada cable se inserta con la herramienta punch-down, que corta el sobrante'),
-                 t('Colour labels show where each wire goes (A or B scheme)', 'Etiquetas coloridas mostram onde vai cada fio (esquema A ou B)', 'Etiquetas de color indican dónde va cada cable (esquema A o B)'),
+                 t('Color labels show where each wire goes (A or B scheme)', 'Etiquetas coloridas mostram onde vai cada fio (esquema A ou B)', 'Etiquetas de color indican dónde va cada cable (esquema A o B)'),
                  t('Cable from the wall: keep the twists right up to the jack', 'Cabo da parede: mantenha as tranças até o conector', 'Cable de la pared: mantenga los trenzados hasta la toma')], 40, 430, colw=500, rows=3, size=11, wrapn=66, start=3)
     b = nums(b, [(kx + 48, ky + 20), (kx + 22, ky + 66), (kx + 168, ky + 340)], 3)
     note = t('Untwist no more than about 13 mm (1/2 in) of each pair, or the link may fail certification.', 'Não destrance mais que cerca de 13 mm de cada par, ou o link pode falhar na certificação.', 'No destrence más de unos 13 mm de cada par, o el enlace puede fallar la certificación.')
@@ -2839,18 +2839,18 @@ def hw_ap(L):
     b += silk(ix + 37, iy + 16, 'LAN', 7, 'middle', 0, '#334155') + silk(ix + 119, iy + 16, 'PoE', 7, 'middle', 0, '#334155')
     b += PATH(f"M{ix + 160},{iy + 40} L{ix + 190},{iy + 40}", 'none', '#111827', 5) + R(ix + 186, iy + 30, 14, 20, '#111827', '#020617', 1, 3)
     b = leader_list(b, [(t('Access point: one Ethernet cable brings both data and power', 'Ponto de acesso: um único cabo Ethernet leva dados e energia', 'Punto de acceso: un solo cable Ethernet lleva datos y energía'), ax + 90, cy + 40),
-                        (t('Status light ring: colour shows on, connecting or fault', 'Anel de luz: a cor indica ligado, conectando ou falha', 'Anillo de luz: el color indica encendido, conectando o fallo'), bx + 156, by + 100),
+                        (t('Status light ring: color shows on, connecting or fault', 'Anel de luz: a cor indica ligado, conectando ou falha', 'Anillo de luz: el color indica encendido, conectando o fallo'), bx + 156, by + 100),
                         (t('Mounting bracket clips to the ceiling grid', 'O suporte prende-se ao perfil do forro', 'El soporte se sujeta a la perfilería del techo'), ax + 30, cy + 16)], 'left', 70, 200, 0.1, 1, 1) if False else b
     pts = [(ax + 100, cy + 40), (bx + 156, by + 100), (ax + 40, cy + 17), (sx + 39, sy + 14), (sx + 412, sy + 35), (ix + 119, iy + 35)]
     b = nums(b, [(x + 14, y - 14) for x, y in pts])
     b += legend([t('Access point: one Ethernet cable brings both data and power', 'Ponto de acesso: um único cabo Ethernet leva dados e energia', 'Punto de acceso: un solo cable Ethernet lleva datos y energía'),
-                 t('Status light ring: colour shows on, connecting or fault', 'Anel de luz: a cor indica ligado, conectando ou falha', 'Anillo de luz: el color indica encendido, conectando o fallo'),
+                 t('Status light ring: color shows on, connecting or fault', 'Anel de luz: a cor indica ligado, conectando ou falha', 'Anillo de luz: el color indica encendido, conectando o fallo'),
                  t('Mounting bracket clips onto the ceiling grid', 'O suporte prende-se ao perfil do forro', 'El soporte se sujeta a la perfilería del techo'),
                  t('PoE switch: amber light = this port is supplying power (802.3af/at/bt)', 'Switch PoE: luz âmbar = esta porta está fornecendo energia (802.3af/at/bt)', 'Switch PoE: luz ámbar = este puerto suministra energía (802.3af/at/bt)'),
                  t('SFP uplink ports', 'Portas SFP de uplink', 'Puertos SFP de enlace'),
                  t('PoE injector, when the switch has no PoE: "LAN" from the switch, "PoE" to the AP', 'Injetor PoE, quando o switch não tem PoE: "LAN" vem do switch, "PoE" vai para o AP', 'Inyector PoE, si el switch no tiene PoE: "LAN" desde el switch, "PoE" hacia el AP')], 470, 410 + 150, colw=500, rows=6, size=10.5, wrapn=80, step=0.01) if False else ''
     b += legend([t('Access point: one Ethernet cable brings both data and power', 'Ponto de acesso: um único cabo Ethernet leva dados e energia', 'Punto de acceso: un solo cable Ethernet lleva datos y energía'),
-                 t('Status light ring: colour shows on, connecting or fault', 'Anel de luz: a cor indica ligado, conectando ou falha', 'Anillo de luz: el color indica encendido, conectando o fallo'),
+                 t('Status light ring: color shows on, connecting or fault', 'Anel de luz: a cor indica ligado, conectando ou falha', 'Anillo de luz: el color indica encendido, conectando o fallo'),
                  t('Mounting bracket clips onto the ceiling grid', 'O suporte prende-se ao perfil do forro', 'El soporte se sujeta a la perfilería del techo'),
                  t('PoE switch: amber light = port is supplying power (802.3af/at/bt)', 'Switch PoE: luz âmbar = porta fornecendo energia (802.3af/at/bt)', 'Switch PoE: luz ámbar = puerto suministrando energía (802.3af/at/bt)'),
                  t('SFP uplink ports', 'Portas SFP de uplink', 'Puertos SFP de enlace'),

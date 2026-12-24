@@ -441,7 +441,7 @@ def v4_ch04_pricing(L):
     it = [('blue', T('Pay-as-you-go', 'Pagamento conforme o uso', 'Pago por uso'), T('Per second or hour, no commitment', 'Por segundo ou hora, sem compromisso', 'Por segundo u hora, sin compromiso'), T('Variable or short-lived work, tests, new projects', 'Cargas variáveis ou curtas, testes, projetos novos', 'Cargas variables o cortas, pruebas, proyectos nuevos'), 100),
           ('teal', T('Reservations / savings plans', 'Reservas / planos de economia', 'Reservas / planes de ahorro'), T('Commit for 1 or 3 years for a discount', 'Compromisso de 1 ou 3 anos em troca de desconto', 'Compromiso de 1 o 3 años a cambio de descuento'), T('Steady workloads that run all the time', 'Cargas estáveis que rodam o tempo todo', 'Cargas estables que funcionan siempre'), 62),
           ('amber', T('Spot / preemptible', 'Spot / preemptiva', 'Spot / interrumpible'), T('Spare capacity, deep discount, can be evicted', 'Capacidade sobrando, grande desconto, pode ser retirada', 'Capacidad sobrante, gran descuento, puede retirarse'), T('Batch, rendering, CI jobs that can restart', 'Lotes, renderização, jobs de CI que podem reiniciar', 'Lotes, renderizado, trabajos de CI que pueden reiniciarse'), 20),
-          ('violet', T('Bring your own licence', 'Traga sua própria licença', 'Trae tu propia licencia'), T('Reuse licences you already own', 'Reaproveite licenças que já tem', 'Reutiliza licencias que ya tienes'), T('Windows Server, SQL Server with active rights', 'Windows Server, SQL Server com direitos ativos', 'Windows Server, SQL Server con derechos activos'), 0)]
+          ('violet', T('Bring your own license', 'Traga sua própria licença', 'Trae tu propia licencia'), T('Reuse licenses you already own', 'Reaproveite licenças que já tem', 'Reutiliza licencias que ya tienes'), T('Windows Server, SQL Server with active rights', 'Windows Server, SQL Server com direitos ativos', 'Windows Server, SQL Server con derechos activos'), 0)]
     for i, (c, n, d, u, rel) in enumerate(it):
         x = 20 + i * 225
         b += box(x, 60, 210, 250, c, 12) + text(x + 105, 92, n[L], 14, 800, C[c][1], wrapn=22) + text(x + 105, 140, d[L], 11, 800, INK, wrapn=26) + text(x + 105, 200, u[L], 10, 700, MUTED, wrapn=28)
@@ -449,9 +449,9 @@ def v4_ch04_pricing(L):
             b += f"<rect x='{x + 20}' y='262' width='170' height='16' rx='8' fill='#fff' stroke='{LINE}'/><rect x='{x + 20}' y='262' width='{170 * rel / 100}' height='16' rx='8' fill='{C[c][1]}'/>"
             b += text(x + 105, 298, T('relative price (illustrative)', 'preço relativo (ilustrativo)', 'precio relativo (ilustrativo)')[L], 9, 700, MUTED)
         else:
-            b += text(x + 105, 276, T('lowers the licence part of the bill', 'reduz a parte de licenças da conta', 'reduce la parte de licencias de la factura')[L], 10, 800, C[c][1], wrapn=26)
+            b += text(x + 105, 276, T('lowers the license part of the bill', 'reduz a parte de licenças da conta', 'reduce la parte de licencias de la factura')[L], 10, 800, C[c][1], wrapn=26)
     b += text(W / 2, 342, T('The bill = what you run × how long × the price model. Rightsizing and switching off idle resources often save more than any discount.', 'A conta = o que você roda × por quanto tempo × o modelo de preço. Ajustar o tamanho e desligar o que está ocioso muitas vezes economiza mais que qualquer desconto.', 'La factura = lo que ejecutas × cuánto tiempo × el modelo de precio. Ajustar el tamaño y apagar lo ocioso suele ahorrar más que cualquier descuento.')[L], 11, 800, INK, wrapn=120)
-    b += text(W / 2, 384, T('Also on the bill: storage, data transferred out (egress), public IPs, support plans and licences.', 'Também na conta: armazenamento, dados transferidos para fora (egress), IPs públicos, planos de suporte e licenças.', 'También en la factura: almacenamiento, datos transferidos fuera (egress), IP públicas, planes de soporte y licencias.')[L], 10, 700, MUTED)
+    b += text(W / 2, 384, T('Also on the bill: storage, data transferred out (egress), public IPs, support plans and licenses.', 'Também na conta: armazenamento, dados transferidos para fora (egress), IPs públicos, planos de suporte e licenças.', 'También en la factura: almacenamiento, datos transferidos fuera (egress), IP públicas, planes de soporte y licencias.')[L], 10, 700, MUTED)
     return svg(W, H, b, title)
 
 
@@ -543,12 +543,12 @@ def v4_ch05_links(L):
     return svg(W, H, b, title)
 
 
-def v4_ch05_licences(L):
-    title = T('Software licences you will meet on Linux', 'Licenças de software que você vai encontrar no Linux', 'Licencias de software que encontrarás en Linux')[L]
+def v4_ch05_licenses(L):
+    title = T('Software licenses you will meet on Linux', 'Licenças de software que você vai encontrar no Linux', 'Licencias de software que encontrarás en Linux')[L]
     W, H = 920, 340; b = text(W / 2, 30, title, 19, 700)
-    it = [('green', T('Copyleft (free software)', 'Copyleft (software livre)', 'Copyleft (software libre)'), 'GPL · LGPL · AGPL', T('Use, study, change and share freely. If you distribute a changed version, you must share its source under the same licence.', 'Use, estude, modifique e compartilhe livremente. Se distribuir uma versão modificada, precisa compartilhar o código sob a mesma licença.', 'Usa, estudia, modifica y comparte libremente. Si distribuyes una versión modificada, debes compartir su código con la misma licencia.'), T('Linux kernel (GPLv2), many GNU tools', 'Kernel Linux (GPLv2), muitas ferramentas GNU', 'Kernel Linux (GPLv2), muchas herramientas GNU')),
+    it = [('green', T('Copyleft (free software)', 'Copyleft (software livre)', 'Copyleft (software libre)'), 'GPL · LGPL · AGPL', T('Use, study, change and share freely. If you distribute a changed version, you must share its source under the same license.', 'Use, estude, modifique e compartilhe livremente. Se distribuir uma versão modificada, precisa compartilhar o código sob a mesma licença.', 'Usa, estudia, modifica y comparte libremente. Si distribuyes una versión modificada, debes compartir su código con la misma licencia.'), T('Linux kernel (GPLv2), many GNU tools', 'Kernel Linux (GPLv2), muitas ferramentas GNU', 'Kernel Linux (GPLv2), muchas herramientas GNU')),
           ('blue', T('Permissive open source', 'Código aberto permissivo', 'Código abierto permisivo'), 'MIT · BSD · Apache 2.0', T('Use and change freely, even inside closed products. Keep the copyright notice (Apache adds patent terms).', 'Use e modifique livremente, até dentro de produtos fechados. Mantenha o aviso de copyright (a Apache acrescenta termos de patentes).', 'Usa y modifica libremente, incluso dentro de productos cerrados. Conserva el aviso de copyright (Apache añade términos de patentes).'), T('Kubernetes (Apache), many libraries', 'Kubernetes (Apache), muitas bibliotecas', 'Kubernetes (Apache), muchas bibliotecas')),
-          ('amber', T('Proprietary', 'Proprietário', 'Propietario'), T('commercial licences', 'licenças comerciais', 'licencias comerciales'), T('Source not available; use is limited by the licence agreement and often paid per user, core or server.', 'Código não disponível; o uso é limitado pelo contrato de licença e muitas vezes pago por usuário, núcleo ou servidor.', 'Código no disponible; el uso está limitado por el contrato de licencia y a menudo se paga por usuario, núcleo o servidor.'), T('Some drivers, databases, backup agents', 'Alguns drivers, bancos de dados, agentes de backup', 'Algunos controladores, bases de datos, agentes de copias'))]
+          ('amber', T('Proprietary', 'Proprietário', 'Propietario'), T('commercial licenses', 'licenças comerciais', 'licencias comerciales'), T('Source not available; use is limited by the license agreement and often paid per user, core or server.', 'Código não disponível; o uso é limitado pelo contrato de licença e muitas vezes pago por usuário, núcleo ou servidor.', 'Código no disponible; el uso está limitado por el contrato de licencia y a menudo se paga por usuario, núcleo o servidor.'), T('Some drivers, databases, backup agents', 'Alguns drivers, bancos de dados, agentes de backup', 'Algunos controladores, bases de datos, agentes de copias'))]
     for i, (c, n, ex, d, w) in enumerate(it):
         x = 20 + i * 300
         b += box(x, 60, 280, 210, c, 12) + text(x + 140, 92, n[L], 14, 800, C[c][1]) + text(x + 140, 116, ex if isinstance(ex, str) else ex[L], 11, 800, MUTED, mono=isinstance(ex, str))
@@ -558,7 +558,7 @@ def v4_ch05_licences(L):
     return svg(W, H, b, title)
 
 
-FIGS.update({'v4-ch05-boot': v4_ch05_boot, 'v4-ch05-fhs': v4_ch05_fhs, 'v4-ch05-streams': v4_ch05_streams, 'v4-ch05-links': v4_ch05_links, 'v4-ch05-licences': v4_ch05_licences})
+FIGS.update({'v4-ch05-boot': v4_ch05_boot, 'v4-ch05-fhs': v4_ch05_fhs, 'v4-ch05-streams': v4_ch05_streams, 'v4-ch05-links': v4_ch05_links, 'v4-ch05-licenses': v4_ch05_licenses})
 
 
 # ---------------------------------------------------------------- Chapter 6: storage and filesystems
@@ -899,7 +899,7 @@ def v4_ch09_ipcmds(L):
     rows = [('ip addr', 'ip -br addr · ip addr add 192.0.2.10/24 dev eth0', T('addresses', 'endereços', 'direcciones'), 'ifconfig', 'blue'),
             ('ip link', 'ip link set eth0 up · ip -s link', T('interfaces, state, counters', 'interfaces, estado, contadores', 'interfaces, estado, contadores'), 'ifconfig', 'teal'),
             ('ip route', 'ip route · ip route get 203.0.113.5', T('routing table, default gateway', 'tabela de rotas, gateway padrão', 'tabla de rutas, puerta de enlace'), 'route, netstat -r', 'violet'),
-            ('ip neigh', 'ip neigh', T('ARP / neighbour cache', 'cache ARP / vizinhos', 'caché ARP / vecinos'), 'arp', 'amber'),
+            ('ip neigh', 'ip neigh', T('ARP / neighbor cache', 'cache ARP / vizinhos', 'caché ARP / vecinos'), 'arp', 'amber'),
             ('ss', 'ss -tulpn · ss -tn state established', T('sockets: listening ports, connections', 'sockets: portas em escuta, conexões', 'sockets: puertos a la escucha, conexiones'), 'netstat', 'rose')]
     b += text(110, 64, T('modern', 'atual', 'actual')[L], 11, 800, MUTED) + text(450, 64, T('examples', 'exemplos', 'ejemplos')[L], 11, 800, MUTED) + text(820, 64, T('old tool (net-tools)', 'ferramenta antiga (net-tools)', 'herramienta antigua (net-tools)')[L], 11, 800, MUTED)
     for i, (c, ex, d, old, col) in enumerate(rows):
@@ -990,7 +990,7 @@ FIGS.update({'v4-ch09-ipcmds': v4_ch09_ipcmds, 'v4-ch09-config': v4_ch09_config,
 
 # ---------- Chapter 10: Linux security ----------
 def v4_ch10_layers(L):
-    title = T('Defence in depth on a Linux server', 'Defesa em profundidade num servidor Linux', 'Defensa en profundidad en un servidor Linux')[L]
+    title = T('Defense in depth on a Linux server', 'Defesa em profundidade num servidor Linux', 'Defensa en profundidad en un servidor Linux')[L]
     W, H = 920, 460; b = text(W / 2, 30, title, 19, 700)
     rows = [(T('Baseline', 'Linha de base', 'Línea base'), T('minimal install · patches · unused services off · CIS benchmark', 'instalação mínima · patches · serviços sem uso desligados · CIS', 'instalación mínima · parches · servicios sin uso apagados · CIS'), 'slate'),
             (T('Identity', 'Identidade', 'Identidad'), T('personal accounts · sudo rules · SSH keys · MFA (Ch. 8–9)', 'contas pessoais · regras de sudo · chaves SSH · MFA (Cap. 8–9)', 'cuentas personales · reglas sudo · claves SSH · MFA (cap. 8–9)'), 'blue'),
@@ -1033,7 +1033,7 @@ def v4_ch10_audit(L):
     steps = [(T('kernel audit', 'auditoria do kernel', 'auditoría del kernel'), T('syscalls, file watches', 'syscalls, observação de arquivos', 'syscalls, vigilancia de archivos'), 'slate'),
              ('auditd', T('rules in /etc/audit/rules.d', 'regras em /etc/audit/rules.d', 'reglas en /etc/audit/rules.d'), 'blue'),
              ('/var/log/audit/audit.log', T('root-only, raw records', 'só root, registros brutos', 'solo root, registros en bruto'), 'violet'),
-             ('ausearch · aureport', T('find and summarise', 'buscar e resumir', 'buscar y resumir'), 'teal'),
+             ('ausearch · aureport', T('find and summarize', 'buscar e resumir', 'buscar y resumir'), 'teal'),
              ('SIEM', T('forward off the server', 'enviar para fora do servidor', 'enviar fuera del servidor'), 'rose')]
     for i, (n, d, col) in enumerate(steps):
         x = 24 + i * 180
@@ -1267,7 +1267,7 @@ def v4_ch12_filter(L):
         b += box(30, y, 860, 40, 'slate', 8)
         for j, c in enumerate(r):
             b += text(xs[j] + (12 if j == 0 else ws[j] / 2), y + 25, c[L], 11, 800 if j == 0 else 700, INK, anchor='start' if j == 0 else 'middle')
-    b += text(W / 2, 390, T('Defence in depth: subnet filter, then instance filter, then the host firewall (Chapter 9).', 'Defesa em profundidade: filtro da sub-rede, depois da instância, depois o firewall do host (Capítulo 9).', 'Defensa en profundidad: filtro de subred, luego de instancia, luego el cortafuegos del equipo (capítulo 9).')[L], 11, 700, MUTED)
+    b += text(W / 2, 390, T('Defense in depth: subnet filter, then instance filter, then the host firewall (Chapter 9).', 'Defesa em profundidade: filtro da sub-rede, depois da instância, depois o firewall do host (Capítulo 9).', 'Defensa en profundidad: filtro de subred, luego de instancia, luego el cortafuegos del equipo (capítulo 9).')[L], 11, 700, MUTED)
     return svg(W, H, b, title)
 
 
@@ -1330,7 +1330,7 @@ def v4_ch12_storage(L):
         b += box(x, 260, 190, 48, 'slate', 8) + text(x + 95, 280, n[L], 12, 800, INK) + text(x + 95, 298, d[L], 9, 700, MUTED)
         if i < 3: b += arrow(x + 190, 284, x + 210, 284)
     b += box(30, 336, 860, 116, 'green', 12) + text(W / 2, 360, T('Redundancy (Azure names; other clouds have equivalents)', 'Redundância (nomes do Azure; outras nuvens têm equivalentes)', 'Redundancia (nombres de Azure; otras nubes tienen equivalentes)')[L], 13, 800, C['green'][1])
-    red = [('LRS', T('3 copies, one datacentre', '3 cópias, um datacenter', '3 copias, un centro de datos')), ('ZRS', T('across 3 zones', 'em 3 zonas', 'en 3 zonas')), ('GRS', T('+ copy in a paired region', '+ cópia numa região par', '+ copia en una región emparejada')), ('GZRS', T('zones + paired region', 'zonas + região par', 'zonas + región emparejada'))]
+    red = [('LRS', T('3 copies, one data center', '3 cópias, um datacenter', '3 copias, un centro de datos')), ('ZRS', T('across 3 zones', 'em 3 zonas', 'en 3 zonas')), ('GRS', T('+ copy in a paired region', '+ cópia numa região par', '+ copia en una región emparejada')), ('GZRS', T('zones + paired region', 'zonas + região par', 'zonas + región emparejada'))]
     for i, (n, d) in enumerate(red):
         x = 50 + i * 210
         b += text(x + 95, 394, n, 15, 800, INK, mono=True) + text(x + 95, 418, d[L], 10, 700, INK, wrapn=26)
@@ -1424,7 +1424,7 @@ def v4_ch13_phases(L):
           (T('Plan', 'Planejar', 'Planificar'), T('landing zone, waves, rollback', 'landing zone, ondas, rollback', 'landing zone, oleadas, marcha atrás'), 'blue'),
           (T('Pilot', 'Piloto', 'Piloto'), T('a low-risk app first', 'um app de baixo risco primeiro', 'primero una app de bajo riesgo'), 'teal'),
           (T('Migrate in waves', 'Migrar em ondas', 'Migrar por oleadas'), T('replicate, test, cut over', 'replicar, testar, virar', 'replicar, probar, cortar'), 'amber'),
-          (T('Optimise', 'Otimizar', 'Optimizar'), T('rightsize, decommission old', 'dimensionar, desligar o antigo', 'ajustar tamaños, retirar lo viejo'), 'green')]
+          (T('Optimize', 'Otimizar', 'Optimizar'), T('rightsize, decommission old', 'dimensionar, desligar o antigo', 'ajustar tamaños, retirar lo viejo'), 'green')]
     for i, (n, d, col) in enumerate(ph):
         x = 24 + i * 180
         b += box(x, 60, 164, 110, col, 12) + text(x + 82, 96, n[L], 13, 800, C[col][1]) + text(x + 82, 128, d[L], 10, 700, INK, wrapn=22)
@@ -1476,7 +1476,7 @@ def v4_ch14_geo(L):
             xx = x + 16 + k * 124
             b += box(xx, 132, 110, 120, 'teal', 10) + text(xx + 55, 154, T('Zone %d', 'Zona %d', 'Zona %d')[L] % (k + 1), 12, 800, C['teal'][1])
             for m in range(2):
-                b += box(xx + 14, 168 + m * 38, 82, 28, 'slate', 6) + text(xx + 55, 187 + m * 38, T('datacentre', 'datacenter', 'centro de datos')[L], 9, 700, INK)
+                b += box(xx + 14, 168 + m * 38, 82, 28, 'slate', 6) + text(xx + 55, 187 + m * 38, T('data center', 'datacenter', 'centro de datos')[L], 9, 700, INK)
         b += text(x + 195, 284, T('own power, cooling, network per zone', 'energia, refrigeração e rede próprias por zona', 'energía, refrigeración y red propias por zona')[L], 10, 700, MUTED)
     b += arrow(440, 196, 480, 196) + arrow(480, 210, 440, 210)
     b += box(30, 336, 420, 66, 'amber', 12) + text(240, 362, T('Region pairs', 'Pares de regiões', 'Pares de regiones')[L], 12, 800, C['amber'][1]) + text(240, 384, T('replication, staggered updates, recovery priority', 'replicação, atualizações escalonadas, prioridade de recuperação', 'replicación, actualizaciones escalonadas, prioridad de recuperación')[L], 10, 700, INK)
@@ -1529,7 +1529,7 @@ def v4_ch14_identity(L):
 
 
 def v4_ch14_security(L):
-    title = T('Access control, Zero Trust and defence in depth', 'Controle de acesso, Zero Trust e defesa em profundidade', 'Control de acceso, Zero Trust y defensa en profundidad')[L]
+    title = T('Access control, Zero Trust and defense in depth', 'Controle de acesso, Zero Trust e defesa em profundidade', 'Control de acceso, Zero Trust y defensa en profundidad')[L]
     W, H = 920, 450; b = text(W / 2, 30, title, 19, 700)
     b += box(30, 52, 860, 110, 'blue', 12) + text(W / 2, 78, T('Azure RBAC role assignment', 'Atribuição de função do Azure RBAC', 'Asignación de roles de Azure RBAC')[L], 13, 800, C['blue'][1])
     parts = [(T('Security principal', 'Entidade de segurança', 'Entidad de seguridad'), T('user, group, managed identity', 'usuário, grupo, identidade gerenciada', 'usuario, grupo, identidad administrada')), ('+', ''), (T('Role definition', 'Definição de função', 'Definición de rol'), 'Owner · Contributor · Reader'), ('+', ''), (T('Scope', 'Escopo', 'Ámbito'), T('MG, subscription, RG, resource', 'MG, assinatura, RG, recurso', 'MG, suscripción, RG, recurso'))]
@@ -1540,7 +1540,7 @@ def v4_ch14_security(L):
     b += box(30, 180, 420, 244, 'teal', 12) + text(240, 206, T('Zero Trust principles', 'Princípios do Zero Trust', 'Principios de Zero Trust')[L], 13, 800, C['teal'][1])
     for i, (n, d) in enumerate([(T('Verify explicitly', 'Verificar explicitamente', 'Verificar explícitamente'), T('check identity, device, location every time', 'conferir identidade, dispositivo e local sempre', 'comprobar identidad, dispositivo y ubicación siempre')), (T('Use least privilege', 'Usar o menor privilégio', 'Usar el mínimo privilegio'), T('just enough, just in time', 'só o necessário, só quando necessário', 'lo justo, solo cuando hace falta')), (T('Assume breach', 'Supor violação', 'Suponer brecha'), T('segment, encrypt, monitor', 'segmentar, criptografar, monitorar', 'segmentar, cifrar, supervisar'))]):
         b += text(50, 246 + i * 58, n[L], 12, 800, INK, anchor='start') + text(50, 268 + i * 58, d[L], 10, 700, MUTED, anchor='start')
-    b += box(470, 180, 420, 244, 'slate', 12) + text(680, 206, T('Defence-in-depth layers', 'Camadas da defesa em profundidade', 'Capas de defensa en profundidad')[L], 13, 800, INK)
+    b += box(470, 180, 420, 244, 'slate', 12) + text(680, 206, T('Defense-in-depth layers', 'Camadas da defesa em profundidade', 'Capas de defensa en profundidad')[L], 13, 800, INK)
     layers = [T('Physical security', 'Segurança física', 'Seguridad física'), T('Identity and access', 'Identidade e acesso', 'Identidad y acceso'), T('Perimeter', 'Perímetro', 'Perímetro'), T('Network', 'Rede', 'Red'), T('Compute', 'Computação', 'Proceso'), T('Application', 'Aplicação', 'Aplicación'), T('Data', 'Dados', 'Datos')]
     for i, l in enumerate(layers):
         w = 380 - i * 30; x = 680 - w / 2
@@ -1570,7 +1570,7 @@ def v4_ch15_cost(L):
            (T('Reservations', 'Reservas', 'Reservas'), T('1 or 3 years for steady workloads', '1 ou 3 anos para cargas estáveis', '1 o 3 años para cargas estables')),
            (T('Savings plans', 'Savings plans', 'Planes de ahorro'), T('hourly commitment, flexible', 'compromisso por hora, flexível', 'compromiso por hora, flexible')),
            (T('Spot VMs', 'VMs spot', 'VM de acceso puntual'), T('spare capacity; can be evicted', 'capacidade ociosa; podem ser removidas', 'capacidad sobrante; pueden desalojarse')),
-           (T('Azure Hybrid Benefit', 'Azure Hybrid Benefit', 'Ventaja híbrida de Azure'), T('reuse Windows Server and SQL licences', 'reusar licenças Windows Server e SQL', 'reutilizar licencias Windows Server y SQL')),
+           (T('Azure Hybrid Benefit', 'Azure Hybrid Benefit', 'Ventaja híbrida de Azure'), T('reuse Windows Server and SQL licenses', 'reusar licenças Windows Server e SQL', 'reutilizar licencias Windows Server y SQL')),
            (T('Budgets and tags', 'Orçamentos e tags', 'Presupuestos y etiquetas'), T('see who spends and get alerts', 'ver quem gasta e receber alertas', 'ver quién gasta y recibir alertas'))]
     for i, (n, d) in enumerate(sav):
         y = 96 + i * 54
@@ -1618,7 +1618,7 @@ def v4_ch15_govern(L):
         b += text(x + 135, 236, T('inherited downwards', 'herdado para baixo', 'se hereda hacia abajo')[L], 10, 700, MUTED)
     b += box(30, 280, 860, 136, 'teal', 12) + text(W / 2, 306, 'Microsoft Purview', 14, 800, C['teal'][1])
     b += text(W / 2, 330, T('data governance, risk and compliance across Azure, Microsoft 365, on-premises and other clouds', 'governança de dados, risco e conformidade no Azure, Microsoft 365, local e outras nuvens', 'gobernanza de datos, riesgo y cumplimiento en Azure, Microsoft 365, local y otras nubes')[L], 11, 700, INK)
-    for i, t in enumerate([T('discover and classify data', 'descobrir e classificar dados', 'descubrir y clasificar datos'), T('data map and catalogue', 'mapa e catálogo de dados', 'mapa y catálogo de datos'), T('protect sensitive data', 'proteger dados sensíveis', 'proteger datos sensibles'), T('compliance management', 'gestão de conformidade', 'gestión del cumplimiento')]):
+    for i, t in enumerate([T('discover and classify data', 'descobrir e classificar dados', 'descubrir y clasificar datos'), T('data map and catalog', 'mapa e catálogo de dados', 'mapa y catálogo de datos'), T('protect sensitive data', 'proteger dados sensíveis', 'proteger datos sensibles'), T('compliance management', 'gestão de conformidade', 'gestión del cumplimiento')]):
         x = 130 + i * 220
         b += box(x - 95, 352, 190, 44, 'slate', 8) + text(x, 379, t[L], 10, 800, INK)
     return svg(W, H, b, title)
@@ -1642,7 +1642,7 @@ def v4_ch15_tools(L):
 def v4_ch15_monitor(L):
     title = T('Monitoring tools in Azure', 'Ferramentas de monitoramento do Azure', 'Herramientas de supervisión de Azure')[L]
     W, H = 920, 450; b = text(W / 2, 30, title, 19, 700)
-    b += box(30, 52, 270, 372, 'green', 12) + text(165, 80, 'Azure Advisor', 14, 800, C['green'][1]) + text(165, 102, T('personalised recommendations', 'recomendações personalizadas', 'recomendaciones personalizadas')[L], 10, 700, INK)
+    b += box(30, 52, 270, 372, 'green', 12) + text(165, 80, 'Azure Advisor', 14, 800, C['green'][1]) + text(165, 102, T('personalized recommendations', 'recomendações personalizadas', 'recomendaciones personalizadas')[L], 10, 700, INK)
     for i, t in enumerate([T('Reliability', 'Confiabilidade', 'Confiabilidad'), T('Security', 'Segurança', 'Seguridad'), T('Performance', 'Desempenho', 'Rendimiento'), T('Cost', 'Custo', 'Coste'), T('Operational excellence', 'Excelência operacional', 'Excelencia operativa')]):
         b += box(50, 124 + i * 56, 230, 44, 'slate', 8) + text(165, 151 + i * 56, t[L], 11, 800, INK)
     b += box(320, 52, 270, 372, 'amber', 12) + text(455, 80, 'Azure Service Health', 14, 800, C['amber'][1])
@@ -1765,7 +1765,7 @@ FIGS.update({'v4-ch16-observe': v4_ch16_observe, 'v4-ch16-scale': v4_ch16_scale,
 def v4_ch17_shared(L):
     title = T('Shared responsibility: who secures what', 'Responsabilidade compartilhada: quem protege o quê', 'Responsabilidad compartida: quién protege qué')[L]
     W, H = 920, 470; b = text(W / 2, 30, title, 19, 700)
-    layers = [T('Data and content', 'Dados e conteúdo', 'Datos y contenido'), T('Identities and access', 'Identidades e acesso', 'Identidades y acceso'), T('Applications', 'Aplicações', 'Aplicaciones'), T('Network controls', 'Controles de rede', 'Controles de red'), T('Operating system', 'Sistema operacional', 'Sistema operativo'), T('Virtualization', 'Virtualização', 'Virtualización'), T('Physical hosts, network, datacentre', 'Hosts físicos, rede, datacenter', 'Hosts físicos, red, centro de datos')]
+    layers = [T('Data and content', 'Dados e conteúdo', 'Datos y contenido'), T('Identities and access', 'Identidades e acesso', 'Identidades y acceso'), T('Applications', 'Aplicações', 'Aplicaciones'), T('Network controls', 'Controles de rede', 'Controles de red'), T('Operating system', 'Sistema operacional', 'Sistema operativo'), T('Virtualization', 'Virtualização', 'Virtualización'), T('Physical hosts, network, data center', 'Hosts físicos, rede, datacenter', 'Hosts físicos, red, centro de datos')]
     # 'c' customer, 's' shared, 'p' provider
     own = {'On-prem': 'ccccccc', 'IaaS': 'cccccpp', 'PaaS': 'ccsspppp'[:7], 'SaaS': 'ccspppp'}
     cols = [(T('On-premises', 'Local', 'Local'), 'On-prem'), ('IaaS', 'IaaS'), ('PaaS', 'PaaS'), ('SaaS', 'SaaS')]
@@ -1816,7 +1816,7 @@ def v4_ch17_net(L):
     b += box(650, 54, 240, 298, 'violet', 12) + text(770, 80, T('Admin access', 'Acesso administrativo', 'Acceso de administración')[L], 13, 800, C['violet'][1])
     for i, t in enumerate([T('no SSH or RDP from the internet', 'nada de SSH/RDP pela internet', 'sin SSH ni RDP desde internet'), T('bastion or session manager', 'bastion ou gerenciador de sessão', 'bastion o administrador de sesiones'), T('just-in-time, MFA, logged', 'just-in-time, MFA, registrado', 'just-in-time, MFA, registrado'), T('VPN or private link for staff', 'VPN ou link privado para a equipe', 'VPN o enlace privado para el personal')]):
         b += text(668, 118 + i * 40, '• ' + t[L], 10, 700, INK, anchor='start')
-    b += box(30, 372, 860, 64, 'slate', 12) + text(W / 2, 398, T('Zero Trust on top: every request authenticated and authorised; micro-segmentation; egress filtered and logged', 'Zero Trust por cima: toda requisição autenticada e autorizada; microssegmentação; saída filtrada e registrada', 'Zero Trust encima: cada solicitud autenticada y autorizada; microsegmentación; salida filtrada y registrada')[L], 11, 800, INK) + text(W / 2, 420, T('flow logs and firewall logs go to the SIEM', 'flow logs e logs do firewall vão para o SIEM', 'los registros de flujo y del firewall van al SIEM')[L], 10, 700, MUTED)
+    b += box(30, 372, 860, 64, 'slate', 12) + text(W / 2, 398, T('Zero Trust on top: every request authenticated and authorized; micro-segmentation; egress filtered and logged', 'Zero Trust por cima: toda requisição autenticada e autorizada; microssegmentação; saída filtrada e registrada', 'Zero Trust encima: cada solicitud autenticada y autorizada; microsegmentación; salida filtrada y registrada')[L], 11, 800, INK) + text(W / 2, 420, T('flow logs and firewall logs go to the SIEM', 'flow logs e logs do firewall vão para o SIEM', 'los registros de flujo y del firewall van al SIEM')[L], 10, 700, MUTED)
     return svg(W, H, b, title)
 
 
@@ -1937,7 +1937,7 @@ def v4_ch18_secure(L):
         b += box(200 - w / 2, y, w, 72, col, 10) + text(200, y + 32, n[L], 11, 800, C[col][1]) + text(200, y + 54, d[L], 10, 700, INK)
     b += text(200, 392, T('plus smoke, load and security tests', 'mais testes de fumaça, carga e segurança', 'más pruebas de humo, carga y seguridad')[L], 10, 700, MUTED)
     b += box(390, 52, 500, 360, 'violet', 12) + text(640, 78, T('Security checks in the pipeline', 'Verificações de segurança no pipeline', 'Comprobaciones de seguridad en la canalización')[L], 13, 800, C['violet'][1])
-    chk = [(T('Commit', 'Commit', 'Commit'), T('secret scanning, pre-commit hooks', 'varredura de segredos, hooks de pre-commit', 'análisis de secretos, hooks de pre-commit')), ('SAST', T('static analysis of source code', 'análise estática do código-fonte', 'análisis estático del código fuente')), ('SCA', T('known-vulnerable dependencies, licences, SBOM', 'dependências vulneráveis, licenças, SBOM', 'dependencias vulnerables, licencias, SBOM')), (T('IaC and image scan', 'Varredura de IaC e imagens', 'Análisis de IaC e imágenes'), T('misconfigurations, OS packages', 'erros de configuração, pacotes do SO', 'errores de configuración, paquetes del SO')), ('DAST', T('attack the running app in staging', 'atacar o app rodando em homologação', 'atacar la app en marcha en preproducción')), (T('Sign and attest', 'Assinar e atestar', 'Firmar y atestar'), T('only signed artifacts may deploy', 'só artefatos assinados podem ser implantados', 'solo se despliegan artefactos firmados'))]
+    chk = [(T('Commit', 'Commit', 'Commit'), T('secret scanning, pre-commit hooks', 'varredura de segredos, hooks de pre-commit', 'análisis de secretos, hooks de pre-commit')), ('SAST', T('static analysis of source code', 'análise estática do código-fonte', 'análisis estático del código fuente')), ('SCA', T('known-vulnerable dependencies, licenses, SBOM', 'dependências vulneráveis, licenças, SBOM', 'dependencias vulnerables, licencias, SBOM')), (T('IaC and image scan', 'Varredura de IaC e imagens', 'Análisis de IaC e imágenes'), T('misconfigurations, OS packages', 'erros de configuração, pacotes do SO', 'errores de configuración, paquetes del SO')), ('DAST', T('attack the running app in staging', 'atacar o app rodando em homologação', 'atacar la app en marcha en preproducción')), (T('Sign and attest', 'Assinar e atestar', 'Firmar y atestar'), T('only signed artifacts may deploy', 'só artefatos assinados podem ser implantados', 'solo se despliegan artefactos firmados'))]
     for i, (n, d) in enumerate(chk):
         y = 98 + i * 50
         b += box(408, y, 464, 42, 'slate', 8) + text(424, y + 26, n if isinstance(n, str) else n[L], 11, 800, INK, anchor='start') + text(860, y + 26, d[L], 10, 700, MUTED, anchor='end')
@@ -2016,9 +2016,9 @@ def v4_ch19_net(L):
 
 
 def v4_ch19_perf(L):
-    title = T('Performance: utilisation, saturation and errors', 'Desempenho: utilização, saturação e erros', 'Rendimiento: utilización, saturación y errores')[L]
+    title = T('Performance: utilization, saturation and errors', 'Desempenho: utilização, saturação e erros', 'Rendimiento: utilización, saturación y errores')[L]
     W, H = 920, 420; b = text(W / 2, 30, title, 19, 700)
-    hdr = [T('Resource', 'Recurso', 'Recurso'), T('Utilisation', 'Utilização', 'Utilización'), T('Saturation', 'Saturação', 'Saturación'), T('Tools', 'Ferramentas', 'Herramientas')]
+    hdr = [T('Resource', 'Recurso', 'Recurso'), T('Utilization', 'Utilização', 'Utilización'), T('Saturation', 'Saturação', 'Saturación'), T('Tools', 'Ferramentas', 'Herramientas')]
     xs = [40, 220, 430, 660]
     for x, h in zip(xs, hdr): b += text(x, 70, h[L], 12, 800, INK, anchor='start')
     rows = [('blue', 'CPU', T('us + sy high', 'us + sy altos', 'us + sy altos'), T('run queue > vCPUs; steal (st)', 'fila > vCPUs; steal (st)', 'cola > vCPU; robo (st)'), 'top · vmstat · mpstat'),
@@ -2101,9 +2101,9 @@ def v4_ch20_plan(L):
     title = T('A 12-week study plan', 'Um plano de estudos de 12 semanas', 'Un plan de estudio de 12 semanas')[L]
     W, H = 920, 400; b = text(W / 2, 30, title, 19, 700)
     ph = [('blue', T('Weeks 1–4', 'Semanas 1–4', 'Semanas 1–4'), T('Learn', 'Aprender', 'Aprender'), [T('read 4–5 chapters a week', 'ler 4–5 capítulos por semana', 'leer 4–5 capítulos por semana'), T('do every lab', 'fazer todos os laboratórios', 'hacer todos los laboratorios'), T('flash cards for terms', 'flashcards dos termos', 'tarjetas con los términos')]),
-          ('teal', T('Weeks 5–8', 'Semanas 5–8', 'Semanas 5–8'), T('Practise', 'Praticar', 'Practicar'), [T('home lab or free cloud tier', 'laboratório em casa ou nível gratuito', 'laboratorio en casa o nivel gratuito'), T('review questions per domain', 'questões de revisão por domínio', 'preguntas de repaso por dominio'), T('redo labs without the book', 'refazer laboratórios sem o livro', 'rehacer laboratorios sin el libro')]),
+          ('teal', T('Weeks 5–8', 'Semanas 5–8', 'Semanas 5–8'), T('Practice', 'Praticar', 'Practicar'), [T('home lab or free cloud tier', 'laboratório em casa ou nível gratuito', 'laboratorio en casa o nivel gratuito'), T('review questions per domain', 'questões de revisão por domínio', 'preguntas de repaso por dominio'), T('redo labs without the book', 'refazer laboratórios sem o livro', 'rehacer laboratorios sin el libro')]),
           ('amber', T('Weeks 9–11', 'Semanas 9–11', 'Semanas 9–11'), T('Test', 'Testar', 'Probar'), [T('timed practice exams', 'simulados cronometrados', 'simulacros cronometrados'), T('study weak domains', 'estudar domínios fracos', 'estudiar dominios débiles'), T('PBQ drills', 'treinos de PBQ', 'ejercicios de PBQ')]),
-          ('rose', T('Week 12', 'Semana 12', 'Semana 12'), T('Exam', 'Prova', 'Examen'), [T('light review only', 'só revisão leve', 'solo repaso ligero'), T('check ID and test centre', 'conferir documento e local', 'comprobar documento y centro'), T('sleep well', 'dormir bem', 'dormir bien')])]
+          ('rose', T('Week 12', 'Semana 12', 'Semana 12'), T('Exam', 'Prova', 'Examen'), [T('light review only', 'só revisão leve', 'solo repaso ligero'), T('check ID and test center', 'conferir documento e local', 'comprobar documento y centro'), T('sleep well', 'dormir bem', 'dormir bien')])]
     for i, (col, wk, n, items) in enumerate(ph):
         x = 30 + i * 218
         b += box(x, 56, 200, 230, col, 12) + text(x + 100, 84, wk[L], 12, 800, C[col][1]) + text(x + 100, 110, n[L], 16, 800, INK)

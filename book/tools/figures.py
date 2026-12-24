@@ -1911,6 +1911,7 @@ exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'figures_v4.p
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'figures_v5.py'), encoding='utf-8').read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'figures_v6.py'), encoding='utf-8').read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'figures_v7.py'), encoding='utf-8').read())
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'figures_v1b.py'), encoding='utf-8').read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'figures_hw.py'), encoding='utf-8').read())
 
 if __name__ == '__main__':

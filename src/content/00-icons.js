@@ -35,7 +35,7 @@
   window.TQ_ICONS = I;
   window.TQ_ICON_DEFS = DEFS;
   window.TQ_ISICON = e => typeof e === 'string' && e[0] === '@' && !!I[e.slice(1)];
-  // SVG group centred on 0,0 at the given size (for the video player, which draws in SVG)
+  // SVG group centered on 0,0 at the given size (for the video player, which draws in SVG)
   window.TQ_ICONG = (e, s) => `<g transform="translate(${-s / 2} ${-s / 2}) scale(${s / 100})">${I[e.slice(1)]}</g>`;
   // standalone inline SVG (for HTML: label spots, scenario cards…)
   // HTML: a string that may mix emoji and '@icons' separated by spaces ('@desktop @ssd', '📸')
