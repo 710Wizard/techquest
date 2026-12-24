@@ -2,7 +2,7 @@
   "name": "techquest",
   "version": "1.0.0",
   "private": true,
-  "description": "Free interactive tech course for ages 10-18 (EN/PT/ES): hardware, OS, networking, security, cloud, AI, crypto, coding.",
+  "description": "IT career course for ages 16+ (EN/PT/ES): hardware, OS, networking, security, cloud, AI, crypto, coding.",
   "scripts": {
     "build": "python3 build.py",
     "test": "node tests/e2e.js en && node tests/e2e.js pt && node tests/e2e.js es && node tests/features.js && node tests/player.js && node tests/pages.js && node tests/game.js",

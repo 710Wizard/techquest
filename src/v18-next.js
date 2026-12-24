@@ -73,7 +73,7 @@
     if (typeof a === 'object' && typeof b === 'object') { const o = { ...a }; Object.keys(b).forEach(k => { o[k] = merge(a[k], b[k]); }); return o; }
     return a;
   }
-  const WORK = ['done', 'acts', 'xp', 'final', 'best', 'watched', 'badges', 'arcade', 'langs', 'course', 'lab', 'week', 'exams', 'examBest', 'certV1', 'certRule2', 'onb', 'tour', 'qstat'];
+  const WORK = ['done', 'acts', 'xp', 'final', 'best', 'watched', 'badges', 'arcade', 'langs', 'course', 'lab', 'week', 'exams', 'examBest', 'dq', 'certV1', 'certRule2', 'onb', 'tour', 'qstat'];
   function join(S, o) {
     const old = S.rev || {}; WORK.forEach(k => { if (k in o) S[k] = merge(S[k], o[k]); });
     if (o.rev) { S.rev = { ...o.rev }; Object.keys(old).forEach(k => { const r = o.rev[k]; if (!r || (old[k].last || 0) >= (r.last || 0)) S.rev[k] = old[k]; }); }
@@ -109,7 +109,8 @@
     }
   }
   async function start(A) {
-    try { const h = await fetch('api/health', { cache: 'no-store' }).then(r => r.ok ? r.json() : {}); avail = !!h.sync && !!(window.crypto && crypto.subtle); } catch (e) {}
+    let h = {}; try { h = await fetch('api/health', { cache: 'no-store' }).then(r => r.ok ? r.json() : {}); avail = !!h.sync && !!(window.crypto && crypto.subtle); } catch (e) {}
+    V19.start(A, h);
     if (!avail) return; const el = document.querySelector('.sy-slot'); if (el) syncPanel(el, A);
     if (getCode()) sync(A, getCode()).then(() => A.renderTop(), () => {});
     document.addEventListener('visibilitychange', () => { const c = getCode(); if (document.hidden && c) push(A.S, c, true).catch(() => {}); });
@@ -117,7 +118,7 @@
 
   // ---------- 3) Preview panel (test builds only)
   const P = { b: TL('Preview|Teste|Prueba'), h: TL('Compare the changes|Compare as mudanças|Compara los cambios'), p: TL('Turn a change off to see how the live site does it today.|Desative uma mudança para ver como o site atual faz hoje.|Desactiva un cambio para ver cómo lo hace hoy el sitio actual.'), again: TL('Start again as a new visitor|Recomeçar como visitante novo|Empezar de nuevo como visitante nuevo'), sure: TL('Tap again: this erases the progress of this test|Toque de novo: isto apaga o progresso deste teste|Toca otra vez: esto borra el progreso de esta prueba'), close: TL('Close|Fechar|Cerrar'),
-    home: TL('Simpler Home, Learn and menu|Início, Aprender e menu mais simples|Inicio, Aprender y menú más simples'), start: TL('Quick start|Começo rápido|Inicio rápido'), look: TL('Cleaner visual style|Visual mais limpo|Estilo visual más limpio'), motion: TL('Smoother motion and loading|Movimento e carregamento mais suaves|Movimiento y carga más suaves') };
+    home: TL('Simpler Home, Learn and menu|Início, Aprender e menu mais simples|Inicio, Aprender y menú más simples'), start: TL('Quick start|Começo rápido|Inicio rápido'), look: TL('Cleaner visual style|Visual mais limpo|Estilo visual más limpio'), alive: TL('Question of the day and livelier feedback|Pergunta do dia e respostas mais vivas|Pregunta del día y respuestas más vivas'), motion: TL('Smoother motion and loading|Movimento e carregamento mais suaves|Movimiento y carga más suaves') };
   function preview(A) {
     if (!window.TQ_PREVIEW || document.querySelector('.pv-b')) return;
     const b = document.createElement('button'); b.type = 'button'; b.className = 'pv-b'; b.textContent = A.t(P.b); document.body.appendChild(b);
@@ -130,5 +131,5 @@
       d.querySelector('.pv-r').focus();
     };
   }
-  window.V18 = { offlineRow, startBooks, saveBooks, chapter, start, preview, syncPanel, _t: { merge, join, newCode, pull, push } };
+  window.V18 = { join, offlineRow, startBooks, saveBooks, chapter, start, preview, syncPanel, _t: { merge, join, newCode, pull, push } };
 })();

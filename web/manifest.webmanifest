@@ -1,7 +1,7 @@
 {
   "name": "TechQuest: Computers, Code & Cloud",
   "short_name": "TechQuest",
-  "description": "Free interactive IT career course for ages 14+: hardware, operating systems, networking, security, cloud, AI, crypto and coding. English, Português, Español.",
+  "description": "Free interactive IT career course for ages 16+: hardware, operating systems, networking, security, cloud, AI, crypto and coding. English, Português, Español.",
   "id": "./",
   "start_url": "./",
   "scope": "./",

@@ -13,6 +13,7 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (url.origin !== location.origin) return;
+  if (url.pathname.startsWith('/api/') && url.pathname !== '/api/tts') return; // accounts and sync always go to the server
   // Pages: try network first (gets updates), fall back to cache when offline
   if (req.mode === 'navigate') {
     // cache each page under its own address (the app and the /lab/ page are different pages)

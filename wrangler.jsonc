@@ -18,5 +18,19 @@
     { "name": "TTS_USER", "namespace_id": "1001", "simple": { "limit": 40, "period": 60 } },
     { "name": "TTS_ALL", "namespace_id": "1002", "simple": { "limit": 300, "period": 60 } },
     { "name": "SYNC_USER", "namespace_id": "1003", "simple": { "limit": 30, "period": 60 } }
-  ]
+  ],
+  // The separate test site (its own Worker, address and accounts database): npx wrangler deploy --env test
+  // Sign-in needs these secrets on the Worker: GOOGLE_ID, GOOGLE_SECRET, FACEBOOK_ID, FACEBOOK_SECRET (each provider appears once its two are set).
+  "env": {
+    "test": {
+      "name": "techquest-test",
+      "ai": { "binding": "AI" },
+      "d1_databases": [{ "binding": "DB", "database_name": "techquest-test-accounts", "database_id": "5fae7792-6f0d-4964-b514-2ee5f685c591" }],
+      "ratelimits": [
+        { "name": "TTS_USER", "namespace_id": "2001", "simple": { "limit": 40, "period": 60 } },
+        { "name": "TTS_ALL", "namespace_id": "2002", "simple": { "limit": 300, "period": 60 } },
+        { "name": "SYNC_USER", "namespace_id": "2003", "simple": { "limit": 30, "period": 60 } }
+      ]
+    }
+  }
 }

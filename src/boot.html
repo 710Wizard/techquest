@@ -6,6 +6,8 @@
   if (['en', 'pt', 'es'].indexOf(l) < 0) l = (navigator.language || 'en').slice(0, 2).toLowerCase(); if (['en', 'pt', 'es'].indexOf(l) < 0) l = 'en';
   document.documentElement.lang = l === 'pt' ? 'pt-BR' : l; document.body.className = 'modern';
   document.getElementById('boot-t').textContent = { en: 'Hands-on IT training: hardware, networks, security, cloud and code.', pt: 'Treinamento prático de TI: hardware, redes, segurança, nuvem e código.', es: 'Formación práctica en TI: hardware, redes, seguridad, nube y código.' }[l];
+  // back from sign-in: remember the result, clean the address and go straight to the account panel
+  var m = /[?&]login=(ok|cancel|fail)\b/.exec(location.search); if (m) { window.__tqLogin = m[1]; try { sessionStorage.setItem('tq-splash', '1'); history.replaceState(null, '', location.pathname + '#prefs'); } catch (e) {} }
   var seen = false; try { seen = !!sessionStorage.getItem('tq-splash'); } catch (e) {}
   if (seen) b.className += ' boot-plain'; else b.onclick = function () { window.__tqTap = 1; b.className += ' boot-tap'; };
 })();

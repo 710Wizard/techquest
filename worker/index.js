@@ -1,3 +1,4 @@
+import { auth, providers } from './auth.js';
 // TechQuest Worker: serves the static site and a text-to-speech endpoint.
 //   GET /api/tts?l=en|pt|es&t=<text>  ->  audio/mpeg
 // English and Spanish use Deepgram Aura 2 on Workers AI (MeloTTS was retired on 2026-11-20).
@@ -112,7 +113,8 @@ export default {
       if (request.method !== 'GET') return json({ error: 'method' }, 405);
       return tts(request, env, ctx);
     }
-    if (url.pathname === '/api/health') return json({ ok: true, ai: !!env.AI, sync: !!env.SYNC }, 200);
+    if (url.pathname === '/api/health') return json({ ok: true, ai: !!env.AI, sync: !!env.SYNC, login: providers(env) }, 200);
+    if (/^\/api\/(auth\/|me$|progress$)/.test(url.pathname)) return (await tooMany(env.SYNC_USER, 'a|' + ip(request))) ? json({ error: 'busy' }, 429) : auth(request, env, url, sameSite(request, url));
     if (url.pathname.startsWith('/api/sync/')) return sync(request, env, url);
     return env.ASSETS.fetch(request);
   },

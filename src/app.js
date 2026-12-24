@@ -209,7 +209,8 @@
     return `<div class="qs"><button class="navbtn qs-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="qsm" aria-label="${t(['Settings', 'Configurações', 'Ajustes'])}" title="${t(['Settings', 'Configurações', 'Ajustes'])}">${UIC('gear')}</button>
       <div class="qs-menu" id="qsm" hidden><p class="qs-h">${t(['Language', 'Idioma', 'Idioma'])}</p><div class="langs" role="group" aria-label="Language">${LANGS.map(l => `<button type="button" data-l="${l}" class="${S.lang === l ? 'on' : ''}" aria-pressed="${S.lang === l}">${['English', 'Português', 'Español'][LANGS.indexOf(l)]}</button>`).join('')}</div>
       ${sw('qs-snd', S.sound, `${UIC(S.sound ? 'sound' : 'mute', 18)} ${u('sound')}`)}${sw('qs-mus', !!S.music, `${UIC('music', 18)} ${t(GAME.G.music)}`)}${sw('qs-dark', isDark(), `${UIC('spark', 18)} ${t(['Dark mode', 'Modo escuro', 'Modo oscuro'])}`)}
-      <button type="button" class="qs-more">${UIC('gear', 18)} ${t(['All settings, backup and progress', 'Todas as configurações, backup e progresso', 'Todos los ajustes, copia y progreso'])} →</button></div></div>`;
+      ${window.V19 && V19.shown() ? `<button type="button" class="qs-more qs-acc">${UIC('users', 18)} ${V19.me() ? esc(V19.me().name || t(V19.T.h)) : t(V19.T.menu)} →</button>` : ''}
+      <button type="button" class="qs-more qs-all">${UIC('gear', 18)} ${t(['All settings, backup and progress', 'Todas as configurações, backup e progresso', 'Todos los ajustes, copia y progreso'])} →</button></div></div>`;
   }
   function qsOpen(open) { const m = $top.querySelector('.qs-menu'), b = $top.querySelector('.qs-btn'); if (!m || !b) return; m.hidden = !open; b.setAttribute('aria-expanded', open); if (open) { document.body.classList.remove('tb-hid'); const f = m.querySelector('.langs .on') || m.querySelector('button'); f && f.focus({ preventScroll: true }); } }
   function openSettings() { if (TQX.on('home')) { go('prefs'); return; } go('learn'); setTimeout(() => { const d = document.querySelector('details[data-hs="settings"]'); if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, 120); }
@@ -226,7 +227,7 @@
     $top.querySelector('.qs-mus').onclick = () => { S.music = !S.music; save(); FX.unlock(); FX.music(S.music); reopen(); };
     $top.querySelector('.qs-dark').onclick = () => { S.dark = !isDark(); S.darkSet = true; save(); applyPrefs(); render(); reopen(); };
     $top.querySelector('.srch-btn').onclick = () => { FX.play && FX.play('click'); qsOpen(false); swMenu(false); window.TQ_SEARCH && TQ_SEARCH.open(api); };
-    $top.querySelector('.qs-more').onclick = () => { qsOpen(false); openSettings(); };
+    $top.querySelectorAll('.qs-more').forEach(b => b.onclick = () => { qsOpen(false); openSettings(); });
     $top.querySelector('.qs-btn').onclick = e => { e.stopPropagation(); FX.play && FX.play('click'); swMenu(false); qsOpen($top.querySelector('.qs-menu').hidden); };
     const tb = $top.querySelector('.tsw-btn'); tb.onclick = e => { e.stopPropagation(); FX.play && FX.play('click'); swMenu($top.querySelector('.tsw-menu').hidden); };
     $top.querySelector('.tsw-menu').addEventListener('keydown', e => { if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return; e.preventDefault(); const it = [...$top.querySelectorAll('.tsw-it')], i = it.indexOf(document.activeElement); it[(i + (e.key === 'ArrowDown' ? 1 : it.length - 1)) % it.length].focus(); });
@@ -314,7 +315,7 @@
         <button class="scard" style="--sc:#16A34A" data-go="teachers"><div class="ic">${UIC('users', 26)}</div><h3>${u('teachers')}</h3><p>${t(["Lesson plans, worksheets, answer keys and more.", "Planos de aula, atividades, gabaritos e mais.", "Planes de clase, fichas, respuestas y más."])}</p></button>
       </div>${HS_END}
       ${hsOpen('settings', `${UIC('gear', 22)} ${t(['Settings, saving and parents', 'Configurações, salvamento e pais', 'Ajustes, guardado y familias'])}`, prefs)}
-      <div class="sy-slot"></div>
+      <div class="ac-slot"></div><div class="sy-slot"></div>
       <div class="panel" style="margin-bottom:12px"><h3>${t(['Your name', 'Seu nome', 'Tu nombre'])}</h3><form class="namebox"><input maxlength="30" value="${esc(S.name)}" placeholder="${u('namePh')}" aria-label="${u('namePh')}"><button class="btn ghost small">${u('save')}</button></form></div>
       <div class="cols2" style="margin-bottom:16px">
         <div class="panel"><h3>${u('settings')}</h3>
@@ -336,7 +337,7 @@
       <footer>TechQuest Beta v1.2 · EN · PT · ES${SITE ? ` · <a href="privacy.html">${u('privacy')}</a> · <a href="TechQuest-offline.html" __DL_ATTR__>${u('offlineDl')}</a>` : ''}</footer></div>`;
     const $ = s => $app.querySelector(s);
     if (prefs) { const d = $('details[data-hs="settings"]'); if (d) d.open = true; }
-    V18.syncPanel($('.sy-slot'), api);
+    V18.syncPanel($('.sy-slot'), api); V19.panel($('.ac-slot'), api);
     $app.querySelectorAll('details[data-hs]').forEach(d => d.addEventListener('toggle', () => { S.hs = S.hs || {}; S.hs[d.dataset.hs] = d.open; save(); }));
     const i2 = $('.inst2'); if (i2) i2.onclick = () => $top.querySelector('.inst') && $top.querySelector('.inst').click();
     const f = $('.namebox');
@@ -567,7 +568,7 @@
           const ok = TQ_MATCH(inp.value, q.ans, t); V9.qhook(api, q, ok); if (ok) score++; FX.play(ok ? 'ok' : 'bad'); inp.classList.add(ok ? 'good' : 'bad');
           const show = q.show ? t(q.show) : Array.isArray(q.ans) ? (Array.isArray(q.ans[0]) ? t(q.ans[0]) : q.ans[0]) : q.ans;
           el.querySelector('.fbx').innerHTML = `<div class="fb ${ok ? 'good' : 'bad'}">${ok ? UIC('check', 16) + ' ' + u('correct') : UIC('x', 16) + ' ' + u('notQuite') + ' ' + u('answerWas') + ': <code>' + esc(String(show)) + '</code>.'} ${q.e ? t(q.e) : ''}</div><p style="margin-top:12px"><button class="btn nx">${i < qs.length - 1 ? u('next') + ' →' : '🏁 ' + u('continue')}</button></p>`;
-          if (opts.onAnswer) opts.onAnswer(i, ok);
+          V20.answer(api, ok, el, i === 0); if (opts.onAnswer) opts.onAnswer(i, ok);
           const nb = el.querySelector('.nx'); nb.focus({ preventScroll: true }); try { const fb = el.querySelector(".fbx") || nb; setTimeout(() => fb.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" }), 30); } catch (e) {}
           nb.onclick = () => { i++; if (i < qs.length) { if (opts.between) opts.between(i, show2); else show2(); } else onFinish(score, qs.length); };
         };
@@ -580,7 +581,7 @@
         el.querySelectorAll('.opts button').forEach(x => { x.disabled = true; if (+x.dataset.k === q.a) x.classList.add('right'); });
         if (!ok) b.classList.add('wrong');
         el.querySelector('.fbx').innerHTML = `<div class="fb ${ok ? 'good' : 'bad'}">${ok ? UIC('check', 16) + ' ' + u('correct') : UIC('x', 16) + ' ' + u('notQuite')} ${q.e ? t(q.e) : ''}</div><p style="margin-top:12px"><button class="btn nx">${i < qs.length - 1 ? u('next') + ' →' : '🏁 ' + u('continue')}</button></p>`;
-        if (opts.onAnswer) opts.onAnswer(i, ok);
+        V20.answer(api, ok, el, i === 0); if (opts.onAnswer) opts.onAnswer(i, ok);
         const nb = el.querySelector('.nx'); nb.focus({ preventScroll: true }); try { const fb = el.querySelector(".fbx") || nb; setTimeout(() => fb.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" }), 30); } catch (e) {}
         nb.onclick = () => { i++; if (i < qs.length) { if (opts.between) opts.between(i, show); else show(); } else onFinish(score, qs.length); };
       });
@@ -599,7 +600,7 @@
       S.done[x.m.id] = { best: Math.max(prev.best, score), passed: prev.passed || passed };
       if (passed) { bumpStreak(); if (V9.revSeed) V9.revSeed(api, x.m.id); }
       save();
-      view.last = { score, total, passed, gain };
+      view.last = { score, total, passed, gain, first: passed && !prev.passed };
       if (gain) addXP(gain);
       setStep('result');
       if (passed) { FX.play('win'); }
@@ -610,9 +611,9 @@
     const idx = MODS.indexOf(x); const nxt = MODS[idx + 1];
     const fb = S.fb[x.m.id];
     st.innerHTML = `<div class="quiz result"><div class="big rs-ic ${r.passed ? 'ok' : 'no'}">${UIC(r.passed ? (r.score === r.total ? 'award' : 'check') : 'target', 44)}</div><h2>${r.passed ? u('moduleDone') : u('notQuite')}</h2>${stars(r.score, r.total)}<p style="font-size:1.2rem;font-weight:800">${u('score')}: ${r.score} / ${r.total}${r.gain ? ` · +${r.gain} ${u('xpGained')}` : ''}</p>${r.passed ? '' : `<p>${u('keepGoing').replace('{need}', Math.ceil((r.total || 5) * 0.6)).replace('{total}', r.total || 5)}</p>`}
-      <p class="rs-note">${r.passed ? u('bitGood') : u('bitTry')}</p>
+      ${V20.result(api, x, r)}<p class="rs-note">${r.passed ? u('bitGood') : u('bitTry')}</p>
       <div class="row" style="justify-content:center;margin-top:14px">${r.passed && nxt ? `<button class="btn" data-go="m-${nxt.m.id}">${u('nextModule')}: ${nxt.m.icon} ${t(nxt.m.title)} →</button>` : ''}${r.passed && !nxt ? `<button class="btn" data-go="final">${UIC('award', 16)} ${u('final')}</button>` : ''}<button class="btn ghost rq">${u('retake')}</button><button class="btn ghost rv">${u('review')}</button><button class="btn ghost" data-go="s-${x.s.id}">${u('backToSection')}</button></div>
-      <div class="fbq"><span>${u('feedbackQ')}</span> <button class="mini-btn" data-fb="1" aria-pressed="${fb === 1}">👍</button><button class="mini-btn" data-fb="-1" aria-pressed="${fb === -1}">👎</button> <span class="fbt">${fb ? u('thanks') : ''}</span></div></div>`;
+      <div class="fbq"><span>${u('feedbackQ')}</span> <button class="mini-btn" data-fb="1" aria-label="${t(['Helpful','Útil','Útil'])}" aria-pressed="${fb === 1}">👍</button><button class="mini-btn" data-fb="-1" aria-label="${t(['Not helpful','Não foi útil','No fue útil'])}" aria-pressed="${fb === -1}">👎</button> <span class="fbt">${fb ? u('thanks') : ''}</span></div></div>`;
     st.querySelector('.rq').onclick = () => setStep('quiz');
     st.querySelector('.rv').onclick = () => setStep('learn');
     st.querySelectorAll('[data-fb]').forEach(b => b.onclick = () => { S.fb[x.m.id] = +b.dataset.fb; save(); st.querySelector('.fbt').textContent = u('thanks'); st.querySelectorAll('[data-fb]').forEach(z => z.setAttribute('aria-pressed', String(z === b))); });
