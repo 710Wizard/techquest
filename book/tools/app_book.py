@@ -124,7 +124,13 @@ def run(vol):
             open(os.path.join(od, 'speech', f'ch{n:02d}.json'), 'w').write(sp)
             json.dump({'n': n, 'title': c['title'], 'html': body, 'rq': rq}, open(os.path.join(od, f'ch{n:02d}.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
             idx.append({'n': n, 'title': c['title'], 'words': c['words'], 'min': max(5, round(c['words'] / 200)), 'rq': len(rq), 'sec': secs})
-        json.dump({'vol': vol, 'lang': lang, 'title': meta['title'][lang], 'sub': meta['subtitle'][lang], 'series': (meta.get('series') or {}).get(lang, ''), 'volume': (meta.get('volume') or {}).get(lang, ''), 'edition': (meta.get('edition') or {}).get(lang, ''), 'legal': (meta.get('legal') or {}).get(lang, ''), 'planned': len([c for c in meta['chapters'] if 'appendix' not in c]), 'chapters': idx}, open(os.path.join(od, 'index.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
+        apps = []
+        for c in d.get('apps', []):  # appendices: read in the book reader (device voice; not in the recorded audiobook)
+            a = c['n']
+            body, segs = tag_speech(c['html'])
+            json.dump({'n': a, 'title': c['title'], 'html': body, 'rq': []}, open(os.path.join(od, f'app{a}.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
+            apps.append({'n': a, 'title': c['title'], 'words': c['words'], 'min': max(3, round(c['words'] / 200)), 'sec': sections(body)})
+        json.dump({'vol': vol, 'lang': lang, 'title': meta['title'][lang], 'sub': meta['subtitle'][lang], 'series': (meta.get('series') or {}).get(lang, ''), 'volume': (meta.get('volume') or {}).get(lang, ''), 'edition': (meta.get('edition') or {}).get(lang, ''), 'legal': (meta.get('legal') or {}).get(lang, ''), 'planned': len([c for c in meta['chapters'] if 'appendix' not in c]), 'chapters': idx, 'apps': apps}, open(os.path.join(od, 'index.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
         print(f'{vol} {lang}: {len(idx)} chapters, {sum(len(open(os.path.join(od, f)).read()) for f in os.listdir(od) if f.endswith('.json')) // 1024} KB')
 
 
