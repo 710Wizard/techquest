@@ -176,7 +176,7 @@
   }
   function arcade($app, A) {
     const S = A.S; S.arcade = S.arcade || {};
-    $app.innerHTML = `<div class="wrap"><div class="crumb"><button data-go="home">${UIC('home', 16)} ${A.u('home')}</button> › <span>${A.t(G.arcadeT)}</span></div><h1>${A.t(G.arcadeT)}</h1><p class="lead">${A.t(G.arcadeIntro)}</p>
+    $app.innerHTML = `<div class="wrap"><div class="crumb"><button data-go="learn">${UIC('bookOpen', 16)} ${A.t(['Learn', 'Aprender', 'Aprender'])}</button> › <span>${A.t(G.arcadeT)}</span></div><h1>${A.t(G.arcadeT)}</h1><p class="lead">${A.t(G.arcadeIntro)}</p>
       <div class="arc-grid">${GAMES.filter(g => g.go || findCfg(A, g)).map(g => `<button class="arc" data-go="${g.go || 'play-' + g.id}"><span class="arc-emo">${UIC(ARC_IC[g.id] || 'arcade', 28)}</span><b>${A.esc(A.t(g.t))}</b><small>${A.esc(A.t(g.d))}</small><span class="arc-st">${S.arcade[g.id] ? UIC('check', 15) + ' ' + A.t(G.cleared) : UIC('play', 15) + ' ' + A.t(G.play)}</span></button>`).join('')}</div></div>`;
   }
   function playGame($app, A, id) {
@@ -209,8 +209,8 @@
   }
   function bottomNav(A, cur) {
     let n = document.getElementById('bnav'); if (!n) { n = document.createElement('nav'); n.id = 'bnav'; n.setAttribute('aria-label', 'Main'); document.body.appendChild(n); }
-    const items = [['home', UIC('home', 24), G.home], ['library', UIC('book', 24), ['Library', 'Biblioteca', 'Biblioteca']], ['lab', UIC('lab', 24), V9.L.lab], ['coverage', UIC('quiz', 24), ['Exams', 'Simulados', 'Exámenes']], ['trophies', UIC('trophy', 24), G.trophies]];
-    n.innerHTML = items.map(([k, ic, l]) => `<button data-go="${k}" class="${cur === k || (k === 'library' && (cur === 'course' || cur === 'unit')) ? 'on' : ''}" ${cur === k ? 'aria-current="page"' : ''} aria-label="${A.esc(A.t(l))}"><span>${ic}</span><small>${A.esc(A.t(l))}</small></button>`).join('');
+    const items = [['home', UIC('home', 24), G.home], ['learn', UIC('bookOpen', 24), ['Learn', 'Aprender', 'Aprender']], ['library', UIC('book', 24), ['Library', 'Biblioteca', 'Biblioteca']], ['lab', UIC('lab', 24), V9.L.lab], ['coverage', UIC('quiz', 24), ['Exams', 'Simulados', 'Exámenes']]];
+    n.innerHTML = items.map(([k, ic, l]) => `<button data-go="${k}" class="${cur === k || (k === 'library' && (cur === 'course' || cur === 'unit' || cur === 'reader')) ? 'on' : ''}" ${cur === k ? 'aria-current="page"' : ''} aria-label="${A.esc(A.t(l))}"><span>${ic}</span><small>${A.esc(A.t(l))}</small></button>`).join('');
     A.bindGo(n);
   }
   window.GAME = { G, levelOf, rankOf, need, check, levelUp, playerChip, playerCard, splash, arcade, playGame, trophies, bottomNav, badges, stats, GAMES, AVATARS, cfgFor: (A, id) => { const g = GAMES.find(z => z.id === id); const f = g && findCfg(A, g); return f && f.cfg; } };

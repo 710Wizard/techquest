@@ -183,6 +183,7 @@
     else if (/^v6ch-\d+(-(rev|quiz|prac))?$/.test(h)) { const mm = h.split('-'); view = { name: 'unit', vol: 'vol6', n: +mm[1], tab: mm[2] || 'read' }; }
     else if (/^v7ch-\d+(-(rev|quiz|prac))?$/.test(h)) { const mm = h.split('-'); view = { name: 'unit', vol: 'vol7', n: +mm[1], tab: mm[2] || 'read' }; }
     else if (/^read-(vol[1-7]|all)(-\d+)?$/.test(h)) view = { name: 'reader', book: h.slice(5) };
+    else if (h === 'learn') view = { name: 'learn' };
     else if (h === 'start') { view = { name: 'home' }; setTimeout(() => GAME.splash(api, () => { applyPrefs(); renderTop(); if (location.hash === '#start') go('home'); else render(); }, true), 0); }
     else if (h.startsWith('tk-')) view = { name: 'toolkit', tab: h.slice(3) };
     else if (h.startsWith('gl-')) view = { name: 'gallery', id: h.slice(3) };
@@ -211,7 +212,7 @@
       <button type="button" class="qs-more">${UIC('gear', 18)} ${t(['All settings, backup and progress', 'Todas as configurações, backup e progresso', 'Todos los ajustes, copia y progreso'])} →</button></div></div>`;
   }
   function qsOpen(open) { const m = $top.querySelector('.qs-menu'), b = $top.querySelector('.qs-btn'); if (!m || !b) return; m.hidden = !open; b.setAttribute('aria-expanded', open); if (open) { document.body.classList.remove('tb-hid'); const f = m.querySelector('.langs .on') || m.querySelector('button'); f && f.focus({ preventScroll: true }); } }
-  function openSettings() { go('home'); setTimeout(() => { const d = document.querySelector('details[data-hs="settings"]'); if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, 120); }
+  function openSettings() { go('learn'); setTimeout(() => { const d = document.querySelector('details[data-hs="settings"]'); if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, 120); }
   function renderTop() {
     const st = streakNow();
     $top.innerHTML = `<div class="wrap tmain"><button class="logo" data-go="home" aria-label="TechQuest home">${UIC.logo(32)}<span>TechQuest<small class="beta">Beta 1.4</small></span></button>${swRow()}<div class="spacer"></div>
@@ -233,7 +234,7 @@
       FX.play && FX.play('click'); swMenu(false); const d = b.dataset.sw; if (d === curSw()) return;
       // the standalone Lab is its own page on the website; the offline file uses the in-app Lab
       if (d === 'lab') { if (SITE && /^https?:/.test(location.protocol)) { location.href = 'lab/'; return; } go('lab'); }
-      else if (d === 'book') go('library'); else go('home');
+      else if (d === 'book') go('library'); else go('learn');
     });
     updateBack();
     bindGo($top);
@@ -246,9 +247,9 @@
   function render() {
     document.title = 'TechQuest: ' + u('tagline');
     const v = view.name;
-    if (v === 'home') home(); else if (v === 'section') section(); else if (v === 'module') moduleView(); else if (v === 'glossary') glossary(); else if (v === 'final') finalView(); else if (v === 'certificate') certView(); else if (v === 'verify') V9.verifyView($app, api); else if (v === 'skills') V9.skillsView($app, api); else if (v === 'battle') battleView(); else if (v === 'teachers') TEACHER($app, api); else if (v === 'certs') PAGES.certs($app, api); else if (v === 'history') PAGES.history($app, api); else if (v === 'arcade') GAME.arcade($app, api); else if (v === 'trophies') GAME.trophies($app, api); else if (v === 'play') GAME.playGame($app, api, view.id); else if (v === 'lab') V9.labHome($app, api); else if (v === 'labrun') V9.labRun($app, api, view.id); else if (v === 'community') V9.community($app, api); else if (v === 'coverage') V9.coverage($app, api); else if (v === 'review') V9.reviewView($app, api); else if (v === 'symptoms') V9.symptoms($app, api); else if (v === 'careers') V9.careers($app, api); else if (v === 'paths') V9.paths($app, api); else if (v === 'path') V9.pathView($app, api, view.id); else if (v === 'course') V11.home($app, api, view.vol); else if (v === 'library') V10.book($app, api); else if (v === 'unit') V11.unit($app, api, view.n, view.tab, view.vol); else if (v === 'toolkit') V10.toolkit($app, api, view.tab); else if (v === 'gallery') V12G.view($app, api, view.id); else if (v === 'mistakes') V13.mistakes($app); else if (v === 'reader') V14.reader($app, api, view.book);
+    if (v === 'home') V16.today($app, api); else if (v === 'learn') home(); else if (v === 'section') section(); else if (v === 'module') moduleView(); else if (v === 'glossary') glossary(); else if (v === 'final') finalView(); else if (v === 'certificate') certView(); else if (v === 'verify') V9.verifyView($app, api); else if (v === 'skills') V9.skillsView($app, api); else if (v === 'battle') battleView(); else if (v === 'teachers') TEACHER($app, api); else if (v === 'certs') PAGES.certs($app, api); else if (v === 'history') PAGES.history($app, api); else if (v === 'arcade') GAME.arcade($app, api); else if (v === 'trophies') GAME.trophies($app, api); else if (v === 'play') GAME.playGame($app, api, view.id); else if (v === 'lab') V9.labHome($app, api); else if (v === 'labrun') V9.labRun($app, api, view.id); else if (v === 'community') V9.community($app, api); else if (v === 'coverage') V9.coverage($app, api); else if (v === 'review') V9.reviewView($app, api); else if (v === 'symptoms') V9.symptoms($app, api); else if (v === 'careers') V9.careers($app, api); else if (v === 'paths') V9.paths($app, api); else if (v === 'path') V9.pathView($app, api, view.id); else if (v === 'course') V11.home($app, api, view.vol); else if (v === 'library') V10.book($app, api); else if (v === 'unit') V11.unit($app, api, view.n, view.tab, view.vol); else if (v === 'toolkit') V10.toolkit($app, api, view.tab); else if (v === 'gallery') V12G.view($app, api, view.id); else if (v === 'mistakes') V13.mistakes($app); else if (v === 'reader') V14.reader($app, api, view.book);
     bindGo($app);
-    GAME.bottomNav(api, v === 'play' ? 'play-' + view.id : v === 'labrun' ? 'lab' : v);
+    GAME.bottomNav(api, v === 'play' ? 'play-' + view.id : v === 'labrun' ? 'lab' : ['section', 'module', 'glossary', 'final', 'certificate', 'battle', 'arcade', 'review'].includes(v) ? 'learn' : v);
     $app.classList.remove('enter'); void $app.offsetWidth; $app.classList.add('enter');
   }
 
@@ -365,7 +366,7 @@
   function section() {
     const s = findSec(view.id); const idx = SECS.indexOf(s);
     document.documentElement.style.setProperty('--c', s.color);
-    $app.innerHTML = `<div class="wrap"><div class="crumb"><button data-go="home">${UIC('home', 16)} ${u('home')}</button> › <span>${t(s.title)}</span></div>
+    $app.innerHTML = `<div class="wrap"><div class="crumb"><button data-go="learn">${UIC('bookOpen', 16)} ${t(['Learn', 'Aprender', 'Aprender'])}</button> › <span>${t(s.title)}</span></div>
       <div class="sechead"><div class="ic">${UIC.sec(s.id, 34)}</div><div><small style="font-weight:800;color:var(--muted)">${u('unit')} ${idx + 1}</small><h1>${t(s.title)}</h1><p style="margin:0">${t(s.desc)}</p></div></div>
       <div class="mlist">${s.modules.map((m, i) => { const d = S.done[m.id]; return `<button class="mitem ${isDone(m.id) ? 'done' : ''}" data-go="m-${m.id}"><span class="num">${isDone(m.id) ? '✓' : i + 1}</span><span class="tx"><b>${m.icon} ${t(m.title)}${V9.isAdv(m.id) ? ` <span class="adv-tag">${u('adv')}</span>` : ''}</b><span>${t(m.sub)}</span></span>${d ? stars(d.best) : `<span style="color:var(--muted);font-weight:800;font-size:.85rem;white-space:nowrap">${m.min || 10} ${u('minutes')}</span>`}</button>`; }).join('')}</div>
       <div class="navrow">${idx > 0 ? `<button class="btn ghost" data-go="s-${SECS[idx - 1].id}">← ${SECS[idx - 1].icon} ${t(SECS[idx - 1].title)}</button>` : '<span></span>'}${idx < SECS.length - 1 ? `<button class="btn ghost" data-go="s-${SECS[idx + 1].id}">${SECS[idx + 1].icon} ${t(SECS[idx + 1].title)} →</button>` : `<button class="btn" data-go="final">${UIC('award', 16)} ${u('final')}</button>`}</div></div>`;
@@ -380,7 +381,7 @@
     const step = view.step;
     const stepBtn = (k, ic, lbl, ok) => `<button data-step="${k}" class="${step === k ? 'on' : ''} ${ok ? 'ok' : ''}" aria-current="${step === k ? 'step' : 'false'}">${ic} ${lbl}${ok ? ' ✓' : ''}</button>`;
     const actsDone = acts.every((a, i) => S.acts[m.id + ':' + i]);
-    $app.innerHTML = `<div class="wrap"><div class="crumb"><button data-go="home">${UIC('home', 16)} ${u('home')}</button> › <button data-go="s-${s.id}">${s.icon} ${t(s.title)}</button></div>
+    $app.innerHTML = `<div class="wrap"><div class="crumb"><button data-go="learn">${UIC('bookOpen', 16)} ${t(['Learn', 'Aprender', 'Aprender'])}</button> › <button data-go="s-${s.id}">${s.icon} ${t(s.title)}</button></div>
       <h1>${m.icon} ${t(m.title)}</h1>${window.V11 ? V11.lessonLink(m.id, t) : ''}
       <div class="steps">${VIDEOS[m.id] ? stepBtn('watch', UIC('play', 18), u('watch'), !!(S.watched && S.watched[m.id])) : ''}${stepBtn('learn', UIC('bookOpen', 18), u('learn'), false)}${hasAct ? stepBtn('practice', UIC('practice', 18), u('practice'), actsDone) : ''}${stepBtn('quiz', UIC('quiz', 18), u('quiz'), isDone(m.id))}</div>
       <div id="stage"></div></div>`;
@@ -615,7 +616,7 @@
   function glossary() {
     document.documentElement.style.setProperty('--c', '#22B8CF');
     const sorted = GLOSSARY.slice().sort((a, b) => t(a[0]).localeCompare(t(b[0]), S.lang));
-    $app.innerHTML = `<div class="wrap"><div class="crumb"><button data-go="home">${UIC('home', 16)} ${u('home')}</button> › <span>${u('glossary')}</span></div><h1>${u('glossary')}</h1><input class="search" placeholder="${u('searchPh')}" aria-label="${u('searchPh')}"><div class="gl"></div></div>`;
+    $app.innerHTML = `<div class="wrap"><div class="crumb"><button data-go="learn">${UIC('bookOpen', 16)} ${t(['Learn', 'Aprender', 'Aprender'])}</button> › <span>${u('glossary')}</span></div><h1>${u('glossary')}</h1><input class="search" placeholder="${u('searchPh')}" aria-label="${u('searchPh')}"><div class="gl"></div></div>`;
     const box = $app.querySelector('.gl'), inp = $app.querySelector('.search');
     const draw = () => { const q = inp.value.toLowerCase().trim(); box.innerHTML = sorted.filter(g => !q || (t(g[0]) + ' ' + t(g[1])).toLowerCase().includes(q)).map(g => `<div><b>${esc(t(g[0]))}</b><br>${esc(t(g[1]))}</div>`).join('') || '<p>—</p>'; };
     inp.oninput = draw; draw();
@@ -632,7 +633,7 @@
   // ---------- FINAL CHALLENGE
   function finalView() {
     document.documentElement.style.setProperty('--c', '#C9A227');
-    $app.innerHTML = `<div class="wrap"><div class="crumb"><button data-go="home">${UIC('home', 16)} ${u('home')}</button> › <span>${u('final')}</span></div><h1>${u('final')}</h1><div id="fz"><div class="panel"><p>${u('finalIntro')}</p><p><b>${u('best')}:</b> ${S.final.best ? S.final.best + '%' : '—'} ${S.final.passed ? '✅' : ''}</p><p>📚 ${MODS.filter(x => isDone(x.m.id)).length} / ${MODS.length} ${u('modulesDone')}</p><div class="row"><button class="btn sf">${u('startFinal')}</button><button class="btn ghost" data-go="certificate">📜 ${u('cert')}</button></div></div></div></div>`;
+    $app.innerHTML = `<div class="wrap"><div class="crumb"><button data-go="learn">${UIC('bookOpen', 16)} ${t(['Learn', 'Aprender', 'Aprender'])}</button> › <span>${u('final')}</span></div><h1>${u('final')}</h1><div id="fz"><div class="panel"><p>${u('finalIntro')}</p><p><b>${u('best')}:</b> ${S.final.best ? S.final.best + '%' : '—'} ${S.final.passed ? '✅' : ''}</p><p>📚 ${MODS.filter(x => isDone(x.m.id)).length} / ${MODS.length} ${u('modulesDone')}</p><div class="row"><button class="btn sf">${u('startFinal')}</button><button class="btn ghost" data-go="certificate">📜 ${u('cert')}</button></div></div></div></div>`;
     $app.querySelector('.sf').onclick = () => {
       runQuiz($app.querySelector('#fz'), pool(15), (score, total) => {
         const pct = Math.round(score / total * 100); const pass = pct >= 70;
@@ -649,7 +650,7 @@
   // ---------- QUIZ BATTLE (2 players, pass the device)
   function battleView() {
     document.documentElement.style.setProperty('--c', '#E0464B');
-    $app.innerHTML = `<div class="wrap"><div class="crumb"><button data-go="home">${UIC('home', 16)} ${u('home')}</button> › <span>${u('battle')}</span></div><h1>${u('battle')}</h1><div id="bz"><div class="panel"><p>${u('battleIntro')}</p>
+    $app.innerHTML = `<div class="wrap"><div class="crumb"><button data-go="learn">${UIC('bookOpen', 16)} ${t(['Learn', 'Aprender', 'Aprender'])}</button> › <span>${u('battle')}</span></div><h1>${u('battle')}</h1><div id="bz"><div class="panel"><p>${u('battleIntro')}</p>
       <div class="cols2"><div class="field"><label>🔴 ${u('player')} 1</label><input class="p1" maxlength="16" value="${u('player')} 1"></div><div class="field"><label>🔵 ${u('player')} 2</label><input class="p2" maxlength="16" value="${u('player')} 2"></div></div>
       <div class="field"><label>${u('qEach')}</label><div class="seg nq">${[3, 5, 8].map(n => `<button data-n="${n}" class="${n === 5 ? 'on' : ''}">${n}</button>`).join('')}</div></div>
       <button class="btn sb">${u('startBattle')}</button></div></div></div>`;
@@ -678,7 +679,7 @@
     document.documentElement.style.setProperty('--c', '#C9A227');
     const CS = V9.certStatus ? V9.certStatus(api) : { ok: allDone() && S.final.passed }; const ok = CS.ok || !!S.certV1;
     const dateStr = new Date().toLocaleDateString(S.lang === 'pt' ? 'pt-BR' : S.lang, { year: 'numeric', month: 'long', day: 'numeric' });
-    $app.innerHTML = `<div class="wrap"><div class="crumb"><button data-go="home">${UIC('home', 16)} ${u('home')}</button> › <span>${u('cert')}</span></div>${ok ? `<div class="cert"><div class="cert-ic">${UIC('award', 52)}</div><h1>${u('certTitle')}</h1><div class="nm">${esc(S.name || u('student'))}</div><p>${u('certText')}</p>${CS.ok ? `<p class="cert-seal">${t(V9.REV.R.seal)}</p>` : `<p class="muted noprint">${t(V9.REV.R.kept)}</p>`}<div class="tags">${UI.topicsT[li()].map(x => `<span class="chip">${x}</span>`).join('')}</div><p><b>TechQuest</b> · ${u('date')}: ${dateStr} · ⭐ ${S.xp} XP · ${u('final')}: ${S.final.best}%</p>${V9.certIdHtml ? V9.certIdHtml(api) : ''}</div><p style="text-align:center;color:var(--muted)">📸 ${u('certTip')}</p>${SITE ? `<p style="text-align:center" class="noprint"><button class="btn prt">${UIC('download', 18)} ${u('printCert')}</button></p>` : ''}` : `<div class="panel" style="text-align:center"><div class="rs-ic no" style="color:var(--muted);background:color-mix(in srgb,var(--ink) 7%,transparent)">${UIC('lock', 40)}</div><h2>${u('cert')}</h2><p>${u('certLocked')}</p><div style="text-align:left;max-width:640px;margin:0 auto">${V9.certChecklist ? V9.certChecklist(api) : ''}</div><div class="row" style="justify-content:center">${nextMod() ? `<button class="btn" data-go="m-${nextMod().m.id}">▶ ${t(nextMod().m.title)}</button>` : ''}<button class="btn ghost" data-go="final">${UIC('award', 16)} ${u('final')}</button></div></div>`}<p class="noprint" style="text-align:center;margin-top:14px"><button class="btn small ghost" data-go="verify">${UIC('check', 16)} ${t(['Check a certificate', 'Conferir um certificado', 'Verificar un certificado'])}</button> ${V9.skillsLink ? V9.skillsLink(api) : ''}</p></div>`;
+    $app.innerHTML = `<div class="wrap"><div class="crumb"><button data-go="learn">${UIC('bookOpen', 16)} ${t(['Learn', 'Aprender', 'Aprender'])}</button> › <span>${u('cert')}</span></div>${ok ? `<div class="cert"><div class="cert-ic">${UIC('award', 52)}</div><h1>${u('certTitle')}</h1><div class="nm">${esc(S.name || u('student'))}</div><p>${u('certText')}</p>${CS.ok ? `<p class="cert-seal">${t(V9.REV.R.seal)}</p>` : `<p class="muted noprint">${t(V9.REV.R.kept)}</p>`}<div class="tags">${UI.topicsT[li()].map(x => `<span class="chip">${x}</span>`).join('')}</div><p><b>TechQuest</b> · ${u('date')}: ${dateStr} · ⭐ ${S.xp} XP · ${u('final')}: ${S.final.best}%</p>${V9.certIdHtml ? V9.certIdHtml(api) : ''}</div><p style="text-align:center;color:var(--muted)">📸 ${u('certTip')}</p>${SITE ? `<p style="text-align:center" class="noprint"><button class="btn prt">${UIC('download', 18)} ${u('printCert')}</button></p>` : ''}` : `<div class="panel" style="text-align:center"><div class="rs-ic no" style="color:var(--muted);background:color-mix(in srgb,var(--ink) 7%,transparent)">${UIC('lock', 40)}</div><h2>${u('cert')}</h2><p>${u('certLocked')}</p><div style="text-align:left;max-width:640px;margin:0 auto">${V9.certChecklist ? V9.certChecklist(api) : ''}</div><div class="row" style="justify-content:center">${nextMod() ? `<button class="btn" data-go="m-${nextMod().m.id}">▶ ${t(nextMod().m.title)}</button>` : ''}<button class="btn ghost" data-go="final">${UIC('award', 16)} ${u('final')}</button></div></div>`}<p class="noprint" style="text-align:center;margin-top:14px"><button class="btn small ghost" data-go="verify">${UIC('check', 16)} ${t(['Check a certificate', 'Conferir um certificado', 'Verificar un certificado'])}</button> ${V9.skillsLink ? V9.skillsLink(api) : ''}</p></div>`;
   }
 
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.prt'); if (b) { try { window.print(); } catch (er) {} } });

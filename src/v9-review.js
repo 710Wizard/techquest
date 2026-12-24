@@ -97,7 +97,7 @@
   function view($app, A) {
     const due = dueList(A); const rv = st(A); const c = counts(A);
     const up = A.MODS.filter(x => rv[x.m.id] && rv[x.m.id].s < 3 && rv[x.m.id].due > now()).sort((a, b) => rv[a.m.id].due - rv[b.m.id].due).slice(0, 8);
-    $app.innerHTML = `<div class="wrap"><div class="crumb"><button data-go="home">${UIC('home', 16)} ${A.u('home')}</button></div><h1>${A.t(R.title)}</h1><p class="lead">${A.t(R.intro)}</p>
+    $app.innerHTML = `<div class="wrap"><div class="crumb"><button data-go="learn">${UIC('bookOpen', 16)} ${A.t(['Learn', 'Aprender', 'Aprender'])}</button></div><h1>${A.t(R.title)}</h1><p class="lead">${A.t(R.intro)}</p>
       <div class="kpis"><div class="kpi"><b>${pctOf(A)}%</b>${A.t(R.mastPct)}</div><div class="kpi"><b>${c.mastered}</b>${A.t(R.mastered)}</div><div class="kpi"><b>${c.learning}</b>${A.t(R.learning)}</div><div class="kpi"><b>${c.new}</b>${A.t(R.fresh)}</div></div>
       <div id="rvz" class="panel"><h3>${A.t(R.queue)} (${due.length})</h3>${due.length ? `<ol class="rv-q">${due.map(x => `<li>${x.m.icon} ${A.esc(A.t(x.m.title))} <small class="muted">${A.t(R.stepOf)} ${rv[x.m.id].s + 1} ${A.t(R.of3)}</small></li>`).join('')}</ol><button class="btn rv-run">${A.t(R.start)}</button>` : `<p>${A.t(R.allClear)}</p>`}</div>
       ${up.length ? `<div class="panel"><h3>${A.t(R.upcoming)}</h3><ul class="rv-up">${up.map(x => `<li>${x.m.icon} ${A.esc(A.t(x.m.title))} · <b>${when(A, rv[x.m.id].due)}</b> <small class="muted">(${A.t(R.stepOf)} ${rv[x.m.id].s + 1} ${A.t(R.of3)})</small></li>`).join('')}</ul></div>` : ''}

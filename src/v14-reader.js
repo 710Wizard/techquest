@@ -149,7 +149,7 @@
     function courseRead(s) { // reading in the book also counts in the volume's course progress
       try { const S = A.S; S.course = S.course || {}; const c = S.course[s.v] = S.course[s.v] || {}; const u = c[s.n] = c[s.n] || { read: 0, rv: {}, q: 0 }; const p = Math.round(frac() * 100); if (p > u.read) { u.read = p; clearTimeout(courseRead.t); courseRead.t = setTimeout(() => A.save(), 1500); } } catch (e) {}
     }
-    let saveT = 0; function save() { pos.i = cur; pos.f = frac(); clearTimeout(saveT); saveT = setTimeout(() => lsSet(key, pos), 300); }
+    let saveT = 0; function save() { pos.i = cur; pos.f = frac(); pos.at = Date.now(); pos.label = spine[cur] ? secTitle(spine[cur]) : ''; clearTimeout(saveT); saveT = setTimeout(() => lsSet(key, pos), 300); }
 
     // ---- open a section
     function open(i, at, then) {
