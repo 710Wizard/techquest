@@ -1402,3 +1402,11 @@ details.lab-grp.fold[open]>summary{margin-bottom:10px}
 .td-tip{background:color-mix(in srgb,#0D9488 8%,var(--card))}.td-tip p{margin:0}
 @media (max-width:640px){.td-stats{grid-template-columns:1fr 1fr}.td-ready{grid-column:1/-1}.td-short{grid-template-columns:1fr 1fr}}
 #bnav button small{white-space:nowrap}
+
+/* v17 character avatars */
+.tq-avf{overflow:hidden;padding:0}.tq-avsvg{width:100%;height:100%;display:block}
+.av-tabs{display:inline-flex;gap:4px;margin:8px auto 2px;padding:3px;border-radius:999px;background:rgba(100,116,139,.15)}.av-sec{text-align:center}.av-sec>b{display:block}
+.av-tab{border:0;background:transparent;padding:6px 14px;border-radius:999px;font:inherit;font-weight:700;font-size:.9rem;color:inherit;cursor:pointer}.av-tab.on{background:#fff;color:#4338CA;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.av-tones{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:12px}.av-tones small{font-weight:700;opacity:.8;margin-right:4px}
+.av-tone{width:28px;height:28px;border-radius:50%;border:2px solid rgba(0,0,0,.15);cursor:pointer;padding:0;outline:3px solid transparent;outline-offset:2px}.av-tone.on{outline-color:#6366F1}
+.av-panel .sp-sec{text-align:left}.av-panel .av-sec{text-align:center}

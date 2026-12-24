@@ -3,7 +3,7 @@
   const G = {
     start: ["Get started", "Começar", "Empezar"], cont: ["Continue", "Continuar", "Continuar"], welcome: ["Welcome back", "Bem-vindo de volta", "Bienvenido de nuevo"],
     tagline: ["Hands-on IT training: hardware, networks, security, cloud and code. Free, offline and ready for your first tech job.", "Treinamento prático de TI: hardware, redes, segurança, nuvem e código. Grátis, offline e pronto para o seu primeiro emprego em tecnologia.", "Formación práctica en TI: hardware, redes, seguridad, nube y código. Gratis, sin conexión y lista para tu primer trabajo en tecnología."], learner: ["Learner", "Estudante", "Estudiante"], color: ["Color", "Cor", "Color"],
-    pick: ["Profile color", "Cor do perfil", "Color del perfil"], yourName: ["Your name", "Seu nome", "Tu nombre"], sfx: ["Sound effects", "Efeitos sonoros", "Efectos de sonido"], music: ["Music", "Música", "Música"],
+    pick: ["Profile color", "Cor do perfil", "Color del perfil"], avH: ["Avatar", "Avatar", "Avatar"], avInit: ["Initials", "Iniciais", "Iniciales"], avFun: ["Fun", "Divertidos", "Divertidos"], avPro: ["Serious", "Sérios", "Serios"], skin: ["Skin tone", "Tom de pele", "Tono de piel"], yourName: ["Your name", "Seu nome", "Tu nombre"], sfx: ["Sound effects", "Efeitos sonoros", "Efectos de sonido"], music: ["Music", "Música", "Música"],
     level: ["Level", "Nível", "Nivel"], lvShort: ["Lv", "Nv", "Nv"], toNext: ["XP to next level", "XP para o próximo nível", "XP para el siguiente nivel"],
     lvUp: ["Level up", "Novo nível", "Nuevo nivel"], youAre: ["New rank", "Novo cargo", "Nuevo rango"], keep: ["Keep going", "Continue", "Sigue así"], awesome: ["Continue", "Continuar", "Continuar"],
     newBadge: ["Achievement unlocked", "Conquista desbloqueada", "Logro desbloqueado"], arcade: ["Arcade", "Fliperama", "Arcade"], trophies: ["Progress", "Progresso", "Progreso"], home: ["Home", "Início", "Inicio"], certs: ["Certs", "Provas", "Exámenes"], battle: ["Battle", "Batalha", "Batalla"],
@@ -105,7 +105,7 @@
       const head = `<div class="sp-bot">${UIC.logo(72)}</div><h1 class="sp-title">TechQuest</h1>`;
       if (stage === 'profile') {
         d.innerHTML = `<div class="sp-card sp-step">${head}<p class="sp-steps"><span class="on"></span><span></span></p>
-          <div class="sp-sec"><b>${A.t(G.pick)}</b><div class="sp-avs">${AVATARS.map(a => `<button class="sp-av ${UIC.avKey(S.avatar) === a ? 'on' : ''}" data-av="${a}" aria-label="${A.t(G.color)} ${a.slice(1)}">${UIC.avatar(a, S.name, 34)}</button>`).join('')}</div></div>
+          ${avPicker(A)}
           <div class="sp-sec"><label for="sp-name"><b>${A.t(G.yourName)}</b></label><input id="sp-name" class="sp-name" maxlength="30" value="${A.esc(S.name || '')}" autocomplete="off" placeholder="${A.esc(A.t(['Your first name (optional)', 'Seu primeiro nome (opcional)', 'Tu nombre (opcional)']))}"></div>
           <div class="sp-row"><div class="sp-langs">${['en', 'pt', 'es'].map(l => `<button type="button" data-l="${l}" class="${S.lang === l ? 'on' : ''}" aria-pressed="${S.lang === l}">${l.toUpperCase()}</button>`).join('')}</div>
           <label class="sp-tg"><input type="checkbox" class="sp-sfx" ${S.sound ? 'checked' : ''}> ${A.t(G.sfx)}</label><label class="sp-tg"><input type="checkbox" class="sp-mus" ${S.music ? 'checked' : ''}> ${A.t(G.music)}</label></div>
@@ -122,7 +122,7 @@
       // keep whatever name was typed: save it on every keystroke, and before any redraw
       const keepName = () => { const nm = d.querySelector('.sp-name'); if (nm) { S.name = nm.value.trim().slice(0, 30); A.save(); } };
       const nmIn = d.querySelector('.sp-name'); if (nmIn) nmIn.oninput = keepName;
-      d.querySelectorAll('[data-av]').forEach(b => b.onclick = () => { keepName(); S.avatar = b.dataset.av; A.save(); FX.unlock(); A.play('pop'); draw(); });
+      bindAv(d, A, keepName, draw);
       d.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { keepName(); S.lang = b.dataset.l; A.setLang(b.dataset.l); FX.unlock(); A.play('click'); draw(); });
       const nb = d.querySelector('.sp-next'); if (nb) nb.onclick = () => { keepName(); if (!S.avatar) S.avatar = 'a1'; A.save(); FX.unlock(); A.play('click'); stage = 'where'; draw(); const g = d.querySelector('.sp-go'); if (g) g.focus(); };
       const pb = d.querySelector('.sp-prof'); if (pb) pb.onclick = () => { A.play('click'); stage = 'profile'; draw(); };
@@ -202,10 +202,30 @@
     $app.innerHTML = `<div class="wrap"><div class="crumb"><button data-go="home">${UIC('home', 16)} ${A.u('home')}</button> › <span>${A.t(G.trophT)}</span></div><h1>${A.t(G.trophT)}</h1>
       ${playerCard(A)}
       ${V9.skillsLink ? `<div class="panel skr-cta"><b>${A.esc(A.t(V9.SKILLS_L.open))}</b><p class="muted">${A.esc(A.t(V9.SKILLS_L.openD))}</p>${V9.skillsLink(A)}</div>` : ''}
-      <div class="panel" style="margin-bottom:20px"><b>${A.t(G.pick)}</b><div class="sp-avs">${AVATARS.map(a => `<button class="sp-av ${UIC.avKey(S.avatar) === a ? 'on' : ''}" data-av="${a}" aria-label="${A.t(G.color)} ${a.slice(1)}">${UIC.avatar(a, S.name, 34)}</button>`).join('')}</div></div>
+      <div class="panel av-panel" style="margin-bottom:20px">${avPicker(A)}</div>
       <h2>${A.t(G.stats)}</h2><div class="stat-grid">${[[UIC('bookOpen', 26), st.mods + ' / ' + st.total, G.sMods], [UIC('lab', 26), st.tries + ' / ' + st.totalTries, G.sTries], [UIC('play', 26), st.vids, G.sVids], [UIC('arcade', 26), st.games, G.sGames], [UIC('flame', 26), st.streak, G.sStreak]].map(x => `<div class="stat"><span>${x[0]}</span><b>${x[1]}</b><small>${A.t(x[2])}</small></div>`).join('')}</div>
       <h2>${A.t(G.badges)} <small>${got} / ${list.length}</small></h2><div class="bdg-grid">${list.map(b => { const on = S.badges[b.id]; return `<div class="bdg ${on ? 'on' : ''}"><span class="bdg-ic">${on ? GAME_IC(b.icon) : UIC('lock', 26)}</span><b>${A.esc(A.t(b.name))}</b><small>${A.esc(A.t(b.desc))}</small>${on ? `<small class="bdg-d">✅ ${on}</small>` : ''}</div>`; }).join('')}</div></div>`;
-    $app.querySelectorAll('[data-av]').forEach(b => b.onclick = () => { S.avatar = b.dataset.av; A.save(); A.play('pop'); A.renderTop(); trophies($app, A); A.bindGo($app); });
+    bindAv($app, A, null, () => { const y = scrollY; A.renderTop(); trophies($app, A); A.bindGo($app); scrollTo(0, y); });
+  }
+
+  // v17 avatar picker: profile color + character (initials, fun faces or serious people) + skin tone for people
+  let avTab = null;
+  function avPicker(A) {
+    const S = A.S, P = UIC.avParts(S.avatar), F = UIC.faces;
+    if (!avTab) avTab = P.f ? (F.fun.includes(P.f) ? 'fun' : 'pro') : 'init';
+    const colors = AVATARS.map(a => `<button class="sp-av ${P.c === a ? 'on' : ''}" data-av="${a}" aria-label="${A.t(G.color)} ${a.slice(1)}">${UIC.avatar(UIC.avMake(a, P.f, P.t), S.name, 34)}</button>`).join('');
+    const tabs = [['init', G.avInit], ['fun', G.avFun], ['pro', G.avPro]].map(([k, l]) => `<button type="button" class="av-tab ${avTab === k ? 'on' : ''}" data-avtab="${k}" aria-pressed="${avTab === k}">${A.t(l)}</button>`).join('');
+    const list = avTab === 'init' ? [''] : F[avTab];
+    const faces = list.map(f => `<button class="sp-av ${P.f === f ? 'on' : ''}" data-face="${f}" aria-label="${A.esc(f || A.t(G.avInit))}">${UIC.avatar(UIC.avMake(P.c, f, P.t), S.name, 34)}</button>`).join('');
+    const tones = F.pro.includes(P.f) ? `<div class="av-tones"><small>${A.t(G.skin)}</small>${UIC.skins.map((c, i) => `<button class="av-tone ${P.t === i ? 'on' : ''}" data-tone="${i}" style="background:${c}" aria-label="${A.t(G.skin)} ${i + 1}"></button>`).join('')}</div>` : '';
+    return `<div class="sp-sec"><b>${A.t(G.pick)}</b><div class="sp-avs">${colors}</div></div><div class="sp-sec av-sec"><b>${A.t(G.avH)}</b><div class="av-tabs">${tabs}</div><div class="sp-avs av-faces">${faces}</div>${tones}</div>`;
+  }
+  function bindAv(root, A, before, after) {
+    const S = A.S, set = v => { if (before) before(); S.avatar = v; A.save(); try { FX.unlock(); } catch (e) {} A.play('pop'); after(); };
+    root.querySelectorAll('[data-av]').forEach(b => b.onclick = () => { const P = UIC.avParts(S.avatar); set(UIC.avMake(b.dataset.av, P.f, P.t)); });
+    root.querySelectorAll('[data-face]').forEach(b => b.onclick = () => { const P = UIC.avParts(S.avatar); set(UIC.avMake(P.c, b.dataset.face, P.t)); });
+    root.querySelectorAll('[data-tone]').forEach(b => b.onclick = () => { const P = UIC.avParts(S.avatar); set(UIC.avMake(P.c, P.f, +b.dataset.tone)); });
+    root.querySelectorAll('[data-avtab]').forEach(b => b.onclick = () => { if (before) before(); avTab = b.dataset.avtab; A.play('click'); after(); });
   }
   function bottomNav(A, cur) {
     let n = document.getElementById('bnav'); if (!n) { n = document.createElement('nav'); n.id = 'bnav'; n.setAttribute('aria-label', 'Main'); document.body.appendChild(n); }

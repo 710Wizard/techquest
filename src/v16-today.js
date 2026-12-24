@@ -24,6 +24,8 @@
   };
   // newest first; items older than 14 days are hidden automatically
   const NEWS = [
+    { d: '2026-12-24', t: TL('New avatars: 12 fun faces and 12 people with skin tones. Pick yours in Your progress.|Novos avatares: 12 carinhas divertidas e 12 pessoas com tons de pele. Escolha o seu em Seu progresso.|Nuevos avatares: 12 caras divertidas y 12 personas con tonos de piel. Elige el tuyo en Tu progreso.'), go: 'trophies' },
+    { d: '2026-12-24', t: TL('New chapter: Operating Systems Through History, from Unix to Windows 11, macOS 27 and Android 17.|Novo capítulo: Sistemas Operacionais ao Longo da História, do Unix ao Windows 11, macOS 27 e Android 17.|Nuevo capítulo: Los Sistemas Operativos a Través de la Historia, de Unix a Windows 11, macOS 27 y Android 17.'), go: 'ch-19' },
     { d: '2026-12-23', t: TL('Volume 7 is complete: 20 chapters on projects, agile, architecture and leadership.|O Volume 7 está completo: 20 capítulos sobre projetos, ágil, arquitetura e liderança.|El Volumen 7 está completo: 20 capítulos sobre proyectos, ágil, arquitectura y liderazgo.'), go: 'vol7' },
     { d: '2026-12-23', t: TL('Read any volume as a real book, with the audiobook that turns the pages for you.|Leia qualquer volume como um livro de verdade, com o audiolivro que vira as páginas para você.|Lee cualquier volumen como un libro de verdad, con el audiolibro que pasa las páginas por ti.'), go: 'library' },
     { d: '2026-12-23', t: TL('New bookshelf in the Library, and the Labs and Exams pages fold into sections.|Nova estante na Biblioteca, e as páginas de Laboratórios e Simulados agora se dobram em seções.|Nueva estantería en la Biblioteca, y las páginas de Laboratorios y Exámenes se pliegan en secciones.'), go: 'library' },
