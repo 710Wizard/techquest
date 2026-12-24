@@ -76,7 +76,8 @@ def legend(items, x0, y0, colw=440, rows=4, size=12.5, wrapn=52, start=1, step=3
 def hw_svg(W, H, body, title, note=None):
     b = DEFS + text(W / 2, 30, title, 19, 700) + body
     if note:
-        b += text(W / 2, H - 14, note, 11.5, 700, MUTED)
+        n = int(W / 6.3)
+        b += text(W / 2, H - 14 - (14.4 if len(note) > n else 0), note, 11.5, 700, MUTED, wrapn=n if len(note) > n else None)
     return svg(W, H, b, title)
 
 
@@ -1210,7 +1211,8 @@ def finsink(x, y, w, h, horizontal=False, rx=3):
 def hw_svg2(W, H, body, title, note=None):
     b = DEFS + DEFS2 + text(W / 2, 30, title, 19, 700) + body
     if note:
-        b += text(W / 2, H - 14, note, 11.5, 700, MUTED)
+        n = int(W / 6.3)
+        b += text(W / 2, H - 14 - (14.4 if len(note) > n else 0), note, 11.5, 700, MUTED, wrapn=n if len(note) > n else None)
     return svg(W, H, b, title)
 
 

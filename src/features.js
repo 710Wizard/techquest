@@ -179,8 +179,19 @@
     d.querySelectorAll('tr,p,h1,h2,h3,h4').forEach(c => c.append('. '));
     return d.textContent.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '').replace(/\s+/g, ' ').replace(/\s+([.,!?])/g, '$1').replace(/([.,!?:])(\s*[.,]){1,}/g, '$1').replace(/^[.,\s]+/, '').trim();
   }
+  // Split into sentences only at real sentence ends: punctuation followed by a space (or the end), not inside "192.168.1.25", "2.4 GHz",
+  // "S.M.A.R.T." or "e.g. this", so nothing is dropped from the narration.
   function sentences(text) {
-    const parts = (text.match(/[^.!?…]+[.!?…]+["”)]?\s*|[^.!?…]+$/g) || [text]).map(s => s.trim()).filter(s => s.replace(/[^\p{L}\p{N}]/gu, '').length > 1);
+    const t = String(text || '').replace(/\s+/g, ' ').trim(); if (!t) return [];
+    const raw = []; let start = 0, m; const re = /[.!?…]+["”)]?(?= |$)/g;
+    while ((m = re.exec(t))) {
+      const end = m.index + m[0].length, after = t.slice(end).trimStart();
+      const last = (t.slice(start, m.index).match(/(\S+)$/) || ['', ''])[1] + m[0].replace(/["”)]+$/, '');
+      if (after && (/^[\p{Ll}]/u.test(after) || /^(?:\p{L}\.){2,}$/u.test(last) || /^(?:e\.g|i\.e|etc|ex|p\. ?ej|vs|approx|aprox|nº|n\.º|Dr|Sr|Sra|Mr|Mrs|Ms)\.$/i.test(last))) continue;
+      raw.push(t.slice(start, end).trim()); start = end;
+    }
+    if (start < t.length) raw.push(t.slice(start).trim());
+    const parts = raw.filter(s => s.replace(/[^\p{L}\p{N}]/gu, '').length > 1);
     const out = [];
     parts.forEach(s => { while (s.length > 180) { let cut = s.lastIndexOf(', ', 180); if (cut < 60) cut = s.lastIndexOf(' ', 180); if (cut < 40) cut = 180; out.push(s.slice(0, cut + 1).trim()); s = s.slice(cut + 1).trim(); } if (s) out.push(s); });
     return out;

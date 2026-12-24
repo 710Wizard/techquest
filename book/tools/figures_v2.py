@@ -665,16 +665,16 @@ def v2_ch06_ndp(L):
         b += box(x - 70, 54, 140, 40, col, 8) + text(x, 80, n[L], 14, 800, C[col][1]) + _line(x, 94, x, 410, LINE, 2, True)
     msgs = [(130, 440, 120, 'RS → ff02::2', T('"Any routers here?"', '"Há roteadores aqui?"', '"¿Hay routers aquí?"')),
             (440, 130, 165, 'RA → ff02::1', T('prefix, gateway (fe80::1), M/O/A flags', 'prefixo, gateway (fe80::1), flags M/O/A', 'prefijo, puerta de enlace (fe80::1), flags M/O/A')),
-            (130, 130, 220, 'DAD: NS from ::', T('"Is my new address in use?"', '"Meu novo endereço já está em uso?"', '"¿Mi nueva dirección ya está en uso?"')),
+            (130, 130, 220, T('DAD: NS from ::', 'DAD: NS de ::', 'DAD: NS desde ::'), T('"Is my new address in use?"', '"Meu novo endereço já está em uso?"', '"¿Mi nueva dirección ya está en uso?"')),
             (130, 750, 280, 'NS → ff02::1:ffXX:XXXX', T('"Who has B? Send your MAC" (like an ARP request)', '"Quem tem B? Mande seu MAC" (como requisição ARP)', '"¿Quién tiene B? Envía tu MAC" (como solicitud ARP)')),
             (750, 130, 340, 'NA (unicast)', T('"That\'s me, here\'s my MAC" (like an ARP reply)', '"Sou eu, eis meu MAC" (como resposta ARP)', '"Soy yo, esta es mi MAC" (como respuesta ARP)'))]
     for x1, x2, y, lab, d in msgs:
         if x1 == x2:
-            b += f"<path d='M{x1} {y} h60 v24 h-56' fill='none' stroke='{MUTED}' stroke-width='2.2' marker-end='url(#ar)'/>" + text(x1 + 70, y + 8, lab, 12, 800, INK, anchor='start', mono=True) + text(x1 + 70, y + 26, d[L], 11, 600, MUTED, anchor='start')
+            b += f"<path d='M{x1} {y} h60 v24 h-56' fill='none' stroke='{MUTED}' stroke-width='2.2' marker-end='url(#ar)'/>" + text(x1 + 70, y + 8, lab if isinstance(lab, str) else lab[L], 12, 800, INK, anchor='start', mono=True) + text(x1 + 70, y + 26, d[L], 11, 600, MUTED, anchor='start')
         else:
             b += arrow(x1 + (6 if x2 > x1 else -6), y, x2 - (6 if x2 > x1 else -6), y)
             mx = (x1 + x2) / 2
-            b += text(mx, y - 8, lab, 12, 800, INK, mono=True) + text(mx, y + 18, d[L], 11, 600, MUTED)
+            b += text(mx, y - 8, lab if isinstance(lab, str) else lab[L], 12, 800, INK, mono=True) + text(mx, y + 18, d[L], 11, 600, MUTED)
     return svg(W, H, b, title)
 
 
@@ -1203,7 +1203,7 @@ FIGS.update({'v2-ch11-topo': v2_ch11_topo, 'v2-ch11-lpm': v2_ch11_lpm, 'v2-ch11-
 # ---------------------------------------------------------------- Volume 2, Chapter 12 figures
 def v2_ch12_types(L):
     title = T('Three families of routing protocols', 'Três famílias de protocolos de roteamento', 'Tres familias de protocolos de enrutamiento')[L]
-    W, H = 880, 400; b = text(W / 2, 30, title, 19, 700)
+    W, H = 880, 418; b = text(W / 2, 30, title, 19, 700)
     cols = [('Distance vector', T('Distance vector', 'Vetor de distância', 'Vector de distancia'), 'amber', T('"Network X is 3 hops away, trust me."', '"A rede X está a 3 saltos, confie em mim."', '"La red X está a 3 saltos, confía en mí."'), [T('Knows only what neighbors tell it', 'Só sabe o que os vizinhos contam', 'Solo sabe lo que le cuentan los vecinos'), T('Periodic full updates', 'Atualizações completas periódicas', 'Actualizaciones completas periódicas'), T('Example: RIP', 'Exemplo: RIP', 'Ejemplo: RIP')]),
             ('Link state', T('Link state', 'Estado de enlace', 'Estado de enlace'), 'teal', T('"Here is the full map; I will work out the paths."', '"Aqui está o mapa completo; eu calculo os caminhos."', '"Aquí está el mapa completo; yo calculo los caminos."'), [T('Every router has the same topology database', 'Todos os roteadores têm o mesmo banco de topologia', 'Todos los routers tienen la misma base de topología'), T('Each runs SPF (Dijkstra) itself', 'Cada um roda o SPF (Dijkstra)', 'Cada uno ejecuta SPF (Dijkstra)'), T('Examples: OSPF, IS-IS', 'Exemplos: OSPF, IS-IS', 'Ejemplos: OSPF, IS-IS')]),
             ('Path vector', T('Path vector', 'Vetor de caminho', 'Vector de ruta'), 'violet', T('"X is reached through AS 64510, then AS 64500."', '"Chega-se a X pelo AS 64510, depois pelo AS 64500."', '"A X se llega por el AS 64510, luego por el AS 64500."'), [T('Lists the autonomous systems on the path', 'Lista os sistemas autônomos no caminho', 'Lista los sistemas autónomos del camino'), T('Policy-based choices between organizations', 'Escolhas por política entre organizações', 'Elecciones por política entre organizaciones'), T('Example: BGP', 'Exemplo: BGP', 'Ejemplo: BGP')])]
@@ -1363,7 +1363,7 @@ def v2_ch13_dscp(L):
     rows = [('EF', '46', T('voice', 'voz', 'voz'), 'rose'), ('AF41', '34', T('interactive video', 'vídeo interativo', 'video interactivo'), 'amber'), ('CS3', '24', T('call signaling', 'sinalização de chamadas', 'señalización de llamadas'), 'violet'), ('AF21', '18', T('important data', 'dados importantes', 'datos importantes'), 'blue'), ('CS1', '8', T('scavenger / bulk', 'scavenger / em massa', 'scavenger / masivo'), 'slate'), ('0 (BE)', '0', T('best effort (default)', 'melhor esforço (padrão)', 'mejor esfuerzo (predeterminado)'), 'slate')]
     for i, (n, v, d, col) in enumerate(rows):
         x = 60 + (i % 3) * 260; y = 250 + (i // 3) * 70
-        b += box(x, y, 240, 56, col, 8) + text(x + 60, y + 34, n, 15, 900, C[col][1] if col != 'slate' else INK) + text(x + 140, y + 24, 'DSCP ' + v, 12, 800, INK, anchor='start') + text(x + 140, y + 42, d[L], 10, 600, MUTED, anchor='start')
+        b += box(x, y, 240, 56, col, 8) + text(x + 60, y + 34, n, 15, 900, C[col][1] if col != 'slate' else INK) + text(x + 140, y + 24, 'DSCP ' + v, 12, 800, INK, anchor='start') + text(x + 140, y + (38 if len(d[L]) > 17 else 42), d[L], 10, 600, MUTED, anchor='start', wrapn=17 if len(d[L]) > 17 else None)
     b += text(W / 2, 420, T('AFxy: DSCP = 8x + 2y. Class x (1–4) chooses the queue, y (1–3) the drop priority.', 'AFxy: DSCP = 8x + 2y. A classe x (1–4) escolhe a fila, y (1–3) a prioridade de descarte.', 'AFxy: DSCP = 8x + 2y. La clase x (1–4) elige la cola, y (1–3) la prioridad de descarte.')[L], 12, 700, MUTED)
     return svg(W, H, b, title)
 

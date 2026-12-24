@@ -300,7 +300,7 @@ def v7_ch04_grid(L):
          (x0, y0 + h / 2, 'slate', T('Monitor', 'Monitorar', 'Monitorear')), (x0 + w / 2, y0 + h / 2, 'blue', T('Keep informed', 'Manter informados', 'Mantener informados'))]
     for x, y, col, n in q:
         b += f"<rect x='{x}' y='{y}' width='{w / 2}' height='{h / 2}' fill='{C[col][0]}' stroke='{C[col][1]}' stroke-width='1.5'/>" + text(x + w / 4, y + h / 2 - 14, n[L], 14, 800, C[col][1])
-    pts = [(5, 5, T('Directors', 'Diretores', 'Directores')), (3.4, 5, T('Teachers', 'Professores', 'Profesores')), (2, 4, T('Parents', 'Pais', 'Padres')),
+    pts = [(5, 4.4, T('Directors', 'Diretores', 'Directores')), (4.0, 4.4, T('Teachers', 'Professores', 'Profesores')), (2, 4, T('Parents', 'Pais', 'Padres')),
            (5, 2, T('Finance', 'Financeiro', 'Finanzas')), (2, 4.6, T('IT support', 'Suporte de TI', 'Soporte TI')), (4.2, 1.2, T('Regulator', 'Regulador', 'Regulador')), (1, 3.6, T('Students', 'Alunos', 'Alumnos'))]
     for pw, it, n in pts:
         x = x0 + (it - 0.5) / 5 * w
@@ -1653,13 +1653,13 @@ def v7_ch15_time(L):
              (1, 1, 'blue', 'TOLERATE', T('low value, good quality: keep, minimal spending', 'baixo valor, boa qualidade: manter com gasto mínimo', 'bajo valor, buena calidad: mantener con gasto mínimo'))]
     for qx, qy, col, n, d in quads:
         x = x0 + qx * s / 2; y = y0 + qy * s / 2
-        b += f"<rect x='{x}' y='{y}' width='{s / 2}' height='{s / 2}' fill='{C[col][0]}' stroke='{C[col][1]}' stroke-width='1.5'/>" + text(x + 8, y + s / 2 - 10, n, 13, 800, C[col][1], anchor='start')
+        b += f"<rect x='{x}' y='{y}' width='{s / 2}' height='{s / 2}' fill='{C[col][0]}' stroke='{C[col][1]}' stroke-width='1.5'/>" + text(x + 8, y + 20, n, 13, 800, C[col][1], anchor='start')
     b += f"<line x1='{x0}' y1='{y0 + s}' x2='{x0 + s + 10}' y2='{y0 + s}' stroke='{INK}' stroke-width='1.6' marker-end='url(#ar)'/><line x1='{x0}' y1='{y0 + s}' x2='{x0}' y2='{y0 - 10}' stroke='{INK}' stroke-width='1.6' marker-end='url(#ar)'/>"
     b += text(x0 + s / 2, y0 + s + 24, T('technical quality →', 'qualidade técnica →', 'calidad técnica →')[L], 11.5, 800, INK) + f"<text x='{x0 - 22}' y='{y0 + s / 2}' {FONT} font-size='11.5' font-weight='800' fill='{INK}' text-anchor='middle' transform='rotate(-90 {x0 - 22} {y0 + s / 2})'>{T('business value →', 'valor de negócio →', 'valor de negocio →')[L]}</text>"
-    apps = [('Claims Pro', 5, 4), ('ClaimNet', 4, 2), ('Member Portal', 4.4, 3.8), ('CadSoc', 3.3, 1), ('Old Intranet', 2, 2), ('BI v1', 2, 4), ('Payroll', 4, 5), ('Fax', 1, 1), ('CRM Vendas', 3, 2.2)]
+    apps = [('Claims Pro', 5, 4), ('ClaimNet', 4, 2), ('Member Portal', 4.4, 3.8), ('CadSoc', 3.3, 1), ('Old Intranet', 2, 2), ('BI v1', 2, 4), ('Payroll', 4, 5), ('Fax', 1, 1), ('CRM Vendas', 3.3, 2)]
     for n, v, q in apps:
         px = x0 + (q - 0.5) / 5 * s; py = y0 + s - (v - 0.5) / 5 * s
-        b += f"<circle cx='{px:.1f}' cy='{py:.1f}' r='5' fill='{INK}'/>" + text(px + 8, py + 4, n, 9.5, 700, INK, anchor='start')
+        b += f"<circle cx='{px:.1f}' cy='{py:.1f}' r='5' fill='{INK}'/>" + (text(px - 8, py + 4, n, 9.5, 700, INK, anchor='end') if q >= 4.8 else text(px + 8, py + 4, n, 9.5, 700, INK, anchor='start'))
     desc = {n: d for _, _, _, n, d in quads}
     rows = [('green', 'INVEST', 'R$ 1.870k'), ('blue', 'TOLERATE', 'R$ 150k'), ('amber', 'MIGRATE', 'R$ 870k'), ('rose', 'ELIMINATE', 'R$ 180k')]
     b += text(690, 70, T('Annual cost by category', 'Custo anual por categoria', 'Costo anual por categoría')[L], 13, 800, INK)
@@ -1799,7 +1799,7 @@ def v7_ch16_migrate(L):
           ('blue', T('Rehost', 'Rehospedar', 'Realojar'), T('"lift and shift" to cloud virtual machines', '"lift and shift" para máquinas virtuais na nuvem', '"lift and shift" a máquinas virtuales en la nube')),
           ('violet', T('Replatform', 'Replataformar', 'Replataformar'), T('small changes to use managed services', 'pequenas mudanças para usar serviços gerenciados', 'pequeños cambios para usar servicios gestionados')),
           ('amber', T('Repurchase', 'Recomprar', 'Recomprar'), T('replace with a SaaS product', 'substituir por um produto SaaS', 'sustituir por un producto SaaS')),
-          ('green', T('Refactor', 'Refatorar', 'Refactorizar'), T('redesign as cloud-native for new needs', 'redesenhar como nativo de nuvem para novas necessidades', 'rediseñar como nativo de nube para nuevas necesidades'))]
+          ('green', T('Refactor', 'Refatorar', 'Refactorizar'), T('redesign as cloud-native for new needs', 'reescrever como nativo de nuvem', 'rediseñar como nativo de nube para nuevas necesidades'))]
     for i, (col, n, d) in enumerate(rs):
         y = 54 + i * 46
         b += f"<rect x='30' y='{y}' width='440' height='38' rx='8' fill='{C[col][0]}' stroke='{C[col][1]}'/>" + text(46, y + 24, n[L], 12.5, 800, C[col][1] if col != 'slate' else INK, anchor='start') + text(176, y + 24, d[L], 10.8, 700, INK, anchor='start')

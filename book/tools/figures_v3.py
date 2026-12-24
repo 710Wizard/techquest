@@ -252,7 +252,7 @@ def v3_ch03_phish(L):
             (164, T('Dear user,', 'Prezado usuário,', 'Estimado usuario:')),
             (190, T('Your mailbox has exceeded its quota and will be', 'Sua caixa excedeu a cota e será', 'Su buzón ha superado la cuota y será')),
             (210, T('deleted today. Verify your account now:', 'excluída hoje. Verifique sua conta agora:', 'eliminado hoy. Verifique su cuenta ahora:')),
-            (250, '[ Verify account ]'),
+            (250, T('[ Verify account ]', '[ Verificar conta ]', '[ Verificar cuenta ]')),
             (290, T('Attachment: Quota_Report.html', 'Anexo: Relatorio_Cota.html', 'Adjunto: Informe_Cuota.html')),
             (340, T('Reply-To: collect@198.51.100.77-mail.net', 'Responder a: collect@198.51.100.77-mail.net', 'Responder a: collect@198.51.100.77-mail.net'))]
     for y, s in rows:

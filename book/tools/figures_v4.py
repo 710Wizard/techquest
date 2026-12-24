@@ -6,10 +6,10 @@
 def v4_ch01_timeline(L):
     title = T('From one server per application to the cloud', 'De um servidor por aplicação até a nuvem', 'De un servidor por aplicación a la nube')[L]
     W, H = 920, 370; b = text(W / 2, 30, title, 19, 700)
-    ev = [('1967', 'slate', T('IBM mainframes run\nvirtual machines', 'Mainframes IBM rodam\nmáquinas virtuais', 'Mainframes de IBM\nejecutan máquinas virtuales')),
+    ev = [('1967', 'slate', T('IBM mainframes run\nvirtual machines', 'Mainframes IBM rodam\nmáquinas virtuais', 'Mainframes de IBM\nejecutan máquinas\nvirtuales')),
           ('1991', 'green', T('Linus Torvalds\nreleases Linux', 'Linus Torvalds\nlança o Linux', 'Linus Torvalds\npublica Linux')),
           ('1999', 'blue', T('Virtualization\non x86 PCs', 'Virtualização\nem PCs x86', 'Virtualización\nen PC x86')),
-          ('2006', 'amber', T('Rentable servers and\nstorage by the hour', 'Servidores e armazenamento\nalugados por hora', 'Servidores y almacenamiento\nde alquiler por horas')),
+          ('2006', 'amber', T('Rentable servers\nand storage\nby the hour', 'Servidores e\narmazenamento\nalugados por hora', 'Servidores y\nalmacenamiento de\nalquiler por horas')),
           ('2007', 'teal', T('KVM hypervisor\nbuilt into Linux', 'Hipervisor KVM\ndentro do Linux', 'Hipervisor KVM\ndentro de Linux')),
           ('2010', 'blue', T('Microsoft Azure\ngoes live', 'Microsoft Azure\nentra em operação', 'Microsoft Azure\nentra en servicio')),
           ('2013', 'violet', T('Docker makes\ncontainers easy', 'Docker facilita\nos contêineres', 'Docker facilita\nlos contenedores')),
@@ -19,7 +19,7 @@ def v4_ch01_timeline(L):
     for i, (yr, c, d) in enumerate(ev):
         x = 80 + i * step; up = i % 2 == 0; y = y0 - 130 if up else y0 + 34
         b += f"<circle cx='{x}' cy='{y0}' r='9' fill='{C[c][1]}'/>" + f"<line x1='{x}' y1='{y0 + (-9 if up else 9)}' x2='{x}' y2='{y + (96 if up else 0)}' stroke='{C[c][1]}' stroke-width='2'/>"
-        b += box(x - 56, y, 112, 96, c, 10) + text(x, y + 26, yr, 16, 800, C[c][1]) + text(x, y + 50, d[L], 10, 700, INK)
+        b += box(x - 56, y, 112, 96, c, 10) + text(x, y + 26, yr, 16, 800, C[c][1]) + text(x, y + (46 if d[L].count('\n') > 1 else 50), d[L], 10, 700, INK)
     b += text(W / 2, 355, T('Each step shares hardware more efficiently and makes capacity easier to get.', 'Cada etapa compartilha o hardware com mais eficiência e torna a capacidade mais fácil de obter.', 'Cada paso comparte mejor el hardware y hace más fácil obtener capacidad.')[L], 12, 700, MUTED)
     return svg(W, H, b, title)
 
@@ -572,7 +572,7 @@ def v4_ch06_layers(L):
             ('green', T('Mount points', 'Pontos de montagem', 'Puntos de montaje'), ['/', '/boot/efi', '/srv/data'])]
     for i, (c, n, items) in enumerate(rows):
         y = 330 - i * 68
-        b += text(130, y + 34, n[L], 13, 800, C[c][1] if c != 'slate' else INK, anchor='end')
+        b += text(138, y + (27 if len(n[L]) > 17 else 34), n[L], 13 if len(n[L]) <= 17 else 12, 800, C[c][1] if c != 'slate' else INK, anchor='end', wrapn=14 if len(n[L]) > 17 else None)
         for j, it in enumerate(items):
             x = 150 + j * 200
             b += box(x, y + 8, 186, 48, c, 8) + text(x + 93, y + 38, it, 12, 800, C[c][1] if c != 'slate' else INK, mono=True)
@@ -607,7 +607,7 @@ def v4_ch06_mbrgpt(L):
 def v4_ch06_lvm(L):
     title = T('LVM: pool disks, then carve flexible volumes', 'LVM: junte discos e recorte volumes flexíveis', 'LVM: agrupa discos y crea volúmenes flexibles')[L]
     W, H = 920, 440; b = text(W / 2, 30, title, 19, 700)
-    for i, d in enumerate(['/dev/vdb  50G', '/dev/vdc  50G', T('/dev/vdd  50G (added later)', '/dev/vdd  50G (acrescentado depois)', '/dev/vdd  50G (añadido después)')]):
+    for i, d in enumerate(['/dev/vdb  50G', '/dev/vdc  50G', T('/dev/vdd  50G (added later)', '/dev/vdd  50G (adicionado)', '/dev/vdd  50G (añadido después)')]):
         x = 60 + i * 280
         b += box(x, 330, 240, 50, 'slate', 8) + text(x + 120, 360, d if isinstance(d, str) else d[L], 12, 800, INK, mono=True)
         b += box(x, 264, 240, 44, 'amber', 8) + text(x + 120, 291, 'PV' + (' (pvcreate)' if i == 0 else ''), 12, 800, C['amber'][1])
@@ -1695,7 +1695,7 @@ def v4_ch16_scale(L):
     for i, t in enumerate([T('metric: CPU > 70% for 5 min', 'métrica: CPU > 70% por 5 min', 'métrica: CPU > 70 % durante 5 min'), T('schedule: 8 VMs at 08:00', 'agenda: 8 VMs às 08:00', 'programa: 8 VM a las 08:00'), T('event: queue > 1,000 messages', 'evento: fila > 1.000 mensagens', 'evento: cola > 1.000 mensajes'), T('limits: min 2, max 10', 'limites: mín. 2, máx. 10', 'límites: mín. 2, máx. 10')]):
         b += text(630, 112 + i * 34, '• ' + t[L], 11, 700, INK, anchor='start')
     b += box(30, 270, 860, 146, 'amber', 12) + text(W / 2, 296, T('A good autoscale policy', 'Uma boa política de autoescala', 'Una buena política de autoescalado')[L], 13, 800, C['amber'][1])
-    for i, (n, d) in enumerate([(T('Scale out fast', 'Crescer rápido', 'Crecer rápido'), T('users feel overload at once', 'usuários sentem a sobrecarga na hora', 'los usuarios notan la sobrecarga al instante')), (T('Scale in slowly', 'Encolher devagar', 'Reducir despacio'), T('long cooldown avoids flapping', 'cooldown longo evita oscilação', 'un enfriamiento largo evita oscilar')), (T('Leave a gap', 'Deixe uma folga', 'Deja un margen'), T('e.g. out > 70%, in < 40%', 'ex.: crescer > 70%, encolher < 40%', 'p. ej. crecer > 70 %, reducir < 40 %')), (T('Set min and max', 'Defina mín. e máx.', 'Fija mín. y máx.'), T('availability floor, cost ceiling', 'piso de disponibilidade, teto de custo', 'suelo de disponibilidad, techo de coste'))]):
+    for i, (n, d) in enumerate([(T('Scale out fast', 'Crescer rápido', 'Crecer rápido'), T('users feel overload at once', 'usuários sentem a sobrecarga na hora', 'la sobrecarga se nota al instante')), (T('Scale in slowly', 'Encolher devagar', 'Reducir despacio'), T('long cooldown avoids flapping', 'cooldown longo evita oscilação', 'un enfriamiento largo evita oscilar')), (T('Leave a gap', 'Deixe uma folga', 'Deja un margen'), T('e.g. out > 70%, in < 40%', 'ex.: crescer > 70%, encolher < 40%', 'p. ej. crecer > 70 %, reducir < 40 %')), (T('Set min and max', 'Defina mín. e máx.', 'Fija mín. y máx.'), T('availability floor, cost ceiling', 'piso de disponibilidade, teto de custo', 'suelo de disponibilidad, techo de coste'))]):
         x = 50 + i * 210
         b += box(x, 314, 190, 84, 'slate', 10) + text(x + 95, 346, n[L], 12, 800, INK) + text(x + 95, 372, d[L], 10, 700, MUTED)
     return svg(W, H, b, title)
@@ -1827,7 +1827,7 @@ def v4_ch17_crypto(L):
     for i, t in enumerate(['TLS 1.2+ / HTTPS', T('VPN, IPsec, private links', 'VPN, IPsec, links privados', 'VPN, IPsec, enlaces privados'), T('mutual TLS between services', 'TLS mútuo entre serviços', 'TLS mutuo entre servicios')]):
         b += text(48, 114 + i * 32, '• ' + (t if isinstance(t, str) else t[L]), 11, 700, INK, anchor='start')
     b += box(320, 52, 270, 170, 'teal', 12) + text(455, 78, T('At rest', 'Em repouso', 'En reposo')[L], 13, 800, C['teal'][1])
-    for i, t in enumerate([T('disks, buckets, databases, backups', 'discos, buckets, bancos, backups', 'discos, buckets, bases de datos, copias'), T('provider-managed keys (default)', 'chaves gerenciadas pelo provedor (padrão)', 'claves administradas por el proveedor (predeterminado)'), T('customer-managed keys in a KMS/HSM', 'chaves do cliente num KMS/HSM', 'claves del cliente en un KMS/HSM')]):
+    for i, t in enumerate([T('disks, buckets, databases, backups', 'discos, buckets, bancos, backups', 'discos, buckets, bases de datos, copias'), T('provider-managed keys (default)', 'chaves gerenciadas pelo provedor (padrão)', 'claves del proveedor (predeterminado)'), T('customer-managed keys in a KMS/HSM', 'chaves do cliente num KMS/HSM', 'claves del cliente en un KMS/HSM')]):
         b += text(338, 114 + i * 32, '• ' + t[L], 10, 700, INK, anchor='start')
     b += box(610, 52, 280, 170, 'violet', 12) + text(750, 78, T('In use', 'Em uso', 'En uso')[L], 13, 800, C['violet'][1])
     for i, t in enumerate([T('confidential computing', 'computação confidencial', 'computación confidencial'), T('memory encrypted by the CPU', 'memória criptografada pela CPU', 'memoria cifrada por la CPU'), T('tokenisation, masking', 'tokenização, mascaramento', 'tokenización, enmascaramiento')]):

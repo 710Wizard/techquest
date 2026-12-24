@@ -69,7 +69,7 @@ def ch01_ipos(L):
     for name, items, col, x in cols:
         b += box(x, 56, 200, 170, col) + text(x + 100, 86, name[L], 18, 700) + text(x + 100, 116, items[L], 14, 400, MUTED)
     b += arrow(232, 140, 286, 140) + arrow(492, 140, 546, 140)
-    b += box(250, 256, 280, 56, 'slate') + text(390, 280, T('Storage', 'Armazenamento', 'Almacenamiento')[L], 17, 700) + text(390, 301, T('SSD, HDD, USB, cloud: keeps data when power is off', 'SSD, HD, USB, nuvem: guarda dados sem energia', 'SSD, HDD, USB, nube: guarda datos sin energía')[L], 12.5, 400, MUTED)
+    b += box(225, 256, 330, 56, 'slate') + text(390, 280, T('Storage', 'Armazenamento', 'Almacenamiento')[L], 17, 700) + text(390, 301, T('SSD, HDD, USB, cloud: keeps data when power is off', 'SSD, HD, USB, nuvem: guarda dados sem energia', 'SSD, HDD, USB, nube: guarda datos sin energía')[L], 12.5, 400, MUTED)
     b += f"<line x1='370' y1='228' x2='370' y2='252' stroke='{MUTED}' stroke-width='2.2' marker-end='url(#ar)'/><line x1='410' y1='254' x2='410' y2='230' stroke='{MUTED}' stroke-width='2.2' marker-end='url(#ar)'/>"
     return svg(W, H, b, title)
 
@@ -729,7 +729,7 @@ def ch06_sleep(L):
 def ch06_wireless(L):
     title = T('Wireless on a phone: range and typical use', 'Sem fio no celular: alcance e uso típico', 'Inalámbrico en el móvil: alcance y uso típico')[L]
     W, H = 780, 330; b = text(W / 2, 28, title, 19, 700)
-    rows = [('rose', 'NFC', T('~4 cm', '~4 cm', '~4 cm'), T('payments, badges, pairing', 'pagamentos, crachás, pareamento', 'pagos, tarjetas de acceso, emparejamiento'), 60), ('amber', 'UWB', T('~10–50 m, precise', '~10–50 m, preciso', '~10–50 m, preciso'), T('finding devices, car keys', 'localizar objetos, chaves de carro', 'localizar objetos, llaves de coche'), 150), ('blue', 'Bluetooth', T('~10 m+', '~10 m+', '~10 m+'), T('headsets, watches, cars', 'fones, relógios, carros', 'auriculares, relojes, coches'), 190), ('teal', 'Wi-Fi', T('~30–50 m indoors', '~30–50 m em ambiente interno', '~30–50 m en interiores'), T('most data, Wi-Fi Calling', 'a maioria dos dados, Wi-Fi Calling', 'la mayoría de datos, llamadas Wi-Fi'), 260), ('violet', T('Cellular 4G/5G', 'Celular 4G/5G', 'Móvil 4G/5G'), T('kilometers', 'quilômetros', 'kilómetros'), T('voice, data, hotspot', 'voz, dados, hotspot', 'voz, datos, punto de acceso'), 360), ('green', 'GPS / GNSS', T('satellites', 'satélites', 'satélites'), T('location (receive only)', 'localização (só recebe)', 'ubicación (solo recibe)'), 395)]
+    rows = [('rose', 'NFC', T('~4 cm', '~4 cm', '~4 cm'), T('payments, badges, pairing', 'pagamentos, crachás, pareamento', 'pagos, tarjetas, emparejamiento'), 60), ('amber', 'UWB', T('~10–50 m, precise', '~10–50 m, preciso', '~10–50 m, preciso'), T('finding devices, car keys', 'localizar objetos, chaves de carro', 'localizar objetos, llaves de coche'), 150), ('blue', 'Bluetooth', T('~10 m+', '~10 m+', '~10 m+'), T('headsets, watches, cars', 'fones, relógios, carros', 'auriculares, relojes, coches'), 190), ('teal', 'Wi-Fi', T('~30–50 m indoors', '~30–50 m em ambiente interno', '~30–50 m en interiores'), T('most data, Wi-Fi Calling', 'a maioria dos dados, Wi-Fi Calling', 'la mayoría de datos, llamadas Wi-Fi'), 260), ('violet', T('Cellular 4G/5G', 'Celular 4G/5G', 'Móvil 4G/5G'), T('kilometers', 'quilômetros', 'kilómetros'), T('voice, data, hotspot', 'voz, dados, hotspot', 'voz, datos, punto de acceso'), 360), ('green', 'GPS / GNSS', T('satellites', 'satélites', 'satélites'), T('location (receive only)', 'localização (só recebe)', 'ubicación (solo recibe)'), 395)]
     for i, (col, n, rng, use, w) in enumerate(rows):
         y = 52 + i * 44
         b += text(140, y + 23, n[L] if isinstance(n, dict) else n, 13.5, 800, INK, 'end') + f"<rect x='150' y='{y + 6}' width='{w}' height='24' rx='5' fill='{C[col][0]}' stroke='{C[col][1]}' stroke-width='2'/>"
@@ -1000,7 +1000,7 @@ def ch10_mac(L):
              ('teal', 'Terminal', T('zsh shell, same commands as Linux', 'shell zsh, mesmos comandos do Linux', 'shell zsh, mismos comandos que Linux')),
              ('violet', 'Console', T('system logs and crash reports', 'logs do sistema e relatórios de falha', 'registros y informes de fallos')),
              ('amber', 'FileVault', T('full-disk encryption', 'criptografia do disco', 'cifrado del disco')),
-             ('rose', T('macOS Recovery', 'Recuperação do macOS', 'Recuperación de macOS'), T('reinstall, restore, Startup Security', 'reinstalar, restaurar, Segurança de Inicialização', 'reinstalar, restaurar, Seguridad de arranque'))]
+             ('rose', T('macOS Recovery', 'Recuperação do macOS', 'Recuperación de macOS'), T('reinstall, restore, Startup Security', 'reinstalar, restaurar, Seg. de Inicialização', 'reinstalar, restaurar, Seguridad de arranque'))]
     for i, (col, h, d) in enumerate(items):
         r, c = divmod(i, 3); x = 20 + c * 256; y = 50 + r * 74
         hh = h if isinstance(h, str) else h[L]
