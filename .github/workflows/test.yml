@@ -13,9 +13,16 @@ concurrency:
 jobs:
   e2e:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 45
     steps:
+      # the recorded narration (about 4 GB) isn't needed by the tests, so it isn't downloaded
       - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !*.mp3
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -25,13 +32,8 @@ jobs:
       - run: python build.py
       - run: npm install --no-save playwright@1
       - run: npx playwright install --with-deps chromium
-      - run: node tests/e2e.js en
-      - run: node tests/e2e.js pt
-      - run: node tests/e2e.js es
-      - run: node tests/features.js
-      - run: node tests/player.js
-      - run: node tests/pages.js
-      - run: node tests/game.js
+      # every test file still runs; they run side by side instead of one after another
+      - run: node tests/run-all.js
       - run: |
           npm install --no-save wrangler@4
           python3 - <<'PY'

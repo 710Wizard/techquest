@@ -1,6 +1,7 @@
 name: voice-check
 on:
   push:
+    branches: [main]   # it checks the live site, so it has nothing to test on other branches
     paths: ['.github/workflows/voicecheck.yml', 'worker/**']
   workflow_dispatch:
 jobs:

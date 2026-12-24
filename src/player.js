@@ -145,5 +145,16 @@
   };
   window.TQ_STRINGS = Object.assign(window.TQ_STRINGS || {}, { player: L });
   // one scene as a picture (used on the Learn cards)
-  window.TQTV.still = (sc, t) => `<svg viewBox="0 0 640 360" class="tv-svg">${sceneSvg(sc, t)}</svg>`;
+  // A scene as a picture: things that travel in the video (and fade out on arrival) stay visible along their path, and everything appears sooner
+  window.TQTV.still = (sc, t) => {
+    const path = it => [it.x1, it.y1, it.x2, it.y2].join(), n = {}, at = {};
+    sc.items.forEach(it => { if (it.k === 'm') n[path(it)] = (n[path(it)] || 0) + 1; });
+    const items = sc.items.map(it => {
+      const o = { ...it, d: Math.min((it.d || 0) * .3, 1.2) }; if (o.a === 'spin') o.a = 'pop'; if (it.k !== 'm') return o;
+      // dropped straight down (or marked lands:1): show it where it ends up
+      const k = path(it), lands = it.lands || it.x1 === it.x2, f = lands ? 1 : (at[k] = (at[k] || 0) + 1) / (n[k] + 1);
+      return { ...o, k: 'e', a: 'fade', dur: 0, s: it.s || 34, x: Math.round(it.x1 + (it.x2 - it.x1) * f), y: Math.round(it.y1 + (it.y2 - it.y1) * f) };
+    });
+    return `<svg viewBox="0 0 640 360" class="tv-svg">${sceneSvg({ ...sc, items }, t)}</svg>`;
+  };
 })();

@@ -5,7 +5,7 @@
   "description": "IT career course for ages 16+ (EN/PT/ES): hardware, OS, networking, security, cloud, AI, crypto, coding.",
   "scripts": {
     "build": "python3 build.py",
-    "test": "node tests/e2e.js en && node tests/e2e.js pt && node tests/e2e.js es && node tests/features.js && node tests/player.js && node tests/pages.js && node tests/game.js",
+    "test": "node tests/run-all.js",
     "serve": "python3 -m http.server 8080 --directory dist-web/techquest-site"
   },
   "dependencies": {

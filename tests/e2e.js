@@ -112,7 +112,7 @@ const LANG = process.argv[2] || 'en';
       await nav('apps'); await p.selectOption(`${R} [data-app="0"]`,'stud'); await p.selectOption(`${R} [data-app="1"]`,'teach'); await p.selectOption(`${R} [data-app="2"]`,'all'); await p.click(`${R} [data-block]`);
       await nav('pol'); for (const k of ['pin','enc','upd']) await p.click(`${R} [data-p="${k}"]`); await p.selectOption(`${R} .pto`,'all'); await p.click(`${R} .pcr`);
       await nav('devs'); await p.click(`${R} [data-f="all"]`);
-      for (let g=0; g<12; g++){ const b = await p.$(`${R} [data-fix]`); if(!b) { const busy = await p.$(`${R} .tag.y`); if(!busy || (await p.$(`${R} [data-lock]`))) break; await p.waitForTimeout(500); continue; } await b.click(); await p.waitForTimeout(150); }
+      for (let g=0; g<20; g++){ const b = await p.$(`${R} [data-fix]`); if(!b) { const busy = await p.$(`${R} .tag.y`); if(!busy || (await p.$(`${R} [data-lock]`))) break; await p.waitForTimeout(500); continue; } await b.click({ timeout: 3000 }).catch(() => {}); /* the list redraws itself: look the button up again */ await p.waitForTimeout(150); }
       await p.waitForTimeout(1100);
       await p.click(`${R} [data-lock]`);
     } else if (a.type==='detective') {

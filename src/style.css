@@ -1524,3 +1524,4 @@ body:is(.calm,.lite) :is(.right,.wrong,.combo,.rs-bar i,.rs-ic,.td-bar i,.progre
 .lart-v{overflow:auto;background:#fff;border-radius:12px;display:flex;cursor:zoom-in;-webkit-overflow-scrolling:touch}.lart-v.tv{background:#0B1022;box-shadow:none}.lart-v svg{margin:auto;width:100%;max-height:100%;height:auto;flex:none}.lart-v.z{cursor:zoom-out}.lart-v.z svg{width:1100px;max-height:none}.lart-v:focus-visible{outline:3px solid #FBBF24}
 @media (prefers-reduced-motion:reduce){.lart *{animation:none!important}}body:is(.calm,.lite) .lart *{animation:none!important}
 .lesson .lhead{margin-bottom:10px}
+.cf-open,.cf-rep{display:inline-flex;align-items:center;gap:4px;min-height:36px;vertical-align:middle} /* comfortable to tap with any font */
