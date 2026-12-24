@@ -25,6 +25,7 @@
   if (S.themeBuild !== window.TQ_THEME) { S.theme = window.TQ_THEME; if (S.dark === undefined) { try { S.dark = !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches); } catch (e) { S.dark = false; } } S.themeBuild = window.TQ_THEME; }
   let saveWarned = false;
   function save() {
+    if (window.__tqWipe) return; // a restore or a fresh start is reloading the page: don't write the old progress back
     try { localStorage.setItem(KEY, JSON.stringify(S)); canSave = true; }
     catch (e) {
       canSave = false;

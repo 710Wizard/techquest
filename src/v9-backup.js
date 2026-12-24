@@ -100,7 +100,7 @@
         if (!st) { msg.innerHTML = `<div class="fb bad">${t(A, L.bad)}</div>`; A.play('bad'); return; }
         const when = d.exported ? new Date(d.exported).toLocaleDateString() : '?';
         msg.innerHTML = `<div class="fb">${t(A, L.from)} ${A.esc(when)} · ${A.esc(st.name || '')} · ${Object.keys(st.done).length} ${t(A, L.lessons)}<br><b>${t(A, L.ask)}</b><p class="row" style="margin-top:8px"><button class="btn small bk-yes">${t(A, L.yes)}</button><button class="btn small ghost bk-no">${t(A, L.no)}</button></p></div>`;
-        q('.bk-yes').onclick = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (er) {} location.reload(); };
+        q('.bk-yes').onclick = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (er) {} window.__tqWipe = 1; location.reload(); };
         q('.bk-no').onclick = () => { msg.innerHTML = ''; e.target.value = ''; };
       }; r.readAsText(f);
     };
