@@ -1262,6 +1262,9 @@ html.rd-open,html.rd-open body{overflow:hidden}
 .rd .bk-read .box.objectives{break-inside:auto}.rd .bk-read :is(h1,h2,h3,.box-h){break-after:avoid}.rd .bk-read p,.rd .bk-read li{orphans:2;widows:2}
 .rd[data-mode=page] .bk-read .svgfig svg{max-height:calc(var(--rdh,600px) - 80px);width:auto;max-width:100%;margin:0 auto}
 .rd[data-mode=page] .bk-read table{display:table;overflow:visible;table-layout:fixed;width:100%;font-size:.8em}.rd[data-mode=page] .bk-read td,.rd[data-mode=page] .bk-read th{overflow-wrap:anywhere;hyphens:auto}
+/* a table's title row never stays alone at the bottom of a page, and tables with four or more columns give each column the room its text needs */
+.rd .bk-read thead,.rd .bk-read thead tr{break-inside:avoid;break-after:avoid}
+.rd[data-mode=page] .bk-read table.tw{table-layout:auto}.rd[data-mode=page] .bk-read table.tw col{width:auto!important}.rd[data-mode=page] .bk-read table.tw :is(td,th){overflow-wrap:break-word}.rd[data-mode=page] .bk-read table.tw code{overflow-wrap:anywhere}
 .rd .bk-read pre{white-space:pre-wrap;word-break:break-word;max-height:calc(var(--rdh,600px) - 40px);overflow:auto}
 .rd .bk-read img{max-width:100%;height:auto}
 .rd .rd-endmark{display:block;height:0;margin:0;padding:0}

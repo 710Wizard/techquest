@@ -135,6 +135,9 @@
         const vw = view.clientWidth, vh = view.clientHeight; const n = vw >= 1100 && vh >= 560 && spine[cur] && spine[cur].k === 'ch' ? 2 : 1; // two facing pages on wide screens
         const colW = n === 2 ? Math.min(580, Math.floor((vw - 140) / 2)) : Math.min(vw - (vw < 600 ? 40 : 80), 700); const g = (vw - n * colW) / n; stride = vw;
         flow.style.width = (n * colW + (n - 1) * g) + 'px'; flow.style.height = (vh - 44) + 'px'; flow.style.columnWidth = colW + 'px'; flow.style.columnGap = g + 'px'; flow.style.marginLeft = (g / 2) + 'px';
+        // tables with four or more columns: size columns by their text, unless that makes the table wider than the page
+        const wideT = [...flow.querySelectorAll('.bk-read table')].filter(t => t.rows[0] && t.rows[0].cells.length > 3);
+        wideT.forEach(t => t.classList.add('tw')); wideT.filter(t => t.rows[0].getBoundingClientRect().width > colW + 1).forEach(t => t.classList.remove('tw'));
         root.classList.toggle('rd-spread', n === 2);
         root.style.setProperty('--rdh', (vh - 44) + 'px');
         const end = flow.querySelector('.rd-endmark'); pages = end ? Math.max(1, Math.floor((end.offsetLeft + 1) / stride) + 1) : 1;
