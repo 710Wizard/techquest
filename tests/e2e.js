@@ -196,6 +196,7 @@ const LANG = process.argv[2] || 'en';
     }
   }
   for (const id of mods) {
+    if (process.env.TQ_V) console.log('MOD', id);
     await p.evaluate(id=>location.hash='m-'+id, id); await p.waitForTimeout(120);
     const m = await p.evaluate(id=>JSON.parse(JSON.stringify(window.__TQ.MODS.find(x=>x.m.id===id).m)), id);
     const T = x => Array.isArray(x) ? x[li] : x;

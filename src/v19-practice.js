@@ -272,6 +272,11 @@
     'ch03-hdd': { f: 'Seagate_ST33232A_hard_disk_inner_view.jpg', a: 'Eric Gaba (Sting)', l: 'CC BY-SA 3.0', u: 'https://creativecommons.org/licenses/by-sa/3.0/' },
     'ch03-m2': { f: 'M.2_2230_M-key_SSD_in_comparison_with_Micro-SD_card.jpg', a: 'Phiarc', l: 'CC BY-SA 4.0', u: 'https://creativecommons.org/licenses/by-sa/4.0/' },
     'ch04-psu': { f: 'ATX-Netzteil.jpg', a: 'Rainer Knäpper', l: 'Free Art License', u: 'https://artlibre.org/licence/lal/en/' },
+ 'ch02-dimm': { f: 'Micron_MTC40F204681RC48BA1R_20240407_076.jpg', a: 'PantheraLeo1359531', l: 'CC BY 4.0', u: 'https://creativecommons.org/licenses/by/4.0/' },
+ 'hw-patch': { f: '8p8c_crimpable.JPG', a: 'Thomas Wydra', l: 'Public domain', u: 'https://creativecommons.org/publicdomain/mark/1.0/' },
+ 'hw-router': { f: 'ADSL_router_with_Wi-Fi_(802.11_b-g).jpg', a: 'Asim18', l: 'CC BY-SA 3.0', u: 'https://creativecommons.org/licenses/by-sa/3.0/' },
+ 'ch05-usbc': { f: 'USB_Type-C_plug_20170626_crop.jpg', a: 'Santeri Viinamäki', l: 'CC BY-SA 4.0', u: 'https://creativecommons.org/licenses/by-sa/4.0/' },
+ 'hw-laser': { f: 'Four_Samsung_laser_toner_cartridges_side_view.jpg', a: 'W.carter', l: 'CC BY-SA 4.0', u: 'https://creativecommons.org/licenses/by-sa/4.0/' },
   };
   const PH = { draw: TL('Drawing|Desenho|Dibujo'), photo: TL('Photo|Foto|Foto'), by: TL('Photo|Foto|Foto'), via: TL('via Wikimedia Commons|via Wikimedia Commons|vía Wikimedia Commons'), off: TL('The photo needs an internet connection.|A foto precisa de conexão com a internet.|La foto necesita conexión a internet.') };
   const phL = () => ({ pt: 1, es: 2 }[(document.documentElement.lang || 'en').slice(0, 2)] || 0);

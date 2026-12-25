@@ -221,7 +221,7 @@
     ['pointerdown', 'keydown', 'wheel', 'touchmove'].forEach(e => document.addEventListener(e, () => { lastAct = Date.now(); }, { passive: true }));
     window.addEventListener('scroll', () => { lastAct = Date.now(); }, { passive: true });
     setInterval(tick, 15000);
-    document.addEventListener('visibilitychange', () => { if (document.hidden && A) A.save(); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden && A) (A.flush || A.save)(); });
     document.addEventListener('click', e => {
       const b = e.target.closest && e.target.closest('[data-v13="goal"]'); if (b) { const G = [5, 10, 15, 20, 30]; A.S.goal = G[(G.indexOf(goal()) + 1) % G.length]; if (day().s < A.S.goal * 60) day().hit = 0; A.save(); updRing(); A.play && A.play('tap'); }
       if (!e.target.closest('.v13-pop,.v13-chip')) document.querySelectorAll('.v13-pop').forEach(p => p.remove());

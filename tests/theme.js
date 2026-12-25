@@ -6,7 +6,7 @@ const { chromium } = require('playwright');
   const open = async f => { const c = await b.newContext({ viewport: { width: 390, height: 800 } }); await c.addInitScript(() => { window.__TQ_NOSPLASH = 1; }); const p = await c.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message)); await p.goto('file://' + __dirname + '/../dist/' + f); await p.waitForTimeout(400); await p.evaluate(() => document.querySelectorAll('.onb').forEach(e => e.remove())); return { p, errs }; };
   let { p, errs } = await open('index.html');
   ok(await p.evaluate(() => document.body.classList.contains('modern')), 'live build opens in the Modern design');
-  await p.evaluate(() => { location.hash = '#home'; }); await p.waitForTimeout(200);
+  await p.evaluate(() => { location.hash = '#prefs'; }); await p.waitForTimeout(300);
   await p.evaluate(() => { const d = document.querySelector('details.settings'); if (d) d.open = true; });
   ok(await p.$('.st-modern'), 'Settings has a Modern 3D design switch');
   await p.click('.st-modern'); await p.waitForTimeout(150);
@@ -14,7 +14,7 @@ const { chromium } = require('playwright');
   await p.reload(); await p.waitForTimeout(300); ok(await p.evaluate(() => !document.body.classList.contains('modern')), 'Classic stays after reload');
   ok(!errs.length, 'no page errors (live) ' + errs.join(' | '));
   ({ p, errs } = await open('index-modern.html'));
-  ok(await p.evaluate(() => document.body.classList.contains('modern') && document.body.classList.contains('dark')), 'preview build opens in Modern + dark');
+  ok(await p.evaluate(() => document.body.classList.contains('modern') && document.body.classList.contains('dark') === matchMedia('(prefers-color-scheme: dark)').matches), 'preview build opens in Modern, dark following the device');
   for (const h of ['home', 's-network', 'm-net1', 'lab', 'lab-win', 'arcade', 'coverage', 'paths', 'trophies']) { await p.evaluate(h => { location.hash = '#' + h; }, h); await p.waitForTimeout(200); }
   ok(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), 'Modern: no page scrolls sideways on a phone');
   ok(await p.evaluate(() => { const c = getComputedStyle(document.body).color; const bg = getComputedStyle(document.body).backgroundColor; return c !== bg; }), 'Modern: text and background differ');
