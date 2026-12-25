@@ -1,21 +1,21 @@
 name: audio
 # Makes the free, pre-recorded narration (Kokoro open-source voice) for book chapters and lesson videos,
-# then commits the MP3 files into web/ so the site serves them like any other file.
+# then commits the MP3 files into web/ on the same branch (main or test) so the site serves them like any other file.
 on:
   push:
-    branches: [main]
+    branches: [main, test]
     paths: ['web/book/**/speech/*.json', 'tools/tts/lines.json', 'tools/tts/*.py', '.github/workflows/audio.yml']
   workflow_dispatch:
-concurrency: { group: audio, cancel-in-progress: false }
+concurrency: { group: 'audio-${{ github.ref_name }}', cancel-in-progress: false }
 permissions: { contents: write }
 jobs:
   plan:
     runs-on: ubuntu-latest
     outputs: { matrix: '${{ steps.p.outputs.matrix }}' }
     steps:
-      # plan against the latest main (which includes audio committed by an earlier run), not the commit that triggered this run
+      # plan against the latest commit of this branch (which includes audio committed by an earlier run), not the commit that triggered this run
       - uses: actions/checkout@v4
-        with: { ref: main }
+        with: { ref: '${{ github.ref_name }}' }
       - id: p
         run: python3 tools/tts/plan.py >> "$GITHUB_OUTPUT"
   synth:
@@ -29,7 +29,7 @@ jobs:
       matrix: { job: '${{ fromJson(needs.plan.outputs.matrix) }}' }
     steps:
       - uses: actions/checkout@v4
-        with: { ref: main }
+        with: { ref: '${{ github.ref_name }}' }
       - uses: actions/setup-python@v5
         with: { python-version: '3.12', cache: pip, cache-dependency-path: tools/tts/requirements.txt }
       - name: Tools
@@ -67,4 +67,4 @@ jobs:
           git add web/book web/audio
           git diff --cached --quiet && { echo "no changes"; exit 0; }
           git commit -q -m "Audio: add recorded narration ($(git diff --cached --name-only | grep -c mp3) files)"
-          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 5; done
+          for i in 1 2 3; do git pull -q --rebase origin "$GITHUB_REF_NAME" && git push -q origin "HEAD:$GITHUB_REF_NAME" && break; sleep 5; done
