@@ -11,9 +11,6 @@ Material from others keeps its own license and is not claimed by the owner:
 
 - Lessons marked "Adapted from Microsoft Learn": adapted from Microsoft Learn
   content, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
-- The lesson "Think like a coder": adapted from Code.org curriculum ideas,
-  CC BY-NC-SA 4.0, and shared under that same license
-  (https://creativecommons.org/licenses/by-nc-sa/4.0/).
 - Photos from Wikimedia Commons: the author and license are shown next to each
   photo in the app (list: PHOTOS in src/v19-practice.js).
 - Software and fonts made by others keep the licenses given by their authors.

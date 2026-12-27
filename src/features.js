@@ -181,6 +181,7 @@
     d.querySelectorAll('tr,p,h1,h2,h3,h4').forEach(c => c.append('. '));
     // a small title right before a block, and a line break, end a sentence (or the title runs into the next word)
     d.querySelectorAll('b,strong,.box-h').forEach(c => { const n = c.nextSibling; if (n && n.nodeType === 1 && /^(P|OL|UL|DIV)$/.test(n.tagName)) c.append('. '); });
+    d.querySelectorAll('pre').forEach(c => { c.textContent = c.textContent.split('\n').map(x => x.trim()).filter(Boolean).join('. '); c.append('. '); });
     d.querySelectorAll('br').forEach(c => c.replaceWith('. ')); d.querySelectorAll('small').forEach(c => c.append('. '));
     return d.textContent.replace(/[\u{1F100}-\u{1F2FF}\u{1F300}-\u{1FAFF}\u{2300}-\u{23FF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '').replace(/\s*→\s*/g, ', ').replace(/\s+/g, ' ').replace(/\s+([.,!?:])/g, '$1').replace(/([.,!?:])(\s*[.,]){1,}/g, '$1').replace(/^[.,\s]+/, '').trim();
   }

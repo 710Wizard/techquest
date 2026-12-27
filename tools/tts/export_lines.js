@@ -16,6 +16,8 @@ const path = require('path'), fs = require('fs');
     }
     return res;
   });
+  // keep what is already there: the lesson cards' text (export_lessons.js) is in the same file
+  const old = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'lines.json'), 'utf8')); for (const l in out) out[l] = Object.assign(old[l] || {}, out[l]);
   fs.writeFileSync(path.resolve(__dirname, 'lines.json'), JSON.stringify(out, null, 0));
   console.log(Object.entries(out).map(([l, o]) => l + ': ' + Object.keys(o).length).join(', '));
   await b.close();

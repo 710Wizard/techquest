@@ -33,7 +33,7 @@ Declined: downloadable EPUB/PDF files of the volumes or the Complete Edition (pi
 
 Proposed steps, in order:
 1. Make the GitHub repository private (owner: Settings → General → Change visibility), then confirm Cloudflare Workers Builds still deploys.
-2. Done 26 Dec 2026 (owner's decision): LICENSE changed from MIT to "All rights reserved" for code, books and audio. Ask a lawyer about copies already published under MIT. Before selling: replace the lesson "Think like a coder" (cdx), adapted from Code.org under a non-commercial license (CC BY-NC-SA 4.0), with an original one.
+2. Done 26 Dec 2026 (owner's decision): LICENSE changed from MIT to "All rights reserved" for code, books and audio. Ask a lawyer about copies already published under MIT. The lesson adapted from Code.org (cdx, non-commercial license) was replaced on the test version by an original one, "Program logic", written from scratch.
 3. Harden the site: Cloudflare rate limiting and bot rules on /book/*, copyright notice in every chapter, a takedown process.
 4. Later, with accounts (item 5): per-reader watermark.
 
