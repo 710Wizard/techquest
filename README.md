@@ -292,4 +292,4 @@ capacitor.config.json   Android app wrapper
 .github/workflows/      free automatic deploy, test and app builds
 ```
 
-License: MIT (see `LICENSE`). Teachers and schools are welcome to use, adapt and translate TechQuest.
+© 2026 the owner of TechQuest. All rights reserved (see `LICENSE`). Teachers and schools are welcome to use the TechQuest site and app with their classes.
