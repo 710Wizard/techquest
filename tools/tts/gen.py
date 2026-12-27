@@ -20,6 +20,8 @@ kok = Kokoro(os.path.join(M, 'kokoro-v1.0.onnx'), os.path.join(M, 'voices-v1.0.b
 
 def prep(t, lang):
     t = re.sub(r'(?<=\w)\+(?=\w)', PLUS[lang], t)      # Win+X -> Win plus X
+    t = re.sub(r'\b[01]{6,}\b', lambda m: ' '.join(m.group()), t)   # 01000001 is read digit by digit
+    t = re.sub(r'(?<=[^\W\d]) x (?=[^\W\d])', ' versus ', t) if lang != 'en' else t   # Hardware x software
     t = t.replace('`', '').replace('*', '').replace('#', ' ')
     t = re.sub(r'\s+', ' ', t).strip()
     return t
