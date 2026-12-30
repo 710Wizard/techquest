@@ -366,16 +366,16 @@
       const marks = j.m.map(([k, s0]) => [byKey[k], s0]).filter(x => x[0] !== undefined).sort((a, b) => a[1] - b[1]);
       const markAt = sec => { let lo = 0, hi = marks.length - 1, ans = 0; while (lo <= hi) { const mid = (lo + hi) >> 1; if (marks[mid][1] <= sec + 0.05) { ans = mid; lo = mid + 1; } else hi = mid - 1; } return marks[ans]; };
       const startOf = bi => { for (const m of marks) if (m[0] >= bi) return m[1]; return 0; };
-      const el = FX.audioEl(); FX.stopSpeech(); const url = base + '.mp3';
-      if (!el.src || !el.src.endsWith(url)) el.src = url; try { el.preservesPitch = true; } catch (e) {} el.playbackRate = P.rate;
+      const el = FX.bookAudio; FX.stopSpeech(); el.load(base, j); el.playbackRate = P.rate;
       const seek = x => { try { el.currentTime = x; } catch (e) {} };
-      const at = startOf(from); if (el.readyState >= 1) seek(at); else el.addEventListener('loadedmetadata', () => seek(at), { once: true });
+      seek(startOf(from));
       const rng = $('.rd-seek'); rng.max = Math.round(j.dur);
       el.ontimeupdate = () => { const c = el.currentTime; const m = markAt(c); if (m) hl(m[0]); rng.value = Math.floor(c); $('.rd-time').textContent = fmt(c) + ' / ' + fmt(j.dur); if (sleepAt && Date.now() > sleepAt) stopListen(); };
       el.onended = () => toNextChapter();
       el.onerror = () => { if (audio && audio.file && spine[cur] === s) { audio = null; playVoice(s, from); } };
-      const pr = el.play(); if (pr && pr.catch) pr.catch(() => setOn(false));
-      audio = { file: true, auto: false, stop: () => { el.pause(); el.ontimeupdate = el.onended = el.onerror = null; }, toggle: () => { if (el.paused) { el.play(); setOn(true); } else { el.pause(); $('.rd-pp').textContent = '▶'; } }, jump: bi => seek(startOf(bi)), skip: d => seek(Math.max(0, Math.min(j.dur, el.currentTime + d))), seek: x => seek(x), rate: r => { el.playbackRate = r; } };
+      el.onfail = () => setOn(false); // the internet went away: ▶ goes on from the same place
+      const pr = el.play(); if (pr && pr.catch) pr.catch(() => { if (el.paused && audio && audio.file) setOn(false); });
+      audio = { file: true, auto: false, stop: () => { el.pause(); el.ontimeupdate = el.onended = el.onerror = el.onfail = null; }, toggle: () => { if (el.paused) { el.play(); setOn(true); } else { el.pause(); $('.rd-pp').textContent = '▶'; } }, jump: bi => seek(startOf(bi)), skip: d => seek(Math.max(0, Math.min(j.dur, el.currentTime + d))), seek: x => seek(x), rate: r => { el.playbackRate = r; } };
       $('.rd-b15').hidden = $('.rd-f15').hidden = rng.hidden = false;
     }
     function playVoice(s, from) {
@@ -391,7 +391,7 @@
     function updateMedia(s) {
       try { if (!('mediaSession' in navigator)) return; navigator.mediaSession.metadata = new MediaMetadata({ title: `${s.app ? t(T.appendix) + ' ' : ''}${s.n}. ${s.c.title}`, artist: 'TechQuest', album: book === 'all' ? t(T.all) : (IX[s.v].volume || '') + ' · ' + IX[s.v].title });
         const ms = navigator.mediaSession; ms.setActionHandler('play', () => audio && audio.toggle()); ms.setActionHandler('pause', () => audio && audio.toggle());
-        ms.setActionHandler('seekbackward', () => audio && audio.skip(-15)); ms.setActionHandler('seekforward', () => audio && audio.skip(15));
+        ms.setActionHandler('seekbackward', () => audio && audio.skip(-15)); ms.setActionHandler('seekforward', () => audio && audio.skip(15)); ms.setActionHandler('seekto', e => audio && audio.seek(e.seekTime));
         ms.setActionHandler('nexttrack', () => toNextChapter()); ms.setActionHandler('previoustrack', () => { let j = cur - 1; while (j > 0 && spine[j].k !== 'ch') j--; if (spine[j] && spine[j].k === 'ch') open(j, 0, () => startListen(0)); });
       } catch (e) {}
     }

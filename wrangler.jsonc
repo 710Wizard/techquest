@@ -1,4 +1,4 @@
-// Cloudflare Workers config: serves the built TechQuest site, the audiobook files and the sign-in/sync endpoints.
+// Cloudflare Workers config: serves the built TechQuest site and the sign-in/sync endpoints.
 // Build command: python3 build.py    Deploy command: npx wrangler deploy
 {
   "name": "techquest",
@@ -7,7 +7,7 @@
   "assets": {
     "directory": "./dist-web/techquest-site",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/*", "/book/*/audio/*"]
+    "run_worker_first": ["/api/*"]
   },
   // Limits on sync and sign-in (per minute). Sync stays off until a KV namespace is added:
   //   "kv_namespaces": [{ "binding": "SYNC", "id": "..." }]

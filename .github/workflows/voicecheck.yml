@@ -1,9 +1,6 @@
 name: live-audio-check
 on:
-  push:
-    branches: [main]   # it checks the live site, so it has nothing to test on other branches
-    paths: ['.github/workflows/voicecheck.yml', 'worker/**']
-  workflow_dispatch:
+  workflow_dispatch:   # run by hand after an update: does the audiobook work on the live site?
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -12,8 +9,8 @@ jobs:
         with:
           filter: blob:none
           sparse-checkout: tests
-      - name: Wait for Cloudflare deploy
-        if: github.event_name == 'push' && github.run_attempt == 1
-        run: sleep 420
-      - name: Skipping inside a chapter works, and the paid voice is gone
-        run: TQ_WORKER=https://techquest.jameslesesnects.workers.dev node tests/audio-range.js
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - run: TQ_WORKER=https://techquest.jameslesesnects.workers.dev node tests/audio-pieces.js

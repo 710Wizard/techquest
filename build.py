@@ -86,7 +86,9 @@ shutil.copy(os.path.join(src, 'v10-runner.js'), os.path.join(kit, 'lab', 'runner
 if os.path.isdir(os.path.join(web, 'audio')):
     shutil.copytree(os.path.join(web, 'audio'), os.path.join(kit, 'audio'), dirs_exist_ok=True)
 if os.path.isdir(os.path.join(web, 'book')):
-    shutil.copytree(os.path.join(web, 'book'), os.path.join(kit, 'book'), dirs_exist_ok=True)
+    import sys; sys.dont_write_bytecode = True; sys.path.insert(0, os.path.join(root, 'tools', 'tts')); import pieces
+    shutil.copytree(os.path.join(web, 'book'), os.path.join(kit, 'book'), dirs_exist_ok=True, ignore=shutil.ignore_patterns('*.mp3'))
+    print('audiobook:', *pieces.cut_all(os.path.join(web, 'book'), os.path.join(kit, 'book')))
 # fingerprints of every chapter: the app saves the books on the device by itself and later fetches only what changed
 if os.path.isdir(os.path.join(web, 'book')):
     _v = {}
@@ -95,9 +97,5 @@ if os.path.isdir(os.path.join(web, 'book')):
     json.dump(_v, open(os.path.join(kit, 'book-versions.json'), 'w'), separators=(',', ':'))
 # single offline file people can download and double-click (no install needed)
 shutil.copy(os.path.join(root, 'dist', 'index.html'), os.path.join(kit, 'TechQuest-offline.html'))
-# sizes of the audiobook files, for worker/audio.js (jump ahead in a chapter)
-import glob, json as _json
-_sizes = {'/' + os.path.relpath(f, kit).replace(os.sep, '/'): os.path.getsize(f) for f in sorted(glob.glob(os.path.join(kit, 'book', '**', 'audio', '*.mp3'), recursive=True))}
-open(os.path.join(root, 'worker', 'audio-sizes.js'), 'w').write('// written by build.py\nexport default ' + _json.dumps(_sizes, separators=(',', ':')) + ';\n')
 shutil.copy(os.path.join(web, 'HOW-TO-PUBLISH-FOR-FREE.md'), os.path.join(root, 'dist-web'))
 print('web kit ready:', kit)

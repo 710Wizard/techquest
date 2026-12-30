@@ -1,6 +1,5 @@
 import { auth, providers } from './auth.js';
-import { bookAudio, isBookAudio } from './audio.js';
-// TechQuest Worker: serves the static site, the audiobook files (with jump-ahead), optional sign-in and optional sync.
+// TechQuest Worker: serves the static site, optional sign-in and optional sync.
 // It uses no paid AI: every voice in the app is a recording made in advance or the device's own voice.
 
 function json(obj, status) {
@@ -34,7 +33,6 @@ async function sync(request, env, url) {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
-    if (isBookAudio(url.pathname)) return bookAudio(request, env, ctx, url);
     if (url.pathname === '/api/health') return json({ ok: true, sync: !!env.SYNC, login: providers(env) }, 200);
     if (/^\/api\/(auth\/|me$|progress$)/.test(url.pathname)) return (await tooMany(env.SYNC_USER, 'a|' + ip(request))) ? json({ error: 'busy' }, 429) : auth(request, env, url, sameSite(request, url));
     if (url.pathname.startsWith('/api/sync/')) return sync(request, env, url);

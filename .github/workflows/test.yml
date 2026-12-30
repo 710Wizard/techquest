@@ -45,7 +45,7 @@ jobs:
           npx wrangler dev --local --port 8787 -c wrangler.test.json > /tmp/wrangler.log 2>&1 &
           for i in $(seq 60); do curl -sf localhost:8787/api/health && break; sleep 2; done
           node tests/next.js
-          node tests/audio-range.js
+          node tests/audio-pieces.js
           python3 tests/serve.py &
           sleep 2; TQ_URL=http://localhost:8080 node tests/tour-music.js
           node tests/account.js

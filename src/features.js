@@ -208,7 +208,7 @@
     } catch (e) {}
   }
   let session = 0;
-  function stopSpeech() { session++; keepAlive(false); duck(false); try { if (clipEl) { clipEl.pause(); clipEl.onended = clipEl.onerror = clipEl.ontimeupdate = null; } } catch (e) {} try { if (devCan() && (speechSynthesis.speaking || speechSynthesis.pending)) speechSynthesis.cancel(); } catch (e) {} }
+  function stopSpeech() { session++; keepAlive(false); duck(false); bookAudio.halt(); try { if (clipEl) { clipEl.pause(); clipEl.onended = clipEl.onerror = clipEl.ontimeupdate = null; } } catch (e) {} try { if (devCan() && (speechSynthesis.speaking || speechSynthesis.pending)) speechSynthesis.cancel(); } catch (e) {} }
   // Speak a list of sentences one by one. hooks: onsentence(i), onend(), onfail(reason)
   // If a voice doesn't start, try the next voice, then the device's default voice, before giving up.
   function devSpeakList(list, lang, hooks) {
@@ -256,6 +256,68 @@
   function getAudioEl() { if (!clipEl) { clipEl = new Audio(); clipEl.setAttribute('playsinline', ''); clipEl.preload = 'auto'; } return clipEl; }
   function primeAudio() { if (audioPrimed || !/^https?:$/.test(location.protocol)) return; audioPrimed = true; try { const el = getAudioEl(); if (el.src && !el.src.startsWith('data:')) return; /* already in use: real audio counts as unlocked */ el.src = silentWav(); el.volume = 1; const pr = el.play(); if (pr && pr.catch) pr.catch(e => { if (e && e.name === 'NotAllowedError') audioPrimed = false; }); } catch (e) { audioPrimed = false; } }
   ['pointerdown', 'touchend', 'click', 'keydown'].forEach(ev => window.addEventListener(ev, () => { if (!audioPrimed) primeAudio(); }, { capture: true, passive: true }));
+  // ---------- Audiobook player ----------
+  // A chapter is saved as pieces of about two minutes, cut in the silence between paragraphs (build.py), so skipping works from plain
+  // files: only the piece you skip to is downloaded. This object plays them one after another and looks like one <audio> element.
+  // A chapter without pieces (json without "p") plays from its single mp3.
+  const bookAudio = (() => {
+    let base = '', p = [], dur = 0, k = -1, at = 0, rate = 1, want = false, token = 0, cur = '', switching = false, hooked = false;
+    const blobs = new Map(); // piece number -> { url } or { pr }: only the pieces around the current one are kept
+    const B = { ontimeupdate: null, onended: null, onerror: null, onfail: null };
+    const cut = () => p.length > 1, el = () => { const e = getAudioEl(); if (!hooked) { hooked = true; hook(e); } return e; };
+    const mine = () => !!cur && !!clipEl && clipEl.src === cur; // false while a lesson clip uses the element
+    const lenOf = i => (i + 1 < p.length ? p[i + 1] : dur) - p[i];
+    const pieceAt = s => { let i = p.length - 1; while (i > 0 && p[i] > s + 0.001) i--; return i; };
+    const now = () => mine() && !switching && clipEl.readyState >= 1 && k >= 0 ? Math.min(dur, p[k] + Math.min(clipEl.currentTime, lenOf(k))) : at;
+    const position = () => { try { navigator.mediaSession.setPositionState({ duration: dur, position: Math.min(dur, now()), playbackRate: rate }); } catch (e) {} }; // lock screen shows the chapter, not the piece
+    function clear() { blobs.forEach(b => b.url && URL.revokeObjectURL(b.url)); blobs.clear(); }
+    function get(i) {
+      const had = blobs.get(i); if (had) return had.pr; const b = {}, name = base;
+      const once = n => fetch(name + '/' + i + '.mp3').then(r => { if (!r.ok || !/audio/.test(r.headers.get('content-type') || '')) throw Object.assign(new Error('piece ' + r.status), { gone: r.status < 500 }); return r.blob(); }).catch(e => { if (n >= 3 || name !== base || e.gone || navigator.onLine === false) throw e; return new Promise(z => setTimeout(z, [700, 2000, 5000][n])).then(() => once(n + 1)); });
+      b.pr = once(0).then(x => { if (blobs.get(i) !== b) throw new Error('old'); b.url = URL.createObjectURL(x); return b.url; });
+      b.pr.catch(() => { if (blobs.get(i) === b) blobs.delete(i); }); blobs.set(i, b); return b.pr;
+    }
+    function around(i) { blobs.forEach((b, n) => { if (n < i - 1 || n > i + 1) { b.url && URL.revokeObjectURL(b.url); blobs.delete(n); } }); if (i + 1 < p.length) get(i + 1).catch(() => {}); }
+    function start(i, sec, url) { // put a piece in the player; runs in the same moment when the piece is ready, so it also works with the screen off
+      const e = el(), me = token; k = i; at = p[i] + sec; switching = true; e.src = url; cur = e.src; e.playbackRate = rate; try { e.preservesPitch = true; } catch (x) {}
+      const go = () => { if (me !== token) return; if (sec > 0.05) try { e.currentTime = sec; } catch (x) {} switching = false; };
+      if (e.readyState >= 1) go(); else e.addEventListener('loadedmetadata', go, { once: true });
+      if (cut()) around(i);
+      return want ? sound() : Promise.resolve();
+    }
+    const sound = () => { const r = clipEl.play(); return r && r.catch ? r.catch(x => { if (x && x.name === 'NotAllowedError') want = false; throw x; }) : Promise.resolve(); };
+    function go(sec) {
+      const i = pieceAt(sec), off = Math.max(0, sec - p[i]), me = ++token; at = sec;
+      if (!cut()) return start(0, sec, base + '.mp3');
+      const b = blobs.get(i); if (b && b.url) return start(i, off, b.url);
+      if (mine() && !clipEl.paused) { switching = true; clipEl.pause(); }
+      return get(i).then(url => me === token ? start(i, off, url) : undefined, err => { if (me === token) lost(); throw err; });
+    }
+    let played = false;
+    function lost() { switching = false; want = false; k = -1; cur = ''; const f = played ? B.onfail : B.onerror; if (f) f(); } // no internet: before the first sound the device voice takes over, later it stops and keeps the place
+    function hook(e) {
+      e.addEventListener('timeupdate', () => { if (!mine() || switching) return; if (e.currentTime > 0) played = true; at = now(); B.ontimeupdate && B.ontimeupdate(); });
+      e.addEventListener('ended', () => { if (!mine() || !want || switching || !e.ended) return; if (cut() && k + 1 < p.length) { const r = go(p[k + 1]); r && r.catch && r.catch(() => {}); return; } want = false; at = dur; B.onended && B.onended(); });
+      e.addEventListener('error', () => { if (mine() && e.error) { token++; lost(); } });
+      e.addEventListener('pause', () => { if (mine() && !switching && e.paused && !e.ended) want = false; });   // lock screen, headphones, a phone call
+      e.addEventListener('play', () => { if (mine() && !e.paused) want = true; });
+      e.addEventListener('playing', () => { if (mine()) position(); });
+      e.addEventListener('seeked', () => { if (mine() && !switching) position(); });
+    }
+    Object.defineProperties(B, {
+      currentTime: { get: now, set: s => { s = Math.max(0, Math.min(dur - 0.05, +s || 0)); at = s; if (k < 0 && !want) return; const i = pieceAt(s); if (mine() && i === k && !switching && clipEl.readyState >= 1) { token++; try { clipEl.currentTime = s - p[k]; } catch (e) {} } else { const r = go(s); r && r.catch && r.catch(() => {}); } if (want && B.ontimeupdate) B.ontimeupdate(); } },
+      duration: { get: () => dur }, paused: { get: () => !want }, src: { get: () => base ? base + '.mp3' : '' },
+      playbackRate: { get: () => rate, set: r => { rate = r; if (mine()) { clipEl.playbackRate = r; position(); } } },
+    });
+    B.is = b => b === base;
+    // choose a chapter: b = address without ending, j = its timings
+    B.load = (b, j) => { if (b === base) return; token++; want = false; switching = false; clear(); base = b; dur = j.dur; p = j.p && j.p.length > 1 ? j.p : [0]; k = -1; at = 0; cur = ''; played = false; };
+    B.play = () => { want = true; if (mine() && k >= 0 && !switching && !clipEl.error) { clipEl.playbackRate = rate; return sound(); } return go(at >= dur - 0.1 ? 0 : at); };
+    B.pause = () => { want = false; if (mine()) clipEl.pause(); };
+    B.halt = () => { at = now(); token++; want = false; switching = false; if (!mine() || clipEl.readyState < 1) { k = -1; cur = ''; } B.ontimeupdate = B.onended = B.onerror = B.onfail = null; }; // something else is about to use the player
+    return B;
+  })();
+
   const audioCache = new Map(); // url -> Promise<objectURL>
   function fetchAudio(url) {
     if (audioCache.has(url)) return audioCache.get(url);
@@ -319,5 +381,5 @@
   });
   try { new MutationObserver(() => a11yScan()).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) {}
 
-  window.FX = { clipText, clipHash, clipFor, loadClips, primeAudio, audioEl: () => getAudioEl(), voiceInfo, voicesFor, setVoice, sayOnce, primeSpeech, bed, play, confetti, setSound: v => { enabled = !!v; if (!enabled) bed(false); }, music, holdMusic, musicVol, audioState, unlock, setVibe: v => { vibeOn = !!v; }, isMusic: () => musicWanted, canSpeak, speakList, sentences, stopSpeech, isSpeaking, htmlToText, makeCode, readCode, a11yScan, pickVoice };
+  window.FX = { clipText, clipHash, clipFor, loadClips, primeAudio, audioEl: () => getAudioEl(), bookAudio, voiceInfo, voicesFor, setVoice, sayOnce, primeSpeech, bed, play, confetti, setSound: v => { enabled = !!v; if (!enabled) bed(false); }, music, holdMusic, musicVol, audioState, unlock, setVibe: v => { vibeOn = !!v; }, isMusic: () => musicWanted, canSpeak, speakList, sentences, stopSpeech, isSpeaking, htmlToText, makeCode, readCode, a11yScan, pickVoice };
 })();

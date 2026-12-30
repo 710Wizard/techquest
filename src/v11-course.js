@@ -563,7 +563,7 @@
     art.querySelectorAll('h2,h3').forEach(h => h.style.scrollMarginTop = 'calc(var(--tbh, 62px) + 70px)');
     art.querySelectorAll('a[href^="http"]').forEach(a => { a.target = '_blank'; a.rel = 'noopener noreferrer'; });
     stage.querySelectorAll('.cr-fs').forEach(b => b.onclick = () => { fs = Math.max(80, Math.min(150, fs + +b.dataset.d)); art.style.fontSize = fs + '%'; try { localStorage.setItem('tq-read-fs', fs); } catch (e) {} });
-    stage.querySelector('.cr-rate').onclick = e => { const R = [0.85, 1, 1.15, 1.3, 1.5]; rate = R[(R.indexOf(rate) + 1) % R.length]; e.target.textContent = rate + '×'; try { localStorage.setItem('tq-read-rate', rate); } catch (er) {} if (reading && reading.file) FX.audioEl().playbackRate = rate; else if (reading) { const at = reading.at(); stopListen(); listen(at); } };
+    stage.querySelector('.cr-rate').onclick = e => { const R = [0.85, 1, 1.15, 1.3, 1.5]; rate = R[(R.indexOf(rate) + 1) % R.length]; e.target.textContent = rate + '×'; try { localStorage.setItem('tq-read-rate', rate); } catch (er) {} if (reading && reading.file) FX.bookAudio.playbackRate = rate; else if (reading) { const at = reading.at(); stopListen(); listen(at); } };
     stage.querySelector('.cr-toc').onchange = e => { const el = e.target.value && art.querySelector('#' + CSS.escape(e.target.value)); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); e.target.value = ''; };
     stage.querySelector('[data-tab2]').onclick = () => { const b = document.querySelector('[data-tab="rev"]'); if (b) b.click(); };
     // reading progress: furthest point scrolled
@@ -589,44 +589,40 @@
 
     // --- Recorded audiobook (pre-made MP3 + timings): free, works on every phone ---
     const base = `book/${VOL}/${lang}/audio/ch${String(n).padStart(2, '0')}`;
-    let marks = null; // [[blockIndex, startSeconds], ...]
+    let marks = null, times = null; // [[blockIndex, startSeconds], ...]
     const fmt = x => { x = Math.max(0, Math.floor(x || 0)); return Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0'); };
     if (tagged.length && /^https?:$/.test(location.protocol)) getJSON(base + '.json').then(j => {
       if (!art.isConnected || !j || !j.m) return;
-      marks = j.m.map(([k, s0]) => [byKey[k], s0]).filter(x => x[0] !== undefined).sort((a, b) => a[1] - b[1]);
+      times = j; marks = j.m.map(([k, s0]) => [byKey[k], s0]).filter(x => x[0] !== undefined).sort((a, b) => a[1] - b[1]);
       const bar = document.createElement('div'); bar.className = 'cr-player';
       bar.innerHTML = `<input type="range" min="0" max="${Math.round(j.dur)}" value="0" step="1" aria-label="${t(TL('Position|Posição|Posición'))}"><span class="cr-time">0:00 / ${fmt(j.dur)}</span><button class="btn small ghost cr-b15" aria-label="−15 s">↺15</button><button class="btn small ghost cr-f15" aria-label="+15 s">15↻</button>`;
       // phones: the player docks at the bottom of the screen, so it must sit outside the blurred toolbar (a blur would anchor it to the toolbar)
       if (window.matchMedia && matchMedia('(max-width:760px)').matches) { bar.classList.add('dock'); stage.querySelector('.cr-bar').after(bar); } else stage.querySelector('.cr-readbar').before(bar);
       stage.querySelector('.cr-hint').textContent = t(TL('Recorded audiobook: listening starts where you are reading. Tap a paragraph to jump there. Keeps playing with the screen off.|Audiolivro gravado: a leitura começa onde você está lendo. Toque num parágrafo para pular até ele. Continua tocando com a tela desligada.|Audiolibro grabado: la lectura empieza donde estás leyendo. Toca un párrafo para saltar a él. Sigue sonando con la pantalla apagada.'));
       const range = bar.querySelector('input'), tm = bar.querySelector('.cr-time');
-      range.oninput = () => { const el = FX.audioEl(); if (reading && reading.file) el.currentTime = +range.value; else startFile(+range.value); };
-      bar.querySelector('.cr-b15').onclick = () => { const el = FX.audioEl(); if (reading && reading.file) el.currentTime = Math.max(0, el.currentTime - 15); };
-      bar.querySelector('.cr-f15').onclick = () => { const el = FX.audioEl(); if (reading && reading.file) el.currentTime = Math.min(j.dur, el.currentTime + 15); };
+      range.oninput = () => { const el = FX.bookAudio; if (reading && reading.file) el.currentTime = +range.value; else startFile(+range.value); };
+      bar.querySelector('.cr-b15').onclick = () => { const el = FX.bookAudio; if (reading && reading.file) el.currentTime = Math.max(0, el.currentTime - 15); };
+      bar.querySelector('.cr-f15').onclick = () => { const el = FX.bookAudio; if (reading && reading.file) el.currentTime = Math.min(j.dur, el.currentTime + 15); };
       stage._tick = cur => { range.value = Math.floor(cur); tm.textContent = fmt(cur) + ' / ' + fmt(j.dur); };
     }).catch(() => {});
     const markAt = sec => { let lo = 0, hi = marks.length - 1, ans = 0; while (lo <= hi) { const mid = (lo + hi) >> 1; if (marks[mid][1] <= sec + 0.05) { ans = mid; lo = mid + 1; } else hi = mid - 1; } return marks[ans]; };
     const startOf = bi => { let best = null; for (const m of marks) { if (m[0] >= bi) { best = m; break; } } return best ? best[1] : 0; };
     function startFile(at) {
-      const el = FX.audioEl(); FX.stopSpeech();
-      const url = base + '.mp3';
-      if (!el.src || !el.src.endsWith(url)) el.src = url;
-      try { el.preservesPitch = true; } catch (e) {}
-      el.playbackRate = rate;
-      const seek = () => { try { el.currentTime = at; } catch (e) {} };
-      if (el.readyState >= 1) seek(); else el.addEventListener('loadedmetadata', seek, { once: true });
+      const el = FX.bookAudio; FX.stopSpeech();
+      el.load(base, times); el.playbackRate = rate; el.currentTime = at;
       el.ontimeupdate = () => { const cur = el.currentTime; if (window.V13 && Math.floor(cur) % 5 === 0) V13.audioPos(base, cur); const m = markAt(cur); if (m) hl(m[0]); stage._tick && stage._tick(cur); const p = Math.round(m ? (m[0] + 1) / blocks.length * 100 : 0); if (p > u.read) { u.read = p; bar.style.width = p + '%'; } };
       el.onended = () => { unhl(); setBtn(false); reading = null; u.read = 100; A.save(); markDoneMaybe(A, n); };
       el.onerror = () => { if (reading && reading.file) { reading = null; marks = null; setBtn(false); listen(firstVisible()); } };
-      const pr = el.play(); if (pr && pr.catch) pr.catch(() => { setBtn(false); reading = null; });
+      el.onfail = () => { unhl(); setBtn(false); reading = null; };
+      const pr = el.play(); if (pr && pr.catch) pr.catch(() => { if (el.paused && reading && reading.file) { setBtn(false); reading = null; } });
       setBtn(true);
-      try { if ('mediaSession' in navigator) { navigator.mediaSession.metadata = new MediaMetadata({ title: d.title, artist: 'TechQuest', album: VOL === 'vol1' ? t(T.title) : t(VC().l) }); navigator.mediaSession.setActionHandler('play', () => el.play()); navigator.mediaSession.setActionHandler('pause', () => el.pause()); navigator.mediaSession.setActionHandler('seekbackward', () => { el.currentTime -= 15; }); navigator.mediaSession.setActionHandler('seekforward', () => { el.currentTime += 15; }); } } catch (e) {}
+      try { if ('mediaSession' in navigator) { navigator.mediaSession.metadata = new MediaMetadata({ title: d.title, artist: 'TechQuest', album: VOL === 'vol1' ? t(T.title) : t(VC().l) }); navigator.mediaSession.setActionHandler('play', () => el.play()); navigator.mediaSession.setActionHandler('pause', () => el.pause()); navigator.mediaSession.setActionHandler('seekbackward', () => { el.currentTime -= 15; }); navigator.mediaSession.setActionHandler('seekforward', () => { el.currentTime += 15; }); navigator.mediaSession.setActionHandler('seekto', e => { el.currentTime = e.seekTime; }); } } catch (e) {}
       reading = { file: true, stop: () => { el.pause(); A.save(); unhl(); setBtn(false); }, at: () => { const m = markAt(el.currentTime); return m ? m[0] : 0; } };
     }
 
     // --- Device voice (fallback when the chapter has no recording yet) ---
     function listen(from) {
-      if (marks) { const el = FX.audioEl(); const m = el.src && el.src.endsWith(base + '.mp3') && el.currentTime > 1 ? markAt(el.currentTime) : null; if (m && Math.abs(m[0] - from) < 8) { startFile(el.currentTime); return; } const sv = window.V13 ? V13.audioPos(base) : 0; const ms = sv > 1 ? markAt(sv) : null; startFile(ms && Math.abs(ms[0] - from) < 8 ? sv : startOf(from)); return; }
+      if (marks) { const el = FX.bookAudio; const m = el.is(base) && el.currentTime > 1 ? markAt(el.currentTime) : null; if (m && Math.abs(m[0] - from) < 8) { startFile(el.currentTime); return; } const sv = window.V13 ? V13.audioPos(base) : 0; const ms = sv > 1 ? markAt(sv) : null; startFile(ms && Math.abs(ms[0] - from) < 8 ? sv : startOf(from)); return; }
       const list = [], map = [];
       for (let i = from; i < blocks.length; i++) { const tag = blocks[i].tagName; let txt = clean(blocks[i].textContent); if (/^H[1-4]$/.test(tag) && !/[.!?:]$/.test(txt)) txt += '.'; FX.sentences(txt).forEach(sn => { list.push(sn); map.push(i); }); }
       if (!list.length) return;
@@ -637,7 +633,7 @@
         onfail: () => { setBtn(false); reading = null; btn.insertAdjacentHTML('afterend', `<span class="fb bad cr-novoice">${navigator.onLine === false ? t(TL(`You're offline. The narration streams from the internet, so connect and try again. You can keep reading meanwhile.|Você está offline. A narração vem da internet; conecte-se e tente de novo. Enquanto isso, continue lendo.|Estás sin conexión. La narración llega por internet; conéctate y vuelve a intentarlo. Mientras tanto, sigue leyendo.`)) : t(TL(`Sound isn't available on this device. Check the volume and the silent switch, then try again.|O som não está disponível neste aparelho. Confira o volume e o modo silencioso e tente de novo.|El sonido no está disponible en este dispositivo. Revisa el volumen y el modo silencio y vuelve a intentarlo.`))}</span>`); } });
       reading = { stop: () => { h && h.stop && h.stop(); FX.stopSpeech(); unhl(); setBtn(false); }, at: () => cur };
     }
-    blocks.forEach((el, i) => el.addEventListener('click', ev => { if (ev.target.closest('a,button')) return; startAt = i; if (reading) { if (reading.file && marks) FX.audioEl().currentTime = startOf(i); else { stopListen(); listen(i); } } }));
+    blocks.forEach((el, i) => el.addEventListener('click', ev => { if (ev.target.closest('a,button')) return; startAt = i; if (reading) { if (reading.file && marks) FX.bookAudio.currentTime = startOf(i); else { stopListen(); listen(i); } } }));
     btn.onclick = () => { if (reading) { stopListen(); return; } const nv = stage.querySelector('.cr-novoice'); if (nv) nv.remove(); listen(startAt >= 0 ? startAt : firstVisible()); startAt = -1; };
     if (window.V13) try { V13.reader(stage, art, { vol: VOL, lang, n, min: (chap(lang, n) || {}).min }); } catch (e) { try { console.error(e); } catch (e2) {} }
   }

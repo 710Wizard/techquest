@@ -1,4 +1,4 @@
-"""Serves the built site on :8080 and answers partial (Range) requests, so audio can jump ahead. Used by tests/tour-music.js; wrangler dev does not do this."""
+"""Serves the built site on :8080 and answers partial (Range) requests, so audio can jump ahead. Used by tests/tour-music.js; Cloudflare does not do this, see tools/tts/pieces.py."""
 import http.server,os,re
 class H(http.server.SimpleHTTPRequestHandler):
     def __init__(s,*a): super().__init__(*a,directory=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','dist-web','techquest-site'))

@@ -11,4 +11,3 @@ tests/*.png
 .DS_Store
 tools/tts/models/
 out/
-worker/audio-sizes.js
