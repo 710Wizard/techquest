@@ -40,11 +40,12 @@ jobs:
       - run: |
           python3 - <<'PY'
           import json, re
-          c = json.loads(re.sub(r'^\s*//.*$', '', open('wrangler.jsonc').read(), flags=re.M)); c['kv_namespaces'] = [{'binding': 'SYNC', 'id': 'local'}]; c.pop('ai'); json.dump(c, open('wrangler.test.json', 'w'))
+          c = json.loads(re.sub(r'^\s*//.*$', '', open('wrangler.jsonc').read(), flags=re.M)); c['kv_namespaces'] = [{'binding': 'SYNC', 'id': 'local'}]; c.pop('ai', None); json.dump(c, open('wrangler.test.json', 'w'))
           PY
           npx wrangler dev --local --port 8787 -c wrangler.test.json > /tmp/wrangler.log 2>&1 &
           for i in $(seq 60); do curl -sf localhost:8787/api/health && break; sleep 2; done
           node tests/next.js
+          node tests/audio-range.js
           python3 tests/serve.py &
           sleep 2; TQ_URL=http://localhost:8080 node tests/tour-music.js
           node tests/account.js

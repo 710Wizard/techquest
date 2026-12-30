@@ -121,10 +121,6 @@
 
   // ---------- Read aloud (Speech Synthesis), robust version
   const devCan = () => { try { return 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined'; } catch (e) { return false; } };
-  // Cloud voice: real MP3 audio from the TechQuest site (/api/tts, Cloudflare Workers AI). Works on phones with no installed voices.
-  const cloudBase = () => { try { if (window.__TQ_TTS_URL) return window.__TQ_TTS_URL; return /^https?:$/.test(location.protocol) ? location.origin + '/api/tts' : ''; } catch (e) { return ''; } };
-  const cloudBad = {};
-  const cloudOn = lang => !!cloudBase() && !cloudBad[lang] && navigator.onLine !== false && (function () { try { return localStorage.getItem('tq-voice-src') === 'cloud'; } catch (e) { return false; } })();
   // Pre-recorded narration clips (free): audio/vid/<lang>/<hash>.mp3, listed in audio/vid/<lang>.json
   const clipText = list => (Array.isArray(list) ? list.join(' ') : String(list || '')).replace(/\s+/g, ' ').trim();
   const clipHash = t => { const b = new TextEncoder().encode(t); let h = 0x811c9dc5; for (let i = 0; i < b.length; i++) { h ^= b[i]; h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0'); };
@@ -166,7 +162,7 @@
   const pickVoice = lang => voiceList(lang)[0] || null;
   // iPhone/iPad only allow speech that starts inside a tap: speak one silent "space" on the first tap to switch speech on
   let primed = false;
-  function primeSpeech() { if (primed) return; primeCloud(); if (!devCan()) return; primed = true; try { loadVoices(); const u = new SpeechSynthesisUtterance(' '); u.volume = 0; (window.__tqUtter = window.__tqUtter || []).push(u); speechSynthesis.speak(u); } catch (e) {} }
+  function primeSpeech() { if (primed) return; primeAudio(); if (!devCan()) return; primed = true; try { loadVoices(); const u = new SpeechSynthesisUtterance(' '); u.volume = 0; (window.__tqUtter = window.__tqUtter || []).push(u); speechSynthesis.speak(u); } catch (e) {} }
   function voiceInfo(lang) {
     const api = devCan(); if (api) loadVoices();
     const mine = api ? voiceList(lang) : [];
@@ -212,7 +208,7 @@
     } catch (e) {}
   }
   let session = 0;
-  function stopSpeech() { session++; keepAlive(false); duck(false); try { if (cloudEl) { cloudEl.pause(); cloudEl.onended = cloudEl.onerror = cloudEl.ontimeupdate = null; } } catch (e) {} try { if (devCan() && (speechSynthesis.speaking || speechSynthesis.pending)) speechSynthesis.cancel(); } catch (e) {} }
+  function stopSpeech() { session++; keepAlive(false); duck(false); try { if (clipEl) { clipEl.pause(); clipEl.onended = clipEl.onerror = clipEl.ontimeupdate = null; } } catch (e) {} try { if (devCan() && (speechSynthesis.speaking || speechSynthesis.pending)) speechSynthesis.cancel(); } catch (e) {} }
   // Speak a list of sentences one by one. hooks: onsentence(i), onend(), onfail(reason)
   // If a voice doesn't start, try the next voice, then the device's default voice, before giving up.
   function devSpeakList(list, lang, hooks) {
@@ -254,37 +250,29 @@
     return { stop: () => { if (id === session) stopSpeech(); }, id };
   }
 
-  // ---------- Cloud voice ----------
+  // ---------- Recorded voice (clips and audiobook) ----------
   // One audio element, "blessed" by the first tap (iPhone/iPad only let an element play sound after a tap).
-  let cloudEl = null, cloudPrimed = false;
-  function getCloudEl() { if (!cloudEl) { cloudEl = new Audio(); cloudEl.setAttribute('playsinline', ''); cloudEl.preload = 'auto'; } return cloudEl; }
-  function primeCloud() { if (cloudPrimed || !cloudBase()) return; cloudPrimed = true; try { const el = getCloudEl(); if (el.src && !el.src.startsWith('data:')) return; /* already in use: real audio counts as unlocked */ el.src = silentWav(); el.volume = 1; const pr = el.play(); if (pr && pr.catch) pr.catch(e => { if (e && e.name === 'NotAllowedError') cloudPrimed = false; }); } catch (e) { cloudPrimed = false; } }
-  ['pointerdown', 'touchend', 'click', 'keydown'].forEach(ev => window.addEventListener(ev, () => { if (!cloudPrimed) primeCloud(); }, { capture: true, passive: true }));
+  let clipEl = null, audioPrimed = false;
+  function getAudioEl() { if (!clipEl) { clipEl = new Audio(); clipEl.setAttribute('playsinline', ''); clipEl.preload = 'auto'; } return clipEl; }
+  function primeAudio() { if (audioPrimed || !/^https?:$/.test(location.protocol)) return; audioPrimed = true; try { const el = getAudioEl(); if (el.src && !el.src.startsWith('data:')) return; /* already in use: real audio counts as unlocked */ el.src = silentWav(); el.volume = 1; const pr = el.play(); if (pr && pr.catch) pr.catch(e => { if (e && e.name === 'NotAllowedError') audioPrimed = false; }); } catch (e) { audioPrimed = false; } }
+  ['pointerdown', 'touchend', 'click', 'keydown'].forEach(ev => window.addEventListener(ev, () => { if (!audioPrimed) primeAudio(); }, { capture: true, passive: true }));
   const audioCache = new Map(); // url -> Promise<objectURL>
   function fetchAudio(url) {
     if (audioCache.has(url)) return audioCache.get(url);
-    const pr = fetch(url).then(r => { if (!r.ok || !/audio/.test(r.headers.get('content-type') || '')) throw new Error('tts ' + r.status); return r.blob(); }).then(b => { if (b.size < 200) throw new Error('empty'); return URL.createObjectURL(b); });
+    const pr = fetch(url).then(r => { if (!r.ok || !/audio/.test(r.headers.get('content-type') || '')) throw new Error('clip ' + r.status); return r.blob(); }).then(b => { if (b.size < 200) throw new Error('empty'); return URL.createObjectURL(b); });
     pr.catch(() => audioCache.delete(url)); audioCache.set(url, pr);
     if (audioCache.size > 60) { const k = audioCache.keys().next().value; audioCache.get(k).then(u => URL.revokeObjectURL(u)).catch(() => {}); audioCache.delete(k); }
     return pr;
   }
-  // group sentences into chunks of about 280 characters: fewer requests, natural phrasing
-  function chunk(list) {
-    const out = []; let cur = null;
-    list.forEach((s, i) => { if (cur && cur.text.length + s.length < 280) { cur.text += ' ' + s; cur.idx.push(i); cur.len.push(s.length); } else { cur = { text: s, idx: [i], len: [s.length] }; out.push(cur); } });
-    return out;
-  }
-  const ttsUrl = (lang, text) => cloudBase() + '?l=' + encodeURIComponent(lang) + '&t=' + encodeURIComponent(text.slice(0, 1200));
-  function cloudSpeakList(list, lang, hooks, clipUrl) {
-    const id = ++session; const parts = clipUrl ? [{ text: clipText(list), idx: list.map((_, i) => i), len: list.map(x => x.length), url: clipUrl }] : chunk(list); let k = 0, started = false, failed = false;
-    const el = getCloudEl(); el.playbackRate = Math.max(0.5, Math.min(2, hooks.rate || 1)); try { el.preservesPitch = true; } catch (e) {}
-    const fallback = why => { if (failed || started || id !== session) return; failed = true; if (!clipUrl) cloudBad[lang] = true; session++; devSpeakList(list, lang, hooks); };
-    const urlOf = p => p.url || ttsUrl(lang, p.text);
+  function clipSpeakList(list, lang, hooks, clipUrl) {
+    const id = ++session; const parts = [{ idx: list.map((_, i) => i), len: list.map(x => x.length), url: clipUrl }]; let k = 0, started = false, failed = false;
+    const el = getAudioEl(); el.playbackRate = Math.max(0.5, Math.min(2, hooks.rate || 1)); try { el.preservesPitch = true; } catch (e) {}
+    const fallback = why => { if (failed || started || id !== session) return; failed = true; session++; devSpeakList(list, lang, hooks); };
     const play = () => {
       if (id !== session) return;
       if (k >= parts.length) { duck(false); hooks.onend && hooks.onend(); return; }
-      const part = parts[k]; if (parts[k + 1]) fetchAudio(urlOf(parts[k + 1])).catch(() => {});
-      fetchAudio(urlOf(part)).then(src => {
+      const part = parts[k];
+      fetchAudio(part.url).then(src => {
         if (id !== session) return;
         el.onended = () => { if (id !== session) return; k++; play(); };
         el.onerror = () => { if (id !== session) return; if (!started) fallback('error'); else { k++; play(); } };
@@ -302,11 +290,10 @@
     hooks = hooks || {};
     loadClips(lang);
     const clip = list && list.length ? clipFor(list, lang) : '';
-    if (clip) { stopSpeech(); return cloudSpeakList(list, lang, hooks, clip); }
-    if (cloudOn(lang) && list && list.length) { stopSpeech(); return cloudSpeakList(list, lang, hooks); }
+    if (clip) { stopSpeech(); return clipSpeakList(list, lang, hooks, clip); }
     return devSpeakList(list, lang, hooks);
   }
-  const isSpeaking = () => { try { return (cloudEl && !cloudEl.paused && !cloudEl.ended) || speechSynthesis.speaking; } catch (e) { return false; } };
+  const isSpeaking = () => { try { return (clipEl && !clipEl.paused && !clipEl.ended) || speechSynthesis.speaking; } catch (e) { return false; } };
   // ---------- Save codes (no accounts: progress packed into a text code)
   function b64e(str) { return btoa(unescape(encodeURIComponent(str))); }
   function b64d(str) { return decodeURIComponent(escape(atob(str))); }
@@ -332,5 +319,5 @@
   });
   try { new MutationObserver(() => a11yScan()).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) {}
 
-  window.FX = { cloudOn, clipText, clipHash, clipFor, loadClips, primeAudio: () => primeCloud(), audioEl: () => getCloudEl(), setVoiceSource: v => { try { localStorage.setItem('tq-voice-src', v); } catch (e) {} if (v !== 'device') for (const k in cloudBad) delete cloudBad[k]; }, voiceInfo, voicesFor, setVoice, sayOnce, primeSpeech, bed, play, confetti, setSound: v => { enabled = !!v; if (!enabled) bed(false); }, music, holdMusic, musicVol, audioState, unlock, setVibe: v => { vibeOn = !!v; }, isMusic: () => musicWanted, canSpeak, speakList, sentences, stopSpeech, isSpeaking, htmlToText, makeCode, readCode, a11yScan, pickVoice };
+  window.FX = { clipText, clipHash, clipFor, loadClips, primeAudio, audioEl: () => getAudioEl(), voiceInfo, voicesFor, setVoice, sayOnce, primeSpeech, bed, play, confetti, setSound: v => { enabled = !!v; if (!enabled) bed(false); }, music, holdMusic, musicVol, audioState, unlock, setVibe: v => { vibeOn = !!v; }, isMusic: () => musicWanted, canSpeak, speakList, sentences, stopSpeech, isSpeaking, htmlToText, makeCode, readCode, a11yScan, pickVoice };
 })();

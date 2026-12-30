@@ -95,5 +95,9 @@ if os.path.isdir(os.path.join(web, 'book')):
     json.dump(_v, open(os.path.join(kit, 'book-versions.json'), 'w'), separators=(',', ':'))
 # single offline file people can download and double-click (no install needed)
 shutil.copy(os.path.join(root, 'dist', 'index.html'), os.path.join(kit, 'TechQuest-offline.html'))
+# sizes of the audiobook files, for worker/audio.js (jump ahead in a chapter)
+import glob, json as _json
+_sizes = {'/' + os.path.relpath(f, kit).replace(os.sep, '/'): os.path.getsize(f) for f in sorted(glob.glob(os.path.join(kit, 'book', '**', 'audio', '*.mp3'), recursive=True))}
+open(os.path.join(root, 'worker', 'audio-sizes.js'), 'w').write('// written by build.py\nexport default ' + _json.dumps(_sizes, separators=(',', ':')) + ';\n')
 shutil.copy(os.path.join(web, 'HOW-TO-PUBLISH-FOR-FREE.md'), os.path.join(root, 'dist-web'))
 print('web kit ready:', kit)
